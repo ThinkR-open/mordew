@@ -552,29 +552,6 @@ test_that("handle_http() answers when the worker running a tool stops", {
   )
 })
 
-nap_package <- function(
-  env = parent.frame()
-) {
-  local_tool_package(
-    env,
-    tools = c(
-      "#' Wait",
-      "#'",
-      "#' Waits for some seconds.",
-      "#'",
-      "#' @param seconds Seconds to wait.",
-      "#'",
-      "#' @mcpTool",
-      "#' @mcpType seconds type_number(min = 0)",
-      "#' @mcpReturns text",
-      "nap <- function(seconds) {",
-      "  Sys.sleep(seconds)",
-      "  \"Done.\"",
-      "}"
-    )
-  )
-}
-
 test_that("handle_http() queues a call until a worker is free, then times its run only", {
   skip_if_not_installed(
     "mirai"

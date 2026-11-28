@@ -149,11 +149,13 @@ send_reply <- function(
   }
   stream$closed <- TRUE
   if (stream$open) {
-    conn$send(
-      nanonext::format_sse(
-        data = reply$body
+    if (nzchar(reply$body)) {
+      conn$send(
+        nanonext::format_sse(
+          data = reply$body
+        )
       )
-    )
+    }
   } else {
     conn$set_status(
       reply$status

@@ -79,6 +79,7 @@ pool_call <- function(
   call
 ) {
   if (pool$in_flight < pool$workers) {
+    call$open()
     return(
       run_in_pool(
         pool,
@@ -102,22 +103,27 @@ pool_call <- function(
       )
     )
   }
+  call$open()
   promises::promise(
     function(resolve, reject) {
-      pool$waiting <- c(
-        pool$waiting,
-        function() {
-          resolve(
-            run_in_pool(
-              pool,
-              message,
-              text,
-              server,
-              call
-            )
+      pool$waiting[[call$key]] <- function() {
+        resolve(
+          run_in_pool(
+            pool,
+            message,
+            text,
+            server,
+            call
           )
-        }
-      )
+        )
+      }
+      call$cancel <- function() {
+        pool$waiting[[call$key]] <- NULL
+        call$close()
+        resolve(
+          NULL
+        )
+      }
     }
   )
 }
@@ -130,17 +136,30 @@ run_in_pool <- function(
   call
 ) {
   pool$in_flight <- pool$in_flight + 1
-  call$open()
+  handle <- in_worker(
+    text,
+    pool$package,
+    server,
+    pool$timeout,
+    call$progress
+  )
+  call$cancel <- function() {
+    mirai::stop_mirai(
+      handle
+    )
+  }
   promises::finally(
     promises::then(
-      in_worker(
-        text,
-        pool$package,
-        server,
-        pool$timeout,
-        call$progress
-      ),
+      handle,
+      onFulfilled = function(response) {
+        if (!call$cancelled) {
+          response
+        }
+      },
       onRejected = function(error) {
+        if (call$cancelled) {
+          return()
+        }
         if (
           startsWith(
             conditionMessage(

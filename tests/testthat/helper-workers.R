@@ -43,3 +43,41 @@ wait_for <- function(
   }
   value
 }
+
+settle <- function(
+  promise
+) {
+  wait_for(
+    promises::then(
+      promise,
+      function(value) {
+        list(
+          value = value
+        )
+      }
+    )
+  )$value
+}
+
+nap_package <- function(
+  env = parent.frame()
+) {
+  local_tool_package(
+    env,
+    tools = c(
+      "#' Wait",
+      "#'",
+      "#' Waits for some seconds.",
+      "#'",
+      "#' @param seconds Seconds to wait.",
+      "#'",
+      "#' @mcpTool",
+      "#' @mcpType seconds type_number(min = 0)",
+      "#' @mcpReturns text",
+      "nap <- function(seconds) {",
+      "  Sys.sleep(seconds)",
+      "  \"Done.\"",
+      "}"
+    )
+  )
+}

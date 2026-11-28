@@ -106,7 +106,21 @@ reply_to <- function(
     return(
       promises::then(
         response,
-        http_reply
+        function(response) {
+          if (is.null(response)) {
+            return(
+              http_response(
+                200L,
+                list(
+                  "Content-Type" = "text/event-stream"
+                )
+              )
+            )
+          }
+          http_reply(
+            response
+          )
+        }
       )
     )
   }

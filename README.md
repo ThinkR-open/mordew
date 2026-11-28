@@ -564,6 +564,16 @@ answer that creates it, since the server opens no stream for later
 messages. Outside a server, or when the client did not ask,
 `report_progress()` only checks its arguments.
 
+A client that no longer needs an answer sends `notifications/cancelled`
+with the ID of its request: the server takes the call out of the queue,
+or stops the worker running it, which then serves the next call, and
+sends no answer; over HTTP, the POST gets an empty SSE stream. It writes
+the reason on stderr. It ignores a cancellation of a request it does not
+know or has answered, of a request from another client or without a
+session, and of a call that runs as a task, which `tasks/cancel` stops.
+A worker that ignores the interrupt (compiled code) keeps running the
+call, as at its timeout.
+
 With `@mcpOutput type_object(runs = type_integer())`, a `json` tool
 declares the structure of its result: `tools/list` sends it as the
 tool's `outputSchema`, and each result goes out as `structuredContent`
@@ -598,6 +608,7 @@ decisions](#design-decisions)). It handles `initialize`, `ping`,
 | Pagination                 | Lists in pages, with a cursor                                         | One page; a cursor gets -32602                   |
 | Tasks                      | Tool calls run in the background, followed, cancelled                 | `@mcpTask`; no `tasks/list`                      |
 | Progress                   | Notifications on how far a call got                                   | `report_progress()`                              |
+| Cancellation               | The client stops a request it no longer needs                         | Built in: the worker is stopped                  |
 | Error reporting            | Tool errors as `isError` results, protocol errors with standard codes | Built in                                         |
 | Transports                 | stdio, and Streamable HTTP                                            | Both; over HTTP, with sessions and SSE streams   |
 
@@ -606,7 +617,7 @@ registries at build time, so the server declares no `listChanged` and
 sends no list change notification.
 
 The rest of the specification is not implemented: resource
-subscriptions, elicitation, cancellation of requests, and
+subscriptions, elicitation, and
 the 2026-07-28 revision. They are on the
 [roadmap](#roadmap-and-task-list).
 
@@ -744,7 +755,8 @@ the server tell whose request a message is about, since each client
 numbers its own requests. A request with a session the server does not
 know, or no longer knows, gets 404, so that the client opens a new one;
 `DELETE` on `/mcp` ends a session, and the server forgets a session idle
-for an hour. A request without a session is still served.
+for an hour. A request without a session is still served, but cannot be
+cancelled.
 
 With a token, every request but `GET /health` must send
 `Authorization: Bearer <token>`, or gets a 401 with
@@ -1306,7 +1318,7 @@ once: the replacement takes the front's library paths through `R_LIBS`
 and loads the package on its first call.
 
 Not handled yet: a worker that ignores the interrupt at its timeout
-(compiled code), cancellation, and
+(compiled code), and
 per-tool limits.
 
 ### Load balancer checklist
@@ -1426,7 +1438,7 @@ tried by others.
 - [ ] A timeout per tool (`@mcpLimit seconds`), stopping a worker that ignores the interrupt at its timeout (compiled code), and resource limits
 - [ ] Rows per session on top of rows per call: `@mcpLimit rows` caps one call, and a model can split its request to get around it
 - [x] `mordew::report_progress()`
-- [ ] Cancellation that stops and recycles the worker
+- [x] Cancellation that stops the worker
 - [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, time to live
 - [ ] Tasks, the rest: `tasks/update`, a task store shared by replicas, handle checks, and `expect_task()`
 - [ ] `@mcpConfirm` and `@mcpElicit`, resolved before the tool runs; `mordew::elicit()` under Multi Round-Trip Requests for dynamic cases; `simulate_elicitation()` to test them

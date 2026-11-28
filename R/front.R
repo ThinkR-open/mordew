@@ -117,6 +117,18 @@ front_respond <- function(
     peer$initialized <- TRUE
   }
   if (
+    is.list(message) &&
+      identical(message[["method"]], "notifications/cancelled")
+  ) {
+    return(
+      cancel_call(
+        front,
+        peer,
+        message[["params"]]
+      )
+    )
+  }
+  if (
     is.null(front$pool) ||
       !is_worker_call(
         message
@@ -179,6 +191,13 @@ new_call <- function(
   call$key <- nanonext::random(
     8
   )
+  call$scope <- peer$scope
+  call$id <- if (
+    !is.list(message[["params"]]) || is.null(message[["params"]][["task"]])
+  ) {
+    message[["id"]]
+  }
+  call$cancelled <- FALSE
   call$token <- progress_token(
     message
   )
@@ -196,6 +215,35 @@ new_call <- function(
     front$calls[[call$key]] <- NULL
   }
   call
+}
+
+cancel_call <- function(
+  front,
+  peer,
+  params
+) {
+  id <- if (is.list(params)) params[["requestId"]]
+  call <- Find(
+    function(call) {
+      !is.null(id) &&
+        !is.null(peer$scope) &&
+        identical(call$scope, peer$scope) &&
+        identical(call$id, id)
+    },
+    front$calls
+  )
+  if (!is.null(call)) {
+    reason <- params[["reason"]]
+    message(
+      "Request ",
+      id,
+      " cancelled",
+      if (is.character(reason)) paste0(": ", reason) else "."
+    )
+    call$cancelled <- TRUE
+    call$cancel()
+  }
+  NULL
 }
 
 progress_token <- function(

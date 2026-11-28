@@ -23,6 +23,11 @@
   stdio, an SSE event over HTTP. Progress must increase; at most ten
   notifications per second go out for a call, and none after its answer.
   Outside a server, the function only checks its arguments.
+* Cancellation: `notifications/cancelled` takes a waiting call out of the
+  queue, or stops the worker running it, and the request gets no answer
+  (an empty SSE stream over HTTP). The server writes the reason on stderr,
+  and ignores a cancellation of an unknown or answered request, of another
+  client's request, of a request without session, and of a task.
 
 # mordew 0.0.0.9034
 

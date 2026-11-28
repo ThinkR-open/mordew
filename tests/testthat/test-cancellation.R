@@ -1,0 +1,309 @@
+cancel_body <- function(
+  id,
+  reason = NULL
+) {
+  as.character(
+    json_line(
+      list(
+        jsonrpc = "2.0",
+        method = "notifications/cancelled",
+        params = Filter(
+          Negate(
+            is.null
+          ),
+          list(
+            requestId = id,
+            reason = reason
+          )
+        )
+      )
+    )
+  )
+}
+
+nap_body <- function(
+  id,
+  seconds
+) {
+  as.character(
+    json_line(
+      list(
+        jsonrpc = "2.0",
+        id = id,
+        method = "tools/call",
+        params = list(
+          name = "nap",
+          arguments = list(
+            seconds = seconds
+          )
+        )
+      )
+    )
+  )
+}
+
+busy_front <- function() {
+  pool <- new_pool(
+    "runlog",
+    1,
+    60,
+    1
+  )
+  pool$in_flight <- 1
+  new_front(
+    pool = pool
+  )
+}
+
+test_that("a cancellation takes a waiting call out of the queue, without an answer", {
+  front <- busy_front()
+  peer <- new_peer(
+    "s1"
+  )
+  response <- front_respond(
+    nap_body(
+      7,
+      1
+    ),
+    front,
+    peer
+  )
+  queued <- c(
+    length(
+      front$pool$waiting
+    ),
+    length(
+      front$calls
+    )
+  )
+
+  expect_message(
+    expect_null(
+      front_respond(
+        cancel_body(
+          7,
+          "No longer needed."
+        ),
+        front,
+        peer
+      )
+    ),
+    "Request 7 cancelled: No longer needed."
+  )
+  expect_null(
+    settle(
+      response
+    )
+  )
+  expect_identical(
+    c(
+      queued,
+      length(
+        front$pool$waiting
+      ),
+      length(
+        front$calls
+      )
+    ),
+    c(
+      1L,
+      1L,
+      0L,
+      0L
+    )
+  )
+})
+
+test_that("a cancellation only reaches a call of the same client", {
+  front <- busy_front()
+  front_respond(
+    nap_body(
+      7,
+      1
+    ),
+    front,
+    new_peer(
+      "s1"
+    )
+  )
+  ignored <- list(
+    cancel_body(
+      7
+    ),
+    cancel_body(
+      8
+    ),
+    '{"jsonrpc":"2.0","method":"notifications/cancelled"}',
+    '{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"reason":"No id."}}'
+  )
+
+  for (body in ignored) {
+    expect_null(
+      front_respond(
+        body,
+        front,
+        new_peer(
+          if (identical(body, ignored[[1]])) "s2" else "s1"
+        )
+      )
+    )
+  }
+  expect_null(
+    front_respond(
+      cancel_body(
+        7
+      ),
+      front,
+      new_peer()
+    )
+  )
+  expect_length(
+    front$pool$waiting,
+    1
+  )
+})
+
+test_that("a cancellation leaves a call with a task to tasks/cancel", {
+  call <- new_call(
+    new_front(),
+    list(
+      id = 7,
+      params = list(
+        task = empty_object()
+      )
+    ),
+    new_peer(
+      "s1"
+    )
+  )
+
+  expect_identical(
+    list(
+      call$scope,
+      call$id
+    ),
+    list(
+      "s1",
+      NULL
+    )
+  )
+})
+
+test_that("a cancellation stops the worker running the call, which serves the next one", {
+  skip_if_not_installed(
+    "mirai"
+  )
+  local_dev_package(
+    nap_package()
+  )
+  local_workers(
+    1,
+    "runlog"
+  )
+  front <- package_front(
+    "runlog",
+    1,
+    60,
+    0,
+    10,
+    10,
+    8,
+    20
+  )
+  peer <- new_peer(
+    "stdio"
+  )
+  started <- Sys.time()
+
+  response <- front_respond(
+    nap_body(
+      1,
+      30
+    ),
+    front,
+    peer
+  )
+  later::later(
+    function() {
+      suppressMessages(
+        front_respond(
+          cancel_body(
+            1
+          ),
+          front,
+          peer
+        )
+      )
+    },
+    0.5
+  )
+
+  expect_null(
+    settle(
+      response
+    )
+  )
+  expect_identical(
+    wait_for(
+      front_respond(
+        nap_body(
+          2,
+          0
+        ),
+        front,
+        peer
+      )
+    )$result$content[[1]]$text,
+    "Done."
+  )
+  expect_lt(
+    as.numeric(
+      difftime(
+        Sys.time(),
+        started,
+        units = "secs"
+      )
+    ),
+    20
+  )
+})
+
+test_that("an HTTP request that was cancelled gets an empty event stream", {
+  expect_identical(
+    wait_for(
+      reply_to(
+        promises::promise_resolve(
+          NULL
+        )
+      )
+    ),
+    http_response(
+      200L,
+      list(
+        "Content-Type" = "text/event-stream"
+      )
+    )
+  )
+  conn <- fake_conn()
+  stream <- new_stream(
+    conn
+  )
+  stream$send(
+    "first"
+  )
+  send_reply(
+    conn,
+    http_response(
+      200L,
+      list(
+        "Content-Type" = "text/event-stream"
+      )
+    ),
+    stream
+  )
+
+  expect_identical(
+    conn$sent,
+    'data: "first"\n\n'
+  )
+})
