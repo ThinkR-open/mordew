@@ -360,7 +360,7 @@ test_that("handle_http() creates the task of a tool call before the workers", {
         registry = task_registry,
         pool = list(),
         tasks = new_task_store(
-          start = function(text) {
+          start = function(text, call) {
             list(
               data = NULL
             )
@@ -378,7 +378,7 @@ test_that("handle_http() creates the task of a tool call before the workers", {
 
 test_that("handle_http() answers a task result it waits for with a promise", {
   tasks <- new_task_store(
-    start = function(text) {
+    start = function(text, call) {
       list(
         data = list(
           jsonrpc = "2.0",

@@ -18,7 +18,9 @@ new_front <- function(
       pool = pool,
       limits = limits,
       tasks = tasks,
-      sessions = list()
+      sessions = list(),
+      calls = list(),
+      channel = NULL
     )
   )
 }
@@ -66,7 +68,7 @@ package_front <- function(
     timeout,
     queue
   )
-  new_front(
+  front <- new_front(
     server,
     namespace$mordew_registry,
     namespace,
@@ -79,17 +81,23 @@ package_front <- function(
       task_requests
     ),
     new_task_store(
-      function(text) {
+      function(text, call) {
         pool_task(
           pool,
           text,
-          server
+          server,
+          call
         )
       },
       wait_promise,
       tasks
     )
   )
+  front$channel <- new_channel()
+  channel_receive(
+    front
+  )
+  front
 }
 
 front_respond <- function(
@@ -136,11 +144,17 @@ front_respond <- function(
       limited
     )
   }
+  call <- new_call(
+    front,
+    message,
+    peer
+  )
   task <- task_response(
     message,
     text,
     front$registry,
-    front$tasks
+    front$tasks,
+    call
   )
   if (!is.null(task)) {
     return(
@@ -151,8 +165,51 @@ front_respond <- function(
     front$pool,
     message,
     text,
-    front$server
+    front$server,
+    call
   )
+}
+
+new_call <- function(
+  front,
+  message,
+  peer
+) {
+  call <- new.env()
+  call$key <- nanonext::random(
+    8
+  )
+  call$token <- progress_token(
+    message
+  )
+  call$send <- peer$send
+  call$progress <- if (!is.null(call$token) && !is.null(front$channel)) {
+    list(
+      url = front$channel$url,
+      key = call$key
+    )
+  }
+  call$open <- function() {
+    front$calls[[call$key]] <- call
+  }
+  call$close <- function() {
+    front$calls[[call$key]] <- NULL
+  }
+  call
+}
+
+progress_token <- function(
+  message
+) {
+  params <- message[["params"]]
+  meta <- if (is.list(params)) params[["_meta"]]
+  token <- if (is.list(meta)) meta[["progressToken"]]
+  if (
+    length(token) == 1 &&
+      (is.character(token) || (is.numeric(token) && token == round(token)))
+  ) {
+    token
+  }
 }
 
 json_message <- function(

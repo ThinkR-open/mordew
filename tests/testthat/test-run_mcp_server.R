@@ -374,7 +374,27 @@ test_that("a generated package serves its tools to a client over HTTP", {
     "curl"
   )
   local_install(
-    local_tool_package()
+    local_tool_package(
+      tools = c(
+        eval(
+          formals(
+            local_tool_package
+          )$tools
+        ),
+        "",
+        "#' Laps",
+        "#'",
+        "#' Counts the laps of a run, telling how far it got.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpReturns text",
+        "count_laps <- function() {",
+        "  mordew::report_progress(1, 2)",
+        "  Sys.sleep(0.2)",
+        "  \"2 laps\"",
+        "}"
+      )
+    )
   )
   port <- free_port()
   server <- processx::process$new(
@@ -494,5 +514,45 @@ test_that("a generated package serves its tools to a client over HTTP", {
       )
     )$status_code,
     200L
+  )
+  handle <- curl::new_handle(
+    postfields = '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"count_laps","_meta":{"progressToken":"p1"}}}'
+  )
+  curl::handle_setheaders(
+    handle,
+    "Content-Type" = "application/json",
+    Accept = "application/json, text/event-stream"
+  )
+  stream <- curl::curl_fetch_memory(
+    paste0(
+      "http://127.0.0.1:",
+      port,
+      "/mcp"
+    ),
+    handle
+  )
+  events <- grep(
+    "^data: ",
+    strsplit(
+      rawToChar(
+        stream$content
+      ),
+      "\n"
+    )[[1]],
+    value = TRUE
+  )
+  expect_match(
+    curl::parse_headers_list(
+      stream$headers
+    )[["content-type"]],
+    "text/event-stream",
+    fixed = TRUE
+  )
+  expect_identical(
+    events,
+    c(
+      'data: {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"p1","progress":1,"total":2}}',
+      'data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"2 laps"}]}}'
+    )
   )
 })

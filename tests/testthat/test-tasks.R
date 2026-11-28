@@ -62,7 +62,7 @@ resolved_store <- function(
   running = 8
 ) {
   new_task_store(
-    start = function(text) {
+    start = function(text, call) {
       list(
         data = value
       )
@@ -116,7 +116,7 @@ task_request <- function(
 test_that("a tool call with a task creates a working task and starts the call", {
   started <- NULL
   store <- new_task_store(
-    start = function(text) {
+    start = function(text, call) {
       started <<- text
       list(
         data = done()
@@ -363,7 +363,7 @@ test_that("tasks/result sends the error of a call that ended in a JSON-RPC error
 
 test_that("tasks/result waits for a task that is still working", {
   store <- new_task_store(
-    start = function(text) {
+    start = function(text, call) {
       mirai::mirai(
         {
           Sys.sleep(
@@ -407,7 +407,7 @@ test_that("tasks/result waits for a task that is still working", {
 
 test_that("tasks/cancel stops a working task, which stays cancelled", {
   store <- new_task_store(
-    start = function(text) {
+    start = function(text, call) {
       mirai::mirai(
         Sys.sleep(
           10
@@ -583,7 +583,7 @@ test_that("an expired task that still runs is stopped", {
     )
   )
   store <- new_task_store(
-    start = function(text) {
+    start = function(text, call) {
       handle
     },
     wait = wait_promise

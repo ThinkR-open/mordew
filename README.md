@@ -538,9 +538,8 @@ it; with `@mcpTask required`, it must, and a call without task gets
 -32601. The server answers a call with a task at once, with the task's
 ID, drawn from a cryptographically secure generator since the server
 cannot tell clients apart, and runs the call in a background R process:
-a new one per task over stdio, a worker over HTTP, which the task holds
-until it ends, so that the tool calls wait in the queue rather than
-behind it. The client follows
+a worker of the pool, which the task holds until it ends, so that the
+tool calls wait in the queue rather than behind it. The client follows
 it with `tasks/get`, gets its result with `tasks/result`, which waits
 for the end of the task, and stops it with `tasks/cancel`. A task keeps
 its result for the time to live the client asks, at most an hour; at
@@ -551,6 +550,19 @@ server declares no `tasks/list`, which the specification reserves to
 servers that can tell clients apart, sends no status notification, and
 never asks for input (`input_required`). `call_tool()` runs as a task a
 tool that requires one, or any tool with `task = TRUE`.
+
+A tool, a resource, a prompt or a completion function tells the user
+how far it got with `mordew::report_progress(progress, total, message)`:
+when the client asked for the progress of the call (a `progressToken` in
+`_meta`), the worker sends it to the front, which sends the client a
+`notifications/progress` with that token: a line over stdio, an event
+of the SSE stream that the answer to the POST becomes over HTTP.
+`progress` must increase at each call; the server sends at most ten
+notifications per second for a call, and none after its answer. Over
+stdio, a task sends its progress until it ends; over HTTP, until the
+answer that creates it, since the server opens no stream for later
+messages. Outside a server, or when the client did not ask,
+`report_progress()` only checks its arguments.
 
 With `@mcpOutput type_object(runs = type_integer())`, a `json` tool
 declares the structure of its result: `tools/list` sends it as the
@@ -585,6 +597,7 @@ decisions](#design-decisions)). It handles `initialize`, `ping`,
 | Result content             | Text, image, audio, resource links and embedded resources, annotated  | `@mcpReturns content` and `content_*()`          |
 | Pagination                 | Lists in pages, with a cursor                                         | One page; a cursor gets -32602                   |
 | Tasks                      | Tool calls run in the background, followed, cancelled                 | `@mcpTask`; no `tasks/list`                      |
+| Progress                   | Notifications on how far a call got                                   | `report_progress()`                              |
 | Error reporting            | Tool errors as `isError` results, protocol errors with standard codes | Built in                                         |
 | Transports                 | stdio, and Streamable HTTP                                            | Both; over HTTP, with sessions and SSE streams   |
 
@@ -593,7 +606,7 @@ registries at build time, so the server declares no `listChanged` and
 sends no list change notification.
 
 The rest of the specification is not implemented: resource
-subscriptions, elicitation, progress, cancellation of requests, and
+subscriptions, elicitation, cancellation of requests, and
 the 2026-07-28 revision. They are on the
 [roadmap](#roadmap-and-task-list).
 
@@ -1293,7 +1306,7 @@ once: the replacement takes the front's library paths through `R_LIBS`
 and loads the package on its first call.
 
 Not handled yet: a worker that ignores the interrupt at its timeout
-(compiled code), cancellation, progress, sessions and SSE streams, and
+(compiled code), cancellation, and
 per-tool limits.
 
 ### Load balancer checklist
@@ -1412,7 +1425,8 @@ tried by others.
 - [ ] Worker pool configuration: size, memory, data loaded at start-up
 - [ ] A timeout per tool (`@mcpLimit seconds`), stopping a worker that ignores the interrupt at its timeout (compiled code), and resource limits
 - [ ] Rows per session on top of rows per call: `@mcpLimit rows` caps one call, and a model can split its request to get around it
-- [ ] `mordew::report_progress()` and cancellation that stops and recycles the worker
+- [x] `mordew::report_progress()`
+- [ ] Cancellation that stops and recycles the worker
 - [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, time to live
 - [ ] Tasks, the rest: `tasks/update`, a task store shared by replicas, handle checks, and `expect_task()`
 - [ ] `@mcpConfirm` and `@mcpElicit`, resolved before the tool runs; `mordew::elicit()` under Multi Round-Trip Requests for dynamic cases; `simulate_elicitation()` to test them

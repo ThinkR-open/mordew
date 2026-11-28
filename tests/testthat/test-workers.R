@@ -828,7 +828,8 @@ test_that("a task holds a worker of the pool until it ends", {
       text,
       package,
       server,
-      timeout
+      timeout,
+      progress
     ) {
       mirai::mirai(
         Sys.sleep(
@@ -844,10 +845,20 @@ test_that("a task holds a worker of the pool until it ends", {
     8
   )
   next_call <- FALSE
+  front <- new_front()
+  call <- new_call(
+    front,
+    list(),
+    new_peer()
+  )
   handle <- pool_task(
     pool,
     "",
-    NULL
+    NULL,
+    call
+  )
+  open_calls <- length(
+    front$calls
   )
   pool$waiting <- list(
     function() {
@@ -870,11 +881,17 @@ test_that("a task holds a worker of the pool until it ends", {
   expect_identical(
     c(
       pool$in_flight,
-      next_call
+      next_call,
+      open_calls,
+      length(
+        front$calls
+      )
     ),
     c(
       0,
-      1
+      1,
+      1,
+      0
     )
   )
 })

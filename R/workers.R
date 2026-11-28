@@ -75,7 +75,8 @@ pool_call <- function(
   pool,
   message,
   text,
-  server
+  server,
+  call
 ) {
   if (pool$in_flight < pool$workers) {
     return(
@@ -83,7 +84,8 @@ pool_call <- function(
         pool,
         message,
         text,
-        server
+        server,
+        call
       )
     )
   }
@@ -110,7 +112,8 @@ pool_call <- function(
               pool,
               message,
               text,
-              server
+              server,
+              call
             )
           )
         }
@@ -123,16 +126,19 @@ run_in_pool <- function(
   pool,
   message,
   text,
-  server
+  server,
+  call
 ) {
   pool$in_flight <- pool$in_flight + 1
+  call$open()
   promises::finally(
     promises::then(
       in_worker(
         text,
         pool$package,
         server,
-        pool$timeout
+        pool$timeout,
+        call$progress
       ),
       onRejected = function(error) {
         if (
@@ -157,6 +163,7 @@ run_in_pool <- function(
       }
     ),
     onFinally = function() {
+      call$close()
       release_worker(
         pool
       )
@@ -167,20 +174,24 @@ run_in_pool <- function(
 pool_task <- function(
   pool,
   text,
-  server
+  server,
+  call
 ) {
   pool$in_flight <- pool$in_flight + 1
+  call$open()
   handle <- in_worker(
     text,
     pool$package,
     server,
-    NULL
+    NULL,
+    call$progress
   )
   promises::finally(
     promises::as.promise(
       handle
     ),
     function() {
+      call$close()
       release_worker(
         pool
       )
@@ -258,7 +269,8 @@ in_worker <- function(
   text,
   package,
   server,
-  timeout
+  timeout,
+  progress = NULL
 ) {
   libs <- .libPaths()
   mirai::mirai(
@@ -266,13 +278,15 @@ in_worker <- function(
       text,
       package,
       server,
-      libs
+      libs,
+      progress
     ),
     worker_respond = worker_respond,
     text = text,
     package = package,
     server = server,
     libs = libs,
+    progress = progress,
     .timeout = if (!is.null(timeout)) timeout * 1000
   )
 }
@@ -281,10 +295,19 @@ worker_respond <- function(
   text,
   package,
   server,
-  libs
+  libs,
+  progress = NULL
 ) {
   .libPaths(
     libs
+  )
+  the$progress <- if (!is.null(progress)) {
+    new_progress(
+      progress
+    )
+  }
+  on.exit(
+    the$progress <- NULL
   )
   namespace <- asNamespace(
     package

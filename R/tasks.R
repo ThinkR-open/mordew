@@ -19,7 +19,8 @@ task_response <- function(
   message,
   text,
   registry,
-  store
+  store,
+  call = NULL
 ) {
   if (
     is.null(store) ||
@@ -50,7 +51,8 @@ task_response <- function(
           store,
           entry,
           params,
-          text
+          text,
+          call
         )
       )
     )
@@ -123,7 +125,8 @@ new_task <- function(
   store,
   entry,
   params,
-  text
+  text,
+  call
 ) {
   if (
     !isTRUE(
@@ -180,7 +183,8 @@ new_task <- function(
         store$max_ttl
       ),
       handle = store$start(
-        text
+        text,
+        call
       )
     )
   )

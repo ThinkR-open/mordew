@@ -17,6 +17,12 @@
   a session idle for an hour is forgotten. A request without a session is
   still served. The answer to a POST becomes an SSE stream when the server
   sends messages before it.
+* `report_progress(progress, total, message)` sends a progress
+  notification while a tool, a resource, a prompt or a completion function
+  runs, when the client asked for the progress of the call: a line over
+  stdio, an SSE event over HTTP. Progress must increase; at most ten
+  notifications per second go out for a call, and none after its answer.
+  Outside a server, the function only checks its arguments.
 
 # mordew 0.0.0.9034
 

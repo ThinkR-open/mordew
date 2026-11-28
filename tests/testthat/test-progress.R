@@ -1,0 +1,376 @@
+local_progress_call <- function(
+  env = parent.frame()
+) {
+  url <- paste0(
+    "inproc://mordew-progress-",
+    nanonext::random(
+      4
+    )
+  )
+  socket <- nanonext::socket(
+    "pull",
+    listen = url
+  )
+  withr::defer(
+    close(
+      socket
+    ),
+    envir = env
+  )
+  the$progress <- new_progress(
+    list(
+      url = url,
+      key = "k1"
+    )
+  )
+  withr::defer(
+    the$progress <- NULL,
+    envir = env
+  )
+  socket
+}
+
+received <- function(
+  socket
+) {
+  text <- nanonext::recv(
+    socket,
+    mode = "string",
+    block = 500
+  )
+  if (!nanonext::is_error_value(text)) {
+    text
+  }
+}
+
+test_that("report_progress() does nothing outside a call that asks for progress", {
+  expect_null(
+    report_progress(
+      1
+    )
+  )
+})
+
+test_that("report_progress() checks its arguments, inside a call or not", {
+  expect_error(
+    report_progress(
+      "half"
+    ),
+    "`progress` must be a finite number."
+  )
+  expect_error(
+    report_progress(
+      1,
+      total = c(
+        1,
+        2
+      )
+    ),
+    "`total` must be a finite number or NULL."
+  )
+  expect_error(
+    report_progress(
+      1,
+      message = 2
+    ),
+    "`message` must be a string or NULL."
+  )
+})
+
+test_that("report_progress() sends the progress of the call to the front", {
+  socket <- local_progress_call()
+
+  report_progress(
+    1,
+    4,
+    "First lap."
+  )
+
+  expect_identical(
+    received(
+      socket
+    ),
+    '{"key":"k1","progress":1,"total":4,"message":"First lap."}'
+  )
+})
+
+test_that("report_progress() refuses a progress that does not increase", {
+  local_progress_call()
+  report_progress(
+    2
+  )
+
+  expect_error(
+    report_progress(
+      2
+    ),
+    "Progress must increase: 2 comes after 2."
+  )
+})
+
+test_that("report_progress() sends at most ten progress notifications per second", {
+  socket <- local_progress_call()
+
+  report_progress(
+    1
+  )
+  report_progress(
+    2
+  )
+  Sys.sleep(
+    0.15
+  )
+  report_progress(
+    3
+  )
+
+  expect_identical(
+    c(
+      received(
+        socket
+      ),
+      received(
+        socket
+      ),
+      received(
+        socket
+      )
+    ),
+    c(
+      '{"key":"k1","progress":1}',
+      '{"key":"k1","progress":3}'
+    )
+  )
+})
+
+test_that("forward_progress() sends the progress to the client of the call", {
+  sent <- list()
+  front <- new_front()
+  call <- new_call(
+    front,
+    list(
+      params = list(
+        `_meta` = list(
+          progressToken = "p1"
+        )
+      )
+    ),
+    new_peer(
+      send = function(message) {
+        sent[[length(sent) + 1]] <<- message
+      }
+    )
+  )
+  call$open()
+
+  forward_progress(
+    front,
+    paste0(
+      '{"key":"',
+      call$key,
+      '","progress":1,"total":4}'
+    )
+  )
+  forward_progress(
+    front,
+    '{"key":"gone","progress":2}'
+  )
+
+  expect_identical(
+    sent,
+    list(
+      list(
+        jsonrpc = "2.0",
+        method = "notifications/progress",
+        params = list(
+          progressToken = "p1",
+          progress = 1L,
+          total = 4L
+        )
+      )
+    )
+  )
+})
+
+test_that("new_call() takes a progress token that is a string or an integer", {
+  token_of <- function(token) {
+    new_call(
+      new_front(),
+      list(
+        params = list(
+          `_meta` = list(
+            progressToken = token
+          )
+        )
+      ),
+      new_peer()
+    )$token
+  }
+
+  expect_identical(
+    list(
+      token_of(
+        "p1"
+      ),
+      token_of(
+        7L
+      ),
+      token_of(
+        1.5
+      ),
+      token_of(
+        list(
+          "p1"
+        )
+      ),
+      new_call(
+        new_front(),
+        list(
+          params = "none"
+        ),
+        new_peer()
+      )$token
+    ),
+    list(
+      "p1",
+      7L,
+      NULL,
+      NULL,
+      NULL
+    )
+  )
+})
+
+test_that("new_call() asks the worker for progress only when the client wants it and the front can forward it", {
+  front <- new_front()
+  front$channel <- list(
+    url = "inproc://channel"
+  )
+  progress_of <- function(front, token) {
+    new_call(
+      front,
+      list(
+        params = list(
+          `_meta` = list(
+            progressToken = token
+          )
+        )
+      ),
+      new_peer()
+    )$progress
+  }
+
+  expect_identical(
+    progress_of(
+      front,
+      "p1"
+    )$url,
+    "inproc://channel"
+  )
+  expect_null(
+    progress_of(
+      front,
+      NULL
+    )
+  )
+  expect_null(
+    progress_of(
+      new_front(),
+      "p1"
+    )
+  )
+})
+
+progress_package <- function(
+  env = parent.frame()
+) {
+  local_tool_package(
+    env,
+    tools = c(
+      "#' Laps",
+      "#'",
+      "#' Counts the laps of a run, telling how far it got.",
+      "#'",
+      "#' @mcpTool",
+      "#' @mcpReturns text",
+      "count_laps <- function() {",
+      "  for (lap in 1:2) {",
+      "    mordew::report_progress(lap, 2, paste(\"Lap\", lap))",
+      "    Sys.sleep(0.2)",
+      "  }",
+      "  \"2 laps\"",
+      "}"
+    )
+  )
+}
+
+test_that("a tool call sends its progress to the client, then its answer", {
+  skip_if_not_installed(
+    "mirai"
+  )
+  local_dev_package(
+    progress_package()
+  )
+  local_workers(
+    1,
+    "runlog"
+  )
+  front <- package_front(
+    "runlog",
+    1,
+    60,
+    0,
+    10,
+    10,
+    8,
+    20
+  )
+  withr::defer(
+    close(
+      front$channel$socket
+    )
+  )
+  sent <- list()
+
+  response <- wait_for(
+    front_respond(
+      '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"count_laps","_meta":{"progressToken":"p1"}}}',
+      front,
+      new_peer(
+        send = function(message) {
+          sent[[length(sent) + 1]] <<- message
+        }
+      )
+    )
+  )
+
+  expect_identical(
+    lapply(
+      sent,
+      `[[`,
+      "params"
+    ),
+    list(
+      list(
+        progressToken = "p1",
+        progress = 1L,
+        total = 2L,
+        message = "Lap 1"
+      ),
+      list(
+        progressToken = "p1",
+        progress = 2L,
+        total = 2L,
+        message = "Lap 2"
+      )
+    )
+  )
+  expect_identical(
+    response$result$content[[1]]$text,
+    "2 laps"
+  )
+  expect_length(
+    front$calls,
+    0
+  )
+})
