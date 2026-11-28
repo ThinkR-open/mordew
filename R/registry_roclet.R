@@ -111,6 +111,24 @@ roxy_tag_parse.roxy_tag_mcpComplete <- function(
 }
 
 #' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpElicit <- function(
+  x
+) {
+  roxygen2::tag_name(
+    x
+  )
+}
+
+#' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpConfirm <- function(
+  x
+) {
+  roxygen2::tag_value(
+    x
+  )
+}
+
+#' @exportS3Method roxygen2::roxy_tag_parse
 roxy_tag_parse.roxy_tag_mcpType <- function(
   x
 ) {
@@ -576,13 +594,24 @@ tool_entry <- function(
     returns,
     fun
   )
+  schema <- tool_input_schema(
+    block,
+    fun
+  )
+  elicit <- tool_elicitation(
+    block,
+    fun,
+    schema
+  )
   tool <- list(
     name = name,
     title = title,
     description = description,
-    inputSchema = tool_input_schema(
-      block,
-      fun
+    inputSchema = model_schema(
+      schema,
+      names(
+        elicit$requestedSchema$properties
+      )
     )
   )
   tool$icons <- icons(
@@ -611,7 +640,155 @@ tool_entry <- function(
     fun,
     returns
   )
+  entry$elicit <- elicit
   entry
+}
+
+tool_elicitation <- function(
+  block,
+  fun,
+  schema
+) {
+  asked <- vapply(
+    roxygen2::block_get_tags(
+      block,
+      "mcpElicit"
+    ),
+    `[[`,
+    "",
+    "val"
+  )
+  message <- roxygen2::block_get_tag_value(
+    block,
+    "mcpConfirm"
+  )
+  if (is.null(message)) {
+    if (length(asked) > 0) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpElicit` needs `@mcpConfirm` to tell the user why the tool asks."
+      )
+    }
+    return(
+      NULL
+    )
+  }
+  for (name in asked) {
+    check_form_field(
+      schema$properties[[name]],
+      fun,
+      name
+    )
+  }
+  quoted <- setdiff(
+    placeholders(
+      message
+    ),
+    setdiff(
+      names(schema$properties),
+      asked
+    )
+  )
+  if (length(quoted) > 0) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpConfirm` quotes `{",
+      quoted[[1]],
+      "}`, which is not a parameter the model gives."
+    )
+  }
+  properties <- schema$properties[asked]
+  defaults <- formals(
+    block$object$value
+  )[asked]
+  for (name in asked) {
+    if (is.atomic(defaults[[name]]) && length(defaults[[name]]) == 1) {
+      properties[[name]]$default <- defaults[[name]]
+    }
+  }
+  list(
+    message = message,
+    requestedSchema = list(
+      type = "object",
+      properties = properties,
+      required = as.list(
+        intersect(
+          unlist(
+            schema$required
+          ),
+          asked
+        )
+      )
+    )
+  )
+}
+
+check_form_field <- function(
+  property,
+  fun,
+  name
+) {
+  if (is.null(property)) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpElicit ",
+      name,
+      "` names no parameter."
+    )
+  }
+  choices <- identical(property$type, "array") &&
+    !is.null(c(property$items$enum, property$items$anyOf))
+  if (
+    !property$type %in% c("string", "number", "integer", "boolean") && !choices
+  ) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpElicit ",
+      name,
+      "` needs a string, number, integer, boolean or choices type, the only ones MCP forms take."
+    )
+  }
+}
+
+model_schema <- function(
+  schema,
+  asked
+) {
+  if (length(asked) == 0) {
+    return(
+      schema
+    )
+  }
+  schema$properties[asked] <- NULL
+  schema$required <- as.list(
+    setdiff(
+      unlist(
+        schema$required
+      ),
+      asked
+    )
+  )
+  schema
+}
+
+placeholders <- function(
+  text
+) {
+  sub(
+    "^[{](.*)[}]$",
+    "\\1",
+    regmatches(
+      text,
+      gregexpr(
+        "[{][A-Za-z0-9._]+[}]",
+        text
+      )
+    )[[1]]
+  )
 }
 
 tool_execution <- function(

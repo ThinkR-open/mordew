@@ -113,7 +113,8 @@ respond <- function(
   resources,
   prompts,
   limits = NULL,
-  tasks = NULL
+  tasks = NULL,
+  elicited = NULL
 ) {
   message <- tryCatch(
     jsonlite::fromJSON(
@@ -165,7 +166,8 @@ respond <- function(
       registry,
       envir,
       resources,
-      prompts
+      prompts,
+      elicited
     )
   )
 }

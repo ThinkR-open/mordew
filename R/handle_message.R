@@ -4,7 +4,8 @@ handle_message <- function(
   registry,
   envir,
   resources,
-  prompts
+  prompts,
+  elicited = NULL
 ) {
   if (!is.list(message) || is.null(names(message))) {
     return(
@@ -115,7 +116,8 @@ handle_message <- function(
       "tools/call" = tools_call(
         message[["params"]],
         registry,
-        envir
+        envir,
+        elicited
       ),
       rpc_error(
         -32601,
@@ -131,7 +133,8 @@ handle_message <- function(
 tools_call <- function(
   params,
   registry,
-  envir
+  envir,
+  elicited = NULL
 ) {
   if (
     !is.list(params) ||
@@ -179,19 +182,25 @@ tools_call <- function(
   arguments <- as.list(
     params[["arguments"]]
   )
-  list(
-    result = tryCatch(
-      {
-        validate_arguments(
-          arguments,
-          entry$tool$inputSchema
-        )
-        tool_result(
+  tryCatch(
+    {
+      validate_arguments(
+        arguments,
+        entry$tool$inputSchema
+      )
+      list(
+        result = tool_result(
           do.call(
             entry$fun,
-            as_r_value(
-              arguments,
-              entry$tool$inputSchema
+            c(
+              as_r_value(
+                arguments,
+                entry$tool$inputSchema
+              ),
+              as_r_value(
+                elicited,
+                entry$elicit$requestedSchema
+              )
             ),
             envir = envir
           ),
@@ -199,16 +208,19 @@ tools_call <- function(
           entry$limit$rows,
           entry$tool$outputSchema
         )
-      },
-      error = function(
-        error
-      ) {
-        tool_result(
+      )
+    },
+    mordew_url_elicitation = url_required,
+    error = function(
+      error
+    ) {
+      list(
+        result = tool_result(
           error,
           entry$returns
         )
-      }
-    )
+      )
+    }
   )
 }
 
@@ -376,6 +388,7 @@ resource_result <- function(
         )
       )
     },
+    mordew_url_elicitation = url_required,
     error = function(
       error
     ) {
@@ -514,6 +527,7 @@ prompt_result <- function(
         )
       )
     },
+    mordew_url_elicitation = url_required,
     error = function(
       error
     ) {
@@ -687,6 +701,7 @@ completion_result <- function(
         )
       )
     },
+    mordew_url_elicitation = url_required,
     error = function(
       error
     ) {

@@ -1516,3 +1516,190 @@ test_that("@mcpTask lets a tool run as a task", {
     fixed = TRUE
   )
 })
+
+elicit_tool <- function(
+  tags,
+  signature = "run_id, note = \"\", surface"
+) {
+  roxygen2::roc_proc_text(
+    registry_roclet(),
+    paste0(
+      "
+      #' Note a run
+      #'
+      #' Adds the note of the user to a run.
+      #' @param run_id ID of the run.
+      #' @param note Note on the run.
+      #' @param surface Surface of the run.
+      #' @mcpTool
+      #' @mcpType run_id type_integer()
+      #' @mcpType note type_string(max_length = 200, required = FALSE)
+      #' @mcpType surface type_enum(c(\"road\", \"trail\"), titles = c(\"Road\", \"Trail\"))
+      #' @mcpReturns text
+      ",
+      paste0(
+        "#' ",
+        tags,
+        collapse = "\n"
+      ),
+      "
+      note_run <- function(",
+      signature,
+      ") NULL
+      "
+    )
+  )$tools$note_run
+}
+
+test_that("@mcpElicit asks the user for a parameter, which the model no longer sees", {
+  entry <- elicit_tool(
+    c(
+      "@mcpConfirm Add a note to run {run_id}?",
+      "@mcpElicit note",
+      "@mcpElicit surface"
+    )
+  )
+
+  expect_identical(
+    names(
+      entry$tool$inputSchema$properties
+    ),
+    "run_id"
+  )
+  expect_identical(
+    entry$tool$inputSchema$required,
+    list(
+      "run_id"
+    )
+  )
+  expect_equal(
+    entry$elicit,
+    list(
+      message = "Add a note to run {run_id}?",
+      requestedSchema = list(
+        type = "object",
+        properties = list(
+          note = list(
+            type = "string",
+            maxLength = 200,
+            description = "Note on the run.",
+            default = ""
+          ),
+          surface = list(
+            type = "string",
+            oneOf = list(
+              list(
+                const = "road",
+                title = "Road"
+              ),
+              list(
+                const = "trail",
+                title = "Trail"
+              )
+            ),
+            description = "Surface of the run."
+          )
+        ),
+        required = list(
+          "surface"
+        )
+      )
+    )
+  )
+})
+
+test_that("@mcpConfirm alone asks the user to confirm, with an empty form", {
+  entry <- elicit_tool(
+    "@mcpConfirm Add an empty note to run {run_id}?"
+  )
+
+  expect_identical(
+    names(
+      entry$tool$inputSchema$properties
+    ),
+    c(
+      "run_id",
+      "note",
+      "surface"
+    )
+  )
+  expect_identical(
+    as.character(
+      json_line(
+        entry$elicit$requestedSchema
+      )
+    ),
+    '{"type":"object","properties":{},"required":[]}'
+  )
+})
+
+test_that("a tool without @mcpConfirm asks nothing", {
+  expect_null(
+    elicit_tool(
+      character()
+    )$elicit
+  )
+})
+
+test_that("the roclet stops on an elicitation that MCP forms cannot carry", {
+  expect_error(
+    elicit_tool(
+      "@mcpElicit note"
+    ),
+    "`note_run`: `@mcpElicit` needs `@mcpConfirm` to tell the user why the tool asks.",
+    fixed = TRUE
+  )
+  expect_error(
+    elicit_tool(
+      c(
+        "@mcpConfirm Add a note?",
+        "@mcpElicit pace"
+      )
+    ),
+    "`note_run`: `@mcpElicit pace` names no parameter.",
+    fixed = TRUE
+  )
+  expect_error(
+    elicit_tool(
+      c(
+        "@mcpConfirm Add a note?",
+        "@mcpElicit laps"
+      ),
+      "run_id, note = \"\", surface, laps"
+    ),
+    "`note_run`: parameter `laps` has no `@mcpType`.",
+    fixed = TRUE
+  )
+  expect_error(
+    elicit_tool(
+      c(
+        "@mcpConfirm Add the note {note}?",
+        "@mcpElicit note"
+      )
+    ),
+    "`note_run`: `@mcpConfirm` quotes `{note}`, which is not a parameter the model gives.",
+    fixed = TRUE
+  )
+})
+
+test_that("@mcpElicit refuses a type that MCP forms do not take", {
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Note runs
+      #'
+      #' Adds notes to runs.
+      #' @param runs The runs.
+      #' @mcpTool
+      #' @mcpType runs type_array(type_integer())
+      #' @mcpReturns text
+      #' @mcpConfirm Note these runs?
+      #' @mcpElicit runs
+      note_runs <- function(runs) NULL
+      "
+    ),
+    "`note_runs`: `@mcpElicit runs` needs a string, number, integer, boolean or choices type, the only ones MCP forms take.",
+    fixed = TRUE
+  )
+})

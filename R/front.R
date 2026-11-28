@@ -20,6 +20,7 @@ new_front <- function(
       tasks = tasks,
       sessions = list(),
       calls = list(),
+      elicitations = list(),
       channel = NULL
     )
   )
@@ -113,8 +114,18 @@ front_respond <- function(
       identical(message[["method"]], "initialize") &&
       is.list(message[["params"]])
   ) {
-    peer$client <- message[["params"]][["capabilities"]]
+    capabilities <- message[["params"]][["capabilities"]]
+    peer$client <- if (is.list(capabilities)) capabilities
     peer$initialized <- TRUE
+  }
+  if (is_answer(message)) {
+    return(
+      answer_elicitation(
+        front,
+        peer,
+        message
+      )
+    )
   }
   if (
     is.list(message) &&
@@ -161,6 +172,43 @@ front_respond <- function(
     message,
     peer
   )
+  question <- elicitation_question(
+    front,
+    message
+  )
+  if (is.null(question)) {
+    return(
+      hand_over(
+        front,
+        message,
+        text,
+        call
+      )
+    )
+  }
+  ask_user(
+    front,
+    peer,
+    call,
+    question,
+    message,
+    function() {
+      hand_over(
+        front,
+        message,
+        text,
+        call
+      )
+    }
+  )
+}
+
+hand_over <- function(
+  front,
+  message,
+  text,
+  call
+) {
   task <- task_response(
     message,
     text,
@@ -173,12 +221,48 @@ front_respond <- function(
       task
     )
   }
-  pool_call(
+  response <- pool_call(
     front$pool,
     message,
     text,
     front$server,
     call
+  )
+  if (!promises::is.promise(response)) {
+    return(
+      response
+    )
+  }
+  promises::then(
+    response,
+    function(response) {
+      url_fallback(
+        response,
+        call,
+        message
+      )
+    }
+  )
+}
+
+url_fallback <- function(
+  response,
+  call,
+  message
+) {
+  if (
+    !isTRUE(response$error$code == -32042) ||
+      url_supported(
+        call$client
+      )
+  ) {
+    return(
+      response
+    )
+  }
+  failure_response(
+    message,
+    "This request needs the user to open a web page, and the client cannot open one."
   )
 }
 
@@ -202,6 +286,7 @@ new_call <- function(
     message
   )
   call$send <- peer$send
+  call$client <- peer$client
   call$progress <- if (!is.null(call$token) && !is.null(front$channel)) {
     list(
       url = front$channel$url,

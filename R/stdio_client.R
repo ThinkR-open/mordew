@@ -1,12 +1,14 @@
 stdio_client <- function(
   command,
   args = character(),
-  timeout = 30
+  timeout = 30,
+  answer = NULL
 ) {
   client <- new.env(
     parent = emptyenv()
   )
   client$timeout <- timeout
+  client$answer <- answer
   client$last_id <- 0L
   client$buffer <- ""
   client$errors <- tempfile()
@@ -23,7 +25,15 @@ stdio_client <- function(
     "initialize",
     list(
       protocolVersion = "2025-11-25",
-      capabilities = empty_object(),
+      capabilities = if (is.null(answer)) {
+        empty_object()
+      } else {
+        list(
+          elicitation = list(
+            form = empty_object()
+          )
+        )
+      },
       clientInfo = list(
         name = "mordew",
         version = as.character(
@@ -162,6 +172,20 @@ client_receive <- function(
           response
         )
       }
+      if (
+        is.list(response) && identical(response$method, "elicitation/create")
+      ) {
+        client_send(
+          client,
+          list(
+            jsonrpc = "2.0",
+            id = response$id,
+            result = elicitation_reply(
+              client$answer
+            )
+          )
+        )
+      }
     }
     remaining <- as.numeric(
       difftime(
@@ -277,4 +301,20 @@ client_stop <- function(
   )
   client$process$kill()
   invisible()
+}
+
+elicitation_reply <- function(
+  answer
+) {
+  if (identical(answer, "decline") || identical(answer, "cancel")) {
+    return(
+      list(
+        action = answer
+      )
+    )
+  }
+  list(
+    action = "accept",
+    content = if (length(answer) == 0) empty_object() else answer
+  )
 }

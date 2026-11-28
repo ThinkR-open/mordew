@@ -164,7 +164,7 @@ test_that("package_front() runs the tasks of the package in its pool", {
       package,
       server,
       timeout,
-      progress
+      call
     ) {
       started <<- list(
         package = package,

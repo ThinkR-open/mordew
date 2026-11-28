@@ -1,0 +1,586 @@
+note_registry <- list(
+  note_run = list(
+    fun = "note_run",
+    tool = list(
+      name = "note_run",
+      inputSchema = type_object(
+        run_id = type_integer()
+      )$schema,
+      execution = list(
+        taskSupport = "optional"
+      )
+    ),
+    returns = "text",
+    elicit = list(
+      message = "Add a note to run {run_id}?",
+      requestedSchema = type_object(
+        note = type_string(
+          max_length = 10
+        )
+      )$schema
+    )
+  )
+)
+
+note_body <- function(
+  arguments = list(
+    run_id = 12
+  ),
+  task = NULL
+) {
+  as.character(
+    json_line(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        method = "tools/call",
+        params = Filter(
+          Negate(
+            is.null
+          ),
+          list(
+            name = "note_run",
+            arguments = arguments,
+            task = task
+          )
+        )
+      )
+    )
+  )
+}
+
+answer_body <- function(
+  id,
+  result = NULL,
+  error = NULL
+) {
+  as.character(
+    json_line(
+      Filter(
+        Negate(
+          is.null
+        ),
+        list(
+          jsonrpc = "2.0",
+          id = id,
+          result = result,
+          error = error
+        )
+      )
+    )
+  )
+}
+
+local_note_front <- function(
+  answer = function(call) {
+    list(
+      jsonrpc = "2.0",
+      id = 1,
+      result = list(
+        content = list(
+          list(
+            type = "text",
+            text = paste(
+              "Noted:",
+              call$elicited$note
+            )
+          )
+        )
+      )
+    )
+  },
+  env = parent.frame()
+) {
+  local_mocked_bindings(
+    in_worker = function(
+      text,
+      package,
+      server,
+      timeout,
+      call
+    ) {
+      promises::promise_resolve(
+        answer(
+          call
+        )
+      )
+    },
+    .env = env
+  )
+  new_front(
+    registry = note_registry,
+    pool = new_pool(
+      "runlog",
+      1,
+      60,
+      0
+    )
+  )
+}
+
+asking_peer <- function(
+  scope = "s1",
+  client = list(
+    elicitation = empty_object()
+  )
+) {
+  peer <- new_peer(
+    scope,
+    client
+  )
+  peer$sent <- list()
+  peer$send <- function(message) {
+    peer$sent[[length(peer$sent) + 1]] <- message
+  }
+  peer
+}
+
+result_text <- function(
+  response
+) {
+  response$result$content[[1]]$text
+}
+
+test_that("a tool that asks the user sends elicitation/create, then runs with the answer", {
+  front <- local_note_front()
+  peer <- asking_peer()
+
+  response <- front_respond(
+    note_body(),
+    front,
+    peer
+  )
+  question <- peer$sent[[1]]
+
+  expect_match(
+    question$id,
+    "^mordew-[0-9a-f]{16}$"
+  )
+  expect_identical(
+    question[c(
+      "jsonrpc",
+      "method"
+    )],
+    list(
+      jsonrpc = "2.0",
+      method = "elicitation/create"
+    )
+  )
+  expect_identical(
+    question$params,
+    list(
+      mode = "form",
+      message = "Add a note to run 12?",
+      requestedSchema = note_registry$note_run$elicit$requestedSchema
+    )
+  )
+  expect_null(
+    front_respond(
+      answer_body(
+        question$id,
+        list(
+          action = "accept",
+          content = list(
+            note = "Tired."
+          )
+        )
+      ),
+      front,
+      peer
+    )
+  )
+  expect_identical(
+    result_text(
+      settle(
+        response
+      )
+    ),
+    "Noted: Tired."
+  )
+})
+
+test_that("a tool that asks the user does not run unless the user accepts with a fitting answer", {
+  outcome <- function(answer) {
+    front <- local_note_front()
+    peer <- asking_peer()
+    response <- front_respond(
+      note_body(),
+      front,
+      peer
+    )
+    front_respond(
+      do.call(
+        answer_body,
+        c(
+          list(
+            peer$sent[[1]]$id
+          ),
+          answer
+        )
+      ),
+      front,
+      peer
+    )
+    response <- settle(
+      response
+    )
+    c(
+      result_text(
+        response
+      ),
+      response$result$isError
+    )
+  }
+
+  expect_identical(
+    list(
+      outcome(
+        list(
+          result = list(
+            action = "decline"
+          )
+        )
+      ),
+      outcome(
+        list(
+          result = list(
+            action = "cancel"
+          )
+        )
+      ),
+      outcome(
+        list(
+          error = list(
+            code = -32602,
+            message = "No form here."
+          )
+        )
+      ),
+      outcome(
+        list(
+          result = list(
+            action = "accept",
+            content = list(
+              note = "Far too long a note."
+            )
+          )
+        )
+      )
+    ),
+    list(
+      c(
+        "The user declined to run the tool.",
+        "TRUE"
+      ),
+      c(
+        "The user dismissed the question, so the tool did not run.",
+        "TRUE"
+      ),
+      c(
+        "The client could not ask the user: No form here.",
+        "TRUE"
+      ),
+      c(
+        "The answer of the user does not fit the form: Field `note` must be at most 10 characters long.",
+        "TRUE"
+      )
+    )
+  )
+})
+
+test_that("a tool that asks the user does not run for a client that cannot ask", {
+  front <- local_note_front()
+
+  for (client in list(
+    NULL,
+    empty_object(),
+    list(elicitation = list(url = empty_object()))
+  )) {
+    expect_identical(
+      result_text(
+        front_respond(
+          note_body(),
+          front,
+          asking_peer(
+            client = client
+          )
+        )
+      ),
+      "The tool `note_run` asks the user before it runs, and the client cannot ask."
+    )
+  }
+})
+
+test_that("a tool call with arguments the schema rejects goes to the worker without a question", {
+  front <- local_note_front(
+    function(call) {
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        result = list(
+          content = list(
+            list(
+              type = "text",
+              text = "Rejected by the worker."
+            )
+          )
+        )
+      )
+    }
+  )
+  peer <- asking_peer()
+
+  expect_identical(
+    result_text(
+      settle(
+        front_respond(
+          note_body(
+            list(
+              run_id = "twelve"
+            )
+          ),
+          front,
+          peer
+        )
+      )
+    ),
+    "Rejected by the worker."
+  )
+  expect_length(
+    peer$sent,
+    0
+  )
+})
+
+test_that("only the client that was asked can answer", {
+  front <- local_note_front()
+  peer <- asking_peer()
+  response <- front_respond(
+    note_body(),
+    front,
+    peer
+  )
+  accept <- answer_body(
+    peer$sent[[1]]$id,
+    list(
+      action = "accept",
+      content = list(
+        note = "Tired."
+      )
+    )
+  )
+
+  front_respond(
+    accept,
+    front,
+    asking_peer(
+      "s2"
+    )
+  )
+  front_respond(
+    answer_body(
+      "mordew-unknown",
+      list(
+        action = "decline"
+      )
+    ),
+    front,
+    peer
+  )
+  pending <- length(
+    front$elicitations
+  )
+  front_respond(
+    accept,
+    front,
+    peer
+  )
+
+  expect_identical(
+    pending,
+    1L
+  )
+  expect_identical(
+    result_text(
+      settle(
+        response
+      )
+    ),
+    "Noted: Tired."
+  )
+})
+
+test_that("cancelling a call that waits for the user cancels its question", {
+  front <- local_note_front()
+  peer <- asking_peer()
+  response <- front_respond(
+    note_body(),
+    front,
+    peer
+  )
+  id <- peer$sent[[1]]$id
+
+  suppressMessages(
+    front_respond(
+      '{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}',
+      front,
+      peer
+    )
+  )
+
+  expect_null(
+    settle(
+      response
+    )
+  )
+  expect_identical(
+    peer$sent[[2]],
+    list(
+      jsonrpc = "2.0",
+      method = "notifications/cancelled",
+      params = list(
+        requestId = id,
+        reason = "The tool call was cancelled."
+      )
+    )
+  )
+  expect_length(
+    front$elicitations,
+    0
+  )
+  expect_length(
+    front$calls,
+    0
+  )
+})
+
+test_that("a tool that asks the user runs as a task with the answer", {
+  front <- local_note_front()
+  elicited <- NULL
+  front$tasks <- new_task_store(
+    start = function(text, call) {
+      elicited <<- call$elicited
+      list(
+        data = NULL
+      )
+    },
+    wait = wait_promise
+  )
+  peer <- asking_peer()
+  response <- front_respond(
+    note_body(
+      task = empty_object()
+    ),
+    front,
+    peer
+  )
+  front_respond(
+    answer_body(
+      peer$sent[[1]]$id,
+      list(
+        action = "accept",
+        content = list(
+          note = "Tired."
+        )
+      )
+    ),
+    front,
+    peer
+  )
+
+  expect_identical(
+    settle(
+      response
+    )$result$task$status,
+    "working"
+  )
+  expect_identical(
+    elicited,
+    list(
+      note = "Tired."
+    )
+  )
+})
+
+test_that("a call that needs a web page tells a client that cannot open one", {
+  required <- function(call) {
+    list(
+      jsonrpc = "2.0",
+      id = 1,
+      error = list(
+        code = -32042,
+        message = "This request requires more information."
+      )
+    )
+  }
+  front <- local_note_front(
+    required
+  )
+  front$registry$note_run$elicit <- NULL
+  answer <- function(client) {
+    settle(
+      front_respond(
+        note_body(),
+        front,
+        asking_peer(
+          client = client
+        )
+      )
+    )
+  }
+
+  expect_identical(
+    answer(
+      list(
+        elicitation = empty_object()
+      )
+    )$result$content[[1]]$text,
+    "This request needs the user to open a web page, and the client cannot open one."
+  )
+  expect_identical(
+    answer(
+      list(
+        elicitation = list(
+          url = empty_object()
+        )
+      )
+    )$error$code,
+    -32042
+  )
+})
+
+test_that("fill_arguments() puts the arguments of the model in the question", {
+  expect_identical(
+    fill_arguments(
+      "Note runs {run_ids} on {surface}{missing} at {pace}?\033[31m",
+      list(
+        run_ids = list(
+          12,
+          13
+        ),
+        surface = "road\033[31m",
+        pace = list(
+          min = 5,
+          max = 6
+        )
+      )
+    ),
+    'Note runs 12, 13 on road at {"min":5,"max":6}?'
+  )
+})
+
+test_that("handle_http() accepts the answer of the client with 202", {
+  expect_identical(
+    handle_http(
+      http_request(
+        answer_body(
+          "mordew-unknown",
+          list(
+            action = "decline"
+          )
+        )
+      )
+    )$status,
+    202L
+  )
+})

@@ -141,7 +141,7 @@ run_in_pool <- function(
     pool$package,
     server,
     pool$timeout,
-    call$progress
+    call
   )
   call$cancel <- function() {
     mirai::stop_mirai(
@@ -203,7 +203,7 @@ pool_task <- function(
     pool$package,
     server,
     NULL,
-    call$progress
+    call
   )
   promises::finally(
     promises::as.promise(
@@ -289,16 +289,19 @@ in_worker <- function(
   package,
   server,
   timeout,
-  progress = NULL
+  call = NULL
 ) {
   libs <- .libPaths()
+  progress <- call$progress
+  elicited <- call$elicited
   mirai::mirai(
     worker_respond(
       text,
       package,
       server,
       libs,
-      progress
+      progress,
+      elicited
     ),
     worker_respond = worker_respond,
     text = text,
@@ -306,6 +309,7 @@ in_worker <- function(
     server = server,
     libs = libs,
     progress = progress,
+    elicited = elicited,
     .timeout = if (!is.null(timeout)) timeout * 1000
   )
 }
@@ -315,7 +319,8 @@ worker_respond <- function(
   package,
   server,
   libs,
-  progress = NULL
+  progress = NULL,
+  elicited = NULL
 ) {
   .libPaths(
     libs
@@ -337,7 +342,8 @@ worker_respond <- function(
     namespace$mordew_registry,
     namespace,
     namespace$mordew_resources,
-    namespace$mordew_prompts
+    namespace$mordew_prompts,
+    elicited = elicited
   )
 }
 

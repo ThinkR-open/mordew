@@ -2056,3 +2056,188 @@ test_that("handle_message() reads the fields of a message by their exact names",
     )$result$isError
   )
 })
+
+test_that("tools/call passes the values the user gave to the function, with their R types", {
+  note_run <- function(
+    run_id,
+    note,
+    laps
+  ) {
+    paste(
+      run_id,
+      note,
+      class(
+        laps
+      )
+    )
+  }
+
+  expect_identical(
+    handle_message(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        method = "tools/call",
+        params = list(
+          name = "note_run",
+          arguments = list(
+            run_id = 12L
+          )
+        )
+      ),
+      registry = list(
+        note_run = list(
+          fun = "note_run",
+          tool = list(
+            name = "note_run",
+            inputSchema = type_object(
+              run_id = type_integer()
+            )$schema
+          ),
+          returns = "text",
+          elicit = list(
+            message = "Note run {run_id}?",
+            requestedSchema = type_object(
+              note = type_string(),
+              laps = type_integer()
+            )$schema
+          )
+        )
+      ),
+      envir = environment(),
+      elicited = list(
+        note = "Tired legs.",
+        laps = 4
+      )
+    )$result$content[[1]]$text,
+    "12 Tired legs. integer"
+  )
+})
+
+url_package_entries <- function() {
+  connect <- function() {
+    elicit_url(
+      "https://example.com/connect?state=abc",
+      "Connect your watch to import the runs.",
+      "abc"
+    )
+  }
+  list(
+    envir = environment(),
+    registry = list(
+      import_runs = list(
+        fun = "connect",
+        tool = list(
+          name = "import_runs",
+          inputSchema = type_object()$schema
+        ),
+        returns = "text"
+      )
+    ),
+    resources = list(
+      "runlog://watch" = list(
+        fun = "connect",
+        resource = list(
+          uri = "runlog://watch",
+          name = "watch"
+        ),
+        returns = "text"
+      )
+    ),
+    prompts = list(
+      review_watch = list(
+        fun = "connect",
+        prompt = list(
+          name = "review_watch"
+        )
+      )
+    )
+  )
+}
+
+test_that("a call that needs a web page first answers -32042 with its URL elicitation", {
+  entries <- url_package_entries()
+  required <- list(
+    code = -32042,
+    message = "This request requires more information.",
+    data = list(
+      elicitations = list(
+        list(
+          mode = "url",
+          elicitationId = "abc",
+          url = "https://example.com/connect?state=abc",
+          message = "Connect your watch to import the runs."
+        )
+      )
+    )
+  )
+  answer <- function(method, params) {
+    handle_message(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        method = method,
+        params = params
+      ),
+      registry = entries$registry,
+      envir = entries$envir,
+      resources = entries$resources,
+      prompts = entries$prompts
+    )$error
+  }
+
+  expect_equal(
+    answer(
+      "tools/call",
+      list(
+        name = "import_runs"
+      )
+    ),
+    required
+  )
+  expect_equal(
+    answer(
+      "resources/read",
+      list(
+        uri = "runlog://watch"
+      )
+    ),
+    required
+  )
+  expect_equal(
+    answer(
+      "prompts/get",
+      list(
+        name = "review_watch"
+      )
+    ),
+    required
+  )
+})
+
+test_that("elicit_url() takes an http or https URL, a message and an ID", {
+  expect_error(
+    elicit_url(
+      "ftp://example.com",
+      "Connect.",
+      "abc"
+    ),
+    "`url` must be an http or https URL."
+  )
+  expect_error(
+    elicit_url(
+      "https://example.com",
+      2,
+      "abc"
+    ),
+    "`message` must be a string."
+  )
+  expect_error(
+    elicit_url(
+      "https://example.com",
+      "Connect.",
+      ""
+    ),
+    "`id` must be a non-empty string."
+  )
+})

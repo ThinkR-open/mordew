@@ -1,0 +1,355 @@
+#' Ask the user to open a web page before the call can go on
+#'
+#' Stops the call of a tool, a resource or a prompt with the error that the
+#' MCP specification names `URLElicitationRequiredError` (-32042): the
+#' client shows the user `message` and offers to open `url`, where the user
+#' gives what a form must never ask, such as a password, an API key or a
+#' payment, or authorizes a third-party service. The client then calls
+#' again. The page belongs to the package: it must check that the user who
+#' opens it is the one who made the call, and keep what it receives on the
+#' server, out of the client. A client that cannot open a page gets an
+#' error saying so.
+#'
+#' @param url The `http` or `https` URL of the page, without credentials or
+#'   personal data in it. Use `https` outside development.
+#' @param message A sentence telling the user why the page must be opened.
+#' @param id The ID of this elicitation, unique, which the page uses to
+#'   find the call it completes.
+#'
+#' @return Does not return: it signals an error.
+#' @export
+elicit_url <- function(
+  url,
+  message,
+  id
+) {
+  if (!is_string(url) || !grepl("^https?://[^[:space:]]+$", url)) {
+    stop(
+      "`url` must be an http or https URL.",
+      call. = FALSE
+    )
+  }
+  if (!is_string(message)) {
+    stop(
+      "`message` must be a string.",
+      call. = FALSE
+    )
+  }
+  if (!is_string(id) || !nzchar(id)) {
+    stop(
+      "`id` must be a non-empty string.",
+      call. = FALSE
+    )
+  }
+  stop(
+    structure(
+      class = c(
+        "mordew_url_elicitation",
+        "error",
+        "condition"
+      ),
+      list(
+        message = message,
+        call = NULL,
+        elicitation = list(
+          mode = "url",
+          elicitationId = id,
+          url = url,
+          message = message
+        )
+      )
+    )
+  )
+}
+
+is_string <- function(
+  x
+) {
+  is.character(x) && length(x) == 1 && !is.na(x)
+}
+
+url_required <- function(
+  condition
+) {
+  list(
+    error = list(
+      code = -32042,
+      message = "This request requires more information.",
+      data = list(
+        elicitations = list(
+          condition$elicitation
+        )
+      )
+    )
+  )
+}
+
+elicitation_question <- function(
+  front,
+  message
+) {
+  params <- message[["params"]]
+  if (!identical(message[["method"]], "tools/call") || !is.list(params)) {
+    return(
+      NULL
+    )
+  }
+  entry <- entry_of(
+    front$registry,
+    params[["name"]]
+  )
+  arguments <- as.list(
+    params[["arguments"]]
+  )
+  valid <- !is.null(entry$elicit) &&
+    (length(arguments) == 0 || !is.null(names(arguments))) &&
+    tryCatch(
+      {
+        validate_arguments(
+          arguments,
+          entry$tool$inputSchema
+        )
+        TRUE
+      },
+      error = function(error) {
+        FALSE
+      }
+    )
+  if (valid) {
+    list(
+      tool = params[["name"]],
+      message = fill_arguments(
+        entry$elicit$message,
+        arguments
+      ),
+      requestedSchema = entry$elicit$requestedSchema
+    )
+  }
+}
+
+fill_arguments <- function(
+  template,
+  arguments
+) {
+  for (name in placeholders(template)) {
+    value <- arguments[[name]]
+    text <- if (is.list(value) && !is.null(names(value))) {
+      as.character(
+        json_line(
+          value
+        )
+      )
+    } else {
+      paste(
+        unlist(
+          value
+        ),
+        collapse = ", "
+      )
+    }
+    template <- gsub(
+      paste0(
+        "{",
+        name,
+        "}"
+      ),
+      text,
+      template,
+      fixed = TRUE
+    )
+  }
+  sanitize_text(
+    template
+  )
+}
+
+ask_user <- function(
+  front,
+  peer,
+  call,
+  question,
+  message,
+  then
+) {
+  if (
+    !form_supported(
+      peer$client
+    )
+  ) {
+    return(
+      rpc_response(
+        message[["id"]],
+        list(
+          result = error_result(
+            paste0(
+              "The tool `",
+              question$tool,
+              "` asks the user before it runs, and the client cannot ask."
+            )
+          )
+        )
+      )
+    )
+  }
+  id <- paste0(
+    "mordew-",
+    nanonext::random(
+      8
+    )
+  )
+  answered <- promises::promise(
+    function(resolve, reject) {
+      front$elicitations[[id]] <- list(
+        scope = peer$scope,
+        resolve = resolve
+      )
+      call$cancel <- function() {
+        front$elicitations[[id]] <- NULL
+        call$close()
+        peer$send(
+          list(
+            jsonrpc = "2.0",
+            method = "notifications/cancelled",
+            params = list(
+              requestId = id,
+              reason = "The tool call was cancelled."
+            )
+          )
+        )
+        resolve(
+          NULL
+        )
+      }
+    }
+  )
+  call$open()
+  peer$send(
+    list(
+      jsonrpc = "2.0",
+      id = id,
+      method = "elicitation/create",
+      params = list(
+        mode = "form",
+        message = question$message,
+        requestedSchema = question$requestedSchema
+      )
+    )
+  )
+  promises::then(
+    answered,
+    function(answer) {
+      if (is.null(answer)) {
+        return()
+      }
+      outcome <- answer_outcome(
+        answer,
+        question$requestedSchema
+      )
+      if (is.character(outcome)) {
+        call$close()
+        return(
+          rpc_response(
+            message[["id"]],
+            list(
+              result = error_result(
+                outcome
+              )
+            )
+          )
+        )
+      }
+      call$elicited <- outcome$content
+      then()
+    }
+  )
+}
+
+answer_outcome <- function(
+  answer,
+  schema
+) {
+  if (!is.null(answer$error)) {
+    return(
+      paste0(
+        "The client could not ask the user: ",
+        answer$error$message
+      )
+    )
+  }
+  action <- answer$result$action
+  if (identical(action, "decline")) {
+    return(
+      "The user declined to run the tool."
+    )
+  }
+  if (!identical(action, "accept")) {
+    return(
+      "The user dismissed the question, so the tool did not run."
+    )
+  }
+  content <- as.list(
+    answer$result$content
+  )
+  problem <- tryCatch(
+    {
+      validate_arguments(
+        content,
+        schema,
+        "field"
+      )
+      NULL
+    },
+    error = conditionMessage
+  )
+  if (!is.null(problem)) {
+    return(
+      paste0(
+        "The answer of the user does not fit the form: ",
+        problem
+      )
+    )
+  }
+  list(
+    content = content
+  )
+}
+
+is_answer <- function(
+  message
+) {
+  is.list(message) &&
+    is.null(message[["method"]]) &&
+    !is.null(message[["id"]]) &&
+    (!is.null(message[["result"]]) || !is.null(message[["error"]]))
+}
+
+answer_elicitation <- function(
+  front,
+  peer,
+  message
+) {
+  id <- message[["id"]]
+  pending <- if (is_string(id)) front$elicitations[[id]]
+  if (!is.null(pending) && identical(pending$scope, peer$scope)) {
+    front$elicitations[[id]] <- NULL
+    pending$resolve(
+      message
+    )
+  }
+  NULL
+}
+
+form_supported <- function(
+  client
+) {
+  elicitation <- client[["elicitation"]]
+  is.list(elicitation) &&
+    (length(elicitation) == 0 || !is.null(elicitation[["form"]]))
+}
+
+url_supported <- function(
+  client
+) {
+  elicitation <- client[["elicitation"]]
+  is.list(elicitation) && !is.null(elicitation[["url"]])
+}

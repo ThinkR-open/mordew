@@ -806,7 +806,7 @@ test_that("a task holds a worker of the pool until it ends", {
       package,
       server,
       timeout,
-      progress
+      call
     ) {
       mirai::mirai(
         Sys.sleep(

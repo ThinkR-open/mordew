@@ -6,6 +6,7 @@ initialized <- paste0(
 fake_server <- function(
   ...,
   timeout = 10,
+  answer = NULL,
   env = parent.frame()
 ) {
   skip_if_not_installed(
@@ -37,7 +38,8 @@ fake_server <- function(
       "--no-init-file",
       script
     ),
-    timeout = timeout
+    timeout = timeout,
+    answer = answer
   )
   withr::defer(
     client_stop(
@@ -299,5 +301,107 @@ test_that("client_stop() stops the server", {
 
   expect_false(
     client$process$is_alive()
+  )
+})
+
+question <- '{"jsonrpc":"2.0","id":"q1","method":"elicitation/create","params":{"mode":"form","message":"Note?","requestedSchema":{"type":"object","properties":{}}}}'
+
+answered <- function(
+  answer
+) {
+  received <- withr::local_tempfile()
+  client <- fake_server(
+    "first <- readLines(input, n = 1)",
+    sprintf(
+      "reply(%s)",
+      deparse(
+        initialized
+      )
+    ),
+    "readLines(input, n = 2)",
+    sprintf(
+      "reply(%s)",
+      deparse(
+        question
+      )
+    ),
+    sprintf(
+      "writeLines(c(first, readLines(input, n = 1)), %s)",
+      deparse(
+        received
+      )
+    ),
+    'reply(\'{"jsonrpc":"2.0","id":2,"result":{}}\')',
+    "readLines(input)",
+    answer = answer
+  )
+  id <- client_request(
+    client,
+    "tools/call"
+  )$id
+  client_stop(
+    client
+  )
+  messages <- lapply(
+    readLines(
+      received
+    ),
+    jsonlite::fromJSON,
+    simplifyVector = FALSE
+  )
+  list(
+    id = id,
+    capabilities = messages[[1]]$params$capabilities,
+    reply = messages[[2]]
+  )
+}
+
+test_that("client_request() answers the questions of the server with the answer it was given", {
+  expect_identical(
+    answered(
+      list(
+        note = "Tired."
+      )
+    ),
+    list(
+      id = 2L,
+      capabilities = list(
+        elicitation = list(
+          form = empty_object()
+        )
+      ),
+      reply = list(
+        jsonrpc = "2.0",
+        id = "q1",
+        result = list(
+          action = "accept",
+          content = list(
+            note = "Tired."
+          )
+        )
+      )
+    )
+  )
+  expect_identical(
+    lapply(
+      list(
+        "decline",
+        list()
+      ),
+      function(answer) {
+        answered(
+          answer
+        )$reply$result
+      }
+    ),
+    list(
+      list(
+        action = "decline"
+      ),
+      list(
+        action = "accept",
+        content = empty_object()
+      )
+    )
   )
 })

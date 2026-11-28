@@ -28,6 +28,16 @@
   (an empty SSE stream over HTTP). The server writes the reason on stderr,
   and ignores a cancellation of an unknown or answered request, of another
   client's request, of a request without session, and of a task.
+* Elicitation, in form mode: `@mcpConfirm <message>` makes the server ask
+  the user before a tool runs, with the arguments of the model in the
+  message, and each `@mcpElicit <param>` adds a field the user fills
+  instead of the model. The server checks the answer against the form and
+  runs the tool with it; a decline, a dismissal, an answer that does not
+  fit or a client that cannot ask ends in an `isError` result. A
+  cancellation of the call cancels its question, and only the client that
+  was asked can answer. `elicit_url()` ends a call with the -32042 error
+  that sends the user to a web page, for what a form must never ask.
+  `call_tool(answer = )` answers the questions of a tool in tests.
 * Types take the constraints of MCP forms, which also check tool
   arguments: `type_string(format = , min_length = , max_length = )`, with
   the formats `email`, `uri`, `date` and `date-time`;

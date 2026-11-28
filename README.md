@@ -330,6 +330,8 @@ Tag specification. Tag names are camelCase, as roxygen2's own
 | `@mcpIdempotent`                  | `idempotentHint: true`: a second call with the same arguments has no further effect. Redundant next to `@mcpReadOnly`, which already implies it.                           |
 | `@mcpClosedWorld`                 | `openWorldHint: false`: the tool does not reach external entities.                                                                                                         |
 | `@mcpLimit rows <n>`              | Maximum number of rows a `table` returns, and an error on any other kind; the default is 50. `run_mcp_server(timeout = )` caps the duration of every call.             |
+| `@mcpConfirm <message>`           | Before the tool runs, the server asks the user `<message>`, where `{param}` stands for an argument of the model; the tool runs only if the user accepts (see below).  |
+| `@mcpElicit <param>`              | The user, not the model, gives the parameter: it leaves the schema the model sees and goes in the form of `@mcpConfirm`, which it needs. One tag per parameter.        |
 
 **Annotations err on the side of caution.** A tool without annotation
 tags sends no annotations, and clients apply the MCP defaults: it may
@@ -548,7 +550,8 @@ the server answers at most `task_requests = ` task requests per second,
 20 by default. The
 server declares no `tasks/list`, which the specification reserves to
 servers that can tell clients apart, sends no status notification, and
-never asks for input (`input_required`). `call_tool()` runs as a task a
+never asks for input during a task (`input_required`): a tool that asks
+the user does it before the task starts. `call_tool()` runs as a task a
 tool that requires one, or any tool with `task = TRUE`.
 
 A tool, a resource, a prompt or a completion function tells the user
@@ -563,6 +566,35 @@ stdio, a task sends its progress until it ends; over HTTP, until the
 answer that creates it, since the server opens no stream for later
 messages. Outside a server, or when the client did not ask,
 `report_progress()` only checks its arguments.
+
+**Asking the user.** `@mcpConfirm Delete run {run_id}?` makes the server
+ask the user before the tool runs, through the client (an
+`elicitation/create` request, in form mode), with the arguments of the
+model in the message; each `@mcpElicit <param>` adds a field to that
+form, which the user fills instead of the model: the parameter leaves the
+schema the model sees, and its default value in the signature becomes
+the default of the field. A field takes a string (with a `format`, a
+length), a number, an integer, a boolean, or choices (`type_enum()`,
+titled or not, or an array of them for several). The server checks the
+answer against the form, then runs the tool with it; when the user
+declines or dismisses the question, or the answer does not fit, the tool
+does not run and the model gets an `isError` result saying why. A client
+that did not declare elicitation, or a request without session over
+HTTP, gets such a result at once. A cancellation of the call cancels its
+question, and only the client that was asked can answer it. Over HTTP,
+the question is an event of the SSE stream of the tool call, and the
+answer comes in a POST of its own, accepted with 202. A tool that runs as
+a task asks before the task starts.
+
+A form must never ask for a password, an API key, a token or a payment:
+the specification forbids it. For those, the tool calls
+`elicit_url(url, message, id)`, which ends the call with the error
+-32042: the client offers the user to open the page, where the package
+takes what it needs, out of the client, and the client calls again. The
+page must check that the user who opens it is the one who made the call.
+A client that cannot open a page gets an error saying so instead.
+`call_tool(answer = )` answers the questions of a tool in tests: a named
+list of fields, `list()` to confirm, `"decline"` or `"cancel"`.
 
 A client that no longer needs an answer sends `notifications/cancelled`
 with the ID of its request: the server takes the call out of the queue,
@@ -609,6 +641,7 @@ decisions](#design-decisions)). It handles `initialize`, `ping`,
 | Tasks                      | Tool calls run in the background, followed, cancelled                 | `@mcpTask`; no `tasks/list`                      |
 | Progress                   | Notifications on how far a call got                                   | `report_progress()`                              |
 | Cancellation               | The client stops a request it no longer needs                         | Built in: the worker is stopped                  |
+| Elicitation                | The server asks the user, through the client, in a form or a web page | `@mcpConfirm`, `@mcpElicit`, `elicit_url()`      |
 | Error reporting            | Tool errors as `isError` results, protocol errors with standard codes | Built in                                         |
 | Transports                 | stdio, and Streamable HTTP                                            | Both; over HTTP, with sessions and SSE streams   |
 
@@ -617,7 +650,7 @@ registries at build time, so the server declares no `listChanged` and
 sends no list change notification.
 
 The rest of the specification is not implemented: resource
-subscriptions, elicitation, and
+subscriptions, the notification that ends a URL elicitation, and
 the 2026-07-28 revision. They are on the
 [roadmap](#roadmap-and-task-list).
 
@@ -755,8 +788,8 @@ the server tell whose request a message is about, since each client
 numbers its own requests. A request with a session the server does not
 know, or no longer knows, gets 404, so that the client opens a new one;
 `DELETE` on `/mcp` ends a session, and the server forgets a session idle
-for an hour. A request without a session is still served, but cannot be
-cancelled.
+for an hour. A request without a session is still served, but can be
+neither cancelled nor asked a question.
 
 With a token, every request but `GET /health` must send
 `Authorization: Bearer <token>`, or gets a 401 with
@@ -1441,7 +1474,8 @@ tried by others.
 - [x] Cancellation that stops the worker
 - [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, time to live
 - [ ] Tasks, the rest: `tasks/update`, a task store shared by replicas, handle checks, and `expect_task()`
-- [ ] `@mcpConfirm` and `@mcpElicit`, resolved before the tool runs; `mordew::elicit()` under Multi Round-Trip Requests for dynamic cases; `simulate_elicitation()` to test them
+- [x] `@mcpConfirm` and `@mcpElicit`, resolved before the tool runs; `elicit_url()`; `call_tool(answer = )` to test them
+- [ ] `mordew::elicit()` under Multi Round-Trip Requests (2026-07-28) for questions that depend on the run
 - [ ] Deployment guide for replicas behind a load balancer (architecture A), with nginx and Kubernetes examples
 - [ ] Load tests: concurrent users, slow tools, timeouts, queue saturation
 - [ ] Check that tools keep no in-memory state (a contract test)

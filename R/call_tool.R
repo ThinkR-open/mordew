@@ -21,6 +21,11 @@
 #' @param task `TRUE` runs the tool as a task, through `tasks/result`, with
 #'   the `"mordew"` client. A tool tagged `@mcpTask required` always runs as
 #'   one.
+#' @param answer What the user answers when the tool asks before it runs
+#'   (`@mcpConfirm`, `@mcpElicit`), with the `"mordew"` client: a named list
+#'   of the fields of the form, accepted, `list()` to accept a confirmation,
+#'   or `"decline"` or `"cancel"`. `NULL` calls as a client that cannot ask
+#'   the user.
 #'
 #' @return The tool result: a list with `content` and `isError`.
 #'
@@ -35,7 +40,8 @@ call_tool <- function(
     "mordew",
     "inspector"
   ),
-  task = FALSE
+  task = FALSE,
+  answer = NULL
 ) {
   match.arg(
     transport,
@@ -50,7 +56,8 @@ call_tool <- function(
       args,
       package,
       timeout,
-      task
+      task,
+      answer
     ),
     inspector = inspector_call(
       tool,
@@ -69,11 +76,13 @@ mordew_call <- function(
   args,
   package,
   timeout,
-  task
+  task,
+  answer
 ) {
   client <- start_server(
     package,
-    timeout = timeout
+    timeout = timeout,
+    answer = answer
   )
   on.exit(
     client_stop(

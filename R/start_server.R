@@ -3,7 +3,8 @@ start_server <- function(
   path = find.package(
     package
   ),
-  timeout = 30
+  timeout = 30,
+  answer = NULL
 ) {
   stdio_client(
     rscript(),
@@ -11,7 +12,8 @@ start_server <- function(
       package,
       path
     ),
-    timeout
+    timeout,
+    answer
   )
 }
 

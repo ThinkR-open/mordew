@@ -11,7 +11,8 @@ call_tool(
   package = testthat::testing_package(),
   timeout = 30,
   client = c("mordew", "inspector"),
-  task = FALSE
+  task = FALSE,
+  answer = NULL
 )
 }
 \arguments{
@@ -36,6 +37,12 @@ on Windows yet.}
 \item{task}{\code{TRUE} runs the tool as a task, through \code{tasks/result}, with
 the \code{"mordew"} client. A tool tagged \verb{@mcpTask required} always runs as
 one.}
+
+\item{answer}{What the user answers when the tool asks before it runs
+(\verb{@mcpConfirm}, \verb{@mcpElicit}), with the \code{"mordew"} client: a named list
+of the fields of the form, accepted, \code{list()} to accept a confirmation,
+or \code{"decline"} or \code{"cancel"}. \code{NULL} calls as a client that cannot ask
+the user.}
 }
 \value{
 The tool result: a list with \code{content} and \code{isError}.

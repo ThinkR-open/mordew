@@ -293,3 +293,62 @@ test_that("call_tool() refuses the MCP Inspector on Windows", {
     fixed = TRUE
   )
 })
+
+test_that("call_tool() answers the questions of a tool as the user would", {
+  skip_if_not_installed(
+    "processx"
+  )
+  local_dev_package(
+    local_tool_package(
+      tools = c(
+        "#' Note a run",
+        "#'",
+        "#' Adds the note of the user to a run.",
+        "#'",
+        "#' @param run_id ID of the run.",
+        "#' @param note Note on the run.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpType run_id type_integer()",
+        "#' @mcpType note type_string()",
+        "#' @mcpReturns text",
+        "#' @mcpConfirm Add a note to run {run_id}?",
+        "#' @mcpElicit note",
+        "note_run <- function(run_id, note) {",
+        "  paste0(\"Run \", run_id, \": \", note)",
+        "}"
+      )
+    )
+  )
+  note <- function(answer) {
+    call_tool(
+      "note_run",
+      list(
+        run_id = 12
+      ),
+      package = "runlog",
+      answer = answer
+    )$content[[1]]$text
+  }
+
+  expect_identical(
+    c(
+      note(
+        list(
+          note = "Tired legs."
+        )
+      ),
+      note(
+        "decline"
+      ),
+      note(
+        NULL
+      )
+    ),
+    c(
+      "Run 12: Tired legs.",
+      "The user declined to run the tool.",
+      "The tool `note_run` asks the user before it runs, and the client cannot ask."
+    )
+  )
+})
