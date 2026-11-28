@@ -349,15 +349,15 @@ The constructors follow ellmer's API and add the constraints ellmer types
 lack (checked with ellmer 0.3.2: `description` and `required` only); they
 can be proposed to ellmer.
 
-| Constructor                            | JSON Schema 2020-12                     |
-| -------------------------------------- | --------------------------------------- |
-| `type_string(pattern = NULL)`          | `string`, with `pattern`                |
-| `type_integer(min = NULL, max = NULL)` | `integer`, with `minimum` and `maximum` |
-| `type_number(min = NULL, max = NULL)`  | `number`, with `minimum` and `maximum`  |
-| `type_boolean()`                       | `boolean`                               |
-| `type_enum(values)`                    | `string`, with `enum`                   |
-| `type_array(items)`                    | `array` of `items`                      |
-| `type_object(...)`                     | `object` with the named fields          |
+| Constructor                                                                  | JSON Schema 2020-12                                                                  |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `type_string(pattern = NULL, format = NULL, min_length = NULL, max_length = NULL)` | `string`, with `pattern`, `format` (`email`, `uri`, `date`, `date-time`), `minLength` and `maxLength` |
+| `type_integer(min = NULL, max = NULL)`                                       | `integer`, with `minimum` and `maximum`                                              |
+| `type_number(min = NULL, max = NULL)`                                        | `number`, with `minimum` and `maximum`                                               |
+| `type_boolean()`                                                             | `boolean`                                                                            |
+| `type_enum(values, titles = NULL)`                                           | `string`, with `enum`, or `oneOf` with a title for each value                         |
+| `type_array(items, min_items = NULL, max_items = NULL)`                      | `array` of `items`, with `minItems` and `maxItems`; titled choices as `anyOf`         |
+| `type_object(...)`                                                           | `object` with the named fields                                                       |
 
 Every constructor also takes `required = TRUE` and `description = NULL`
 (`.required` and `.description` for `type_object()`, as in ellmer).

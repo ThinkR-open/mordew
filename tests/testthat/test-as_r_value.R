@@ -92,3 +92,20 @@ test_that("as_r_value() keeps an array of objects as a list", {
     )
   )
 })
+
+test_that("as_r_value() turns titled choices into a character vector", {
+  expect_identical(
+    as_r_value(
+      list(
+        "road"
+      ),
+      type_array(
+        type_enum(
+          "road",
+          titles = "Road"
+        )
+      )$schema
+    ),
+    "road"
+  )
+})

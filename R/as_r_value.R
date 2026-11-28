@@ -3,7 +3,9 @@ as_r_value <- function(
   schema
 ) {
   switch(
-    schema$type,
+    schema_type(
+      schema
+    ),
     integer = as.integer(
       value
     ),
@@ -31,7 +33,9 @@ as_r_array <- function(
     integer = integer(1),
     number = numeric(1),
     boolean = logical(1)
-  )[[items$type]]
+  )[[schema_type(
+    items
+  )]]
   if (is.null(prototype)) {
     return(
       lapply(

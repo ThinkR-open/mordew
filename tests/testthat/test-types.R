@@ -136,3 +136,112 @@ test_that("type_object() without fields only rejects extra fields", {
     )
   )
 })
+
+test_that("type_string() takes a format and bounds on its length", {
+  expect_equal(
+    type_string(
+      format = "date",
+      min_length = 10,
+      max_length = 10
+    )$schema,
+    list(
+      type = "string",
+      format = "date",
+      minLength = 10,
+      maxLength = 10
+    )
+  )
+})
+
+test_that("type_string() refuses a format that MCP forms do not know", {
+  expect_error(
+    type_string(
+      format = "ipv4"
+    ),
+    "`format` must be one of: email, uri, date, date-time."
+  )
+})
+
+test_that("type_enum() gives each value its title", {
+  expect_equal(
+    type_enum(
+      c(
+        "road",
+        "trail"
+      ),
+      titles = c(
+        "Road",
+        "Trail"
+      )
+    )$schema,
+    list(
+      type = "string",
+      oneOf = list(
+        list(
+          const = "road",
+          title = "Road"
+        ),
+        list(
+          const = "trail",
+          title = "Trail"
+        )
+      )
+    )
+  )
+  expect_error(
+    type_enum(
+      c(
+        "road",
+        "trail"
+      ),
+      titles = "Road"
+    ),
+    "`titles` must have one title per value."
+  )
+})
+
+test_that("type_array() takes bounds on its number of items", {
+  expect_equal(
+    type_array(
+      type_enum(
+        c(
+          "road",
+          "trail"
+        )
+      ),
+      min_items = 1,
+      max_items = 2
+    )$schema,
+    list(
+      type = "array",
+      items = list(
+        type = "string",
+        enum = list(
+          "road",
+          "trail"
+        )
+      ),
+      minItems = 1,
+      maxItems = 2
+    )
+  )
+})
+
+test_that("type_array() lists titled choices with anyOf, as MCP forms do", {
+  expect_equal(
+    type_array(
+      type_enum(
+        "road",
+        titles = "Road"
+      )
+    )$schema$items,
+    list(
+      anyOf = list(
+        list(
+          const = "road",
+          title = "Road"
+        )
+      )
+    )
+  )
+})

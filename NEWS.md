@@ -28,6 +28,11 @@
   (an empty SSE stream over HTTP). The server writes the reason on stderr,
   and ignores a cancellation of an unknown or answered request, of another
   client's request, of a request without session, and of a task.
+* Types take the constraints of MCP forms, which also check tool
+  arguments: `type_string(format = , min_length = , max_length = )`, with
+  the formats `email`, `uri`, `date` and `date-time`;
+  `type_enum(titles = )`, a title for each value; and
+  `type_array(min_items = , max_items = )`.
 
 # mordew 0.0.0.9034
 

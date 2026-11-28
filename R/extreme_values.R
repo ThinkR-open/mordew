@@ -9,7 +9,19 @@ extreme_values <- function(
         strrep(
           "a",
           1e5
-        )
+        ),
+        if (!is.null(schema$minLength)) {
+          strrep(
+            "a",
+            schema$minLength
+          )
+        },
+        if (!is.null(schema$maxLength)) {
+          strrep(
+            "a",
+            schema$maxLength
+          )
+        }
       )
     },
     integer = list(

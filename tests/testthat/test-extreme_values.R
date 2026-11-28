@@ -89,3 +89,18 @@ test_that("extreme_values() gives the largest numbers within the bounds", {
     )
   )
 })
+
+test_that("extreme_values() gives the strings at the bounds of their length", {
+  expect_identical(
+    extreme_values(
+      type_string(
+        min_length = 2,
+        max_length = 5
+      )$schema
+    ),
+    list(
+      "aa",
+      "aaaaa"
+    )
+  )
+})

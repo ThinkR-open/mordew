@@ -15,13 +15,36 @@ new_type <- function(
 
 type_string <- function(
   pattern = NULL,
+  format = NULL,
+  min_length = NULL,
+  max_length = NULL,
   required = TRUE,
   description = NULL
 ) {
+  formats <- c(
+    "email",
+    "uri",
+    "date",
+    "date-time"
+  )
+  if (!is.null(format) && !format %in% formats) {
+    stop(
+      "`format` must be one of: ",
+      paste(
+        formats,
+        collapse = ", "
+      ),
+      ".",
+      call. = FALSE
+    )
+  }
   new_type(
     required,
     type = "string",
     pattern = pattern,
+    format = format,
+    minLength = min_length,
+    maxLength = max_length,
     description = description
   )
 }
@@ -69,14 +92,42 @@ type_boolean <- function(
 
 type_enum <- function(
   values,
+  titles = NULL,
   required = TRUE,
   description = NULL
 ) {
+  if (is.null(titles)) {
+    return(
+      new_type(
+        required,
+        type = "string",
+        enum = as.list(
+          values
+        ),
+        description = description
+      )
+    )
+  }
+  if (length(titles) != length(values)) {
+    stop(
+      "`titles` must have one title per value.",
+      call. = FALSE
+    )
+  }
   new_type(
     required,
     type = "string",
-    enum = as.list(
-      values
+    oneOf = unname(
+      Map(
+        function(value, title) {
+          list(
+            const = value,
+            title = title
+          )
+        },
+        values,
+        titles
+      )
     ),
     description = description
   )
@@ -84,13 +135,27 @@ type_enum <- function(
 
 type_array <- function(
   items,
+  min_items = NULL,
+  max_items = NULL,
   required = TRUE,
   description = NULL
 ) {
+  schema <- items$schema
+  if (!is.null(schema$oneOf)) {
+    schema <- Filter(
+      length,
+      list(
+        anyOf = schema$oneOf,
+        description = schema$description
+      )
+    )
+  }
   new_type(
     required,
     type = "array",
-    items = items$schema,
+    items = schema,
+    minItems = min_items,
+    maxItems = max_items,
     description = description
   )
 }

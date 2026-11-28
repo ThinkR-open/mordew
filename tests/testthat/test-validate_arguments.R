@@ -319,3 +319,152 @@ test_that("validate_arguments() names the fields of a result when asked", {
     fixed = TRUE
   )
 })
+
+validation_error <- function(
+  value,
+  type
+) {
+  tryCatch(
+    validate_arguments(
+      list(
+        x = value
+      ),
+      type_object(
+        x = type
+      )$schema
+    ),
+    error = conditionMessage
+  )
+}
+
+test_that("validate_arguments() rejects a string shorter or longer than its bounds", {
+  expect_identical(
+    c(
+      validation_error(
+        "a",
+        type_string(
+          min_length = 2
+        )
+      ),
+      validation_error(
+        "abcd",
+        type_string(
+          max_length = 3
+        )
+      )
+    ),
+    c(
+      "Argument `x` must be at least 2 characters long.",
+      "Argument `x` must be at most 3 characters long."
+    )
+  )
+})
+
+test_that("validate_arguments() checks the format of a string", {
+  valid <- list(
+    email = "runner@example.com",
+    uri = "https://example.com/runs",
+    date = "2025-01-31",
+    "date-time" = "2025-01-31T07:30:00Z"
+  )
+  invalid <- list(
+    email = "runner",
+    uri = "example.com",
+    date = "2025-02-30",
+    "date-time" = "2025-01-31 07:30"
+  )
+
+  for (format in names(valid)) {
+    expect_null(
+      validation_error(
+        valid[[format]],
+        type_string(
+          format = format
+        )
+      )
+    )
+    expect_identical(
+      validation_error(
+        invalid[[format]],
+        type_string(
+          format = format
+        )
+      ),
+      paste0(
+        "Argument `x` must be a valid ",
+        format,
+        "."
+      )
+    )
+  }
+})
+
+test_that("validate_arguments() rejects a value outside the titled choices", {
+  expect_identical(
+    validation_error(
+      "beach",
+      type_enum(
+        c(
+          "road",
+          "trail"
+        ),
+        titles = c(
+          "Road",
+          "Trail"
+        )
+      )
+    ),
+    "Argument `x` must be one of: road, trail."
+  )
+})
+
+test_that("validate_arguments() checks the number of items of an array", {
+  surfaces <- type_array(
+    type_enum(
+      c(
+        "road",
+        "trail"
+      ),
+      titles = c(
+        "Road",
+        "Trail"
+      )
+    ),
+    min_items = 1,
+    max_items = 1
+  )
+
+  expect_identical(
+    c(
+      validation_error(
+        list(),
+        surfaces
+      ),
+      validation_error(
+        list(
+          "road",
+          "trail"
+        ),
+        surfaces
+      ),
+      validation_error(
+        list(
+          "beach"
+        ),
+        surfaces
+      ),
+      validation_error(
+        list(
+          1
+        ),
+        surfaces
+      )
+    ),
+    c(
+      "Argument `x` must have at least 1 item.",
+      "Argument `x` must have at most 1 item.",
+      "Argument `x[0]` must be one of: road, trail.",
+      "Argument `x[0]` must be of type string."
+    )
+  )
+})
