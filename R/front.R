@@ -17,9 +17,31 @@ new_front <- function(
       prompts = prompts,
       pool = pool,
       limits = limits,
-      tasks = tasks
+      tasks = tasks,
+      sessions = list()
     )
   )
+}
+
+new_peer <- function(
+  scope = NULL,
+  client = NULL,
+  send = ignore_message
+) {
+  list2env(
+    list(
+      scope = scope,
+      client = client,
+      send = send,
+      initialized = FALSE
+    )
+  )
+}
+
+ignore_message <- function(
+  message
+) {
+  NULL
 }
 
 package_front <- function(
@@ -72,14 +94,26 @@ package_front <- function(
 
 front_respond <- function(
   text,
-  front
+  front,
+  peer = new_peer()
 ) {
-  message <- if (!is.null(front$pool)) {
-    worker_message(
-      text
-    )
+  message <- json_message(
+    text
+  )
+  if (
+    is.list(message) &&
+      identical(message[["method"]], "initialize") &&
+      is.list(message[["params"]])
+  ) {
+    peer$client <- message[["params"]][["capabilities"]]
+    peer$initialized <- TRUE
   }
-  if (is.null(message)) {
+  if (
+    is.null(front$pool) ||
+      !is_worker_call(
+        message
+      )
+  ) {
     return(
       respond(
         text,
@@ -118,5 +152,19 @@ front_respond <- function(
     message,
     text,
     front$server
+  )
+}
+
+json_message <- function(
+  text
+) {
+  tryCatch(
+    jsonlite::fromJSON(
+      text,
+      simplifyVector = FALSE
+    ),
+    error = function(error) {
+      NULL
+    }
   )
 }

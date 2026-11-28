@@ -5,14 +5,23 @@ serve_stdio <- function(
 ) {
   open <- TRUE
   pending <- 0
+  send <- function(message) {
+    write(
+      as.character(
+        json_line(
+          message
+        )
+      )
+    )
+  }
+  peer <- new_peer(
+    "stdio",
+    send = send
+  )
   reply <- function(response) {
     if (!is.null(response)) {
-      write(
-        as.character(
-          json_line(
-            response
-          )
-        )
+      send(
+        response
       )
     }
   }
@@ -28,7 +37,8 @@ serve_stdio <- function(
         Encoding(line) <- "UTF-8"
         response <- front_respond(
           line,
-          front
+          front,
+          peer
         )
         if (!promises::is.promise(response)) {
           return(

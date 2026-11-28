@@ -47,6 +47,9 @@ http_handler <- function(
   token
 ) {
   function(conn, req) {
+    stream <- new_stream(
+      conn
+    )
     send_reply(
       conn,
       handle_http(
@@ -54,8 +57,10 @@ http_handler <- function(
           req
         ),
         front,
-        token
-      )
+        token,
+        stream$send
+      ),
+      stream
     )
   }
 }
@@ -86,9 +91,47 @@ request_of <- function(
   )
 }
 
+new_stream <- function(
+  conn
+) {
+  stream <- new.env()
+  stream$open <- FALSE
+  stream$closed <- FALSE
+  stream$send <- function(message) {
+    if (stream$closed) {
+      return()
+    }
+    if (!stream$open) {
+      conn$set_status(
+        200L
+      )
+      conn$set_header(
+        "Content-Type",
+        "text/event-stream"
+      )
+      conn$set_header(
+        "Cache-Control",
+        "no-cache"
+      )
+      stream$open <- TRUE
+    }
+    conn$send(
+      nanonext::format_sse(
+        data = as.character(
+          json_line(
+            message
+          )
+        )
+      )
+    )
+  }
+  stream
+}
+
 send_reply <- function(
   conn,
-  reply
+  reply,
+  stream
 ) {
   if (promises::is.promise(reply)) {
     return(
@@ -97,23 +140,33 @@ send_reply <- function(
         function(reply) {
           send_reply(
             conn,
-            reply
+            reply,
+            stream
           )
         }
       )
     )
   }
-  conn$set_status(
-    reply$status
-  )
-  for (name in names(reply$headers)) {
-    conn$set_header(
-      name,
-      reply$headers[[name]]
+  stream$closed <- TRUE
+  if (stream$open) {
+    conn$send(
+      nanonext::format_sse(
+        data = reply$body
+      )
+    )
+  } else {
+    conn$set_status(
+      reply$status
+    )
+    for (name in names(reply$headers)) {
+      conn$set_header(
+        name,
+        reply$headers[[name]]
+      )
+    }
+    conn$send(
+      reply$body
     )
   }
-  conn$send(
-    reply$body
-  )
   conn$close()
 }

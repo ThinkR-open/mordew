@@ -56,7 +56,7 @@ test_that("handle_http() offers no SSE stream on GET", {
     list(
       status = 405L,
       headers = list(
-        Allow = "POST"
+        Allow = "POST, DELETE"
       ),
       body = ""
     )
@@ -432,5 +432,199 @@ test_that("handle_http() answers a task result it waits for with a promise", {
     response$body,
     '"isError":false',
     fixed = TRUE
+  )
+})
+
+initialize_body <- '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"elicitation":{}},"clientInfo":{"name":"test","version":"1"}}}'
+
+open_session <- function(
+  front
+) {
+  handle_http(
+    http_request(
+      initialize_body
+    ),
+    front
+  )$headers[["MCP-Session-Id"]]
+}
+
+test_that("handle_http() opens a session on initialize, with its id in a header", {
+  front <- new_front(
+    server = list(
+      name = "runlog",
+      version = "1"
+    )
+  )
+
+  id <- open_session(
+    front
+  )
+
+  expect_match(
+    id,
+    "^[0-9a-f]{32}$"
+  )
+  expect_identical(
+    front$sessions[[id]]$client,
+    list(
+      elicitation = empty_object()
+    )
+  )
+})
+
+test_that("handle_http() answers 404 to a session it does not know", {
+  expect_identical(
+    handle_http(
+      http_request(
+        headers = list(
+          "mcp-session-id" = "nope"
+        )
+      )
+    )$status,
+    404L
+  )
+})
+
+test_that("handle_http() ends a session on DELETE", {
+  front <- new_front(
+    server = list(
+      name = "runlog",
+      version = "1"
+    )
+  )
+  id <- open_session(
+    front
+  )
+  in_session <- function(method) {
+    handle_http(
+      http_request(
+        method = method,
+        headers = list(
+          "mcp-session-id" = id
+        )
+      ),
+      front
+    )$status
+  }
+
+  expect_identical(
+    c(
+      in_session(
+        "POST"
+      ),
+      in_session(
+        "DELETE"
+      ),
+      in_session(
+        "POST"
+      ),
+      handle_http(
+        http_request(
+          method = "DELETE"
+        ),
+        front
+      )$status
+    ),
+    c(
+      200L,
+      200L,
+      404L,
+      400L
+    )
+  )
+})
+
+test_that("handle_http() forgets a session idle for an hour", {
+  front <- new_front(
+    server = list(
+      name = "runlog",
+      version = "1"
+    )
+  )
+  id <- open_session(
+    front
+  )
+  front$sessions[[id]]$seen <- Sys.time() - 3601
+
+  expect_identical(
+    handle_http(
+      http_request(
+        headers = list(
+          "mcp-session-id" = id
+        )
+      ),
+      front
+    )$status,
+    404L
+  )
+})
+
+test_that("handle_http() hands the front the session and the stream of the request", {
+  front <- new_front(
+    server = list(
+      name = "runlog",
+      version = "1"
+    )
+  )
+  id <- open_session(
+    front
+  )
+  front$sessions[[id]]$seen <- Sys.time() - 60
+  seen <- NULL
+  local_mocked_bindings(
+    front_respond = function(
+      text,
+      front,
+      peer
+    ) {
+      seen <<- mget(
+        c(
+          "scope",
+          "client"
+        ),
+        peer
+      )
+      peer$send(
+        "event"
+      )
+      NULL
+    }
+  )
+  sent <- NULL
+
+  handle_http(
+    http_request(
+      headers = list(
+        "mcp-session-id" = id
+      )
+    ),
+    front,
+    send = function(message) {
+      sent <<- message
+    }
+  )
+
+  expect_identical(
+    seen,
+    list(
+      scope = id,
+      client = list(
+        elicitation = empty_object()
+      )
+    )
+  )
+  expect_identical(
+    sent,
+    "event"
+  )
+  expect_lt(
+    as.numeric(
+      difftime(
+        Sys.time(),
+        front$sessions[[id]]$seen,
+        units = "secs"
+      )
+    ),
+    5
   )
 })

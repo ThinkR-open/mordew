@@ -1,7 +1,8 @@
 handle_http <- function(
   request,
   front = new_front(),
-  token = NULL
+  token = NULL,
+  send = ignore_message
 ) {
   reply <- reply_from_headers(
     request,
@@ -12,12 +13,90 @@ handle_http <- function(
       reply
     )
   }
-  reply_to(
-    front_respond(
-      request$body,
-      front
-    )
+  purge_sessions(
+    front
   )
+  id <- request$headers[["mcp-session-id"]]
+  session <- if (!is.null(id)) front$sessions[[id]]
+  if (!is.null(id) && is.null(session)) {
+    return(
+      http_response(
+        404L
+      )
+    )
+  }
+  if (request$method == "DELETE") {
+    return(
+      end_session(
+        front,
+        id
+      )
+    )
+  }
+  if (!is.null(session)) {
+    session$seen <- Sys.time()
+  }
+  peer <- new_peer(
+    id,
+    session$client,
+    send
+  )
+  response <- front_respond(
+    request$body,
+    front,
+    peer
+  )
+  reply <- reply_to(
+    response
+  )
+  if (peer$initialized && !is.null(response$result)) {
+    id <- nanonext::random(
+      16
+    )
+    front$sessions[[id]] <- list2env(
+      list(
+        client = peer$client,
+        seen = Sys.time()
+      )
+    )
+    reply$headers[["MCP-Session-Id"]] <- id
+  }
+  reply
+}
+
+end_session <- function(
+  front,
+  id
+) {
+  if (is.null(id)) {
+    return(
+      http_response(
+        400L
+      )
+    )
+  }
+  front$sessions[[id]] <- NULL
+  http_response(
+    200L
+  )
+}
+
+purge_sessions <- function(
+  front
+) {
+  idle <- vapply(
+    front$sessions,
+    function(session) {
+      difftime(
+        Sys.time(),
+        session$seen,
+        units = "secs"
+      ) >
+        3600
+    },
+    logical(1)
+  )
+  front$sessions <- front$sessions[!idle]
 }
 
 reply_to <- function(
@@ -107,12 +186,12 @@ reply_from_headers <- function(
       )
     )
   }
-  if (request$method != "POST") {
+  if (!request$method %in% c("POST", "DELETE")) {
     return(
       http_response(
         405L,
         list(
-          Allow = "POST"
+          Allow = "POST, DELETE"
         )
       )
     )

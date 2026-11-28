@@ -83,7 +83,8 @@ test_that("http_handler() answers a reply that comes later, once it comes", {
     handle_http = function(
       request,
       front,
-      token
+      token,
+      send
     ) {
       promises::promise_resolve(
         http_response(
@@ -199,6 +200,112 @@ test_that("http_url() puts an IPv6 host between brackets", {
     c(
       "http://[::1]:8000",
       "http://localhost:8000"
+    )
+  )
+})
+
+test_that("new_stream() opens an event stream on its first message", {
+  conn <- fake_conn()
+  stream <- new_stream(
+    conn
+  )
+
+  stream$send(
+    list(
+      jsonrpc = "2.0",
+      method = "notifications/progress"
+    )
+  )
+
+  expect_identical(
+    mget(
+      c(
+        "status",
+        "headers",
+        "sent"
+      ),
+      conn
+    ),
+    list(
+      status = 200L,
+      headers = list(
+        "Content-Type" = "text/event-stream",
+        "Cache-Control" = "no-cache"
+      ),
+      sent = 'data: {"jsonrpc":"2.0","method":"notifications/progress"}\n\n'
+    )
+  )
+})
+
+test_that("send_reply() sends the answer as the last event of an open stream", {
+  conn <- fake_conn()
+  stream <- new_stream(
+    conn
+  )
+  stream$send(
+    "first"
+  )
+
+  send_reply(
+    conn,
+    http_reply(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        result = empty_object()
+      )
+    ),
+    stream
+  )
+  stream$send(
+    "late"
+  )
+
+  expect_identical(
+    conn$sent,
+    c(
+      'data: "first"\n\n',
+      'data: {"jsonrpc":"2.0","id":1,"result":{}}\n\n'
+    )
+  )
+  expect_true(
+    conn$closed
+  )
+})
+
+test_that("http_handler() hands the stream of the request to the front", {
+  local_mocked_bindings(
+    front_respond = function(
+      text,
+      front,
+      peer
+    ) {
+      peer$send(
+        "event"
+      )
+      rpc_response(
+        1,
+        list(
+          result = empty_object()
+        )
+      )
+    }
+  )
+  conn <- fake_conn()
+
+  http_handler(
+    new_front(),
+    NULL
+  )(
+    conn,
+    nano_request()
+  )
+
+  expect_identical(
+    conn$sent,
+    c(
+      'data: "event"\n\n',
+      'data: {"jsonrpc":"2.0","id":1,"result":{}}\n\n'
     )
   )
 })

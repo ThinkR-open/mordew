@@ -215,3 +215,47 @@ test_that("package_front() runs the tasks of the package in its pool", {
     )
   )
 })
+
+test_that("front_respond() keeps the capabilities the client declares at initialize", {
+  peer <- new_peer()
+
+  front_respond(
+    '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"capabilities":{"elicitation":{"form":{}}}}}',
+    new_front(
+      server = list(
+        name = "runlog",
+        version = "1"
+      )
+    ),
+    peer
+  )
+
+  expect_identical(
+    mget(
+      c(
+        "client",
+        "initialized"
+      ),
+      peer
+    ),
+    list(
+      client = list(
+        elicitation = list(
+          form = empty_object()
+        )
+      ),
+      initialized = TRUE
+    )
+  )
+})
+
+test_that("new_peer() drops what it sends, unless told where to send it", {
+  expect_null(
+    new_peer()$send(
+      list(
+        jsonrpc = "2.0",
+        method = "notifications/progress"
+      )
+    )
+  )
+})

@@ -299,33 +299,20 @@ worker_respond <- function(
   )
 }
 
-worker_message <- function(
-  text
+is_worker_call <- function(
+  message
 ) {
-  message <- tryCatch(
-    jsonlite::fromJSON(
-      text,
-      simplifyVector = FALSE
-    ),
-    error = function(error) {
-      NULL
-    }
-  )
-  if (
-    is.list(
-      message
-    ) &&
-      is.character(
-        message[["method"]]
-      ) &&
-      message[["method"]] %in%
-        c(
-          "tools/call",
-          "resources/read",
-          "prompts/get",
-          "completion/complete"
-        )
-  ) {
+  is.list(
     message
-  }
+  ) &&
+    is.character(
+      message[["method"]]
+    ) &&
+    message[["method"]] %in%
+      c(
+        "tools/call",
+        "resources/read",
+        "prompts/get",
+        "completion/complete"
+      )
 }

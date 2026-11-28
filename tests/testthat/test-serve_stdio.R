@@ -266,7 +266,8 @@ test_that("serve_stdio() writes an answer that comes later, before it stops", {
   local_mocked_bindings(
     front_respond = function(
       text,
-      front
+      front,
+      peer
     ) {
       promises::promise(
         function(resolve, reject) {
@@ -300,7 +301,8 @@ test_that("serve_stdio() reads the next request after one it fails to handle", {
   local_mocked_bindings(
     front_respond = function(
       text,
-      front
+      front,
+      peer
     ) {
       if (text == "boom") {
         stop(
@@ -375,6 +377,39 @@ test_that("stdin_input() reads the lines of a socket, until it has no pipe left"
           )
         }
       )
+    )
+  )
+})
+
+test_that("serve_stdio() lets the front write to the client while it handles a request", {
+  local_mocked_bindings(
+    front_respond = function(
+      text,
+      front,
+      peer
+    ) {
+      peer$send(
+        list(
+          jsonrpc = "2.0",
+          method = "notifications/progress"
+        )
+      )
+      rpc_response(
+        1,
+        list(
+          result = empty_object()
+        )
+      )
+    }
+  )
+
+  expect_equal(
+    serve_lines(
+      '{"jsonrpc":"2.0","id":1,"method":"tools/call"}'
+    ),
+    c(
+      '{"jsonrpc":"2.0","method":"notifications/progress"}',
+      '{"jsonrpc":"2.0","id":1,"result":{}}'
     )
   )
 })

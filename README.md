@@ -586,7 +586,7 @@ decisions](#design-decisions)). It handles `initialize`, `ping`,
 | Pagination                 | Lists in pages, with a cursor                                         | One page; a cursor gets -32602                   |
 | Tasks                      | Tool calls run in the background, followed, cancelled                 | `@mcpTask`; no `tasks/list`                      |
 | Error reporting            | Tool errors as `isError` results, protocol errors with standard codes | Built in                                         |
-| Transports                 | stdio, and Streamable HTTP                                            | Both; over HTTP, without sessions or SSE streams |
+| Transports                 | stdio, and Streamable HTTP                                            | Both; over HTTP, with sessions and SSE streams   |
 
 The lists do not change while a server runs: the roclet writes the
 registries at build time, so the server declares no `listChanged` and
@@ -713,15 +713,25 @@ runlog::run_mcp_server(
 claude mcp add --transport http runlog http://127.0.0.1:8000/mcp
 ```
 
-It follows the Streamable HTTP transport of MCP 2025-11-25, without
-sessions or SSE streams: a POST gets a JSON response, a notification 202,
-a GET on the MCP endpoint 405 (no stream offered), a path other than
+It follows the Streamable HTTP transport of MCP 2025-11-25: a POST gets
+a JSON response, or an SSE stream when the server sends messages before
+its answer, a notification 202, a GET on the MCP endpoint
+405 (no stream offered, nor resumption of a stream), a path other than
 `/mcp` and `/health` 404; an `Origin` other than `localhost` gets 403
 (against DNS rebinding), another `MCP-Protocol-Version` 400, and a body
 over 1 MiB 400, refused by the HTTP server of nanonext before the request
 reaches `{mordew}`. It
 listens on `127.0.0.1` only by default, as the specification recommends
 for a local server.
+
+**Sessions.** The answer to `initialize` carries an `MCP-Session-Id`
+header, a random 128-bit ID that the client sends back with every
+request. The session keeps what the client declared it can do, and lets
+the server tell whose request a message is about, since each client
+numbers its own requests. A request with a session the server does not
+know, or no longer knows, gets 404, so that the client opens a new one;
+`DELETE` on `/mcp` ends a session, and the server forgets a session idle
+for an hour. A request without a session is still served.
 
 With a token, every request but `GET /health` must send
 `Authorization: Bearer <token>`, or gets a 401 with
@@ -1297,7 +1307,9 @@ per-tool limits.
 - **Origin**: the proxy must forward the original `Origin` header, so
   that the server can check it.
 - **Authentication and TLS**: at the proxy (OAuth or OIDC).
-- **No sticky sessions**, as long as tools keep no state in memory.
+- **Sticky sessions on the `MCP-Session-Id` header**: a replica keeps
+  the sessions it opened, and answers 404 to the others, which makes the
+  client open a new one. Tools must still keep no state in memory.
 
 ### Containers
 

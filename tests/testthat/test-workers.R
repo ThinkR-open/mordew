@@ -785,36 +785,39 @@ test_that("the worker pool reads the fields of a message by their exact names", 
   )
 })
 
-test_that("worker_message() hands the calls that run package code to the workers", {
-  methods <- c(
-    "tools/call",
-    "resources/read",
-    "prompts/get",
-    "completion/complete"
-  )
-
+test_that("is_worker_call() hands the calls that run package code to the workers", {
   expect_identical(
     vapply(
-      methods,
+      c(
+        "tools/call",
+        "resources/read",
+        "prompts/get",
+        "completion/complete",
+        "prompts/list"
+      ),
       function(method) {
-        worker_message(
-          paste0(
-            '{"jsonrpc":"2.0","id":1,"method":"',
-            method,
-            '"}'
+        is_worker_call(
+          list(
+            jsonrpc = "2.0",
+            id = 1,
+            method = method
           )
-        )$method
+        )
       },
-      ""
+      logical(1),
+      USE.NAMES = FALSE
     ),
-    stats::setNames(
-      methods,
-      methods
+    c(
+      TRUE,
+      TRUE,
+      TRUE,
+      TRUE,
+      FALSE
     )
   )
-  expect_null(
-    worker_message(
-      '{"jsonrpc":"2.0","id":1,"method":"prompts/list"}'
+  expect_false(
+    is_worker_call(
+      NULL
     )
   )
 })

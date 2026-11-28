@@ -11,6 +11,12 @@
   which leaves the dependencies. A body over 1 MiB gets a 400 from that
   server, where it got a 413 over 4 MB.
 * `expect_hostile_safe()` fails on a tool that stops the worker running it.
+* Sessions over HTTP: the answer to `initialize` carries an
+  `MCP-Session-Id` header, which keeps what the client declared it can do;
+  a request with an unknown session gets 404, `DELETE` ends a session, and
+  a session idle for an hour is forgotten. A request without a session is
+  still served. The answer to a POST becomes an SSE stream when the server
+  sends messages before it.
 
 # mordew 0.0.0.9034
 
