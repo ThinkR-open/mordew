@@ -281,12 +281,14 @@ test_that("handle_http() passes the resources to the request", {
       http_request(
         '{"jsonrpc":"2.0","id":1,"method":"resources/list"}'
       ),
-      resources = list(
-        "runlog://surfaces" = list(
-          fun = "surfaces",
-          resource = list(
-            uri = "runlog://surfaces",
-            name = "surfaces"
+      new_front(
+        resources = list(
+          "runlog://surfaces" = list(
+            fun = "surfaces",
+            resource = list(
+              uri = "runlog://surfaces",
+              name = "surfaces"
+            )
           )
         )
       )
@@ -301,11 +303,13 @@ test_that("handle_http() passes the prompts to the request", {
       http_request(
         '{"jsonrpc":"2.0","id":1,"method":"prompts/list"}'
       ),
-      prompts = list(
-        review_run = list(
-          fun = "review_run",
-          prompt = list(
-            name = "review_run"
+      new_front(
+        prompts = list(
+          review_run = list(
+            fun = "review_run",
+            prompt = list(
+              name = "review_run"
+            )
           )
         )
       )
@@ -320,11 +324,13 @@ test_that("handle_http() answers the completion requests beyond its rate limit b
       http_request(
         '{"jsonrpc":"2.0","id":1,"method":"completion/complete"}'
       ),
-      pool = list(),
-      limits = rate_limits(
-        0,
-        0,
-        20
+      new_front(
+        pool = list(),
+        limits = rate_limits(
+          0,
+          0,
+          20
+        )
       )
     )$body,
     '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Too many completion requests: retry later."}}'
@@ -350,17 +356,19 @@ test_that("handle_http() creates the task of a tool call before the workers", {
       http_request(
         '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"totals","task":{}}}'
       ),
-      registry = task_registry,
-      pool = list(),
-      tasks = new_task_store(
-        start = function(text) {
-          list(
-            data = NULL
-          )
-        },
-        wait = function(handle, then) {
-          then()
-        }
+      new_front(
+        registry = task_registry,
+        pool = list(),
+        tasks = new_task_store(
+          start = function(text) {
+            list(
+              data = NULL
+            )
+          },
+          wait = function(handle, then) {
+            then()
+          }
+        )
       )
     )$body,
     '"status":"working"',
@@ -414,7 +422,9 @@ test_that("handle_http() answers a task result it waits for with a promise", {
       http_request(
         '{"jsonrpc":"2.0","id":2,"method":"tasks/result","params":{"taskId":"abc"}}'
       ),
-      tasks = tasks
+      new_front(
+        tasks = tasks
+      )
     )
   )
 

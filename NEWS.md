@@ -1,3 +1,17 @@
+# mordew 0.0.0.9035
+
+* Over stdio too, the server hands tool calls, resource reads, prompt gets
+  and completions to a pool of mirai workers, as over HTTP: a thread reads
+  stdin in the background, so the server keeps reading messages while a
+  tool runs, and a tool that stops its R process no longer stops the
+  server. `run_mcp_server(workers = )` defaults to 1 over stdio and 4 over
+  HTTP; `timeout` and `queue` now apply to stdio as well, and tasks over
+  stdio hold a worker of the pool.
+* The HTTP transport runs on the HTTP server of nanonext instead of httpuv,
+  which leaves the dependencies. A body over 1 MiB gets a 400 from that
+  server, where it got a 413 over 4 MB.
+* `expect_hostile_safe()` fails on a tool that stops the worker running it.
+
 # mordew 0.0.0.9034
 
 * Tasks, as the experimental tasks utility of the 2025-11-25 specification:

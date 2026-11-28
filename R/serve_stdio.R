@@ -1,47 +1,98 @@
 serve_stdio <- function(
   input,
-  output,
-  server,
-  registry,
-  envir,
-  resources,
-  prompts,
-  limits = NULL,
-  tasks = NULL
+  write,
+  front
 ) {
-  repeat {
-    line <- readLines(
-      input,
-      n = 1,
-      encoding = "UTF-8"
-    )
-    if (length(line) == 0) {
-      break
+  open <- TRUE
+  pending <- 0
+  reply <- function(response) {
+    if (!is.null(response)) {
+      write(
+        as.character(
+          json_line(
+            response
+          )
+        )
+      )
     }
-    response <- respond(
-      line,
-      server,
-      registry,
-      envir,
-      resources,
-      prompts,
-      limits,
-      tasks
+  }
+  receive <- function() {
+    handled <- promises::then(
+      input(),
+      function(line) {
+        if (is.null(line)) {
+          open <<- FALSE
+          return()
+        }
+        receive()
+        Encoding(line) <- "UTF-8"
+        response <- front_respond(
+          line,
+          front
+        )
+        if (!promises::is.promise(response)) {
+          return(
+            reply(
+              response
+            )
+          )
+        }
+        pending <<- pending + 1
+        promises::finally(
+          promises::then(
+            response,
+            reply
+          ),
+          function() {
+            pending <<- pending - 1
+          }
+        )
+      }
     )
-    if (is.null(response)) {
-      next
-    }
-    writeLines(
-      json_line(
-        response
-      ),
-      output,
-      useBytes = TRUE
-    )
-    flush(
-      output
+    promises::catch(
+      handled,
+      function(error) {
+        message(
+          conditionMessage(
+            error
+          )
+        )
+      }
     )
   }
+  receive()
+  while (open || pending > 0) {
+    later::run_now(
+      0.1
+    )
+  }
+}
+
+stdin_input <- function(
+  socket = nanonext::read_stdin()
+) {
+  next_line <- function() {
+    promises::then(
+      nanonext::recv_aio(
+        socket,
+        mode = "string",
+        timeout = 1000
+      ),
+      onFulfilled = function(line) {
+        sub(
+          "\r?\n$",
+          "",
+          line
+        )
+      },
+      onRejected = function(error) {
+        if (nanonext::stat(socket, "pipes") > 0) {
+          next_line()
+        }
+      }
+    )
+  }
+  next_line
 }
 
 respond <- function(

@@ -1,120 +1,119 @@
-http_app <- function(
-  server,
-  registry,
-  envir,
-  pool = NULL,
-  token = NULL,
-  resources,
-  prompts,
-  limits = NULL,
-  tasks = NULL
-) {
-  list(
-    onHeaders = function(req) {
-      reply_from_headers(
-        request_head(
-          req
-        ),
-        token
-      )
-    },
-    call = function(req) {
-      request <- request_head(
-        req
-      )
-      request$body <- rawToChar(
-        req$rook.input$read()
-      )
-      handle_http(
-        request,
-        server,
-        registry,
-        envir,
-        pool,
-        token,
-        resources,
-        prompts,
-        limits,
-        tasks
-      )
-    }
-  )
-}
-
-request_head <- function(
-  req
-) {
-  list(
-    method = req$REQUEST_METHOD,
-    path = req$PATH_INFO,
-    headers = as.list(
-      req$HEADERS
-    )
-  )
-}
-
 serve_http <- function(
   host,
   port,
-  package,
-  workers,
-  timeout,
-  queue,
-  token,
-  completions = 10,
-  tool_calls = 10,
-  tasks = 8,
-  task_requests = 20
+  front,
+  token
 ) {
-  start_workers(
-    workers,
-    package
-  )
-  on.exit(
-    mirai::daemons(
-      0
-    )
-  )
-  namespace <- asNamespace(
-    package
-  )
-  pool <- new_pool(
-    package,
-    workers,
-    timeout,
-    queue
-  )
-  httpuv::runServer(
-    host,
-    port,
-    http_app(
-      server_identity(
-        package
-      ),
-      namespace$mordew_registry,
-      namespace,
-      pool,
-      token,
-      namespace$mordew_resources,
-      namespace$mordew_prompts,
-      rate_limits(
-        completions,
-        tool_calls,
-        task_requests
-      ),
-      new_task_store(
-        function(text) {
-          pool_task(
-            pool,
-            text,
-            server_identity(
-              package
-            )
-          )
-        },
-        wait_promise,
-        tasks
+  nanonext::http_server(
+    http_url(
+      host,
+      port
+    ),
+    list(
+      nanonext::handler_stream(
+        "/",
+        http_handler(
+          front,
+          token
+        ),
+        method = "*",
+        prefix = TRUE
       )
     )
+  )$serve()
+}
+
+http_url <- function(
+  host,
+  port
+) {
+  if (grepl(":", host, fixed = TRUE)) {
+    host <- paste0(
+      "[",
+      host,
+      "]"
+    )
+  }
+  paste0(
+    "http://",
+    host,
+    ":",
+    port
   )
+}
+
+http_handler <- function(
+  front,
+  token
+) {
+  function(conn, req) {
+    send_reply(
+      conn,
+      handle_http(
+        request_of(
+          req
+        ),
+        front,
+        token
+      )
+    )
+  }
+}
+
+request_of <- function(
+  req
+) {
+  list(
+    method = req$method,
+    path = sub(
+      "[?].*",
+      "",
+      req$uri
+    ),
+    headers = as.list(
+      stats::setNames(
+        req$headers,
+        tolower(
+          names(
+            req$headers
+          )
+        )
+      )
+    ),
+    body = rawToChar(
+      req$body
+    )
+  )
+}
+
+send_reply <- function(
+  conn,
+  reply
+) {
+  if (promises::is.promise(reply)) {
+    return(
+      promises::then(
+        reply,
+        function(reply) {
+          send_reply(
+            conn,
+            reply
+          )
+        }
+      )
+    )
+  }
+  conn$set_status(
+    reply$status
+  )
+  for (name in names(reply$headers)) {
+    conn$set_header(
+      name,
+      reply$headers[[name]]
+    )
+  }
+  conn$send(
+    reply$body
+  )
+  conn$close()
 }

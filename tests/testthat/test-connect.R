@@ -51,19 +51,28 @@ test_that("launch_server() installs the package next to the settings and serves 
     path
   )
   local_mocked_bindings(
+    start_workers = function(
+      workers,
+      package
+    ) {
+      NULL
+    },
+    package_front = function(
+      package,
+      ...
+    ) {
+      package
+    },
     serve_http = function(
       host,
       port,
-      package,
-      workers,
-      timeout,
-      queue,
+      front,
       token
     ) {
       list(
         host = host,
         port = port,
-        package = package,
+        package = front,
         token = token
       )
     }
@@ -74,14 +83,14 @@ test_that("launch_server() installs the package next to the settings and serves 
       path,
       "_server.yml"
     ),
-    host = "0.0.0.0",
+    host = "localhost",
     port = 3939
   )
 
   expect_identical(
     served,
     list(
-      host = "0.0.0.0",
+      host = "localhost",
       port = 3939,
       package = "runlog",
       token = NULL

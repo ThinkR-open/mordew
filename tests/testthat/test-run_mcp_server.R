@@ -33,26 +33,25 @@ test_that("run_mcp_server() serves the tools of an installed package", {
       "runlog"
     )
   )
+  started <- NULL
   local_mocked_bindings(
+    start_workers = function(
+      workers,
+      package
+    ) {
+      started <<- list(
+        workers = workers,
+        package = package
+      )
+    },
     serve_stdio = function(
       input,
-      output,
-      server,
-      registry,
-      envir,
-      resources,
-      prompts,
-      limits,
-      tasks
+      write,
+      front
     ) {
       list(
-        server = server,
-        registry = registry,
-        envir = envir,
-        resources = resources,
-        prompts = prompts,
-        limits = limits,
-        tasks = tasks
+        write = write,
+        front = front
       )
     }
   )
@@ -60,15 +59,27 @@ test_that("run_mcp_server() serves the tools of an installed package", {
   served <- run_mcp_server(
     "runlog"
   )
+  front <- served$front
 
+  expect_identical(
+    started,
+    list(
+      workers = 1,
+      package = "runlog"
+    )
+  )
+  expect_identical(
+    served$write,
+    nanonext::write_stdout
+  )
   expect_equal(
-    served$server,
+    front$server,
     server_identity(
       "runlog"
     )
   )
   expect_equal(
-    served$registry,
+    front$registry,
     list(
       echo = list(
         fun = "echo"
@@ -76,13 +87,13 @@ test_that("run_mcp_server() serves the tools of an installed package", {
     )
   )
   expect_identical(
-    served$envir,
+    front$envir,
     asNamespace(
       "runlog"
     )
   )
   expect_equal(
-    served$resources,
+    front$resources,
     list(
       "runlog://surfaces" = list(
         fun = "surfaces"
@@ -90,7 +101,7 @@ test_that("run_mcp_server() serves the tools of an installed package", {
     )
   )
   expect_equal(
-    served$prompts,
+    front$prompts,
     list(
       review_run = list(
         fun = "review_run"
@@ -99,7 +110,7 @@ test_that("run_mcp_server() serves the tools of an installed package", {
   )
   expect_identical(
     lapply(
-      served$limits,
+      front$limits,
       `[[`,
       "per_second"
     ),
@@ -112,38 +123,71 @@ test_that("run_mcp_server() serves the tools of an installed package", {
     )
   )
   expect_identical(
-    served$tasks$running,
-    8
+    c(
+      front$tasks$running,
+      front$pool$workers,
+      front$pool$timeout,
+      front$pool$queue
+    ),
+    c(
+      8,
+      1,
+      60,
+      8
+    )
   )
 })
 
-test_that("run_mcp_server() serves the tools over HTTP on a local port by default", {
+local_http_mocks <- function(
+  serve_http,
+  env = parent.frame()
+) {
   local_mocked_bindings(
-    serve_http = function(
-      host,
-      port,
+    start_workers = function(
+      workers,
+      package
+    ) {
+      NULL
+    },
+    package_front = function(
       package,
       workers,
       timeout,
       queue,
-      token,
       completions,
       tool_calls,
       tasks,
       task_requests
     ) {
       list(
-        host = host,
-        port = port,
         package = package,
         workers = workers,
         timeout = timeout,
         queue = queue,
-        token = token,
         completions = completions,
         tool_calls = tool_calls,
         tasks = tasks,
         task_requests = task_requests
+      )
+    },
+    serve_http = serve_http,
+    .env = env
+  )
+}
+
+test_that("run_mcp_server() serves the tools over HTTP on a local port by default", {
+  local_http_mocks(
+    function(
+      host,
+      port,
+      front,
+      token
+    ) {
+      list(
+        host = host,
+        port = port,
+        front = front,
+        token = token
       )
     }
   )
@@ -159,33 +203,28 @@ test_that("run_mcp_server() serves the tools over HTTP on a local port by defaul
     list(
       host = "127.0.0.1",
       port = 8000,
-      package = "mordew",
-      workers = 4,
-      timeout = 60,
-      queue = 8,
-      token = NULL,
-      completions = 10,
-      tool_calls = 10,
-      tasks = 8,
-      task_requests = 20
+      front = list(
+        package = "mordew",
+        workers = 4,
+        timeout = 60,
+        queue = 8,
+        completions = 10,
+        tool_calls = 10,
+        tasks = 8,
+        task_requests = 20
+      ),
+      token = NULL
     )
   )
 })
 
 test_that("run_mcp_server() takes the token from MORDEW_TOKEN", {
-  local_mocked_bindings(
-    serve_http = function(
+  local_http_mocks(
+    function(
       host,
       port,
-      package,
-      workers,
-      timeout,
-      queue,
-      token,
-      completions,
-      tool_calls,
-      tasks,
-      task_requests
+      front,
+      token
     ) {
       token
     }
@@ -204,19 +243,12 @@ test_that("run_mcp_server() takes the token from MORDEW_TOKEN", {
 })
 
 test_that("run_mcp_server() serves without a token when token is NULL", {
-  local_mocked_bindings(
-    serve_http = function(
+  local_http_mocks(
+    function(
       host,
       port,
-      package,
-      workers,
-      timeout,
-      queue,
-      token,
-      completions,
-      tool_calls,
-      tasks,
-      task_requests
+      front,
+      token
     ) {
       token
     }
@@ -235,8 +267,8 @@ test_that("run_mcp_server() serves without a token when token is NULL", {
 })
 
 test_that("run_mcp_server() warns when it serves beyond this machine without a token", {
-  local_mocked_bindings(
-    serve_http = function(
+  local_http_mocks(
+    function(
       ...
     ) {
       "served"
@@ -344,7 +376,7 @@ test_that("a generated package serves its tools to a client over HTTP", {
   local_install(
     local_tool_package()
   )
-  port <- httpuv::randomPort()
+  port <- free_port()
   server <- processx::process$new(
     rscript(),
     c(

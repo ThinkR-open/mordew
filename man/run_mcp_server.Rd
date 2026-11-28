@@ -9,7 +9,7 @@ run_mcp_server(
   transport = c("stdio", "http"),
   host = "127.0.0.1",
   port = 8000,
-  workers = 4,
+  workers = if (identical(transport, "http")) 4 else 1,
   timeout = 60,
   queue = 8,
   token = Sys.getenv("MORDEW_TOKEN"),
@@ -30,16 +30,15 @@ machine only, as the MCP specification recommends for a local server.}
 
 \item{port}{Port to listen on over HTTP.}
 
-\item{workers}{Number of R processes that run the tool calls over HTTP,
-each with the package loaded once.}
+\item{workers}{Number of R processes that run the calls, each with the
+package loaded once: 1 over stdio and 4 over HTTP by default.}
 
-\item{timeout}{Seconds a tool call may run over HTTP before it is stopped
-and answered with an error. It counts from the start of the run, not
-the time spent in the queue.}
+\item{timeout}{Seconds a call may run before it is stopped and answered
+with an error. It counts from the start of the run, not the time spent
+in the queue.}
 
-\item{queue}{Number of tool calls that may wait for a free worker over
-HTTP. A call that comes when the queue is full gets a "busy, retry
-later" error at once.}
+\item{queue}{Number of calls that may wait for a free worker. A call that
+comes when the queue is full gets a "busy, retry later" error at once.}
 
 \item{token}{Secret that every HTTP request but \code{GET /health} must send
 as \verb{Authorization: Bearer <token>}, or get a 401. Taken from the
@@ -47,17 +46,17 @@ as \verb{Authorization: Bearer <token>}, or get a 401. Taken from the
 without a token. Serving on another host
 than \verb{127.0.0.1}, \code{localhost} or \verb{::1} without one prints a warning.}
 
-\item{completions}{Completion requests answered per second, over stdio
-and HTTP, as the MCP specification asks servers to limit them; the
-others get an error asking to retry later. \code{Inf} answers them all.}
+\item{completions}{Completion requests answered per second, as the MCP
+specification asks servers to limit them; the others get an error
+asking to retry later. \code{Inf} answers them all.}
 
-\item{tool_calls}{Tool calls run per second, over stdio and HTTP, as the
-MCP specification asks servers to limit them; the others get an error
-result asking to retry later. \code{Inf} runs them all.}
+\item{tool_calls}{Tool calls run per second, as the MCP specification
+asks servers to limit them; the others get an error result asking to
+retry later. \code{Inf} runs them all.}
 
 \item{tasks}{Tasks that may run at once: a tool tagged \verb{@mcpTask} runs
-as a task when the client asks, in a background R process, kept for
-the time to live the client asks, at most an hour.}
+as a task when the client asks, in a worker, kept for the time to live
+the client asks, at most an hour.}
 
 \item{task_requests}{Task requests (\code{tasks/get}, \code{tasks/result} and
 \code{tasks/cancel}, together) answered per second, as the MCP specification
@@ -69,8 +68,9 @@ Serves the tools, resources and prompts of an installed mordew package.
 It blocks the R process, so it is meant to be the main loop of a
 dedicated process. Over stdio, it serves the MCP client that started the
 R process: reads requests from stdin and writes responses to stdout until
-the client closes stdin. Over HTTP, it serves the Streamable HTTP transport of MCP on \code{host}
-and \code{port}: the HTTP front answers \code{initialize}, \code{ping} and the lists
-itself and hands each tool call, resource read and prompt get to a pool
-of mirai workers, so that it keeps serving while tools run.
+the client closes stdin. Over HTTP, it serves the Streamable HTTP
+transport of MCP on \code{host} and \code{port}. Over both, the front answers
+\code{initialize}, \code{ping} and the lists itself and hands each tool call,
+resource read, prompt get and completion to a pool of mirai workers, so
+that it keeps reading requests while tools run.
 }

@@ -397,16 +397,6 @@ purge_tasks <- function(
   store$tasks <- store$tasks[!expired]
 }
 
-wait_blocking <- function(
-  handle,
-  then
-) {
-  mirai::call_mirai(
-    handle
-  )
-  then()
-}
-
 wait_promise <- function(
   handle,
   then
@@ -421,41 +411,6 @@ wait_promise <- function(
     onRejected = function(error) {
       then()
     }
-  )
-}
-
-task_mirai <- function(
-  text,
-  package,
-  server
-) {
-  share_libpaths()
-  libs <- .libPaths()
-  mirai::mirai(
-    {
-      .libPaths(
-        libs
-      )
-      if (!isNamespaceLoaded(package)) {
-        eval(
-          load
-        )
-      }
-      worker_respond(
-        text,
-        package,
-        server,
-        libs
-      )
-    },
-    load = package_load(
-      package
-    ),
-    worker_respond = worker_respond,
-    text = text,
-    package = package,
-    server = server,
-    libs = libs
   )
 }
 

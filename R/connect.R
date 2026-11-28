@@ -76,15 +76,13 @@ launch_server <- function(
     lib = lib,
     quiet = TRUE
   )
-  serve_http(
-    if (is.null(host)) "127.0.0.1" else host,
-    if (is.null(port)) 8000 else port,
+  run_mcp_server(
     package_name(
       path
     ),
-    4,
-    60,
-    8,
-    NULL
+    "http",
+    if (is.null(host)) "127.0.0.1" else host,
+    if (is.null(port)) 8000 else port,
+    token = NULL
   )
 }

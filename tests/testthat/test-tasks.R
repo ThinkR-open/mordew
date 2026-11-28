@@ -380,17 +380,19 @@ test_that("tasks/result waits for a task that is still working", {
         }
       )
     },
-    wait = wait_blocking
+    wait = wait_promise
   )
   id <- create_task(
     store
   )$result$task$taskId
 
   expect_false(
-    task_request(
-      store,
-      "tasks/result",
-      id
+    wait_for(
+      task_request(
+        store,
+        "tasks/result",
+        id
+      )
     )$result$isError
   )
   expect_identical(
@@ -412,7 +414,7 @@ test_that("tasks/cancel stops a working task, which stays cancelled", {
         )
       )
     },
-    wait = wait_blocking
+    wait = wait_promise
   )
   id <- create_task(
     store
@@ -558,18 +560,7 @@ test_that("task_response() leaves the other requests alone", {
   )
 })
 
-test_that("a task waits by blocking over stdio and with a promise over HTTP", {
-  expect_identical(
-    wait_blocking(
-      mirai::mirai(
-        1
-      ),
-      function() {
-        "done"
-      }
-    ),
-    "done"
-  )
+test_that("a task waits with a promise", {
   expect_identical(
     wait_for(
       wait_promise(
@@ -595,7 +586,7 @@ test_that("an expired task that still runs is stopped", {
     start = function(text) {
       handle
     },
-    wait = wait_blocking
+    wait = wait_promise
   )
   id <- create_task(
     store

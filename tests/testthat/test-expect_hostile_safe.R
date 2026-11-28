@@ -65,7 +65,7 @@ test_that("expect_hostile_safe() fails on a tool that hangs on an extreme value"
   )
 })
 
-test_that("expect_hostile_safe() fails on a tool that stops the server", {
+test_that("expect_hostile_safe() fails on a tool that stops its worker", {
   skip_if_not_installed(
     "processx"
   )
@@ -97,7 +97,7 @@ test_that("expect_hostile_safe() fails on a tool that stops the server", {
       ),
       package = "runlog"
     ),
-    "Tool `echo` failed with `text` = a string of 100000 characters:\nThe server stopped (exit status 1).",
+    "Tool `echo` failed with `text` = a string of 100000 characters:\nThe worker running the tool stopped",
     fixed = TRUE
   )
 })

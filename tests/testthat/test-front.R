@@ -1,0 +1,217 @@
+front_text <- function(
+  text,
+  front
+) {
+  as.character(
+    json_line(
+      front_respond(
+        text,
+        front
+      )
+    )
+  )
+}
+
+test_that("front_respond() answers in the front when there are no workers", {
+  expect_identical(
+    front_text(
+      '{"jsonrpc":"2.0","id":1,"method":"ping"}',
+      new_front()
+    ),
+    '{"jsonrpc":"2.0","id":1,"result":{}}'
+  )
+})
+
+test_that("front_respond() hands the calls that run package code to the workers", {
+  pool <- new_pool(
+    "runlog",
+    1,
+    60,
+    0
+  )
+  pool$in_flight <- 1
+
+  expect_identical(
+    front_text(
+      '{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":"runlog://surfaces"}}',
+      new_front(
+        pool = pool
+      )
+    ),
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"The server is busy: retry later."}}'
+  )
+})
+
+test_that("package_front() serves the tools, resources and prompts of the package", {
+  local_dev_package()
+  front <- package_front(
+    "runlog",
+    4,
+    60,
+    8,
+    10,
+    10,
+    8,
+    20
+  )
+
+  expect_match(
+    front_text(
+      '{"jsonrpc":"2.0","id":1,"method":"resources/list"}',
+      front
+    ),
+    '"uri":"runlog://surfaces"',
+    fixed = TRUE
+  )
+  expect_match(
+    front_text(
+      '{"jsonrpc":"2.0","id":1,"method":"prompts/list"}',
+      front
+    ),
+    '"name":"review_run"',
+    fixed = TRUE
+  )
+  expect_match(
+    front_text(
+      '{"jsonrpc":"2.0","id":1,"method":"tools/list"}',
+      front
+    ),
+    '"name":"echo"',
+    fixed = TRUE
+  )
+  expect_identical(
+    front$server,
+    server_identity(
+      "runlog"
+    )
+  )
+  expect_identical(
+    mget(
+      c(
+        "package",
+        "workers",
+        "timeout",
+        "queue"
+      ),
+      front$pool
+    ),
+    list(
+      package = "runlog",
+      workers = 4,
+      timeout = 60,
+      queue = 8
+    )
+  )
+})
+
+test_that("package_front() limits completions, tool calls and task requests to their rates", {
+  local_dev_package()
+  front <- package_front(
+    "runlog",
+    4,
+    60,
+    8,
+    0,
+    0,
+    8,
+    0
+  )
+
+  expect_identical(
+    c(
+      front_text(
+        '{"jsonrpc":"2.0","id":1,"method":"completion/complete"}',
+        front
+      ),
+      front_text(
+        '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo"}}',
+        front
+      ),
+      front_text(
+        '{"jsonrpc":"2.0","id":1,"method":"tasks/get","params":{"taskId":"nope"}}',
+        front
+      )
+    ),
+    c(
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Too many completion requests: retry later."}}',
+      '{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"Too many tool calls: retry later."}],"isError":true}}',
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Too many task requests: retry later."}}'
+    )
+  )
+})
+
+test_that("package_front() runs the tasks of the package in its pool", {
+  local_dev_package(
+    local_tool_package(
+      tools = c(
+        "#' Totals",
+        "#'",
+        "#' Totals of the log.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpReturns text",
+        "#' @mcpTask optional",
+        "totals <- function() {",
+        "  \"12 runs\"",
+        "}"
+      )
+    )
+  )
+  started <- NULL
+  local_mocked_bindings(
+    in_worker = function(
+      text,
+      package,
+      server,
+      timeout
+    ) {
+      started <<- list(
+        package = package,
+        server = server$name,
+        timeout = timeout
+      )
+      mirai::mirai(
+        Sys.sleep(
+          0.5
+        )
+      )
+    }
+  )
+  front <- package_front(
+    "runlog",
+    4,
+    60,
+    8,
+    10,
+    10,
+    2,
+    20
+  )
+
+  created <- front_text(
+    '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"totals","task":{}}}',
+    front
+  )
+
+  expect_match(
+    created,
+    '"status":"working"',
+    fixed = TRUE
+  )
+  expect_identical(
+    c(
+      started,
+      list(
+        in_flight = front$pool$in_flight,
+        running = front$tasks$running
+      )
+    ),
+    list(
+      package = "runlog",
+      server = "runlog",
+      timeout = NULL,
+      in_flight = 1,
+      running = 2
+    )
+  )
+})

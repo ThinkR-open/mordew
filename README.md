@@ -329,7 +329,7 @@ Tag specification. Tag names are camelCase, as roxygen2's own
 | `@mcpNonDestructive`              | `destructiveHint: false`. Redundant next to `@mcpReadOnly`, which already implies it.                                                                                      |
 | `@mcpIdempotent`                  | `idempotentHint: true`: a second call with the same arguments has no further effect. Redundant next to `@mcpReadOnly`, which already implies it.                           |
 | `@mcpClosedWorld`                 | `openWorldHint: false`: the tool does not reach external entities.                                                                                                         |
-| `@mcpLimit rows <n>`              | Maximum number of rows a `table` returns, and an error on any other kind; the default is 50. Over HTTP, `run_mcp_server(timeout = )` caps the duration of every call. |
+| `@mcpLimit rows <n>`              | Maximum number of rows a `table` returns, and an error on any other kind; the default is 50. `run_mcp_server(timeout = )` caps the duration of every call.             |
 
 **Annotations err on the side of caution.** A tool without annotation
 tags sends no annotations, and clients apply the MCP defaults: it may
@@ -608,7 +608,12 @@ the 2026-07-28 revision. They are on the
 - **Concurrency.** R is single-threaded: a server that runs tools in its
   own process runs one call at a time. **Asynchronous execution is a
   hard requirement for production**: a server that blocks on every call
-  cannot serve several users. See [Scaling an HTTP
+  cannot serve several users. Over both transports, the front only reads
+  messages and answers `initialize`, `ping` and the lists; tool calls,
+  resource reads, prompt gets and completions run in a pool of mirai
+  workers, one R process each, 1 over stdio and 4 over HTTP by default.
+  Over stdio, a thread of nanonext reads stdin in the background, so the
+  front keeps reading while a tool runs. See [Scaling an HTTP
   deployment](#scaling-an-http-deployment).
 - **State.** Tools must be stateless, so that any process can answer
   any call.
@@ -712,8 +717,9 @@ It follows the Streamable HTTP transport of MCP 2025-11-25, without
 sessions or SSE streams: a POST gets a JSON response, a notification 202,
 a GET on the MCP endpoint 405 (no stream offered), a path other than
 `/mcp` and `/health` 404; an `Origin` other than `localhost` gets 403
-(against DNS rebinding), another `MCP-Protocol-Version` 400, and a
-`Content-Length` over 4 MB 413. It
+(against DNS rebinding), another `MCP-Protocol-Version` 400, and a body
+over 1 MiB 400, refused by the HTTP server of nanonext before the request
+reaches `{mordew}`. It
 listens on `127.0.0.1` only by default, as the specification recommends
 for a local server.
 
@@ -726,9 +732,9 @@ instead, or the network may be private. Serving on another host than
 `127.0.0.1`, `localhost` or `::1` without one prints a warning at
 start-up, so that an open server does not go unnoticed.
 
-The 403, 404, 401, 405, 400 and 413 above are settled on the headers: the server
-answers when they arrive, and never reads the body of a request it
-refuses.
+The 403, 404, 401, 405 and 400 above are settled on the headers, before
+the request reaches the front; the HTTP server has read the body by then,
+at most 1 MiB.
 
 ```bash
 MORDEW_TOKEN=... Rscript -e "runlog::run_mcp_server(transport = 'http', host = '0.0.0.0')"
@@ -914,9 +920,9 @@ Things to keep in mind:
   since the registry comes from them.
 - In stdio mode, nothing but protocol messages may reach stdout:
   `Rscript` runs with `--no-init-file` (a user `.Rprofile` may print)
-  and package loading must stay quiet. While it handles a request, the
-  server diverts stdout to stderr, so a `cat()` or `print()` left in a
-  tool lands in the logs instead of the stream.
+  and package loading must stay quiet. Tools run in a worker, whose
+  output never reaches the stream, so a `cat()` or `print()` left in a
+  tool goes nowhere; the front writes the messages to the C-level stdout.
 - `run_dev()` is a manual version of the level 3 tests: evals automate
   the same loop over a set of questions.
 
@@ -1069,8 +1075,8 @@ for every tool. What the schema accepts does reach it, so
 tool, starts from valid arguments and replaces one at a time by each
 extreme value its schema accepts: an empty or a 100,000-character string,
 the bounds of a number, or the largest numbers when it has none. Every
-call must get an answer, success or `isError`: a server that stops or
-hangs fails the test. A success can still leak data, which no generic
+call must get an answer, success or `isError`: a server that hangs, or a
+tool that stops the worker running it, fails the test. A success can still leak data, which no generic
 test can judge: paths outside the allowed scope are kept out by a
 `pattern` on the argument and by OS-level isolation in production.
 `check_tools()`, which the package template runs in a test, reads the
@@ -1250,7 +1256,7 @@ to deploy.
 ```mermaid
 flowchart LR
   C["MCP clients"] --> P["Reverse proxy<br/>TLS, auth"]
-  P --> F["Async HTTP front<br/>httpuv handler returns a promise"]
+  P --> F["Async HTTP front<br/>nanonext handler answers a promise"]
   F --> W1["mirai worker 1"]
   F --> W2["mirai worker 2"]
   F --> W3["mirai worker N"]
@@ -1259,8 +1265,8 @@ flowchart LR
 **A + B.** Several replicas, each with its own worker pool, for large
 deployments.
 
-`run_mcp_server(transport = "http")` implements B with httpuv and
-mirai. The front answers `initialize`, `ping` and the lists itself, so
+`run_mcp_server(transport = "http")` implements B with the HTTP server
+of nanonext and mirai, and stdio runs on the same front. The front answers `initialize`, `ping` and the lists itself, so
 that they never wait behind a tool, and hands each `tools/call`,
 `resources/read`, `prompts/get` and `completion/complete` to a worker,
 answering with a promise. The workers load the package before the server
@@ -1467,8 +1473,8 @@ tried by others.
 - **`{mordew}` ships its own protocol layer**, server and stdio client
   (see [Why not build on mcptools](#why-not-build-on-mcptools)).
 - **One package.** Runtime `Imports` stay minimal — what
-  `run_mcp_server()` executes: jsonlite for the protocol, httpuv, mirai
-  and promises for HTTP. The development and testing tooling (testthat,
+  `run_mcp_server()` executes: jsonlite for the protocol, and mirai,
+  nanonext, promises and later for the front and its workers. The development and testing tooling (testthat,
   pkgload, processx, dockerfiler…) lives in `Suggests`, installed on a
   development machine with `mordew::install_dev_deps()`, the golem
   pattern.

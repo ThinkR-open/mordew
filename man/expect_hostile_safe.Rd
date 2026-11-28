@@ -27,6 +27,7 @@ tested.}
 Calls the tool through its MCP server with \code{args}, replacing one argument
 at a time by each extreme value its schema accepts: an empty or a huge
 string, the bounds or the largest numbers. Expects an answer, success or
-\code{isError}, to every call: not a server that stops or hangs. A success can
-still leak data, which this does not check.
+\code{isError}, to every call: not a server that hangs, nor a tool that stops
+the worker running it. A success can still leak data, which this does not
+check.
 }

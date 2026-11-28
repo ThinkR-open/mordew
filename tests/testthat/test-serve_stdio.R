@@ -1,28 +1,42 @@
+lines_input <- function(
+  lines
+) {
+  function() {
+    line <- if (length(lines) > 0) lines[[1]]
+    lines <<- lines[-1]
+    promises::promise_resolve(
+      line
+    )
+  }
+}
+
+serve_lines <- function(
+  lines,
+  front = new_front()
+) {
+  written <- character()
+  serve_stdio(
+    lines_input(
+      lines
+    ),
+    function(line) {
+      written <<- c(
+        written,
+        line
+      )
+    },
+    front
+  )
+  written
+}
+
 test_that("serve_stdio() answers each request on its own line", {
-  input <- withr::local_connection(
-    textConnection(
+  expect_equal(
+    serve_lines(
       c(
         '{"jsonrpc":"2.0","id":1,"method":"ping"}',
         '{"jsonrpc":"2.0","id":2,"method":"ping"}'
       )
-    )
-  )
-  path <- withr::local_tempfile()
-  output <- withr::local_connection(
-    file(
-      path,
-      "w"
-    )
-  )
-
-  serve_stdio(
-    input,
-    output
-  )
-
-  expect_equal(
-    readLines(
-      path
     ),
     c(
       '{"jsonrpc":"2.0","id":1,"result":{}}',
@@ -32,60 +46,24 @@ test_that("serve_stdio() answers each request on its own line", {
 })
 
 test_that("serve_stdio() writes nothing for a notification", {
-  input <- withr::local_connection(
-    textConnection(
+  expect_equal(
+    serve_lines(
       c(
         '{"jsonrpc":"2.0","method":"notifications/initialized"}',
         '{"jsonrpc":"2.0","id":1,"method":"ping"}'
       )
-    )
-  )
-  path <- withr::local_tempfile()
-  output <- withr::local_connection(
-    file(
-      path,
-      "w"
-    )
-  )
-
-  serve_stdio(
-    input,
-    output
-  )
-
-  expect_equal(
-    readLines(
-      path
     ),
     '{"jsonrpc":"2.0","id":1,"result":{}}'
   )
 })
 
 test_that("serve_stdio() answers a line that is not JSON with a parse error", {
-  input <- withr::local_connection(
-    textConnection(
+  expect_equal(
+    serve_lines(
       c(
         "not json",
         '{"jsonrpc":"2.0","id":1,"method":"ping"}'
       )
-    )
-  )
-  path <- withr::local_tempfile()
-  output <- withr::local_connection(
-    file(
-      path,
-      "w"
-    )
-  )
-
-  serve_stdio(
-    input,
-    output
-  )
-
-  expect_equal(
-    readLines(
-      path
     ),
     c(
       '{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}',
@@ -95,42 +73,26 @@ test_that("serve_stdio() answers a line that is not JSON with a parse error", {
 })
 
 test_that("serve_stdio() writes numbers without rounding them", {
-  input <- withr::local_connection(
-    textConnection(
-      '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
-    )
-  )
-  path <- withr::local_tempfile()
-  output <- withr::local_connection(
-    file(
-      path,
-      "w"
-    )
-  )
-
-  serve_stdio(
-    input,
-    output,
-    registry = list(
-      share_runs = list(
-        fun = "share_runs",
-        tool = list(
-          name = "share_runs",
-          description = "Share of runs above a pace.",
-          inputSchema = type_object(
-            share = type_number(
-              min = 0.123456
-            )
-          )$schema
-        ),
-        returns = "text"
-      )
-    )
-  )
-
   expect_match(
-    readLines(
-      path
+    serve_lines(
+      '{"jsonrpc":"2.0","id":1,"method":"tools/list"}',
+      new_front(
+        registry = list(
+          share_runs = list(
+            fun = "share_runs",
+            tool = list(
+              name = "share_runs",
+              description = "Share of runs above a pace.",
+              inputSchema = type_object(
+                share = type_number(
+                  min = 0.123456
+                )
+              )$schema
+            ),
+            returns = "text"
+          )
+        )
+      )
     ),
     '"minimum":0.123456',
     fixed = TRUE
@@ -138,27 +100,9 @@ test_that("serve_stdio() writes numbers without rounding them", {
 })
 
 test_that("serve_stdio() answers a JSON null as an invalid request", {
-  input <- withr::local_connection(
-    textConnection(
-      "null"
-    )
-  )
-  path <- withr::local_tempfile()
-  output <- withr::local_connection(
-    file(
-      path,
-      "w"
-    )
-  )
-
-  serve_stdio(
-    input,
-    output
-  )
-
   expect_equal(
-    readLines(
-      path
+    serve_lines(
+      "null"
     ),
     '{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Request"}}'
   )
@@ -170,58 +114,39 @@ test_that("serve_stdio() keeps UTF-8 text intact in a C locale", {
   ) {
     text
   }
-  input_path <- withr::local_tempfile()
-  writeBin(
+  line <- rawToChar(
     charToRaw(
       paste0(
         '{"jsonrpc":"2.0","id":1,"method":"tools/call",',
-        '"params":{"name":"echo","arguments":{"text":"Café ☕"}}}\n'
+        '"params":{"name":"echo","arguments":{"text":"Café ☕"}}}'
       )
-    ),
-    input_path
+    )
   )
   withr::local_locale(
     c(
       LC_CTYPE = "C"
     )
   )
-  input <- withr::local_connection(
-    file(
-      input_path,
-      "r"
-    )
-  )
-  path <- withr::local_tempfile()
-  output <- withr::local_connection(
-    file(
-      path,
-      "w"
-    )
-  )
-
-  serve_stdio(
-    input,
-    output,
-    registry = list(
-      echo = list(
-        fun = "echo",
-        tool = list(
-          name = "echo",
-          description = "Send the text back.",
-          inputSchema = type_object(
-            text = type_string()
-          )$schema
-        ),
-        returns = "text"
-      )
-    ),
-    envir = environment()
-  )
 
   expect_equal(
-    readLines(
-      path,
-      encoding = "UTF-8"
+    serve_lines(
+      line,
+      new_front(
+        registry = list(
+          echo = list(
+            fun = "echo",
+            tool = list(
+              name = "echo",
+              description = "Send the text back.",
+              inputSchema = type_object(
+                text = type_string()
+              )$schema
+            ),
+            returns = "text"
+          )
+        ),
+        envir = environment()
+      )
     ),
     paste0(
       '{"jsonrpc":"2.0","id":1,"result":{"content":',
@@ -237,185 +162,219 @@ test_that("serve_stdio() sends what a tool prints to stderr", {
     )
     "done"
   }
-  input <- withr::local_connection(
-    textConnection(
-      '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"chatty"}}'
-    )
-  )
-  path <- withr::local_tempfile()
-  output <- withr::local_connection(
-    file(
-      path,
-      "w"
-    )
-  )
+  written <- NULL
 
   expect_equal(
     capture.output(
-      serve_stdio(
-        input,
-        output,
-        registry = list(
-          chatty = list(
-            fun = "chatty",
-            tool = list(
-              name = "chatty",
-              description = "Print, then answer.",
-              inputSchema = type_object()$schema
-            ),
-            returns = "text"
-          )
-        ),
-        envir = environment()
+      written <- serve_lines(
+        '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"chatty"}}',
+        new_front(
+          registry = list(
+            chatty = list(
+              fun = "chatty",
+              tool = list(
+                name = "chatty",
+                description = "Print, then answer.",
+                inputSchema = type_object()$schema
+              ),
+              returns = "text"
+            )
+          ),
+          envir = environment()
+        )
       ),
       type = "message"
     ),
     '[1] "debug"'
   )
   expect_equal(
-    readLines(
-      path
-    ),
+    written,
     '{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"done"}]}}'
   )
 })
 
-test_that("serve_stdio() passes the resources to each request", {
-  input <- withr::local_connection(
-    textConnection(
-      '{"jsonrpc":"2.0","id":1,"method":"resources/list"}'
-    )
-  )
-  path <- withr::local_tempfile()
-  output <- withr::local_connection(
-    file(
-      path,
-      "w"
-    )
-  )
-
-  serve_stdio(
-    input,
-    output,
-    resources = list(
-      "runlog://surfaces" = list(
-        fun = "surfaces",
-        resource = list(
-          uri = "runlog://surfaces",
-          name = "surfaces"
+test_that("serve_stdio() passes the resources and prompts of the front", {
+  expect_equal(
+    serve_lines(
+      c(
+        '{"jsonrpc":"2.0","id":1,"method":"resources/list"}',
+        '{"jsonrpc":"2.0","id":2,"method":"prompts/list"}'
+      ),
+      new_front(
+        resources = list(
+          "runlog://surfaces" = list(
+            fun = "surfaces",
+            resource = list(
+              uri = "runlog://surfaces",
+              name = "surfaces"
+            )
+          )
+        ),
+        prompts = list(
+          review_run = list(
+            fun = "review_run",
+            prompt = list(
+              name = "review_run"
+            )
+          )
         )
       )
-    )
-  )
-
-  expect_equal(
-    readLines(
-      path
     ),
-    '{"jsonrpc":"2.0","id":1,"result":{"resources":[{"uri":"runlog://surfaces","name":"surfaces"}]}}'
-  )
-})
-
-test_that("serve_stdio() passes the prompts to each request", {
-  input <- withr::local_connection(
-    textConnection(
-      '{"jsonrpc":"2.0","id":1,"method":"prompts/list"}'
+    c(
+      '{"jsonrpc":"2.0","id":1,"result":{"resources":[{"uri":"runlog://surfaces","name":"surfaces"}]}}',
+      '{"jsonrpc":"2.0","id":2,"result":{"prompts":[{"name":"review_run"}]}}'
     )
-  )
-  path <- withr::local_tempfile()
-  output <- withr::local_connection(
-    file(
-      path,
-      "w"
-    )
-  )
-
-  serve_stdio(
-    input,
-    output,
-    prompts = list(
-      review_run = list(
-        fun = "review_run",
-        prompt = list(
-          name = "review_run"
-        )
-      )
-    )
-  )
-
-  expect_equal(
-    readLines(
-      path
-    ),
-    '{"jsonrpc":"2.0","id":1,"result":{"prompts":[{"name":"review_run"}]}}'
   )
 })
 
 test_that("serve_stdio() answers the completion requests beyond its rate limit with an error", {
-  input <- withr::local_connection(
-    textConnection(
-      '{"jsonrpc":"2.0","id":1,"method":"completion/complete"}'
-    )
-  )
-  path <- withr::local_tempfile()
-  output <- withr::local_connection(
-    file(
-      path,
-      "w"
-    )
-  )
-
-  serve_stdio(
-    input,
-    output,
-    limits = rate_limits(
-      0,
-      0,
-      20
-    )
-  )
-
   expect_equal(
-    readLines(
-      path
+    serve_lines(
+      '{"jsonrpc":"2.0","id":1,"method":"completion/complete"}',
+      new_front(
+        limits = rate_limits(
+          0,
+          0,
+          20
+        )
+      )
     ),
     '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Too many completion requests: retry later."}}'
   )
 })
 
-test_that("serve_stdio() passes the task store to each request", {
-  input <- withr::local_connection(
-    textConnection(
-      '{"jsonrpc":"2.0","id":1,"method":"tasks/get","params":{"taskId":"nope"}}'
-    )
-  )
-  path <- withr::local_tempfile()
-  output <- withr::local_connection(
-    file(
-      path,
-      "w"
-    )
-  )
-
-  serve_stdio(
-    input,
-    output,
-    tasks = new_task_store(
-      start = function(text) {
-        list(
-          data = NULL
+test_that("serve_stdio() passes the task store of the front", {
+  expect_equal(
+    serve_lines(
+      '{"jsonrpc":"2.0","id":1,"method":"tasks/get","params":{"taskId":"nope"}}',
+      new_front(
+        tasks = new_task_store(
+          start = function(text) {
+            list(
+              data = NULL
+            )
+          },
+          wait = wait_promise
         )
-      },
-      wait = function(handle, then) {
-        then()
-      }
-    )
+      )
+    ),
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Failed to retrieve task: Task not found"}}'
+  )
+})
+
+test_that("serve_stdio() writes an answer that comes later, before it stops", {
+  local_mocked_bindings(
+    front_respond = function(
+      text,
+      front
+    ) {
+      promises::promise(
+        function(resolve, reject) {
+          later::later(
+            function() {
+              resolve(
+                rpc_response(
+                  1,
+                  list(
+                    result = empty_object()
+                  )
+                )
+              )
+            },
+            0.3
+          )
+        }
+      )
+    }
   )
 
   expect_equal(
-    readLines(
-      path
+    serve_lines(
+      '{"jsonrpc":"2.0","id":1,"method":"tools/call"}'
     ),
-    '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Failed to retrieve task: Task not found"}}'
+    '{"jsonrpc":"2.0","id":1,"result":{}}'
+  )
+})
+
+test_that("serve_stdio() reads the next request after one it fails to handle", {
+  local_mocked_bindings(
+    front_respond = function(
+      text,
+      front
+    ) {
+      if (text == "boom") {
+        stop(
+          "Boom."
+        )
+      }
+      rpc_response(
+        1,
+        list(
+          result = empty_object()
+        )
+      )
+    }
+  )
+
+  expect_message(
+    written <- serve_lines(
+      c(
+        "boom",
+        '{"jsonrpc":"2.0","id":1,"method":"ping"}'
+      )
+    ),
+    "Boom."
+  )
+  expect_equal(
+    written,
+    '{"jsonrpc":"2.0","id":1,"result":{}}'
+  )
+})
+
+test_that("stdin_input() reads the lines of a socket, until it has no pipe left", {
+  url <- "inproc://mordew-stdin"
+  pull <- nanonext::socket(
+    "pull",
+    listen = url
+  )
+  withr::defer(
+    close(
+      pull
+    )
+  )
+  push <- nanonext::socket(
+    "push",
+    dial = url
+  )
+  input <- stdin_input(
+    pull
+  )
+  line <- input()
+  nanonext::send(
+    push,
+    "ping\r\n",
+    mode = "raw"
+  )
+
+  expect_identical(
+    wait_for(
+      line
+    ),
+    "ping"
+  )
+  close(
+    push
+  )
+  expect_true(
+    wait_for(
+      promises::then(
+        input(),
+        function(line) {
+          is.null(
+            line
+          )
+        }
+      )
+    )
   )
 })

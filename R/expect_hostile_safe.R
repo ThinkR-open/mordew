@@ -3,8 +3,9 @@
 #' Calls the tool through its MCP server with `args`, replacing one argument
 #' at a time by each extreme value its schema accepts: an empty or a huge
 #' string, the bounds or the largest numbers. Expects an answer, success or
-#' `isError`, to every call: not a server that stops or hangs. A success can
-#' still leak data, which this does not check.
+#' `isError`, to every call: not a server that hangs, nor a tool that stops
+#' the worker running it. A success can still leak data, which this does not
+#' check.
 #'
 #' @inheritParams call_tool
 #' @param args Named list of valid arguments, the base of every call. Invalid
@@ -90,14 +91,13 @@ hostile_failure <- function(
       call <- args
       call[[name]] <- value
       error <- tryCatch(
-        {
+        worker_stop(
           request_tool(
             client,
             tool,
             call
           )
-          NULL
-        },
+        ),
         error = conditionMessage
       )
       if (!is.null(error)) {
@@ -117,6 +117,21 @@ hostile_failure <- function(
         )
       }
     }
+  }
+}
+
+worker_stop <- function(
+  result
+) {
+  text <- result$content[[1]]$text
+  if (
+    isTRUE(result$isError) &&
+      startsWith(
+        text,
+        "The worker running the tool stopped"
+      )
+  ) {
+    text
   }
 }
 

@@ -1,23 +1,43 @@
-rook_request <- function(
+nano_request <- function(
   body = '{"jsonrpc":"2.0","id":1,"method":"ping"}',
   method = "POST",
   headers = c(
-    "content-type" = "application/json"
+    "Content-Type" = "application/json"
   ),
-  path = "/mcp"
+  uri = "/mcp"
 ) {
   list(
-    REQUEST_METHOD = method,
-    PATH_INFO = path,
-    HEADERS = headers,
-    rook.input = list(
-      read = function() {
-        charToRaw(
-          body
-        )
-      }
+    method = method,
+    uri = uri,
+    headers = headers,
+    body = charToRaw(
+      body
     )
   )
+}
+
+fake_conn <- function() {
+  conn <- new.env()
+  conn$status <- 200L
+  conn$headers <- list()
+  conn$sent <- character()
+  conn$closed <- FALSE
+  conn$set_status <- function(code) {
+    conn$status <- code
+  }
+  conn$set_header <- function(name, value) {
+    conn$headers[[name]] <- value
+  }
+  conn$send <- function(data) {
+    conn$sent <- c(
+      conn$sent,
+      data
+    )
+  }
+  conn$close <- function() {
+    conn$closed <- TRUE
+  }
+  conn
 }
 
 http_request <- function(
@@ -31,5 +51,20 @@ http_request <- function(
     path = path,
     headers = headers,
     body = body
+  )
+}
+
+free_port <- function() {
+  socket <- nanonext::socket(
+    listen = "tcp://127.0.0.1:0"
+  )
+  on.exit(
+    close(
+      socket
+    )
+  )
+  nanonext::opt(
+    socket$listener[[1]],
+    "tcp-bound-port"
   )
 }

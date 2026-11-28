@@ -94,11 +94,9 @@ pool_call <- function(
       pool$queue
   ) {
     return(
-      http_reply(
-        failure_response(
-          message,
-          "The server is busy: retry later."
-        )
+      failure_response(
+        message,
+        "The server is busy: retry later."
       )
     )
   }
@@ -136,7 +134,6 @@ run_in_pool <- function(
         server,
         pool$timeout
       ),
-      onFulfilled = http_reply,
       onRejected = function(error) {
         if (
           startsWith(
@@ -150,13 +147,11 @@ run_in_pool <- function(
             1
           )
         }
-        http_reply(
-          failure_response(
-            message,
-            worker_failure(
-              error,
-              pool$timeout
-            )
+        failure_response(
+          message,
+          worker_failure(
+            error,
+            pool$timeout
           )
         )
       }
@@ -175,10 +170,11 @@ pool_task <- function(
   server
 ) {
   pool$in_flight <- pool$in_flight + 1
-  handle <- task_mirai(
+  handle <- in_worker(
     text,
     pool$package,
-    server
+    server,
+    NULL
   )
   promises::finally(
     promises::as.promise(
@@ -277,7 +273,7 @@ in_worker <- function(
     package = package,
     server = server,
     libs = libs,
-    .timeout = timeout * 1000
+    .timeout = if (!is.null(timeout)) timeout * 1000
   )
 }
 

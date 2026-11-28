@@ -103,7 +103,7 @@ test_that("worker_respond() reads a resource of the package", {
   )
 })
 
-test_that("http_app() runs a tool call in a worker and answers with a promise", {
+test_that("handle_http() runs a tool call in a worker and answers with a promise", {
   skip_if_not_installed(
     "mirai"
   )
@@ -119,22 +119,23 @@ test_that("http_app() runs a tool call in a worker and answers with a promise", 
   )
 
   response <- wait_for(
-    http_app(
-      server_identity(
-        "runlog"
-      ),
-      namespace$mordew_registry,
-      namespace,
-      new_pool(
-        "runlog",
-        1,
-        60,
-        0
-      )
-    )$call(
-      rook_request(
+    handle_http(
+      http_request(
         tool_call_body(
           "whoami"
+        )
+      ),
+      new_front(
+        server_identity(
+          "runlog"
+        ),
+        namespace$mordew_registry,
+        namespace,
+        pool = new_pool(
+          "runlog",
+          1,
+          60,
+          0
         )
       )
     )
@@ -156,7 +157,7 @@ test_that("http_app() runs a tool call in a worker and answers with a promise", 
   )
 })
 
-test_that("http_app() reads a resource in a worker", {
+test_that("handle_http() reads a resource in a worker", {
   skip_if_not_installed(
     "mirai"
   )
@@ -172,22 +173,23 @@ test_that("http_app() reads a resource in a worker", {
   )
 
   response <- wait_for(
-    http_app(
-      server_identity(
-        "runlog"
-      ),
-      namespace$mordew_registry,
-      namespace,
-      new_pool(
-        "runlog",
-        1,
-        60,
-        0
-      ),
-      resources = namespace$mordew_resources
-    )$call(
-      rook_request(
+    handle_http(
+      http_request(
         resource_read_body
+      ),
+      new_front(
+        server_identity(
+          "runlog"
+        ),
+        namespace$mordew_registry,
+        namespace,
+        pool = new_pool(
+          "runlog",
+          1,
+          60,
+          0
+        ),
+        resources = namespace$mordew_resources
       )
     )
   )
@@ -251,7 +253,7 @@ test_that("worker_respond() gets a prompt of the package", {
   )
 })
 
-test_that("http_app() gets a prompt in a worker", {
+test_that("handle_http() gets a prompt in a worker", {
   skip_if_not_installed(
     "mirai"
   )
@@ -267,22 +269,23 @@ test_that("http_app() gets a prompt in a worker", {
   )
 
   response <- wait_for(
-    http_app(
-      server_identity(
-        "runlog"
-      ),
-      namespace$mordew_registry,
-      namespace,
-      new_pool(
-        "runlog",
-        1,
-        60,
-        0
-      ),
-      prompts = namespace$mordew_prompts
-    )$call(
-      rook_request(
+    handle_http(
+      http_request(
         prompt_get_body
+      ),
+      new_front(
+        server_identity(
+          "runlog"
+        ),
+        namespace$mordew_registry,
+        namespace,
+        pool = new_pool(
+          "runlog",
+          1,
+          60,
+          0
+        ),
+        prompts = namespace$mordew_prompts
       )
     )
   )
@@ -352,11 +355,13 @@ test_that("handle_http() answers a body that is not JSON in the front, with work
       http_request(
         "not json"
       ),
-      pool = new_pool(
-        "runlog",
-        1,
-        60,
-        0
+      new_front(
+        pool = new_pool(
+          "runlog",
+          1,
+          60,
+          0
+        )
       )
     )$status,
     400L
@@ -393,7 +398,9 @@ test_that("handle_http() answers busy when every worker runs a call and the queu
             "whoami"
           )
         ),
-        pool = pool
+        new_front(
+          pool = pool
+        )
       )
     ),
     "The server is busy: retry later."
@@ -419,7 +426,9 @@ test_that("handle_http() answers busy with a JSON-RPC error to a call that is no
       http_request(
         resource_read_body
       ),
-      pool = pool
+      new_front(
+        pool = pool
+      )
     )$body,
     '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"The server is busy: retry later."}}'
   )
@@ -469,10 +478,12 @@ test_that("handle_http() stops a tool call that runs too long", {
           )
         )
       ),
-      server_identity(
-        "runlog"
-      ),
-      pool = pool
+      new_front(
+        server_identity(
+          "runlog"
+        ),
+        pool = pool
+      )
     )
   )
 
@@ -519,14 +530,16 @@ test_that("handle_http() answers when the worker running a tool stops", {
           "stop_r"
         )
       ),
-      server_identity(
-        "runlog"
-      ),
-      pool = new_pool(
-        "runlog",
-        1,
-        60,
-        0
+      new_front(
+        server_identity(
+          "runlog"
+        ),
+        pool = new_pool(
+          "runlog",
+          1,
+          60,
+          0
+        )
       )
     )
   )
@@ -589,10 +602,12 @@ test_that("handle_http() queues a call until a worker is free, then times its ru
           )
         )
       ),
-      server_identity(
-        "runlog"
-      ),
-      pool = pool
+      new_front(
+        server_identity(
+          "runlog"
+        ),
+        pool = pool
+      )
     )
   }
 
@@ -692,10 +707,12 @@ test_that("handle_http() replaces a worker that stops", {
             name
           )
         ),
-        server_identity(
-          "runlog"
-        ),
-        pool = pool
+        new_front(
+          server_identity(
+            "runlog"
+          ),
+          pool = pool
+        )
       )
     )
   }
@@ -746,7 +763,9 @@ test_that("the worker pool reads the fields of a message by their exact names", 
             )
           )
         ),
-        pool = pool
+        new_front(
+          pool = pool
+        )
       )$body
     )
   }
@@ -800,12 +819,13 @@ test_that("worker_message() hands the calls that run package code to the workers
   )
 })
 
-test_that("a task over HTTP holds a worker of the pool until it ends", {
+test_that("a task holds a worker of the pool until it ends", {
   local_mocked_bindings(
-    task_mirai = function(
+    in_worker = function(
       text,
       package,
-      server
+      server,
+      timeout
     ) {
       mirai::mirai(
         Sys.sleep(

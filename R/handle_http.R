@@ -1,14 +1,7 @@
 handle_http <- function(
   request,
-  server,
-  registry,
-  envir,
-  pool = NULL,
-  token = NULL,
-  resources,
-  prompts,
-  limits = NULL,
-  tasks = NULL
+  front = new_front(),
+  token = NULL
 ) {
   reply <- reply_from_headers(
     request,
@@ -19,59 +12,10 @@ handle_http <- function(
       reply
     )
   }
-  message <- if (
-    !is.null(
-      pool
-    )
-  ) {
-    worker_message(
-      request$body
-    )
-  }
-  if (!is.null(message)) {
-    limited <- limited_response(
-      message,
-      limits
-    )
-    if (!is.null(limited)) {
-      return(
-        http_reply(
-          limited
-        )
-      )
-    }
-    task <- task_response(
-      message,
-      request$body,
-      registry,
-      tasks
-    )
-    if (!is.null(task)) {
-      return(
-        reply_to(
-          task
-        )
-      )
-    }
-    return(
-      pool_call(
-        pool,
-        message,
-        request$body,
-        server
-      )
-    )
-  }
   reply_to(
-    respond(
+    front_respond(
       request$body,
-      server,
-      registry,
-      envir,
-      resources,
-      prompts,
-      limits,
-      tasks
+      front
     )
   )
 }
@@ -178,14 +122,6 @@ reply_from_headers <- function(
     return(
       http_response(
         400L
-      )
-    )
-  }
-  size <- request$headers[["content-length"]]
-  if (!is.null(size) && as.numeric(size) > 4 * 1024^2) {
-    return(
-      http_response(
-        413L
       )
     )
   }
