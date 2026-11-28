@@ -591,6 +591,10 @@ test_that("handle_http() hands the front the session and the stream of the reque
     }
   )
   sent <- NULL
+  stream <- new.env()
+  stream$send <- function(message) {
+    sent <<- message
+  }
 
   handle_http(
     http_request(
@@ -599,9 +603,7 @@ test_that("handle_http() hands the front the session and the stream of the reque
       )
     ),
     front,
-    send = function(message) {
-      sent <<- message
-    }
+    stream = stream
   )
 
   expect_identical(
@@ -617,6 +619,10 @@ test_that("handle_http() hands the front the session and the stream of the reque
     sent,
     "event"
   )
+  expect_identical(
+    stream$session,
+    front$sessions[[id]]
+  )
   expect_lt(
     as.numeric(
       difftime(
@@ -626,5 +632,66 @@ test_that("handle_http() hands the front the session and the stream of the reque
       )
     ),
     5
+  )
+})
+
+test_that("handle_http() hands a GET with Last-Event-ID the stream of the session it resumes", {
+  front <- new_front(
+    server = list(
+      name = "runlog",
+      version = "1"
+    )
+  )
+  id <- open_session(
+    front
+  )
+  stream <- new.env()
+  front$sessions[[id]]$streams[["0123456789abcdef"]] <- stream
+  resume <- function(last, session = id) {
+    handle_http(
+      http_request(
+        "",
+        method = "GET",
+        headers = list(
+          "mcp-session-id" = session,
+          "last-event-id" = last
+        )
+      ),
+      front
+    )
+  }
+
+  expect_identical(
+    resume(
+      "0123456789abcdef-3"
+    ),
+    list(
+      stream = stream,
+      after = 3
+    )
+  )
+  expect_identical(
+    c(
+      resume(
+        "fedcba9876543210-3"
+      )$status,
+      resume(
+        "0123456789abcdef"
+      )$status,
+      resume(
+        "0123456789abcdef-3",
+        NULL
+      )$status,
+      resume(
+        "0123456789abcdef-3",
+        "nope"
+      )$status
+    ),
+    c(
+      400L,
+      400L,
+      400L,
+      404L
+    )
   )
 })

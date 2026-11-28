@@ -555,4 +555,108 @@ test_that("a generated package serves its tools to a client over HTTP", {
       'data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"2 laps"}]}}'
     )
   )
+  mcp <- paste0(
+    "http://127.0.0.1:",
+    port,
+    "/mcp"
+  )
+  handle <- curl::new_handle(
+    postfields = '{"jsonrpc":"2.0","id":5,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}'
+  )
+  curl::handle_setheaders(
+    handle,
+    "Content-Type" = "application/json",
+    Accept = "application/json, text/event-stream"
+  )
+  session <- curl::parse_headers_list(
+    curl::curl_fetch_memory(
+      mcp,
+      handle
+    )$headers
+  )[["mcp-session-id"]]
+  handle <- curl::new_handle(
+    postfields = '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"count_laps","_meta":{"progressToken":"p2"}}}'
+  )
+  curl::handle_setheaders(
+    handle,
+    "Content-Type" = "application/json",
+    Accept = "application/json, text/event-stream",
+    "Mcp-Session-Id" = session
+  )
+  received <- ""
+  try(
+    curl::curl_fetch_stream(
+      mcp,
+      function(data) {
+        received <<- paste0(
+          received,
+          rawToChar(
+            data
+          )
+        )
+        if (grepl("notifications/progress", received, fixed = TRUE)) {
+          stop(
+            "The connection drops."
+          )
+        }
+      },
+      handle
+    ),
+    silent = TRUE
+  )
+  ids <- sub(
+    "^id: ",
+    "",
+    grep(
+      "^id: ",
+      strsplit(
+        received,
+        "\n"
+      )[[1]],
+      value = TRUE
+    )
+  )
+  handle <- curl::new_handle()
+  curl::handle_setheaders(
+    handle,
+    Accept = "text/event-stream",
+    "Mcp-Session-Id" = session,
+    "Last-Event-ID" = ids[[2]]
+  )
+  resumed <- strsplit(
+    rawToChar(
+      curl::curl_fetch_memory(
+        mcp,
+        handle
+      )$content
+    ),
+    "\n"
+  )[[1]]
+
+  expect_identical(
+    sub(
+      "^[0-9a-f]{16}",
+      "",
+      ids
+    ),
+    c(
+      "-0",
+      "-1"
+    )
+  )
+  expect_identical(
+    resumed,
+    c(
+      paste0(
+        "id: ",
+        sub(
+          "1$",
+          "2",
+          ids[[2]]
+        )
+      ),
+      'data: {"jsonrpc":"2.0","id":6,"result":{"content":[{"type":"text","text":"2 laps"}]}}',
+      ""
+    )
+  )
 })

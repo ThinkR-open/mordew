@@ -2,7 +2,9 @@ handle_http <- function(
   request,
   front = new_front(),
   token = NULL,
-  send = ignore_message
+  stream = list(
+    send = ignore_message
+  )
 ) {
   reply <- reply_from_headers(
     request,
@@ -36,10 +38,19 @@ handle_http <- function(
   if (!is.null(session)) {
     session$seen <- Sys.time()
   }
+  if (request$method == "GET") {
+    return(
+      resume_stream(
+        session,
+        request$headers[["last-event-id"]]
+      )
+    )
+  }
+  stream$session <- session
   peer <- new_peer(
     id,
     session$client,
-    send
+    stream$send
   )
   response <- front_respond(
     request$body,
@@ -97,6 +108,33 @@ purge_sessions <- function(
     logical(1)
   )
   front$sessions <- front$sessions[!idle]
+}
+
+resume_stream <- function(
+  session,
+  last
+) {
+  cursor <- regmatches(
+    last,
+    regexec(
+      "^([0-9a-f]{16})-([0-9]+)$",
+      last
+    )
+  )[[1]]
+  stream <- if (length(cursor) == 3) session$streams[[cursor[[2]]]]
+  if (is.null(stream)) {
+    return(
+      http_response(
+        400L
+      )
+    )
+  }
+  list(
+    stream = stream,
+    after = as.numeric(
+      cursor[[3]]
+    )
+  )
 }
 
 reply_to <- function(
@@ -200,7 +238,12 @@ reply_from_headers <- function(
       )
     )
   }
-  if (!request$method %in% c("POST", "DELETE")) {
+  allowed <- c(
+    "POST",
+    "DELETE",
+    if (!is.null(request$headers[["last-event-id"]])) "GET"
+  )
+  if (!request$method %in% allowed) {
     return(
       http_response(
         405L,

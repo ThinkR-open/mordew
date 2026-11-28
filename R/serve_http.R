@@ -58,7 +58,7 @@ http_handler <- function(
         ),
         front,
         token,
-        stream$send
+        stream
       ),
       stream
     )
@@ -95,37 +95,104 @@ new_stream <- function(
   conn
 ) {
   stream <- new.env()
+  stream$conn <- conn
   stream$open <- FALSE
   stream$closed <- FALSE
+  stream$events <- character()
   stream$send <- function(message) {
     if (stream$closed) {
       return()
     }
     if (!stream$open) {
-      conn$set_status(
-        200L
+      open_stream(
+        stream
       )
-      conn$set_header(
-        "Content-Type",
-        "text/event-stream"
-      )
-      conn$set_header(
-        "Cache-Control",
-        "no-cache"
-      )
-      stream$open <- TRUE
     }
-    conn$send(
-      nanonext::format_sse(
-        data = as.character(
-          json_line(
-            message
-          )
+    write_event(
+      stream,
+      as.character(
+        json_line(
+          message
         )
       )
     )
   }
   stream
+}
+
+open_stream <- function(
+  stream
+) {
+  stream$open <- TRUE
+  start_events(
+    stream$conn
+  )
+  if (!is.null(stream$session)) {
+    stream$id <- nanonext::random(
+      8
+    )
+    stream$session$streams[[stream$id]] <- stream
+    write_event(
+      stream,
+      ""
+    )
+  }
+}
+
+start_events <- function(
+  conn
+) {
+  conn$set_status(
+    200L
+  )
+  conn$set_header(
+    "Content-Type",
+    "text/event-stream"
+  )
+  conn$set_header(
+    "Cache-Control",
+    "no-cache"
+  )
+}
+
+write_event <- function(
+  stream,
+  data
+) {
+  event <- nanonext::format_sse(
+    data = data,
+    id = if (!is.null(stream$id)) {
+      paste0(
+        stream$id,
+        "-",
+        length(
+          stream$events
+        )
+      )
+    }
+  )
+  if (!is.null(stream$id)) {
+    stream$events <- c(
+      stream$events,
+      event
+    )
+  }
+  deliver(
+    stream,
+    event
+  )
+}
+
+deliver <- function(
+  stream,
+  event
+) {
+  tryCatch(
+    stream$conn$send(
+      event
+    ),
+    error = ignore_message
+  )
 }
 
 send_reply <- function(
@@ -147,16 +214,17 @@ send_reply <- function(
       )
     )
   }
-  stream$closed <- TRUE
-  if (stream$open) {
-    if (nzchar(reply$body)) {
-      conn$send(
-        nanonext::format_sse(
-          data = reply$body
-        )
+  if (!is.null(reply$stream)) {
+    return(
+      resume(
+        conn,
+        reply$stream,
+        reply$after
       )
-    }
-  } else {
+    )
+  }
+  stream$closed <- TRUE
+  if (!stream$open) {
     conn$set_status(
       reply$status
     )
@@ -169,6 +237,44 @@ send_reply <- function(
     conn$send(
       reply$body
     )
+    return(
+      conn$close()
+    )
   }
-  conn$close()
+  if (nzchar(reply$body)) {
+    write_event(
+      stream,
+      reply$body
+    )
+  }
+  if (!is.null(stream$id)) {
+    later::later(
+      function() {
+        stream$session$streams[[stream$id]] <- NULL
+      },
+      300
+    )
+  }
+  stream$conn$close()
+}
+
+resume <- function(
+  conn,
+  stream,
+  after
+) {
+  stream$conn$close()
+  stream$conn <- conn
+  start_events(
+    conn
+  )
+  for (event in stream$events[seq_along(stream$events) > after + 1]) {
+    deliver(
+      stream,
+      event
+    )
+  }
+  if (stream$closed) {
+    conn$close()
+  }
 }

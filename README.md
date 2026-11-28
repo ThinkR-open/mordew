@@ -643,7 +643,7 @@ decisions](#design-decisions)). It handles `initialize`, `ping`,
 | Cancellation               | The client stops a request it no longer needs                         | Built in: the worker is stopped                  |
 | Elicitation                | The server asks the user, through the client, in a form or a web page | `@mcpConfirm`, `@mcpElicit`, `elicit_url()`      |
 | Error reporting            | Tool errors as `isError` results, protocol errors with standard codes | Built in                                         |
-| Transports                 | stdio, and Streamable HTTP                                            | Both; over HTTP, with sessions and SSE streams   |
+| Transports                 | stdio, and Streamable HTTP                                            | Both; HTTP with sessions, resumable SSE streams  |
 
 The lists do not change while a server runs: the roclet writes the
 registries at build time, so the server declares no `listChanged` and
@@ -773,7 +773,7 @@ claude mcp add --transport http runlog http://127.0.0.1:8000/mcp
 It follows the Streamable HTTP transport of MCP 2025-11-25: a POST gets
 a JSON response, or an SSE stream when the server sends messages before
 its answer, a notification 202, a GET on the MCP endpoint
-405 (no stream offered, nor resumption of a stream), a path other than
+405 unless it resumes a stream (below), a path other than
 `/mcp` and `/health` 404; an `Origin` other than `localhost` gets 403
 (against DNS rebinding), another `MCP-Protocol-Version` 400, and a body
 over 1 MiB 400, refused by the HTTP server of nanonext before the request
@@ -790,6 +790,18 @@ know, or no longer knows, gets 404, so that the client opens a new one;
 `DELETE` on `/mcp` ends a session, and the server forgets a session idle
 for an hour. A request without a session is still served, but can be
 neither cancelled nor asked a question.
+
+**Resuming a stream.** In a session, the SSE stream of a POST opens with
+an event that carries only an ID, and numbers the events after it: the
+ID names the stream and the place of the event in it. When the
+connection drops, the call goes on. The client sends a GET on `/mcp`
+with its session and the `Last-Event-ID` it got last; the server sends
+again the events that followed, then the rest of the stream on that
+connection. The server keeps a stream until five minutes after its
+answer, and a `Last-Event-ID` of a stream it does not know gets 400.
+Without a session, the events carry no ID and a dropped stream is lost.
+The server sends no message outside the answer to a request, so a GET
+without `Last-Event-ID` gets 405.
 
 With a token, every request but `GET /health` must send
 `Authorization: Bearer <token>`, or gets a 401 with

@@ -84,7 +84,7 @@ test_that("http_handler() answers a reply that comes later, once it comes", {
       request,
       front,
       token,
-      send
+      stream
     ) {
       promises::promise_resolve(
         http_response(
@@ -307,5 +307,231 @@ test_that("http_handler() hands the stream of the request to the front", {
       'data: "event"\n\n',
       'data: {"jsonrpc":"2.0","id":1,"result":{}}\n\n'
     )
+  )
+})
+
+session_stream <- function(
+  conn = fake_conn()
+) {
+  stream <- new_stream(
+    conn
+  )
+  stream$session <- new.env()
+  stream
+}
+
+test_that("new_stream() numbers the events of a stream in a session, after an empty first one", {
+  conn <- fake_conn()
+  stream <- session_stream(
+    conn
+  )
+
+  stream$send(
+    "first"
+  )
+
+  expect_match(
+    stream$id,
+    "^[0-9a-f]{16}$"
+  )
+  expect_identical(
+    conn$sent,
+    paste0(
+      "id: ",
+      stream$id,
+      c(
+        "-0\ndata: \n\n",
+        '-1\ndata: "first"\n\n'
+      )
+    )
+  )
+  expect_identical(
+    stream$session$streams[[stream$id]],
+    stream
+  )
+})
+
+test_that("new_stream() keeps the events of a client that is gone", {
+  gone <- function(data) {
+    stop(
+      "`conn` is not a valid connection"
+    )
+  }
+  for (send in list(
+    gone,
+    function(data) {
+      structure(
+        7L,
+        class = "errorValue"
+      )
+    }
+  )) {
+    conn <- fake_conn()
+    conn$send <- send
+    stream <- session_stream(
+      conn
+    )
+
+    stream$send(
+      "first"
+    )
+
+    expect_length(
+      stream$events,
+      2
+    )
+  }
+})
+
+test_that("send_reply() keeps a finished stream of a session for five minutes", {
+  forget <- NULL
+  local_mocked_bindings(
+    later = function(func, delay) {
+      forget <<- list(
+        func = func,
+        delay = delay
+      )
+    },
+    .package = "later"
+  )
+  conn <- fake_conn()
+  stream <- session_stream(
+    conn
+  )
+  stream$send(
+    "first"
+  )
+
+  send_reply(
+    conn,
+    http_reply(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        result = empty_object()
+      )
+    ),
+    stream
+  )
+  kept <- !is.null(
+    stream$session$streams[[stream$id]]
+  )
+  forget$func()
+
+  expect_true(
+    kept
+  )
+  expect_identical(
+    forget$delay,
+    300
+  )
+  expect_null(
+    stream$session$streams[[stream$id]]
+  )
+  expect_true(
+    conn$closed
+  )
+})
+
+test_that("send_reply() resumes a stream on a new connection after the last event the client got", {
+  first <- fake_conn()
+  stream <- session_stream(
+    first
+  )
+  stream$send(
+    "first"
+  )
+  stream$send(
+    "second"
+  )
+  second <- fake_conn()
+
+  send_reply(
+    second,
+    list(
+      stream = stream,
+      after = 1
+    ),
+    new_stream(
+      second
+    )
+  )
+  replayed <- second$sent
+  send_reply(
+    first,
+    http_reply(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        result = empty_object()
+      )
+    ),
+    stream
+  )
+
+  expect_true(
+    first$closed
+  )
+  expect_identical(
+    second$headers,
+    list(
+      "Content-Type" = "text/event-stream",
+      "Cache-Control" = "no-cache"
+    )
+  )
+  expect_identical(
+    c(
+      replayed,
+      second$sent[[2]]
+    ),
+    paste0(
+      "id: ",
+      stream$id,
+      c(
+        '-2\ndata: "second"\n\n',
+        '-3\ndata: {"jsonrpc":"2.0","id":1,"result":{}}\n\n'
+      )
+    )
+  )
+  expect_true(
+    second$closed
+  )
+})
+
+test_that("send_reply() replays a finished stream and closes it", {
+  stream <- session_stream()
+  stream$send(
+    "first"
+  )
+  send_reply(
+    stream$conn,
+    http_reply(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        result = empty_object()
+      )
+    ),
+    stream
+  )
+  again <- fake_conn()
+
+  send_reply(
+    again,
+    list(
+      stream = stream,
+      after = 0
+    ),
+    new_stream(
+      again
+    )
+  )
+
+  expect_length(
+    again$sent,
+    2
+  )
+  expect_true(
+    again$closed
   )
 })

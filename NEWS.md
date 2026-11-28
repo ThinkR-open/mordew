@@ -1,3 +1,12 @@
+# mordew 0.0.0.9036
+
+* Resumable SSE streams over HTTP: in a session, the stream of a POST
+  opens with an event that carries only an ID and numbers the events
+  after it. After a dropped connection, a GET with `Last-Event-ID` gets
+  the events that followed, then the rest of the stream. The server keeps
+  a stream until five minutes after its answer, and no longer fails on
+  writing to a client that is gone.
+
 # mordew 0.0.0.9035
 
 * Over stdio too, the server hands tool calls, resource reads, prompt gets
