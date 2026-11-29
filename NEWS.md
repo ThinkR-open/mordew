@@ -1,3 +1,14 @@
+# mordew 0.0.0.9037
+
+* `log_message(data, level, logger)` sends a log message to the client
+  while a tool, a resource, a prompt or a completion function runs, under
+  the name of the package by default. The server declares the `logging`
+  capability; the client sets the lowest level it gets with
+  `logging/setLevel`, `info` until it does, kept for the stdio connection
+  or the HTTP session. At most ten messages per second go out for a call.
+* The first progress notification of a worker no longer gets lost when it
+  goes out before the worker is connected to the front.
+
 # mordew 0.0.0.9036
 
 * Resumable SSE streams over HTTP: in a session, the stream of a POST
@@ -6,12 +17,6 @@
   the events that followed, then the rest of the stream. The server keeps
   a stream until five minutes after its answer, and no longer fails on
   writing to a client that is gone.
-* `log_message(data, level, logger)` sends a log message to the client
-  while a tool, a resource, a prompt or a completion function runs, under
-  the name of the package by default. The server declares the `logging`
-  capability; the client sets the lowest level it gets with
-  `logging/setLevel`, `info` until it does, kept for the stdio connection
-  or the HTTP session. At most ten messages per second go out for a call.
 
 # mordew 0.0.0.9035
 
