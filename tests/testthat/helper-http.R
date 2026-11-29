@@ -81,3 +81,20 @@ open_session <- function(
     front
   )$headers[["MCP-Session-Id"]]
 }
+
+modern_headers <- function(
+  method,
+  name = NULL
+) {
+  c(
+    list(
+      "mcp-protocol-version" = "2026-07-28",
+      "mcp-method" = method
+    ),
+    if (!is.null(name)) {
+      list(
+        "mcp-name" = name
+      )
+    }
+  )
+}

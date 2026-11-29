@@ -859,6 +859,11 @@ for a local server.
 **2026-07-28 requests** need no session. Their `MCP-Protocol-Version`
 header must be the version in their `_meta`, or they get 400 and -32020,
 like a 2025-11-25 request sent with `MCP-Protocol-Version: 2026-07-28`.
+Their `Mcp-Method` header must be their method, and for `tools/call`,
+`prompts/get` and `resources/read` their `Mcp-Name` header their name or
+URI, decoded first when it comes as `=?base64?…?=`; otherwise they get
+400 and -32020 too, so that a proxy that routes on the headers and the
+server that runs the body see the same request.
 A 2026-07-28 request the server refuses for its `_meta` gets 400, and
 one with a method the server does not know 404.
 
@@ -1605,7 +1610,7 @@ tried by others.
 - [x] `get_prompt()`, `expect_prompt()`
 - [x] 2026-07-28 core: the version and the client capabilities in the `_meta` of each request, `server/discover`, `resultType`, `serverInfo` in `_meta`, per-request log levels, -32602 for a resource not found, tools in the order of the registry
 - [x] Cacheable results: `ttlMs` and `cacheScope` on lists and resource reads
-- [ ] `Mcp-Method` and `Mcp-Name` headers, with `HeaderMismatchError`
+- [x] `Mcp-Method` and `Mcp-Name` headers, with `HeaderMismatchError`
 - [ ] `x-mcp-header` on tool parameters: mirrors a parameter into an HTTP header
 - [ ] Tool icons (`icons`)
 - [x] Serve 2025-11-25 and 2026-07-28 clients side by side, request by request

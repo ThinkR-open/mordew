@@ -18,8 +18,8 @@ handle_http <- function(
   message <- json_message(
     request$body
   )
-  rejected <- version_rejection(
-    request$headers[["mcp-protocol-version"]],
+  rejected <- header_rejection(
+    request$headers,
     message
   )
   if (!is.null(rejected)) {
@@ -192,10 +192,17 @@ resume_stream <- function(
   )
 }
 
-version_rejection <- function(
-  header,
+name_fields <- list(
+  "tools/call" = "name",
+  "prompts/get" = "name",
+  "resources/read" = "uri"
+)
+
+header_rejection <- function(
+  headers,
   message
 ) {
+  header <- headers[["mcp-protocol-version"]]
   if (!is.null(header) && !header %in% supported_versions) {
     return(
       unsupported_version(
@@ -213,21 +220,93 @@ version_rejection <- function(
       (!is.null(version) || identical(header, modern_version))
   ) {
     return(
-      rpc_error(
-        -32020,
-        "The MCP-Protocol-Version header does not match io.modelcontextprotocol/protocolVersion in _meta."
+      header_mismatch(
+        "MCP-Protocol-Version",
+        "io.modelcontextprotocol/protocolVersion in _meta"
       )
     )
   }
   if (
-    is_modern(
+    !is_modern(
       message
     )
   ) {
-    request_error(
-      message
+    return()
+  }
+  method <- message[["method"]]
+  if (!is_string(method) || !identical(headers[["mcp-method"]], method)) {
+    return(
+      header_mismatch(
+        "Mcp-Method",
+        "the method of the request"
+      )
     )
   }
+  field <- name_fields[[method]]
+  if (
+    !is.null(field) &&
+      !identical(
+        header_value(
+          headers[["mcp-name"]]
+        ),
+        message[["params"]][[field]]
+      )
+  ) {
+    return(
+      header_mismatch(
+        "Mcp-Name",
+        "the name or the URI of the request"
+      )
+    )
+  }
+  request_error(
+    message
+  )
+}
+
+header_mismatch <- function(
+  header,
+  field
+) {
+  rpc_error(
+    -32020,
+    paste0(
+      "The ",
+      header,
+      " header does not match ",
+      field,
+      "."
+    )
+  )
+}
+
+header_value <- function(
+  value
+) {
+  pattern <- "^=[?]base64[?](.*)[?]=$"
+  if (!isTRUE(grepl(pattern, value))) {
+    return(
+      value
+    )
+  }
+  tryCatch(
+    {
+      decoded <- rawToChar(
+        jsonlite::base64_dec(
+          sub(
+            pattern,
+            "\\1",
+            value
+          )
+        )
+      )
+      Encoding(decoded) <- "UTF-8"
+      decoded
+    },
+    error = function(error) {
+      NULL
+    }
+  )
 }
 
 reply_to <- function(

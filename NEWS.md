@@ -1,3 +1,11 @@
+# mordew 0.0.0.9044
+
+* Over HTTP, a 2026-07-28 request whose `Mcp-Method` header is missing or
+  differs from its method, or, for `tools/call`, `prompts/get` and
+  `resources/read`, whose `Mcp-Name` header differs from its name or URI,
+  gets 400 and -32020. A `Mcp-Name` sent as `=?base64?…?=` is decoded
+  before the comparison.
+
 # mordew 0.0.0.9043
 
 * Caching hints on 2026-07-28 results: `server/discover`, `tools/list`,

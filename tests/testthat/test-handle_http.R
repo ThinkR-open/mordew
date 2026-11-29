@@ -163,8 +163,8 @@ test_that("handle_http() serves a 2026-07-28 request without a session", {
       modern_request(
         "tools/list"
       ),
-      headers = list(
-        "mcp-protocol-version" = "2026-07-28"
+      headers = modern_headers(
+        "tools/list"
       )
     ),
     new_front(
@@ -244,12 +244,12 @@ test_that("handle_http() answers 400 and -32020 when the protocol version of the
 })
 
 test_that("handle_http() answers 400 to a 2026-07-28 request it refuses, and 404 to a method it does not know", {
-  modern <- function(body) {
+  modern <- function(body, method) {
     handle_http(
       http_request(
         body,
-        headers = list(
-          "mcp-protocol-version" = "2026-07-28"
+        headers = modern_headers(
+          method
         )
       )
     )
@@ -260,7 +260,8 @@ test_that("handle_http() answers 400 to a 2026-07-28 request it refuses, and 404
       modern_request(
         "tools/list",
         meta = '"io.modelcontextprotocol/protocolVersion":"2026-07-28"'
-      )
+      ),
+      "tools/list"
     ),
     http_response(
       400L,
@@ -274,7 +275,8 @@ test_that("handle_http() answers 400 to a 2026-07-28 request it refuses, and 404
     modern(
       modern_request(
         "nope"
-      )
+      ),
+      "nope"
     ),
     http_response(
       404L,
@@ -288,6 +290,129 @@ test_that("handle_http() answers 400 to a 2026-07-28 request it refuses, and 404
     handle_http(
       http_request(
         '{"jsonrpc":"2.0","id":1,"method":"nope"}'
+      )
+    )$status,
+    200L
+  )
+})
+
+test_that("handle_http() answers 400 and -32020 when Mcp-Method or Mcp-Name differs from the request", {
+  rejected <- function(body, headers) {
+    jsonlite::fromJSON(
+      handle_http(
+        http_request(
+          body,
+          headers = headers
+        )
+      )$body
+    )$error$message
+  }
+  method <- "The Mcp-Method header does not match the method of the request."
+  name <- "The Mcp-Name header does not match the name or the URI of the request."
+
+  expect_identical(
+    rejected(
+      modern_request(
+        "tools/list"
+      ),
+      modern_headers(
+        "tools/call"
+      )
+    ),
+    method
+  )
+  expect_identical(
+    rejected(
+      modern_request(
+        "tools/list"
+      ),
+      modern_headers(
+        NULL
+      )
+    ),
+    method
+  )
+  expect_identical(
+    rejected(
+      modern_request(
+        "tools/call",
+        '"name":"count_laps",'
+      ),
+      modern_headers(
+        "tools/call",
+        "echo"
+      )
+    ),
+    name
+  )
+  expect_identical(
+    rejected(
+      modern_request(
+        "prompts/get",
+        '"name":"review_run",'
+      ),
+      modern_headers(
+        "prompts/get"
+      )
+    ),
+    name
+  )
+  expect_identical(
+    rejected(
+      modern_request(
+        "resources/read",
+        '"uri":"runlog://surfaces",'
+      ),
+      modern_headers(
+        "resources/read",
+        "runlog://runs"
+      )
+    ),
+    name
+  )
+  expect_identical(
+    rejected(
+      modern_request(
+        "tools/call",
+        '"name":"count_laps",'
+      ),
+      modern_headers(
+        "tools/call",
+        "=?base64?%%%?="
+      )
+    ),
+    name
+  )
+  expect_identical(
+    rejected(
+      modern_request(
+        "tools/call",
+        '"name":"count_laps",'
+      ),
+      modern_headers(
+        "tools/call",
+        "=?base64?AEE=?="
+      )
+    ),
+    name
+  )
+})
+
+test_that("handle_http() decodes an Mcp-Name sent in base64", {
+  expect_identical(
+    handle_http(
+      http_request(
+        modern_request(
+          "tools/call",
+          '"name":"Hello, \u4e16\u754c",'
+        ),
+        headers = modern_headers(
+          "tools/call",
+          "=?base64?SGVsbG8sIOS4lueVjA==?="
+        )
+      ),
+      new_front(
+        runlog_server
       )
     )$status,
     200L
