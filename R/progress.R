@@ -225,11 +225,23 @@ forward_message <- function(
       params
     )
   }
-  call$send(
-    list(
-      jsonrpc = "2.0",
-      method = sent$method,
-      params = params
-    )
+  message <- list(
+    jsonrpc = "2.0",
+    method = sent$method,
+    params = params
   )
+  if (!identical(sent$method, "notifications/resources/updated")) {
+    return(
+      call$send(
+        message
+      )
+    )
+  }
+  for (session in front$sessions) {
+    if (params$uri %in% session$subscriptions) {
+      session$notify(
+        message
+      )
+    }
+  }
 }

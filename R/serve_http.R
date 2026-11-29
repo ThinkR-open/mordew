@@ -223,6 +223,14 @@ send_reply <- function(
       )
     )
   }
+  if (!is.null(reply$listen)) {
+    return(
+      listen(
+        stream,
+        reply$listen
+      )
+    )
+  }
   stream$closed <- TRUE
   if (!stream$open) {
     conn$set_status(
@@ -256,6 +264,17 @@ send_reply <- function(
     )
   }
   stream$conn$close()
+}
+
+listen <- function(
+  stream,
+  session
+) {
+  stream$session <- session
+  session$notify <- stream$send
+  open_stream(
+    stream
+  )
 }
 
 resume <- function(

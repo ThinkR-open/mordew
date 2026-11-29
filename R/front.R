@@ -154,6 +154,25 @@ front_respond <- function(
     )
   }
   if (
+    is.list(message) &&
+      !is.null(message[["id"]]) &&
+      isTRUE(
+        message[["method"]] %in%
+          c(
+            "resources/subscribe",
+            "resources/unsubscribe"
+          )
+      )
+  ) {
+    return(
+      subscribe(
+        front,
+        peer,
+        message
+      )
+    )
+  }
+  if (
     is.null(front$pool) ||
       !is_worker_call(
         message

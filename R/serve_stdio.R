@@ -18,6 +18,8 @@ serve_stdio <- function(
     "stdio",
     send = send
   )
+  peer$session$notify <- send
+  front$sessions$stdio <- peer$session
   reply <- function(response) {
     if (!is.null(response)) {
       send(

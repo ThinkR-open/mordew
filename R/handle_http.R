@@ -40,7 +40,7 @@ handle_http <- function(
   }
   if (request$method == "GET") {
     return(
-      resume_stream(
+      listen_or_resume(
         session,
         request$headers[["last-event-id"]]
       )
@@ -68,7 +68,8 @@ handle_http <- function(
     front$sessions[[id]] <- list2env(
       list(
         client = peer$client,
-        seen = Sys.time()
+        seen = Sys.time(),
+        notify = ignore_message
       )
     )
     reply$headers[["MCP-Session-Id"]] <- id
@@ -109,6 +110,30 @@ purge_sessions <- function(
     logical(1)
   )
   front$sessions <- front$sessions[!idle]
+}
+
+listen_or_resume <- function(
+  session,
+  last
+) {
+  if (is.null(session)) {
+    return(
+      http_response(
+        400L
+      )
+    )
+  }
+  if (is.null(last)) {
+    return(
+      list(
+        listen = session
+      )
+    )
+  }
+  resume_stream(
+    session,
+    last
+  )
 }
 
 resume_stream <- function(
@@ -239,17 +264,12 @@ reply_from_headers <- function(
       )
     )
   }
-  allowed <- c(
-    "POST",
-    "DELETE",
-    if (!is.null(request$headers[["last-event-id"]])) "GET"
-  )
-  if (!request$method %in% allowed) {
+  if (!request$method %in% c("GET", "POST", "DELETE")) {
     return(
       http_response(
         405L,
         list(
-          Allow = "POST, DELETE"
+          Allow = "GET, POST, DELETE"
         )
       )
     )

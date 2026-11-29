@@ -392,6 +392,17 @@ test_that("a generated package serves its tools to a client over HTTP", {
         "  mordew::report_progress(1, 2)",
         "  Sys.sleep(0.2)",
         "  \"2 laps\"",
+        "}",
+        "",
+        "#' Add a surface",
+        "#'",
+        "#' Adds a surface a run can be on.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpReturns text",
+        "add_surface <- function() {",
+        "  mordew::notify_resource_updated(\"runlog://surfaces\")",
+        "  \"Added.\"",
         "}"
       )
     )
@@ -657,6 +668,82 @@ test_that("a generated package serves its tools to a client over HTTP", {
       ),
       'data: {"jsonrpc":"2.0","id":6,"result":{"content":[{"type":"text","text":"2 laps"}]}}',
       ""
+    )
+  )
+  post_in_session <- function(body) {
+    handle <- curl::new_handle(
+      postfields = body
+    )
+    curl::handle_setheaders(
+      handle,
+      "Content-Type" = "application/json",
+      Accept = "application/json, text/event-stream",
+      "Mcp-Session-Id" = session
+    )
+    curl::curl_fetch_memory(
+      mcp,
+      handle
+    )
+  }
+  listened <- ""
+  listening <- curl::new_handle(
+    url = mcp
+  )
+  curl::handle_setheaders(
+    listening,
+    Accept = "text/event-stream",
+    "Mcp-Session-Id" = session
+  )
+  pool <- curl::new_pool()
+  curl::multi_add(
+    listening,
+    data = function(data, final) {
+      listened <<- paste0(
+        listened,
+        rawToChar(
+          data
+        )
+      )
+    },
+    pool = pool
+  )
+  listen_until <- function(text) {
+    deadline <- Sys.time() + 10
+    while (!grepl(text, listened, fixed = TRUE) && Sys.time() < deadline) {
+      curl::multi_run(
+        timeout = 0.2,
+        pool = pool
+      )
+    }
+  }
+  post_in_session(
+    '{"jsonrpc":"2.0","id":7,"method":"resources/subscribe","params":{"uri":"runlog://surfaces"}}'
+  )
+  listen_until(
+    "data: "
+  )
+  post_in_session(
+    '{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"add_surface"}}'
+  )
+  listen_until(
+    "resources/updated"
+  )
+  curl::multi_cancel(
+    listening
+  )
+
+  expect_identical(
+    grep(
+      "^data: ",
+      strsplit(
+        listened,
+        "\n"
+      )[[1]],
+      value = TRUE
+    ),
+    c(
+      "data: ",
+      'data: {"jsonrpc":"2.0","method":"notifications/resources/updated","params":{"uri":"runlog://surfaces"}}'
     )
   )
 })

@@ -35,7 +35,9 @@ handle_message <- function(
           protocolVersion = "2025-11-25",
           capabilities = list(
             tools = empty_object(),
-            resources = empty_object(),
+            resources = list(
+              subscribe = TRUE
+            ),
             prompts = empty_object(),
             completions = empty_object(),
             logging = empty_object(),

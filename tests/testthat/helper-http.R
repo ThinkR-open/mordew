@@ -68,3 +68,16 @@ free_port <- function() {
     "tcp-bound-port"
   )
 }
+
+initialize_body <- '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"elicitation":{}},"clientInfo":{"name":"test","version":"1"}}}'
+
+open_session <- function(
+  front
+) {
+  handle_http(
+    http_request(
+      initialize_body
+    ),
+    front
+  )$headers[["MCP-Session-Id"]]
+}

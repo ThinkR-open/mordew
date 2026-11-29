@@ -1,3 +1,16 @@
+# mordew 0.0.0.9039
+
+* Resource subscriptions: the server declares `resources.subscribe`, and
+  keeps for the stdio connection or the HTTP session the URIs a client
+  follows with `resources/subscribe`, until `resources/unsubscribe`.
+  `notify_resource_updated(uri)`, called while a function of the package
+  runs, sends `notifications/resources/updated` to every session
+  subscribed to that URI.
+* Over HTTP, a GET on `/mcp` with a session and without `Last-Event-ID`
+  opens the SSE stream of the messages the server sends outside an
+  answer, instead of 405; without a session, it gets 400. Another method
+  than GET, POST and DELETE gets 405 with `Allow: GET, POST, DELETE`.
+
 # mordew 0.0.0.9038
 
 * `tasks/list`: a task belongs to the HTTP session that created it, or to

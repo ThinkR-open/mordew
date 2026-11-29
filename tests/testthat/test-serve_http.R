@@ -535,3 +535,48 @@ test_that("send_reply() replays a finished stream and closes it", {
     again$closed
   )
 })
+
+test_that("send_reply() keeps the stream of a GET open, and makes it the stream of the messages of the server", {
+  conn <- fake_conn()
+  stream <- new_stream(
+    conn
+  )
+  session <- new.env()
+
+  send_reply(
+    conn,
+    list(
+      listen = session
+    ),
+    stream
+  )
+  session$notify(
+    "update"
+  )
+
+  expect_identical(
+    conn$headers,
+    list(
+      "Content-Type" = "text/event-stream",
+      "Cache-Control" = "no-cache"
+    )
+  )
+  expect_identical(
+    conn$sent,
+    paste0(
+      "id: ",
+      stream$id,
+      c(
+        "-0\ndata: \n\n",
+        '-1\ndata: "update"\n\n'
+      )
+    )
+  )
+  expect_identical(
+    session$streams[[stream$id]],
+    stream
+  )
+  expect_false(
+    conn$closed
+  )
+})

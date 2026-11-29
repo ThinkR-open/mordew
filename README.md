@@ -452,6 +452,22 @@ one segment of the URI, without `/`, as a string kept as it is in the
 URI, percent-encoding included. A resource with that exact URI is read
 first. The value comes from the client: check it in the function.
 
+A client follows a resource with `resources/subscribe` and its URI, the
+URI of a resource or one that a template matches, until
+`resources/unsubscribe`. A function of the package that changes the data
+behind a resource calls `mordew::notify_resource_updated(uri)`: the
+worker sends it to the front, which sends
+`notifications/resources/updated` to every session subscribed to that
+exact URI, whoever made the change, and the client reads the resource
+again. The subscriptions are kept for the stdio connection or the HTTP
+session: a request without a session gets -32603, an unknown URI
+-32002. Over HTTP, the notification goes on the stream that the client
+opens with a GET (see [Connecting external
+clients](#connecting-external-clients)), and a session without one does
+not get it. The server sees no change made outside its functions, such
+as a file edited by hand. Outside a server, `notify_resource_updated()`
+only checks its argument.
+
 ### Writing a prompt
 
 A prompt is a message prepared by the server, which the user picks in
@@ -567,8 +583,8 @@ of the SSE stream that the answer to the POST becomes over HTTP.
 `progress` must increase at each call; the server sends at most ten
 notifications per second for a call, and none after its answer. Over
 stdio, a task sends its progress until it ends; over HTTP, until the
-answer that creates it, since the server opens no stream for later
-messages. Outside a server, or when the client did not ask,
+answer that creates it: the later progress does not go on the stream
+of the GET. Outside a server, or when the client did not ask,
 `report_progress()` only checks its arguments.
 
 **Logging.** `mordew::log_message(data, level, logger)` sends the client
@@ -644,13 +660,15 @@ which is what clients send today (see [Design
 decisions](#design-decisions)). It handles `initialize`, `ping`,
 `tools/list`, `tools/call`, `resources/list`, `resources/templates/list`,
 `resources/read`, `prompts/list`, `prompts/get`,
-`completion/complete` and `logging/setLevel`.
+`resources/subscribe`, `resources/unsubscribe`, `completion/complete`
+and `logging/setLevel`.
 
 | Feature                    | What it is                                                            | In `{mordew}`                                    |
 | -------------------------- | --------------------------------------------------------------------- | ------------------------------------------------ |
 | Tools                      | Functions the model calls                                             | One R function per tool                          |
 | Tool title and annotations | Display name, read-only, destructive, idempotent, open-world hints    | roxygen title and annotation tags                |
 | Resources                  | Data the client reads by URI and adds to the context                  | One R function per resource or URI template      |
+| Resource subscriptions     | Notifications when a resource the client follows changes              | `notify_resource_updated()`                      |
 | Prompts                    | Messages the user picks, which the client sends to the model          | One R function per prompt                        |
 | Completion                 | Suggestions for prompt arguments and URI template variables           | `@mcpComplete` and a function of the package     |
 | Structured output          | Tool results as JSON, checked against a schema the tool declares      | `@mcpOutput` and `structuredContent`             |
@@ -669,9 +687,8 @@ The lists do not change while a server runs: the roclet writes the
 registries at build time, so the server declares no `listChanged` and
 sends no list change notification.
 
-The rest of the specification is not implemented: resource
-subscriptions, the notification that ends a URL elicitation, and
-the 2026-07-28 revision. They are on the
+The rest of the specification is not implemented: the notification
+that ends a URL elicitation, and the 2026-07-28 revision. They are on the
 [roadmap](#roadmap-and-task-list).
 
 ### Runtime and process model
@@ -792,8 +809,8 @@ claude mcp add --transport http runlog http://127.0.0.1:8000/mcp
 
 It follows the Streamable HTTP transport of MCP 2025-11-25: a POST gets
 a JSON response, or an SSE stream when the server sends messages before
-its answer, a notification 202, a GET on the MCP endpoint
-405 unless it resumes a stream (below), a path other than
+its answer, a notification 202, a GET on the MCP endpoint an SSE
+stream (below), another method 405, a path other than
 `/mcp` and `/health` 404; an `Origin` other than `localhost` gets 403
 (against DNS rebinding), another `MCP-Protocol-Version` 400, and a body
 over 1 MiB 400, refused by the HTTP server of nanonext before the request
@@ -820,8 +837,16 @@ again the events that followed, then the rest of the stream on that
 connection. The server keeps a stream until five minutes after its
 answer, and a `Last-Event-ID` of a stream it does not know gets 400.
 Without a session, the events carry no ID and a dropped stream is lost.
-The server sends no message outside the answer to a request, so a GET
-without `Last-Event-ID` gets 405.
+
+**Listening.** A GET on `/mcp` with a session and without
+`Last-Event-ID` opens an SSE stream that stays open, for the messages
+that the server sends outside the answer to a request: the updates of
+the resources that the session subscribed to. It opens with the same
+empty event and numbers its events as the stream of a POST does, and
+resumes the same way. The server sends each message on one stream only,
+so a new GET of the session takes over from the one before. A GET
+without a session gets 400. The server keeps the events of that stream
+for as long as the session lives.
 
 With a token, every request but `GET /health` must send
 `Authorization: Bearer <token>`, or gets a 401 with
@@ -1504,6 +1529,7 @@ tried by others.
 - [ ] Rows per session on top of rows per call: `@mcpLimit rows` caps one call, and a model can split its request to get around it
 - [x] `mordew::report_progress()`
 - [x] `mordew::log_message()` and `logging/setLevel`
+- [x] Resource subscriptions: `resources/subscribe`, `resources/unsubscribe`, `mordew::notify_resource_updated()`, and the stream of a GET
 - [x] Cancellation that stops the worker
 - [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, `tasks/list`, time to live, tasks tied to the session
 - [ ] Tasks, the rest: `tasks/update`, a task store shared by replicas, handle checks, and `expect_task()`

@@ -45,21 +45,60 @@ test_that("handle_http() answers a body that is not JSON with 400", {
   )
 })
 
-test_that("handle_http() offers no SSE stream on GET", {
+test_that("handle_http() answers 405 to another method than GET, POST and DELETE", {
   expect_identical(
     handle_http(
       http_request(
         "",
-        method = "GET"
+        method = "PUT"
       )
     ),
     list(
       status = 405L,
       headers = list(
-        Allow = "POST, DELETE"
+        Allow = "GET, POST, DELETE"
       ),
       body = ""
     )
+  )
+})
+
+test_that("handle_http() keeps a GET of a session open to send it the messages of the server", {
+  front <- new_front(
+    server = list(
+      name = "runlog",
+      version = "1"
+    )
+  )
+  id <- open_session(
+    front
+  )
+  listen <- function(headers) {
+    handle_http(
+      http_request(
+        "",
+        method = "GET",
+        headers = headers
+      ),
+      front
+    )
+  }
+
+  expect_identical(
+    listen(
+      list(
+        "mcp-session-id" = id
+      )
+    ),
+    list(
+      listen = front$sessions[[id]]
+    )
+  )
+  expect_identical(
+    listen(
+      list()
+    )$status,
+    400L
   )
 })
 
@@ -434,19 +473,6 @@ test_that("handle_http() answers a task result it waits for with a promise", {
     fixed = TRUE
   )
 })
-
-initialize_body <- '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"elicitation":{}},"clientInfo":{"name":"test","version":"1"}}}'
-
-open_session <- function(
-  front
-) {
-  handle_http(
-    http_request(
-      initialize_body
-    ),
-    front
-  )$headers[["MCP-Session-Id"]]
-}
 
 test_that("handle_http() opens a session on initialize, with its id in a header", {
   front <- new_front(
