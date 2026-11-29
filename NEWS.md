@@ -1,3 +1,12 @@
+# mordew 0.0.0.9040
+
+* `notifications/elicitation/complete`: over HTTP, the session keeps the
+  ID of each URL elicitation it gets, and a POST of
+  `{"elicitationId": "<id>"}` to `/elicitation/complete`, with the token
+  if there is one, sends the notification to that session alone, on the
+  stream of its GET. The POST gets 200, 404 for an ID no session holds,
+  400 without an ID, and 405 for another method than POST.
+
 # mordew 0.0.0.9039
 
 * Resource subscriptions: the server declares `resources.subscribe`, and

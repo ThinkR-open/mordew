@@ -27,5 +27,9 @@ payment, or authorizes a third-party service. The client then calls
 again. The page belongs to the package: it must check that the user who
 opens it is the one who made the call, and keep what it receives on the
 server, out of the client. A client that cannot open a page gets an
-error saying so.
+error saying so. Over HTTP, once the user is done, the server of the
+page can send \code{{"elicitationId": id}} in a POST to
+\verb{/elicitation/complete} on the MCP server, with its token if it has one:
+the client that got \code{id} is then told with
+\code{notifications/elicitation/complete}, and can call again by itself.
 }

@@ -627,7 +627,16 @@ the specification forbids it. For those, the tool calls
 -32042: the client offers the user to open the page, where the package
 takes what it needs, out of the client, and the client calls again. The
 page must check that the user who opens it is the one who made the call.
-A client that cannot open a page gets an error saying so instead.
+A client that cannot open a page gets an error saying so instead. Over
+HTTP, the session keeps the ID of the elicitation, and once the user is
+done, the server of the page can send `{"elicitationId": "<id>"}` in a
+POST to `/elicitation/complete`, with the token if the MCP server has
+one: the client that got that ID, and no other, gets
+`notifications/elicitation/complete` on the stream of its GET, so it
+can call again by itself. The POST gets 200, 404 for an ID that no
+session holds or that was already completed, and 400 without an ID.
+Over stdio, the server has no port for that POST, and sends no such
+notification.
 `call_tool(answer = )` answers the questions of a tool in tests: a named
 list of fields, `list()` to confirm, `"decline"` or `"cancel"`.
 
@@ -687,8 +696,7 @@ The lists do not change while a server runs: the roclet writes the
 registries at build time, so the server declares no `listChanged` and
 sends no list change notification.
 
-The rest of the specification is not implemented: the notification
-that ends a URL elicitation, and the 2026-07-28 revision. They are on the
+The 2026-07-28 revision is not implemented: it is on the
 [roadmap](#roadmap-and-task-list).
 
 ### Runtime and process model
@@ -811,7 +819,8 @@ It follows the Streamable HTTP transport of MCP 2025-11-25: a POST gets
 a JSON response, or an SSE stream when the server sends messages before
 its answer, a notification 202, a GET on the MCP endpoint an SSE
 stream (below), another method 405, a path other than
-`/mcp` and `/health` 404; an `Origin` other than `localhost` gets 403
+`/mcp`, `/health` and `/elicitation/complete` (see [Asking the
+user](#writing-a-tool)) 404; an `Origin` other than `localhost` gets 403
 (against DNS rebinding), another `MCP-Protocol-Version` 400, and a body
 over 1 MiB 400, refused by the HTTP server of nanonext before the request
 reaches `{mordew}`. It
@@ -1533,7 +1542,7 @@ tried by others.
 - [x] Cancellation that stops the worker
 - [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, `tasks/list`, time to live, tasks tied to the session
 - [ ] Tasks, the rest: `tasks/update`, a task store shared by replicas, handle checks, and `expect_task()`
-- [x] `@mcpConfirm` and `@mcpElicit`, resolved before the tool runs; `elicit_url()`; `call_tool(answer = )` to test them
+- [x] `@mcpConfirm` and `@mcpElicit`, resolved before the tool runs; `elicit_url()` and `/elicitation/complete`; `call_tool(answer = )` to test them
 - [ ] `mordew::elicit()` under Multi Round-Trip Requests (2026-07-28) for questions that depend on the run
 - [ ] Deployment guide for replicas behind a load balancer (architecture A), with nginx and Kubernetes examples
 - [ ] Load tests: concurrent users, slow tools, timeouts, queue saturation

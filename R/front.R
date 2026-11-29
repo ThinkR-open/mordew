@@ -270,10 +270,13 @@ hand_over <- function(
   promises::then(
     response,
     function(response) {
-      url_fallback(
-        response,
-        call,
-        message
+      keep_elicitations(
+        url_fallback(
+          response,
+          call,
+          message
+        ),
+        call$session
       )
     }
   )

@@ -584,3 +584,180 @@ test_that("handle_http() accepts the answer of the client with 202", {
     202L
   )
 })
+
+url_required_answer <- function(call) {
+  list(
+    jsonrpc = "2.0",
+    id = 1,
+    error = list(
+      code = -32042,
+      message = "This request requires more information.",
+      data = list(
+        elicitations = list(
+          list(
+            mode = "url",
+            elicitationId = "e1",
+            url = "https://example.com/connect",
+            message = "Connect your watch."
+          )
+        )
+      )
+    )
+  )
+}
+
+test_that("a call that needs a web page keeps its elicitation ID for the session that got it", {
+  front <- local_note_front(
+    url_required_answer
+  )
+  front$registry$note_run$elicit <- NULL
+  kept <- function(client) {
+    peer <- asking_peer(
+      client = client
+    )
+    settle(
+      front_respond(
+        note_body(),
+        front,
+        peer
+      )
+    )
+    peer$session$elicitations
+  }
+
+  expect_identical(
+    kept(
+      list(
+        elicitation = list(
+          url = empty_object()
+        )
+      )
+    ),
+    "e1"
+  )
+  expect_null(
+    kept(
+      list(
+        elicitation = empty_object()
+      )
+    )
+  )
+})
+
+complete_request <- function(
+  body,
+  method = "POST"
+) {
+  http_request(
+    body,
+    method = method,
+    path = "/elicitation/complete"
+  )
+}
+
+test_that("handle_http() tells the session that got an elicitation ID that the user is done, once", {
+  front <- new_front(
+    server = list(
+      name = "runlog",
+      version = "1"
+    )
+  )
+  id <- open_session(
+    front
+  )
+  session <- front$sessions[[id]]
+  session$elicitations <- "e1"
+  notified <- list()
+  session$notify <- function(message) {
+    notified[[length(notified) + 1]] <<- message
+  }
+
+  done <- handle_http(
+    complete_request(
+      '{"elicitationId":"e1"}'
+    ),
+    front
+  )
+  again <- handle_http(
+    complete_request(
+      '{"elicitationId":"e1"}'
+    ),
+    front
+  )
+
+  expect_identical(
+    c(
+      done$status,
+      again$status
+    ),
+    c(
+      200L,
+      404L
+    )
+  )
+  expect_identical(
+    notified,
+    list(
+      list(
+        jsonrpc = "2.0",
+        method = "notifications/elicitation/complete",
+        params = list(
+          elicitationId = "e1"
+        )
+      )
+    )
+  )
+  expect_length(
+    session$elicitations,
+    0
+  )
+})
+
+test_that("handle_http() answers a completion without an elicitation ID with 400, another method with 405, and no token with 401", {
+  expect_identical(
+    vapply(
+      list(
+        '{"elicitationId":12}',
+        "not json",
+        '"e1"'
+      ),
+      function(body) {
+        handle_http(
+          complete_request(
+            body
+          )
+        )$status
+      },
+      integer(1)
+    ),
+    c(
+      400L,
+      400L,
+      400L
+    )
+  )
+  expect_identical(
+    handle_http(
+      complete_request(
+        "",
+        "GET"
+      )
+    ),
+    list(
+      status = 405L,
+      headers = list(
+        Allow = "POST"
+      ),
+      body = ""
+    )
+  )
+  expect_identical(
+    handle_http(
+      complete_request(
+        '{"elicitationId":"e1"}'
+      ),
+      token = "s3cret"
+    )$status,
+    401L
+  )
+})

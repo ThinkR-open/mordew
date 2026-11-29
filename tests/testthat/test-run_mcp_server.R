@@ -403,6 +403,16 @@ test_that("a generated package serves its tools to a client over HTTP", {
         "add_surface <- function() {",
         "  mordew::notify_resource_updated(\"runlog://surfaces\")",
         "  \"Added.\"",
+        "}",
+        "",
+        "#' Connect a watch",
+        "#'",
+        "#' Asks the user to connect their watch on a web page.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpReturns text",
+        "connect_watch <- function() {",
+        "  mordew::elicit_url(\"https://example.com/connect\", \"Connect your watch.\", \"e1\")",
         "}"
       )
     )
@@ -572,7 +582,7 @@ test_that("a generated package serves its tools to a client over HTTP", {
     "/mcp"
   )
   handle <- curl::new_handle(
-    postfields = '{"jsonrpc":"2.0","id":5,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}'
+    postfields = '{"jsonrpc":"2.0","id":5,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"elicitation":{"url":{}}},"clientInfo":{"name":"test","version":"1"}}}'
   )
   curl::handle_setheaders(
     handle,
@@ -728,6 +738,32 @@ test_that("a generated package serves its tools to a client over HTTP", {
   listen_until(
     "resources/updated"
   )
+  required <- jsonlite::fromJSON(
+    rawToChar(
+      post_in_session(
+        '{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"connect_watch"}}'
+      )$content
+    ),
+    simplifyVector = FALSE
+  )
+  handle <- curl::new_handle(
+    postfields = '{"elicitationId":"e1"}'
+  )
+  curl::handle_setheaders(
+    handle,
+    "Content-Type" = "application/json"
+  )
+  completed <- curl::curl_fetch_memory(
+    paste0(
+      "http://127.0.0.1:",
+      port,
+      "/elicitation/complete"
+    ),
+    handle
+  )
+  listen_until(
+    "elicitation/complete"
+  )
   curl::multi_cancel(
     listening
   )
@@ -743,7 +779,18 @@ test_that("a generated package serves its tools to a client over HTTP", {
     ),
     c(
       "data: ",
-      'data: {"jsonrpc":"2.0","method":"notifications/resources/updated","params":{"uri":"runlog://surfaces"}}'
+      'data: {"jsonrpc":"2.0","method":"notifications/resources/updated","params":{"uri":"runlog://surfaces"}}',
+      'data: {"jsonrpc":"2.0","method":"notifications/elicitation/complete","params":{"elicitationId":"e1"}}'
+    )
+  )
+  expect_identical(
+    c(
+      required$error$code,
+      completed$status_code
+    ),
+    c(
+      -32042L,
+      200L
     )
   )
 })

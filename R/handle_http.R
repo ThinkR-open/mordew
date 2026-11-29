@@ -18,6 +18,14 @@ handle_http <- function(
   purge_sessions(
     front
   )
+  if (request$path == "/elicitation/complete") {
+    return(
+      complete_elicitation(
+        front,
+        request$body
+      )
+    )
+  }
   id <- request$headers[["mcp-session-id"]]
   session <- if (!is.null(id)) front$sessions[[id]]
   if (!is.null(id) && is.null(session)) {
@@ -235,10 +243,11 @@ reply_from_headers <- function(
     )
   }
   if (
-    !identical(
-      request$path,
-      "/mcp"
-    )
+    !request$path %in%
+      c(
+        "/mcp",
+        "/elicitation/complete"
+      )
   ) {
     return(
       http_response(
@@ -264,12 +273,16 @@ reply_from_headers <- function(
       )
     )
   }
-  if (!request$method %in% c("GET", "POST", "DELETE")) {
+  allowed <- if (request$path == "/mcp") c("GET", "POST", "DELETE") else "POST"
+  if (!request$method %in% allowed) {
     return(
       http_response(
         405L,
         list(
-          Allow = "GET, POST, DELETE"
+          Allow = paste(
+            allowed,
+            collapse = ", "
+          )
         )
       )
     )

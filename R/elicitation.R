@@ -8,7 +8,11 @@
 #' again. The page belongs to the package: it must check that the user who
 #' opens it is the one who made the call, and keep what it receives on the
 #' server, out of the client. A client that cannot open a page gets an
-#' error saying so.
+#' error saying so. Over HTTP, once the user is done, the server of the
+#' page can send `{"elicitationId": id}` in a POST to
+#' `/elicitation/complete` on the MCP server, with its token if it has one:
+#' the client that got `id` is then told with
+#' `notifications/elicitation/complete`, and can call again by itself.
 #'
 #' @param url The `http` or `https` URL of the page, without credentials or
 #'   personal data in it. Use `https` outside development.
@@ -352,4 +356,71 @@ url_supported <- function(
 ) {
   elicitation <- client[["elicitation"]]
   is.list(elicitation) && !is.null(elicitation[["url"]])
+}
+
+keep_elicitations <- function(
+  response,
+  session
+) {
+  if (isTRUE(response$error$code == -32042)) {
+    session$elicitations <- union(
+      session$elicitations,
+      vapply(
+        response$error$data$elicitations,
+        function(elicitation) {
+          elicitation$elicitationId
+        },
+        character(1)
+      )
+    )
+  }
+  response
+}
+
+complete_elicitation <- function(
+  front,
+  body
+) {
+  sent <- json_message(
+    body
+  )
+  id <- if (is.list(sent)) sent[["elicitationId"]]
+  if (!is_string(id)) {
+    return(
+      http_response(
+        400L
+      )
+    )
+  }
+  sessions <- Filter(
+    function(session) {
+      id %in% session$elicitations
+    },
+    front$sessions
+  )
+  if (length(sessions) == 0) {
+    return(
+      http_response(
+        404L
+      )
+    )
+  }
+  for (session in sessions) {
+    session$elicitations <- setdiff(
+      session$elicitations,
+      id
+    )
+    session$notify(
+      list(
+        jsonrpc = "2.0",
+        method = "notifications/elicitation/complete",
+        params = list(
+          elicitationId = id
+        )
+      )
+    )
+  }
+  http_response(
+    200L
+  )
 }
