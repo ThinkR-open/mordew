@@ -11,7 +11,7 @@ test_that("front_respond() answers server/discover with the versions, the capabi
     paste0(
       '{"jsonrpc":"2.0","id":1,"result":{"supportedVersions":["2026-07-28","2025-11-25"],',
       '"capabilities":{"tools":{},"resources":{},"prompts":{},"completions":{},"logging":{}},',
-      '"instructions":"Answers about runs.","ttlMs":0,"cacheScope":"public",',
+      '"instructions":"Answers about runs.","ttlMs":3600000,"cacheScope":"public",',
       '"resultType":"complete",',
       server_info,
       "}}"
@@ -32,7 +32,7 @@ test_that("front_respond() marks a 2026-07-28 result complete with the identity 
       front
     ),
     paste0(
-      '{"jsonrpc":"2.0","id":1,"result":{"tools":[],"resultType":"complete",',
+      '{"jsonrpc":"2.0","id":1,"result":{"tools":[],"ttlMs":3600000,"cacheScope":"public","resultType":"complete",',
       server_info,
       "}}"
     )
@@ -43,6 +43,65 @@ test_that("front_respond() marks a 2026-07-28 result complete with the identity 
       front
     ),
     '{"jsonrpc":"2.0","id":1,"result":{"tools":[]}}'
+  )
+})
+
+test_that("front_respond() lets clients keep the lists an hour for everyone, and a resource read not at all, for its caller only", {
+  envir <- new.env()
+  envir$latest <- function() {
+    "Latest runs"
+  }
+  front <- new_front(
+    runlog_server,
+    envir = envir,
+    resources = list(
+      "runlog://latest" = list(
+        fun = "latest",
+        returns = "text",
+        resource = list(
+          uri = "runlog://latest",
+          name = "latest"
+        )
+      )
+    )
+  )
+  hints <- function(method, params = "") {
+    front_respond(
+      modern_request(
+        method,
+        params
+      ),
+      front
+    )$result[c(
+      "ttlMs",
+      "cacheScope"
+    )]
+  }
+
+  for (method in c(
+    "prompts/list",
+    "resources/list",
+    "resources/templates/list"
+  )) {
+    expect_identical(
+      hints(
+        method
+      ),
+      list(
+        ttlMs = 3600000L,
+        cacheScope = "public"
+      )
+    )
+  }
+  expect_identical(
+    hints(
+      "resources/read",
+      '"uri":"runlog://latest",'
+    ),
+    list(
+      ttlMs = 0L,
+      cacheScope = "private"
+    )
   )
 })
 

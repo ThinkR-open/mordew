@@ -1,3 +1,11 @@
+# mordew 0.0.0.9043
+
+* Caching hints on 2026-07-28 results: `server/discover`, `tools/list`,
+  `prompts/list`, `resources/list` and `resources/templates/list` carry
+  `ttlMs: 3600000` and `cacheScope: "public"`, since they do not change
+  while the server runs; `resources/read` carries `ttlMs: 0` and
+  `cacheScope: "private"`.
+
 # mordew 0.0.0.9042
 
 * 2026-07-28 requests, served side by side with 2025-11-25 ones: a

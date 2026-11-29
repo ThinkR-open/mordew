@@ -12,6 +12,23 @@ removed_methods <- c(
   "resources/unsubscribe"
 )
 
+static_hints <- list(
+  ttlMs = 3600000L,
+  cacheScope = "public"
+)
+
+cache_hints <- list(
+  "server/discover" = static_hints,
+  "tools/list" = static_hints,
+  "prompts/list" = static_hints,
+  "resources/list" = static_hints,
+  "resources/templates/list" = static_hints,
+  "resources/read" = list(
+    ttlMs = 0L,
+    cacheScope = "private"
+  )
+)
+
 meta_field <- function(
   message,
   key
@@ -145,7 +162,8 @@ modern_respond <- function(
         function(response) {
           complete_result(
             response,
-            front$server
+            front$server,
+            message[["method"]]
           )
         }
       )
@@ -153,7 +171,8 @@ modern_respond <- function(
   }
   complete_result(
     response,
-    front$server
+    front$server,
+    message[["method"]]
   )
 }
 
@@ -170,21 +189,24 @@ discover <- function(
         completions = empty_object(),
         logging = empty_object()
       ),
-      instructions = server$instructions,
-      ttlMs = 0,
-      cacheScope = "public"
+      instructions = server$instructions
     )
   )
 }
 
 complete_result <- function(
   response,
-  server
+  server,
+  method
 ) {
   if (isTRUE(response$error$code == -32002)) {
     response$error$code <- -32602
   }
   if (!is.null(response$result)) {
+    response$result <- c(
+      response$result,
+      cache_hints[[method]]
+    )
     response$result$resultType <- "complete"
     response$result[["_meta"]][[
       "io.modelcontextprotocol/serverInfo"

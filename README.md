@@ -710,8 +710,13 @@ revision, without `initialize` or session; any other request follows
 2026-07-28 is accepted in that field, and another version gets -32022
 with the versions the server supports; a request without
 `_meta["io.modelcontextprotocol/clientCapabilities"]` gets -32602.
-`server/discover` returns the two versions, the capabilities, the
-instructions, and `ttlMs: 0` with `cacheScope: "public"`. Every
+`server/discover` returns the two versions, the capabilities and the
+instructions. It and the lists carry `ttlMs: 3600000` and
+`cacheScope: "public"`: they do not change while the server runs and are
+the same for every caller, so a client or a proxy may keep them an hour.
+A resource read carries `ttlMs: 0` and `cacheScope: "private"`: the
+function of the package computes it at each read, and it may hold data
+of the caller. Every
 2026-07-28 result carries `resultType: "complete"` and the name and
 version of the server in `_meta["io.modelcontextprotocol/serverInfo"]`.
 `tools/list` keeps the order of the registry, the same at every request.
@@ -1599,7 +1604,7 @@ tried by others.
 - [x] `read_resource()`, `expect_resource()`
 - [x] `get_prompt()`, `expect_prompt()`
 - [x] 2026-07-28 core: the version and the client capabilities in the `_meta` of each request, `server/discover`, `resultType`, `serverInfo` in `_meta`, per-request log levels, -32602 for a resource not found, tools in the order of the registry
-- [ ] Cacheable results: `ttlMs` and `cacheScope` on lists and resource reads
+- [x] Cacheable results: `ttlMs` and `cacheScope` on lists and resource reads
 - [ ] `Mcp-Method` and `Mcp-Name` headers, with `HeaderMismatchError`
 - [ ] `x-mcp-header` on tool parameters: mirrors a parameter into an HTTP header
 - [ ] Tool icons (`icons`)
