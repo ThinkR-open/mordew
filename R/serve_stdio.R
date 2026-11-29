@@ -114,7 +114,8 @@ respond <- function(
   prompts,
   limits = NULL,
   tasks = NULL,
-  elicited = NULL
+  elicited = NULL,
+  scope = NULL
 ) {
   message <- tryCatch(
     jsonlite::fromJSON(
@@ -152,7 +153,8 @@ respond <- function(
     message,
     text,
     registry,
-    tasks
+    tasks,
+    scope = scope
   )
   if (!is.null(task)) {
     return(

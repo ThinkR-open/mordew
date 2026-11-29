@@ -538,20 +538,24 @@ With `@mcpTask optional`, a client may run the tool as a task, as the
 specification's tasks utility, still experimental in 2025-11-25, defines
 it; with `@mcpTask required`, it must, and a call without task gets
 -32601. The server answers a call with a task at once, with the task's
-ID, drawn from a cryptographically secure generator since the server
-cannot tell clients apart, and runs the call in a background R process:
-a worker of the pool, which the task holds until it ends, so that the
-tool calls wait in the queue rather than behind it. The client follows
+ID, drawn from a cryptographically secure generator, and runs the call
+in a background R process: a worker of the pool, which the task holds
+until it ends, so that the tool calls wait in the queue rather than
+behind it. The client follows
 it with `tasks/get`, gets its result with `tasks/result`, which waits
 for the end of the task, and stops it with `tasks/cancel`. A task keeps
 its result for the time to live the client asks, at most an hour; at
 most `run_mcp_server(tasks = )` tasks run at once, 8 by default, and
 the server answers at most `task_requests = ` task requests per second,
-20 by default. The
-server declares no `tasks/list`, which the specification reserves to
-servers that can tell clients apart, sends no status notification, and
-never asks for input during a task (`input_required`): a tool that asks
-the user does it before the task starts. `call_tool()` runs as a task a
+20 by default. A task belongs to the HTTP session that created it, or to
+the stdio client: another session gets "Task not found", and
+`tasks/list` lists the tasks of the session, oldest first, by pages of
+100, with the ID of the last task as cursor. Without a session, a task
+is reached by its ID alone, and `tasks/list` gets -32603, since it would
+show the tasks of every client without a session. The server sends no
+status notification, and never asks for input during a task
+(`input_required`): a tool that asks the user does it before the task
+starts. `call_tool()` runs as a task a
 tool that requires one, or any tool with `task = TRUE`.
 
 A tool, a resource, a prompt or a completion function tells the user
@@ -653,7 +657,7 @@ decisions](#design-decisions)). It handles `initialize`, `ping`,
 | Icons                      | Images that clients show for tools, resources and prompts             | `@mcpIcon`                                       |
 | Result content             | Text, image, audio, resource links and embedded resources, annotated  | `@mcpReturns content` and `content_*()`          |
 | Pagination                 | Lists in pages, with a cursor                                         | One page; a cursor gets -32602                   |
-| Tasks                      | Tool calls run in the background, followed, cancelled                 | `@mcpTask`; no `tasks/list`                      |
+| Tasks                      | Tool calls run in the background, followed, cancelled                 | `@mcpTask`, tied to the session                  |
 | Progress                   | Notifications on how far a call got                                   | `report_progress()`                              |
 | Logging                    | Messages from the server, from the levels the client asks for         | `log_message()`, `logging/setLevel`              |
 | Cancellation               | The client stops a request it no longer needs                         | Built in: the worker is stopped                  |
@@ -1501,7 +1505,7 @@ tried by others.
 - [x] `mordew::report_progress()`
 - [x] `mordew::log_message()` and `logging/setLevel`
 - [x] Cancellation that stops the worker
-- [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, time to live
+- [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, `tasks/list`, time to live, tasks tied to the session
 - [ ] Tasks, the rest: `tasks/update`, a task store shared by replicas, handle checks, and `expect_task()`
 - [x] `@mcpConfirm` and `@mcpElicit`, resolved before the tool runs; `elicit_url()`; `call_tool(answer = )` to test them
 - [ ] `mordew::elicit()` under Multi Round-Trip Requests (2026-07-28) for questions that depend on the run

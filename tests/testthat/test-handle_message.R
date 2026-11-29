@@ -102,6 +102,10 @@ test_that("handle_message() answers initialize with 2025-11-25 and the server id
             names = character()
           ),
           tasks = list(
+            list = structure(
+              list(),
+              names = character()
+            ),
             cancel = structure(
               list(),
               names = character()

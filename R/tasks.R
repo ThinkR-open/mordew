@@ -20,7 +20,8 @@ task_response <- function(
   text,
   registry,
   store,
-  call = NULL
+  call = NULL,
+  scope = call$scope
 ) {
   if (
     is.null(store) ||
@@ -52,13 +53,15 @@ task_response <- function(
           entry,
           params,
           text,
-          call
+          call,
+          scope
         )
       )
     )
   }
   if (
-    !message[["method"]] %in% c("tasks/get", "tasks/result", "tasks/cancel")
+    !message[["method"]] %in%
+      c("tasks/get", "tasks/result", "tasks/cancel", "tasks/list")
   ) {
     return(
       NULL
@@ -67,13 +70,25 @@ task_response <- function(
   purge_tasks(
     store
   )
+  if (identical(message[["method"]], "tasks/list")) {
+    return(
+      rpc_response(
+        message[["id"]],
+        task_list(
+          store,
+          scope,
+          params
+        )
+      )
+    )
+  }
   task <- if (is.list(params)) {
     entry_of(
       store$tasks,
       params[["taskId"]]
     )
   }
-  if (is.null(task)) {
+  if (is.null(task) || !identical(task$scope, scope)) {
     return(
       rpc_response(
         message[["id"]],
@@ -126,7 +141,8 @@ new_task <- function(
   entry,
   params,
   text,
-  call
+  call,
+  scope
 ) {
   if (
     !isTRUE(
@@ -175,6 +191,7 @@ new_task <- function(
       id = nanonext::random(
         16
       ),
+      scope = scope,
       status = "working",
       created = now,
       updated = now,
@@ -193,6 +210,79 @@ new_task <- function(
     result = list(
       task = task_view(
         task
+      )
+    )
+  )
+}
+
+task_list <- function(
+  store,
+  scope,
+  params
+) {
+  if (is.null(scope)) {
+    return(
+      rpc_error(
+        -32603,
+        "The server lists the tasks of a session, and this request has none."
+      )
+    )
+  }
+  tasks <- Filter(
+    function(task) {
+      identical(
+        task$scope,
+        scope
+      )
+    },
+    store$tasks
+  )
+  cursor <- if (is.list(params)) params[["cursor"]]
+  after <- if (is.null(cursor)) {
+    0
+  } else if (is_string(cursor)) {
+    match(
+      cursor,
+      names(
+        tasks
+      )
+    )
+  } else {
+    NA
+  }
+  if (is.na(after)) {
+    return(
+      rpc_error(
+        -32602,
+        "Invalid cursor"
+      )
+    )
+  }
+  rest <- tasks[seq_along(tasks) > after]
+  page <- utils::head(
+    rest,
+    100
+  )
+  list(
+    result = Filter(
+      Negate(
+        is.null
+      ),
+      list(
+        tasks = unname(
+          lapply(
+            page,
+            function(task) {
+              refresh_task(
+                task
+              )
+              task_view(
+                task
+              )
+            }
+          )
+        ),
+        nextCursor = if (length(rest) > 100) page[[100]]$id
       )
     )
   )

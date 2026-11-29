@@ -96,7 +96,8 @@ create_task <- function(
 task_request <- function(
   store,
   method,
-  task_id
+  task_id,
+  scope = NULL
 ) {
   task_response(
     list(
@@ -109,7 +110,8 @@ task_request <- function(
     ),
     "",
     tool_registry(),
-    store
+    store,
+    scope = scope
   )
 }
 
@@ -623,5 +625,252 @@ test_that("a task waiting with a promise goes on when its call fails", {
       )
     ),
     "done"
+  )
+})
+
+session_task <- function(
+  store,
+  scope
+) {
+  task_response(
+    task_call(),
+    json_line(
+      task_call()
+    ),
+    tool_registry(),
+    store,
+    scope = scope
+  )$result$task$taskId
+}
+
+list_tasks <- function(
+  store,
+  scope,
+  params = NULL
+) {
+  task_response(
+    Filter(
+      Negate(
+        is.null
+      ),
+      list(
+        jsonrpc = "2.0",
+        id = 3,
+        method = "tasks/list",
+        params = params
+      )
+    ),
+    "",
+    tool_registry(),
+    store,
+    scope = scope
+  )
+}
+
+test_that("a task belongs to the session that created it", {
+  store <- resolved_store()
+  id <- session_task(
+    store,
+    "s1"
+  )
+  status_in <- function(scope) {
+    response <- task_request(
+      store,
+      "tasks/get",
+      id,
+      scope
+    )
+    if (is.null(response$error)) {
+      response$result$status
+    } else {
+      response$error$message
+    }
+  }
+
+  expect_identical(
+    c(
+      status_in(
+        "s1"
+      ),
+      status_in(
+        "s2"
+      ),
+      status_in(
+        NULL
+      )
+    ),
+    c(
+      "completed",
+      "Failed to retrieve task: Task not found",
+      "Failed to retrieve task: Task not found"
+    )
+  )
+})
+
+test_that("tasks/list lists the tasks of the session, oldest first, by pages of 100", {
+  store <- resolved_store()
+  ids <- vapply(
+    1:101,
+    function(i) {
+      session_task(
+        store,
+        "s1"
+      )
+    },
+    ""
+  )
+  other <- session_task(
+    store,
+    "s2"
+  )
+
+  first <- list_tasks(
+    store,
+    "s1"
+  )
+  second <- list_tasks(
+    store,
+    "s1",
+    list(
+      cursor = first$result$nextCursor
+    )
+  )
+
+  expect_identical(
+    vapply(
+      c(
+        first$result$tasks,
+        second$result$tasks
+      ),
+      `[[`,
+      "",
+      "taskId"
+    ),
+    ids
+  )
+  expect_identical(
+    first$result$nextCursor,
+    ids[[100]]
+  )
+  expect_null(
+    second$result$nextCursor
+  )
+  expect_identical(
+    first$result$tasks[[1]][c(
+      "status",
+      "ttl"
+    )],
+    list(
+      status = "completed",
+      ttl = 3600000
+    )
+  )
+  expect_identical(
+    list_tasks(
+      store,
+      "s2"
+    )$result$tasks[[1]]$taskId,
+    other
+  )
+})
+
+test_that("tasks/list refuses a cursor it did not give, and a request without session", {
+  store <- resolved_store()
+  other <- session_task(
+    store,
+    "s2"
+  )
+
+  expect_identical(
+    list(
+      list_tasks(
+        store,
+        "s1",
+        list(
+          cursor = other
+        )
+      )$error,
+      list_tasks(
+        store,
+        "s1",
+        list(
+          cursor = 1
+        )
+      )$error$code,
+      list_tasks(
+        store,
+        NULL
+      )$error,
+      list_tasks(
+        store,
+        "s1",
+        "none"
+      )$result$tasks
+    ),
+    list(
+      list(
+        code = -32602,
+        message = "Invalid cursor"
+      ),
+      -32602,
+      list(
+        code = -32603,
+        message = "The server lists the tasks of a session, and this request has none."
+      ),
+      list()
+    )
+  )
+})
+
+test_that("front_respond() ties the tasks to the client that sends the request", {
+  front <- new_front(
+    registry = tool_registry(),
+    tasks = resolved_store()
+  )
+  respond_in <- function(message, scope) {
+    front_respond(
+      as.character(
+        json_line(
+          message
+        )
+      ),
+      front,
+      new_peer(
+        scope
+      )
+    )
+  }
+
+  id <- respond_in(
+    task_call(),
+    "s1"
+  )$result$task$taskId
+  listed <- function(scope) {
+    vapply(
+      respond_in(
+        list(
+          jsonrpc = "2.0",
+          id = 2,
+          method = "tasks/list"
+        ),
+        scope
+      )$result$tasks,
+      `[[`,
+      "",
+      "taskId"
+    )
+  }
+
+  expect_identical(
+    listed(
+      "s1"
+    ),
+    id
+  )
+  expect_identical(
+    listed(
+      "s2"
+    ),
+    character()
   )
 })

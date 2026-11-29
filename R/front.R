@@ -168,7 +168,8 @@ front_respond <- function(
         front$resources,
         front$prompts,
         front$limits,
-        front$tasks
+        front$tasks,
+        scope = peer$scope
       )
     )
   }

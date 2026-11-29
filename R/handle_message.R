@@ -40,6 +40,7 @@ handle_message <- function(
             completions = empty_object(),
             logging = empty_object(),
             tasks = list(
+              list = empty_object(),
               cancel = empty_object(),
               requests = list(
                 tools = list(

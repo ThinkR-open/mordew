@@ -1,3 +1,11 @@
+# mordew 0.0.0.9038
+
+* `tasks/list`: a task belongs to the HTTP session that created it, or to
+  the stdio client, and another session gets "Task not found". The server
+  declares `tasks.list` and lists the tasks of the session, oldest first,
+  by pages of 100. Without a session, a task is reached by its ID alone,
+  and `tasks/list` gets -32603.
+
 # mordew 0.0.0.9037
 
 * `log_message(data, level, logger)` sends a log message to the client
