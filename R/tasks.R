@@ -186,11 +186,15 @@ new_task <- function(
     )
   }
   now <- Sys.time()
+  id <- nanonext::random(
+    16
+  )
+  if (!is.null(call)) {
+    call$task <- id
+  }
   task <- list2env(
     list(
-      id = nanonext::random(
-        16
-      ),
+      id = id,
       scope = scope,
       status = "working",
       created = now,
@@ -206,13 +210,32 @@ new_task <- function(
     )
   )
   store$tasks[[task$id]] <- task
-  list(
+  created <- list(
     result = list(
       task = task_view(
         task
       )
     )
   )
+  store$wait(
+    task$handle,
+    function() {
+      refresh_task(
+        task
+      )
+      notify_session(
+        call$session,
+        list(
+          jsonrpc = "2.0",
+          method = "notifications/tasks/status",
+          params = task_view(
+            task
+          )
+        )
+      )
+    }
+  )
+  created
 }
 
 task_list <- function(

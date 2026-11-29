@@ -1,3 +1,13 @@
+# mordew 0.0.0.9041
+
+* The progress and the logs of a task go to its session until the task
+  ends, on the stream of the GET over HTTP instead of the closed stream
+  of the POST that created it, and carry the task ID in
+  `_meta["io.modelcontextprotocol/related-task"]`, over stdio too.
+* When the worker of a task ends, or stops after `tasks/cancel`, the
+  server sends `notifications/tasks/status` to the session that created
+  the task, with the task as `tasks/get` shows it.
+
 # mordew 0.0.0.9040
 
 * `notifications/elicitation/complete`: over HTTP, the session keeps the

@@ -230,18 +230,30 @@ forward_message <- function(
     method = sent$method,
     params = params
   )
-  if (!identical(sent$method, "notifications/resources/updated")) {
+  if (identical(sent$method, "notifications/resources/updated")) {
+    for (session in front$sessions) {
+      if (params$uri %in% session$subscriptions) {
+        session$notify(
+          message
+        )
+      }
+    }
+    return()
+  }
+  if (is.null(call$task)) {
     return(
       call$send(
         message
       )
     )
   }
-  for (session in front$sessions) {
-    if (params$uri %in% session$subscriptions) {
-      session$notify(
-        message
-      )
-    }
-  }
+  message$params[["_meta"]] <- list(
+    "io.modelcontextprotocol/related-task" = list(
+      taskId = call$task
+    )
+  )
+  notify_session(
+    call$session,
+    message
+  )
 }

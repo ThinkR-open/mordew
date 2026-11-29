@@ -874,3 +874,248 @@ test_that("front_respond() ties the tasks to the client that sends the request",
     character()
   )
 })
+
+related_task <- function(
+  id
+) {
+  list(
+    "io.modelcontextprotocol/related-task" = list(
+      taskId = id
+    )
+  )
+}
+
+test_that("a task sends the progress and the logs of its worker to its session, with the ID of the task", {
+  front <- new_front()
+  sent <- list()
+  front$calls$k1 <- list2env(
+    list(
+      task = "t1",
+      token = "p1",
+      session = list2env(
+        list(
+          notify = function(message) {
+            sent[[length(sent) + 1]] <<- message
+          }
+        )
+      ),
+      send = function(message) {
+        stop(
+          "The stream of the POST is closed."
+        )
+      }
+    )
+  )
+  front$calls$k2 <- list2env(
+    list(
+      task = "t2",
+      session = new.env()
+    )
+  )
+
+  forward_message(
+    front,
+    '{"key":"k1","method":"notifications/progress","params":{"progress":1}}'
+  )
+  forward_message(
+    front,
+    '{"key":"k1","method":"notifications/message","params":{"level":"info","data":"Reading."}}'
+  )
+
+  expect_identical(
+    sent,
+    list(
+      list(
+        jsonrpc = "2.0",
+        method = "notifications/progress",
+        params = list(
+          progressToken = "p1",
+          progress = 1L,
+          `_meta` = related_task(
+            "t1"
+          )
+        )
+      ),
+      list(
+        jsonrpc = "2.0",
+        method = "notifications/message",
+        params = list(
+          level = "info",
+          data = "Reading.",
+          `_meta` = related_task(
+            "t1"
+          )
+        )
+      )
+    )
+  )
+  expect_no_error(
+    forward_message(
+      front,
+      '{"key":"k2","method":"notifications/message","params":{"level":"info","data":"Reading."}}'
+    )
+  )
+})
+
+test_that("a task tells its session its status once its worker ends", {
+  sent <- list()
+  call <- list2env(
+    list(
+      session = list2env(
+        list(
+          notify = function(message) {
+            sent[[length(sent) + 1]] <<- message
+          }
+        )
+      )
+    )
+  )
+  finish <- NULL
+  store <- new_task_store(
+    start = function(text, call) {
+      list(
+        data = done()
+      )
+    },
+    wait = function(handle, then) {
+      finish <<- then
+    }
+  )
+
+  id <- task_response(
+    task_call(),
+    json_line(
+      task_call()
+    ),
+    tool_registry(),
+    store,
+    call
+  )$result$task$taskId
+  before <- length(
+    sent
+  )
+  finish()
+
+  expect_identical(
+    call$task,
+    id
+  )
+  expect_identical(
+    before,
+    0L
+  )
+  expect_identical(
+    sent,
+    list(
+      list(
+        jsonrpc = "2.0",
+        method = "notifications/tasks/status",
+        params = task_view(
+          store$tasks[[id]]
+        )
+      )
+    )
+  )
+  expect_identical(
+    sent[[1]]$params$status,
+    "completed"
+  )
+})
+
+test_that("a task run by a worker sends its progress, then its status, to the session that created it", {
+  skip_if_not_installed(
+    "mirai"
+  )
+  local_dev_package(
+    local_tool_package(
+      tools = c(
+        "#' Laps",
+        "#'",
+        "#' Counts the laps of a run, telling how far it got.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpTask optional",
+        "#' @mcpReturns text",
+        "count_laps <- function() {",
+        "  mordew::report_progress(1, 2)",
+        "  Sys.sleep(0.2)",
+        "  \"2 laps\"",
+        "}"
+      )
+    )
+  )
+  local_workers(
+    1,
+    "runlog"
+  )
+  front <- package_front(
+    "runlog",
+    1,
+    60,
+    0,
+    10,
+    10,
+    8,
+    20
+  )
+  withr::defer(
+    close(
+      front$channel$socket
+    )
+  )
+  sent <- list()
+  session <- list2env(
+    list(
+      notify = function(message) {
+        sent[[length(sent) + 1]] <<- message
+      }
+    )
+  )
+
+  id <- front_respond(
+    '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"count_laps","task":{},"_meta":{"progressToken":"p1"}}}',
+    front,
+    new_peer(
+      "s1",
+      session = session
+    )
+  )$result$task$taskId
+  deadline <- Sys.time() + 10
+  while (length(sent) < 2 && Sys.time() < deadline) {
+    later::run_now(
+      0.1
+    )
+  }
+
+  expect_identical(
+    sent[[1]],
+    list(
+      jsonrpc = "2.0",
+      method = "notifications/progress",
+      params = list(
+        progressToken = "p1",
+        progress = 1L,
+        total = 2L,
+        `_meta` = related_task(
+          id
+        )
+      )
+    )
+  )
+  expect_identical(
+    sent[[2]][c(
+      "method",
+      "params"
+    )],
+    list(
+      method = "notifications/tasks/status",
+      params = task_view(
+        front$tasks$tasks[[id]]
+      )
+    )
+  )
+  expect_identical(
+    sent[[2]]$params$status,
+    "completed"
+  )
+})

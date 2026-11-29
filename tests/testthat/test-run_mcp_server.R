@@ -387,6 +387,7 @@ test_that("a generated package serves its tools to a client over HTTP", {
         "#' Counts the laps of a run, telling how far it got.",
         "#'",
         "#' @mcpTool",
+        "#' @mcpTask optional",
         "#' @mcpReturns text",
         "count_laps <- function() {",
         "  mordew::report_progress(1, 2)",
@@ -764,24 +765,50 @@ test_that("a generated package serves its tools to a client over HTTP", {
   listen_until(
     "elicitation/complete"
   )
+  task <- jsonlite::fromJSON(
+    rawToChar(
+      post_in_session(
+        '{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"count_laps","task":{},"_meta":{"progressToken":"p3"}}}'
+      )$content
+    ),
+    simplifyVector = FALSE
+  )$result$task$taskId
+  listen_until(
+    "notifications/tasks/status"
+  )
   curl::multi_cancel(
     listening
   )
+  data <- grep(
+    "^data: ",
+    strsplit(
+      listened,
+      "\n"
+    )[[1]],
+    value = TRUE
+  )
 
   expect_identical(
-    grep(
-      "^data: ",
-      strsplit(
-        listened,
-        "\n"
-      )[[1]],
-      value = TRUE
-    ),
+    data[1:4],
     c(
       "data: ",
       'data: {"jsonrpc":"2.0","method":"notifications/resources/updated","params":{"uri":"runlog://surfaces"}}',
-      'data: {"jsonrpc":"2.0","method":"notifications/elicitation/complete","params":{"elicitationId":"e1"}}'
+      'data: {"jsonrpc":"2.0","method":"notifications/elicitation/complete","params":{"elicitationId":"e1"}}',
+      paste0(
+        'data: {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"p3","progress":1,"total":2,"_meta":{"io.modelcontextprotocol/related-task":{"taskId":"',
+        task,
+        '"}}}}'
+      )
     )
+  )
+  expect_match(
+    data[[5]],
+    paste0(
+      '"method":"notifications/tasks/status","params":{"taskId":"',
+      task,
+      '","status":"completed"'
+    ),
+    fixed = TRUE
   )
   expect_identical(
     c(

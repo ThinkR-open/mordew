@@ -464,7 +464,9 @@ test_that("a tool that asks the user runs as a task with the answer", {
         data = NULL
       )
     },
-    wait = wait_promise
+    wait = function(handle, then) {
+      then()
+    }
   )
   peer <- asking_peer()
   response <- front_respond(

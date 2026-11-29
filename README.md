@@ -568,10 +568,14 @@ the stdio client: another session gets "Task not found", and
 `tasks/list` lists the tasks of the session, oldest first, by pages of
 100, with the ID of the last task as cursor. Without a session, a task
 is reached by its ID alone, and `tasks/list` gets -32603, since it would
-show the tasks of every client without a session. The server sends no
-status notification, and never asks for input during a task
-(`input_required`): a tool that asks the user does it before the task
-starts. `call_tool()` runs as a task a
+show the tasks of every client without a session. When the worker of a
+task ends, or stops after `tasks/cancel`, the server sends the session
+that created it `notifications/tasks/status`, with the task as
+`tasks/get` shows it: a line over stdio, an event of the stream of the
+GET over HTTP (see [Connecting external
+clients](#connecting-external-clients)). The server never asks for input
+during a task (`input_required`): a tool that asks the user does it
+before the task starts. `call_tool()` runs as a task a
 tool that requires one, or any tool with `task = TRUE`.
 
 A tool, a resource, a prompt or a completion function tells the user
@@ -581,10 +585,11 @@ when the client asked for the progress of the call (a `progressToken` in
 `notifications/progress` with that token: a line over stdio, an event
 of the SSE stream that the answer to the POST becomes over HTTP.
 `progress` must increase at each call; the server sends at most ten
-notifications per second for a call, and none after its answer. Over
-stdio, a task sends its progress until it ends; over HTTP, until the
-answer that creates it: the later progress does not go on the stream
-of the GET. Outside a server, or when the client did not ask,
+notifications per second for a call, and none after its answer. A task
+sends its progress until it ends, with its ID in
+`_meta["io.modelcontextprotocol/related-task"]`, as its logs: a line
+over stdio, an event of the stream of the GET over HTTP, which a client
+without that stream does not get. Outside a server, or when the client did not ask,
 `report_progress()` only checks its arguments.
 
 **Logging.** `mordew::log_message(data, level, logger)` sends the client
@@ -850,7 +855,9 @@ Without a session, the events carry no ID and a dropped stream is lost.
 **Listening.** A GET on `/mcp` with a session and without
 `Last-Event-ID` opens an SSE stream that stays open, for the messages
 that the server sends outside the answer to a request: the updates of
-the resources that the session subscribed to. It opens with the same
+the resources that the session subscribed to, the end of a URL
+elicitation, and the progress, the logs and the status of its tasks. It
+opens with the same
 empty event and numbers its events as the stream of a POST does, and
 resumes the same way. The server sends each message on one stream only,
 so a new GET of the session takes over from the one before. A GET
@@ -1540,7 +1547,7 @@ tried by others.
 - [x] `mordew::log_message()` and `logging/setLevel`
 - [x] Resource subscriptions: `resources/subscribe`, `resources/unsubscribe`, `mordew::notify_resource_updated()`, and the stream of a GET
 - [x] Cancellation that stops the worker
-- [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, `tasks/list`, time to live, tasks tied to the session
+- [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, `tasks/list`, time to live, tasks tied to the session, status notifications, progress and logs until the task ends
 - [ ] Tasks, the rest: `tasks/update`, a task store shared by replicas, handle checks, and `expect_task()`
 - [x] `@mcpConfirm` and `@mcpElicit`, resolved before the tool runs; `elicit_url()` and `/elicitation/complete`; `call_tool(answer = )` to test them
 - [ ] `mordew::elicit()` under Multi Round-Trip Requests (2026-07-28) for questions that depend on the run

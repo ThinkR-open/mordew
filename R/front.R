@@ -49,6 +49,17 @@ ignore_message <- function(
   NULL
 }
 
+notify_session <- function(
+  session,
+  message
+) {
+  if (!is.null(session$notify)) {
+    session$notify(
+      message
+    )
+  }
+}
+
 package_front <- function(
   package,
   workers,
