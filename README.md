@@ -600,7 +600,9 @@ list; `level` one of the eight syslog levels, from `debug` to
 The client gets the level it set with `logging/setLevel` and above,
 `info` and above until it sets one. The level is kept for the stdio
 connection or for the HTTP session, and a `logging/setLevel` without a
-session gets -32603. Messages travel like progress, at most ten per
+session gets -32603. A 2026-07-28 request gets logs only when it
+carries a level in `_meta["io.modelcontextprotocol/logLevel"]`, at that
+level and above, and an unknown level gets -32602. Messages travel like progress, at most ten per
 second for a call and none after its answer. The server sends only what
 `log_message()` sends, and removes control characters from its text: a
 message must hold no secret, no personal data and no internal detail
@@ -691,7 +693,7 @@ and `logging/setLevel`.
 | Pagination                 | Lists in pages, with a cursor                                         | One page; a cursor gets -32602                   |
 | Tasks                      | Tool calls run in the background, followed, cancelled                 | `@mcpTask`, tied to the session                  |
 | Progress                   | Notifications on how far a call got                                   | `report_progress()`                              |
-| Logging                    | Messages from the server, from the levels the client asks for         | `log_message()`, `logging/setLevel`              |
+| Logging                    | Messages from the server, from the levels the client asks for         | `log_message()`, `logging/setLevel` or `logLevel` |
 | Cancellation               | The client stops a request it no longer needs                         | Built in: the worker is stopped                  |
 | Elicitation                | The server asks the user, through the client, in a form or a web page | `@mcpConfirm`, `@mcpElicit`, `elicit_url()`      |
 | Error reporting            | Tool errors as `isError` results, protocol errors with standard codes | Built in                                         |
@@ -701,8 +703,24 @@ The lists do not change while a server runs: the roclet writes the
 registries at build time, so the server declares no `listChanged` and
 sends no list change notification.
 
-The 2026-07-28 revision is not implemented: it is on the
-[roadmap](#roadmap-and-task-list).
+**2026-07-28.** A request that carries
+`_meta["io.modelcontextprotocol/protocolVersion"]` follows the 2026-07-28
+revision, without `initialize` or session; any other request follows
+2025-11-25, so clients of both revisions share one server. Only
+2026-07-28 is accepted in that field, and another version gets -32022
+with the versions the server supports; a request without
+`_meta["io.modelcontextprotocol/clientCapabilities"]` gets -32602.
+`server/discover` returns the two versions, the capabilities, the
+instructions, and `ttlMs: 0` with `cacheScope: "public"`. Every
+2026-07-28 result carries `resultType: "complete"` and the name and
+version of the server in `_meta["io.modelcontextprotocol/serverInfo"]`.
+`tools/list` keeps the order of the registry, the same at every request.
+A resource not found gets -32602 instead of -32002, and `ping`,
+`logging/setLevel`, `resources/subscribe` and `resources/unsubscribe`,
+which 2026-07-28 removed, get -32601. The rest of the revision is on the
+[roadmap](#roadmap-and-task-list): until then, a 2026-07-28 client is
+not offered tasks or subscriptions, and a tool that asks the user
+answers that the client cannot ask.
 
 ### Runtime and process model
 
@@ -826,11 +844,18 @@ its answer, a notification 202, a GET on the MCP endpoint an SSE
 stream (below), another method 405, a path other than
 `/mcp`, `/health` and `/elicitation/complete` (see [Asking the
 user](#writing-a-tool)) 404; an `Origin` other than `localhost` gets 403
-(against DNS rebinding), another `MCP-Protocol-Version` 400, and a body
+(against DNS rebinding), an `MCP-Protocol-Version` other than
+2025-11-25 and 2026-07-28 400 with -32022, and a body
 over 1 MiB 400, refused by the HTTP server of nanonext before the request
 reaches `{mordew}`. It
 listens on `127.0.0.1` only by default, as the specification recommends
 for a local server.
+
+**2026-07-28 requests** need no session. Their `MCP-Protocol-Version`
+header must be the version in their `_meta`, or they get 400 and -32020,
+like a 2025-11-25 request sent with `MCP-Protocol-Version: 2026-07-28`.
+A 2026-07-28 request the server refuses for its `_meta` gets 400, and
+one with a method the server does not know 404.
 
 **Sessions.** The answer to `initialize` carries an `MCP-Session-Id`
 header, a random 128-bit ID that the client sends back with every
@@ -1573,12 +1598,16 @@ tried by others.
 - [x] Resources that return a table, JSON or an image, through `@mcpReturns`
 - [x] `read_resource()`, `expect_resource()`
 - [x] `get_prompt()`, `expect_prompt()`
-- [ ] 2026-07-28 core: `server/discover`, `resultType`, `serverInfo` in `_meta`, deterministic tool order, per-request log levels
+- [x] 2026-07-28 core: the version and the client capabilities in the `_meta` of each request, `server/discover`, `resultType`, `serverInfo` in `_meta`, per-request log levels, -32602 for a resource not found, tools in the order of the registry
 - [ ] Cacheable results: `ttlMs` and `cacheScope` on lists and resource reads
 - [ ] `Mcp-Method` and `Mcp-Name` headers, with `HeaderMismatchError`
 - [ ] `x-mcp-header` on tool parameters: mirrors a parameter into an HTTP header
 - [ ] Tool icons (`icons`)
-- [ ] Serve 2025-11-25 and 2026-07-28 clients side by side
+- [x] Serve 2025-11-25 and 2026-07-28 clients side by side, request by request
+- [ ] 2026-07-28 questions to the user through Multi Round-Trip Requests: `@mcpConfirm`, `@mcpElicit` and `elicit_url()` answer with `resultType: "input_required"`
+- [ ] 2026-07-28 tasks: the `io.modelcontextprotocol/tasks` extension
+- [ ] `subscriptions/listen`: resource updates for 2026-07-28 clients
+- [ ] 2026-07-28 over HTTP: a closed response stream cancels its request
 - [x] Structured output: `@mcpOutput`, `structuredContent` validated against the schema, and `expect_structured_output()`
 - [x] Completion: `@mcpComplete` for prompt arguments and URI template variables
 - [x] Rate limiting of completion requests, which the specification asks for (SHOULD, and MUST in its security section)
@@ -1592,7 +1621,7 @@ tried by others.
 
 - [ ] MCP Apps: `@mcpApp`, htmlwidgets rendered inline, self-contained HTML
 - [ ] Skills over MCP: skills shipped in `inst/mordew/skills/`
-- [ ] Change notifications through `subscriptions/listen`, if dynamic registries or updated resources need them
+- [ ] Change notifications through `subscriptions/listen`, if dynamic registries need them
 
 ### Phase 6: documentation and launch
 
@@ -1647,7 +1676,8 @@ tried by others.
 - **`{mordew}` speaks MCP 2025-11-25.** It is what clients send today:
   Claude Code 2.1.251 and 2.1.330 both open with `initialize` and
   `protocolVersion: 2025-11-25` (checked on 2026-11-22). 2026-07-28
-  support is on the roadmap, served side by side.
+  requests are served side by side, request by request, and the rest of
+  that revision is on the roadmap.
 
 ---
 

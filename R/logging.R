@@ -128,17 +128,7 @@ set_level <- function(
   rpc_response(
     message[["id"]],
     if (!is_level(level)) {
-      rpc_error(
-        -32602,
-        paste0(
-          "The log level must be one of ",
-          paste(
-            log_levels,
-            collapse = ", "
-          ),
-          "."
-        )
-      )
+      invalid_level()
     } else if (is.null(peer$scope)) {
       rpc_error(
         -32603,
@@ -153,11 +143,31 @@ set_level <- function(
   )
 }
 
+invalid_level <- function() {
+  rpc_error(
+    -32602,
+    paste0(
+      "The log level must be one of ",
+      paste(
+        log_levels,
+        collapse = ", "
+      ),
+      "."
+    )
+  )
+}
+
 below_level <- function(
   level,
   threshold
 ) {
   !is.null(level) &&
     match(level, log_levels) <
-      match(if (is.null(threshold)) "info" else threshold, log_levels)
+      match(
+        if (is.null(threshold)) "info" else threshold,
+        c(
+          log_levels,
+          "off"
+        )
+      )
 }

@@ -128,7 +128,7 @@ test_that("handle_http() answers a request from a local origin", {
   )
 })
 
-test_that("handle_http() refuses another protocol version", {
+test_that("handle_http() refuses another protocol version, with the versions it supports", {
   expect_identical(
     handle_http(
       http_request(
@@ -136,8 +136,14 @@ test_that("handle_http() refuses another protocol version", {
           "mcp-protocol-version" = "2025-06-18"
         )
       )
-    )$status,
-    400L
+    ),
+    http_response(
+      400L,
+      list(
+        "Content-Type" = "application/json"
+      ),
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32022,"message":"Unsupported protocol version","data":{"supported":["2026-07-28","2025-11-25"],"requested":"2025-06-18"}}}'
+    )
   )
   expect_identical(
     handle_http(
@@ -145,6 +151,143 @@ test_that("handle_http() refuses another protocol version", {
         headers = list(
           "mcp-protocol-version" = "2025-11-25"
         )
+      )
+    )$status,
+    200L
+  )
+})
+
+test_that("handle_http() serves a 2026-07-28 request without a session", {
+  reply <- handle_http(
+    http_request(
+      modern_request(
+        "tools/list"
+      ),
+      headers = list(
+        "mcp-protocol-version" = "2026-07-28"
+      )
+    ),
+    new_front(
+      runlog_server
+    )
+  )
+
+  expect_identical(
+    reply$status,
+    200L
+  )
+  expect_null(
+    reply$headers[["MCP-Session-Id"]]
+  )
+  expect_match(
+    reply$body,
+    '"resultType":"complete"',
+    fixed = TRUE
+  )
+})
+
+test_that("handle_http() answers 400 and -32020 when the protocol version of the header and of the request differ", {
+  mismatch <- function(body, headers) {
+    handle_http(
+      http_request(
+        body,
+        headers = headers
+      )
+    )
+  }
+  expected <- http_response(
+    400L,
+    list(
+      "Content-Type" = "application/json"
+    ),
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32020,"message":"The MCP-Protocol-Version header does not match io.modelcontextprotocol/protocolVersion in _meta."}}'
+  )
+
+  expect_identical(
+    mismatch(
+      '{"jsonrpc":"2.0","id":1,"method":"tools/list"}',
+      list(
+        "mcp-protocol-version" = "2026-07-28"
+      )
+    ),
+    expected
+  )
+  expect_identical(
+    mismatch(
+      modern_request(
+        "tools/list"
+      ),
+      list(
+        "mcp-protocol-version" = "2025-11-25"
+      )
+    ),
+    expected
+  )
+  expect_identical(
+    mismatch(
+      modern_request(
+        "tools/list"
+      ),
+      list()
+    ),
+    expected
+  )
+  expect_identical(
+    mismatch(
+      '{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}',
+      list(
+        "mcp-protocol-version" = "2026-07-28"
+      )
+    )$status,
+    202L
+  )
+})
+
+test_that("handle_http() answers 400 to a 2026-07-28 request it refuses, and 404 to a method it does not know", {
+  modern <- function(body) {
+    handle_http(
+      http_request(
+        body,
+        headers = list(
+          "mcp-protocol-version" = "2026-07-28"
+        )
+      )
+    )
+  }
+
+  expect_identical(
+    modern(
+      modern_request(
+        "tools/list",
+        meta = '"io.modelcontextprotocol/protocolVersion":"2026-07-28"'
+      )
+    ),
+    http_response(
+      400L,
+      list(
+        "Content-Type" = "application/json"
+      ),
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"The request has no io.modelcontextprotocol/clientCapabilities in its _meta."}}'
+    )
+  )
+  expect_identical(
+    modern(
+      modern_request(
+        "nope"
+      )
+    ),
+    http_response(
+      404L,
+      list(
+        "Content-Type" = "application/json"
+      ),
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found: nope"}}'
+    )
+  )
+  expect_identical(
+    handle_http(
+      http_request(
+        '{"jsonrpc":"2.0","id":1,"method":"nope"}'
       )
     )$status,
     200L

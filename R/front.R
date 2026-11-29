@@ -123,6 +123,34 @@ front_respond <- function(
     text
   )
   if (
+    is_modern(
+      message
+    )
+  ) {
+    return(
+      modern_respond(
+        message,
+        text,
+        front,
+        peer
+      )
+    )
+  }
+  dispatch(
+    message,
+    text,
+    front,
+    peer
+  )
+}
+
+dispatch <- function(
+  message,
+  text,
+  front,
+  peer
+) {
+  if (
     is.list(message) &&
       identical(message[["method"]], "initialize") &&
       is.list(message[["params"]])
@@ -384,9 +412,10 @@ cancel_call <- function(
 progress_token <- function(
   message
 ) {
-  params <- message[["params"]]
-  meta <- if (is.list(params)) params[["_meta"]]
-  token <- if (is.list(meta)) meta[["progressToken"]]
+  token <- meta_field(
+    message,
+    "progressToken"
+  )
   if (
     length(token) == 1 &&
       (is.character(token) || (is.numeric(token) && token == round(token)))

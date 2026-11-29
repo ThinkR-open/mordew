@@ -123,13 +123,21 @@ handle_message <- function(
         envir,
         elicited
       ),
-      rpc_error(
-        -32601,
-        paste0(
-          "Method not found: ",
-          message[["method"]]
-        )
+      method_not_found(
+        message[["method"]]
       )
+    )
+  )
+}
+
+method_not_found <- function(
+  method
+) {
+  rpc_error(
+    -32601,
+    paste0(
+      "Method not found: ",
+      method
     )
   )
 }

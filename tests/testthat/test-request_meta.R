@@ -1,0 +1,210 @@
+test_that("front_respond() answers server/discover with the versions, the capabilities and the identity of the server", {
+  expect_identical(
+    front_text(
+      modern_request(
+        "server/discover"
+      ),
+      new_front(
+        runlog_server
+      )
+    ),
+    paste0(
+      '{"jsonrpc":"2.0","id":1,"result":{"supportedVersions":["2026-07-28","2025-11-25"],',
+      '"capabilities":{"tools":{},"resources":{},"prompts":{},"completions":{},"logging":{}},',
+      '"instructions":"Answers about runs.","ttlMs":0,"cacheScope":"public",',
+      '"resultType":"complete",',
+      server_info,
+      "}}"
+    )
+  )
+})
+
+test_that("front_respond() marks a 2026-07-28 result complete with the identity of the server, and leaves a 2025-11-25 one as it was", {
+  front <- new_front(
+    runlog_server
+  )
+
+  expect_identical(
+    front_text(
+      modern_request(
+        "tools/list"
+      ),
+      front
+    ),
+    paste0(
+      '{"jsonrpc":"2.0","id":1,"result":{"tools":[],"resultType":"complete",',
+      server_info,
+      "}}"
+    )
+  )
+  expect_identical(
+    front_text(
+      '{"jsonrpc":"2.0","id":1,"method":"tools/list"}',
+      front
+    ),
+    '{"jsonrpc":"2.0","id":1,"result":{"tools":[]}}'
+  )
+})
+
+test_that("front_respond() refuses a 2026-07-28 request with another version, without client capabilities or with an unknown log level", {
+  front <- new_front(
+    runlog_server
+  )
+
+  expect_identical(
+    front_text(
+      modern_request(
+        "tools/list",
+        meta = '"io.modelcontextprotocol/protocolVersion":"2027-01-01","io.modelcontextprotocol/clientCapabilities":{}'
+      ),
+      front
+    ),
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32022,"message":"Unsupported protocol version","data":{"supported":["2026-07-28","2025-11-25"],"requested":"2027-01-01"}}}'
+  )
+  expect_identical(
+    front_text(
+      modern_request(
+        "tools/list",
+        meta = '"io.modelcontextprotocol/protocolVersion":"2026-07-28"'
+      ),
+      front
+    ),
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"The request has no io.modelcontextprotocol/clientCapabilities in its _meta."}}'
+  )
+  expect_identical(
+    front_text(
+      modern_request(
+        "tools/list",
+        meta = paste0(
+          modern_meta,
+          ',"io.modelcontextprotocol/logLevel":"loud"'
+        )
+      ),
+      front
+    ),
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"The log level must be one of debug, info, notice, warning, error, critical, alert, emergency."}}'
+  )
+})
+
+test_that("front_respond() answers -32602 to a 2026-07-28 read of a resource it does not have", {
+  expect_identical(
+    front_text(
+      modern_request(
+        "resources/read",
+        '"uri":"runlog://nothing",'
+      ),
+      new_front(
+        runlog_server
+      )
+    ),
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Resource not found: runlog://nothing"}}'
+  )
+})
+
+test_that("front_respond() does not know the 2025-11-25 methods that 2026-07-28 removed", {
+  for (method in c(
+    "ping",
+    "logging/setLevel",
+    "resources/subscribe",
+    "resources/unsubscribe"
+  )) {
+    expect_identical(
+      front_text(
+        modern_request(
+          method
+        ),
+        new_front(
+          runlog_server
+        )
+      ),
+      paste0(
+        '{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found: ',
+        method,
+        '"}}'
+      )
+    )
+  }
+})
+
+test_that("a 2026-07-28 call gets the logs at the level it asks for, and none without one", {
+  skip_if_not_installed(
+    "mirai"
+  )
+  local_dev_package(
+    local_tool_package(
+      tools = c(
+        "#' Laps",
+        "#'",
+        "#' Counts the laps of a run, and logs what it read.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpReturns text",
+        "count_laps <- function() {",
+        "  mordew::log_message(\"Reading the laps.\", \"debug\")",
+        "  mordew::log_message(\"Slow disk.\", \"warning\")",
+        "  Sys.sleep(0.2)",
+        "  \"2 laps\"",
+        "}"
+      )
+    )
+  )
+  local_workers(
+    1,
+    "runlog"
+  )
+  front <- package_front(
+    "runlog",
+    1,
+    60,
+    0,
+    10,
+    10,
+    8,
+    20
+  )
+  withr::defer(
+    close(
+      front$channel$socket
+    )
+  )
+  sent <- list()
+  call_laps <- function(meta) {
+    wait_for(
+      front_respond(
+        modern_request(
+          "tools/call",
+          '"name":"count_laps",',
+          meta
+        ),
+        front,
+        new_peer(
+          "stdio",
+          send = function(message) {
+            sent[[length(sent) + 1]] <<- message$params$level
+          }
+        )
+      )
+    )
+  }
+
+  response <- call_laps(
+    paste0(
+      modern_meta,
+      ',"io.modelcontextprotocol/logLevel":"warning"'
+    )
+  )
+  call_laps(
+    modern_meta
+  )
+
+  expect_identical(
+    sent,
+    list(
+      "warning"
+    )
+  )
+  expect_identical(
+    response$result$resultType,
+    "complete"
+  )
+})

@@ -1,0 +1,39 @@
+front_text <- function(
+  text,
+  front
+) {
+  as.character(
+    json_line(
+      front_respond(
+        text,
+        front
+      )
+    )
+  )
+}
+
+modern_meta <- '"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}'
+
+modern_request <- function(
+  method,
+  params = "",
+  meta = modern_meta
+) {
+  paste0(
+    '{"jsonrpc":"2.0","id":1,"method":"',
+    method,
+    '","params":{',
+    params,
+    '"_meta":{',
+    meta,
+    "}}}"
+  )
+}
+
+runlog_server <- list(
+  name = "runlog",
+  version = "0.1.0",
+  instructions = "Answers about runs."
+)
+
+server_info <- '"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"runlog","version":"0.1.0"}}'

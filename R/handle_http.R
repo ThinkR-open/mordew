@@ -15,6 +15,24 @@ handle_http <- function(
       reply
     )
   }
+  message <- json_message(
+    request$body
+  )
+  rejected <- version_rejection(
+    request$headers[["mcp-protocol-version"]],
+    message
+  )
+  if (!is.null(rejected)) {
+    return(
+      http_reply(
+        rpc_response(
+          message[["id"]],
+          rejected
+        ),
+        status = 400L
+      )
+    )
+  }
   purge_sessions(
     front
   )
@@ -67,7 +85,10 @@ handle_http <- function(
     peer
   )
   reply <- reply_to(
-    response
+    response,
+    is_modern(
+      message
+    )
   )
   if (peer$initialized && !is.null(response$result)) {
     id <- nanonext::random(
@@ -171,8 +192,47 @@ resume_stream <- function(
   )
 }
 
+version_rejection <- function(
+  header,
+  message
+) {
+  if (!is.null(header) && !header %in% supported_versions) {
+    return(
+      unsupported_version(
+        header
+      )
+    )
+  }
+  version <- request_version(
+    message
+  )
+  if (
+    is.list(message) &&
+      !is.null(message[["id"]]) &&
+      !identical(header, version) &&
+      (!is.null(version) || identical(header, modern_version))
+  ) {
+    return(
+      rpc_error(
+        -32020,
+        "The MCP-Protocol-Version header does not match io.modelcontextprotocol/protocolVersion in _meta."
+      )
+    )
+  }
+  if (
+    is_modern(
+      message
+    )
+  ) {
+    request_error(
+      message
+    )
+  }
+}
+
 reply_to <- function(
-  response
+  response,
+  modern = FALSE
 ) {
   if (promises::is.promise(response)) {
     return(
@@ -190,14 +250,16 @@ reply_to <- function(
             )
           }
           http_reply(
-            response
+            response,
+            modern
           )
         }
       )
     )
   }
   http_reply(
-    response
+    response,
+    modern
   )
 }
 
@@ -287,18 +349,18 @@ reply_from_headers <- function(
       )
     )
   }
-  version <- request$headers[["mcp-protocol-version"]]
-  if (!is.null(version) && version != "2025-11-25") {
-    return(
-      http_response(
-        400L
-      )
-    )
-  }
 }
 
 http_reply <- function(
-  response
+  response,
+  modern = FALSE,
+  status = if (is.null(response$id)) {
+    400L
+  } else if (modern && isTRUE(response$error$code == -32601)) {
+    404L
+  } else {
+    200L
+  }
 ) {
   if (is.null(response)) {
     return(
@@ -308,7 +370,7 @@ http_reply <- function(
     )
   }
   http_response(
-    if (is.null(response$id)) 400L else 200L,
+    status,
     list(
       "Content-Type" = "application/json"
     ),

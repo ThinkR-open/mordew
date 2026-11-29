@@ -1,17 +1,3 @@
-front_text <- function(
-  text,
-  front
-) {
-  as.character(
-    json_line(
-      front_respond(
-        text,
-        front
-      )
-    )
-  )
-}
-
 test_that("front_respond() answers in the front when there are no workers", {
   expect_identical(
     front_text(

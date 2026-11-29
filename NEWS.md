@@ -1,3 +1,20 @@
+# mordew 0.0.0.9042
+
+* 2026-07-28 requests, served side by side with 2025-11-25 ones: a
+  request that carries `_meta["io.modelcontextprotocol/protocolVersion"]`
+  needs no `initialize` and no session. `server/discover` returns the
+  supported versions, the capabilities and the instructions, and every
+  2026-07-28 result carries `resultType: "complete"` and
+  `_meta["io.modelcontextprotocol/serverInfo"]`. Another version gets
+  -32022, a request without client capabilities -32602, a resource not
+  found -32602, and the methods 2026-07-28 removed -32601.
+* A 2026-07-28 request gets logs only at the level it sets in
+  `_meta["io.modelcontextprotocol/logLevel"]`, and none without one.
+* Over HTTP, `MCP-Protocol-Version: 2026-07-28` is accepted. A header
+  that differs from the version in `_meta` gets 400 and -32020, another
+  version 400 and -32022 with the supported versions, a refused
+  2026-07-28 request 400, and an unknown 2026-07-28 method 404.
+
 # mordew 0.0.0.9041
 
 * The progress and the logs of a task go to its session until the task
