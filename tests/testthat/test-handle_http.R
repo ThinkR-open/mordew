@@ -695,3 +695,46 @@ test_that("handle_http() hands a GET with Last-Event-ID the stream of the sessio
     )
   )
 })
+
+test_that("handle_http() keeps the log level for the session", {
+  front <- new_front(
+    server = list(
+      name = "runlog",
+      version = "1"
+    )
+  )
+  id <- open_session(
+    front
+  )
+  body <- '{"jsonrpc":"2.0","id":2,"method":"logging/setLevel","params":{"level":"error"}}'
+
+  in_session <- handle_http(
+    http_request(
+      body,
+      headers = list(
+        "mcp-session-id" = id
+      )
+    ),
+    front
+  )
+  without <- handle_http(
+    http_request(
+      body
+    ),
+    front
+  )
+
+  expect_identical(
+    in_session$body,
+    '{"jsonrpc":"2.0","id":2,"result":{}}'
+  )
+  expect_identical(
+    front$sessions[[id]]$level,
+    "error"
+  )
+  expect_match(
+    without$body,
+    '"code":-32603',
+    fixed = TRUE
+  )
+})

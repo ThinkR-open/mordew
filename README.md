@@ -567,6 +567,21 @@ answer that creates it, since the server opens no stream for later
 messages. Outside a server, or when the client did not ask,
 `report_progress()` only checks its arguments.
 
+**Logging.** `mordew::log_message(data, level, logger)` sends the client
+a `notifications/message` while a tool, a resource, a prompt or a
+completion function runs. `data` is a string, a number, a logical or a
+list; `level` one of the eight syslog levels, from `debug` to
+`emergency`; `logger` the name of the package unless another is given.
+The client gets the level it set with `logging/setLevel` and above,
+`info` and above until it sets one. The level is kept for the stdio
+connection or for the HTTP session, and a `logging/setLevel` without a
+session gets -32603. Messages travel like progress, at most ten per
+second for a call and none after its answer. The server sends only what
+`log_message()` sends, and removes control characters from its text: a
+message must hold no secret, no personal data and no internal detail
+that would help an attack. Outside a server, `log_message()` only checks
+its arguments.
+
 **Asking the user.** `@mcpConfirm Delete run {run_id}?` makes the server
 ask the user before the tool runs, through the client (an
 `elicitation/create` request, in form mode), with the arguments of the
@@ -624,8 +639,8 @@ Each one comes back as an `isError` result.
 which is what clients send today (see [Design
 decisions](#design-decisions)). It handles `initialize`, `ping`,
 `tools/list`, `tools/call`, `resources/list`, `resources/templates/list`,
-`resources/read`, `prompts/list`, `prompts/get` and
-`completion/complete`.
+`resources/read`, `prompts/list`, `prompts/get`,
+`completion/complete` and `logging/setLevel`.
 
 | Feature                    | What it is                                                            | In `{mordew}`                                    |
 | -------------------------- | --------------------------------------------------------------------- | ------------------------------------------------ |
@@ -640,6 +655,7 @@ decisions](#design-decisions)). It handles `initialize`, `ping`,
 | Pagination                 | Lists in pages, with a cursor                                         | One page; a cursor gets -32602                   |
 | Tasks                      | Tool calls run in the background, followed, cancelled                 | `@mcpTask`; no `tasks/list`                      |
 | Progress                   | Notifications on how far a call got                                   | `report_progress()`                              |
+| Logging                    | Messages from the server, from the levels the client asks for         | `log_message()`, `logging/setLevel`              |
 | Cancellation               | The client stops a request it no longer needs                         | Built in: the worker is stopped                  |
 | Elicitation                | The server asks the user, through the client, in a form or a web page | `@mcpConfirm`, `@mcpElicit`, `elicit_url()`      |
 | Error reporting            | Tool errors as `isError` results, protocol errors with standard codes | Built in                                         |
@@ -1483,6 +1499,7 @@ tried by others.
 - [ ] A timeout per tool (`@mcpLimit seconds`), stopping a worker that ignores the interrupt at its timeout (compiled code), and resource limits
 - [ ] Rows per session on top of rows per call: `@mcpLimit rows` caps one call, and a model can split its request to get around it
 - [x] `mordew::report_progress()`
+- [x] `mordew::log_message()` and `logging/setLevel`
 - [x] Cancellation that stops the worker
 - [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, time to live
 - [ ] Tasks, the rest: `tasks/update`, a task store shared by replicas, handle checks, and `expect_task()`

@@ -1,52 +1,20 @@
-local_progress_call <- function(
-  env = parent.frame()
-) {
-  url <- paste0(
-    "inproc://mordew-progress-",
-    nanonext::random(
-      4
-    )
-  )
-  socket <- nanonext::socket(
-    "pull",
-    listen = url
-  )
-  withr::defer(
-    close(
-      socket
-    ),
-    envir = env
-  )
-  the$progress <- new_progress(
-    list(
-      url = url,
-      key = "k1"
-    )
-  )
-  withr::defer(
-    the$progress <- NULL,
-    envir = env
-  )
-  socket
-}
-
-received <- function(
-  socket
-) {
-  text <- nanonext::recv(
-    socket,
-    mode = "string",
-    block = 500
-  )
-  if (!nanonext::is_error_value(text)) {
-    text
-  }
-}
-
 test_that("report_progress() does nothing outside a call that asks for progress", {
+  outside <- report_progress(
+    1
+  )
+  socket <- local_worker_call(
+    progress = FALSE
+  )
+  report_progress(
+    1
+  )
+
   expect_null(
-    report_progress(
-      1
+    outside
+  )
+  expect_null(
+    received(
+      socket
     )
   )
 })
@@ -78,7 +46,7 @@ test_that("report_progress() checks its arguments, inside a call or not", {
 })
 
 test_that("report_progress() sends the progress of the call to the front", {
-  socket <- local_progress_call()
+  socket <- local_worker_call()
 
   report_progress(
     1,
@@ -90,12 +58,12 @@ test_that("report_progress() sends the progress of the call to the front", {
     received(
       socket
     ),
-    '{"key":"k1","progress":1,"total":4,"message":"First lap."}'
+    '{"key":"k1","method":"notifications/progress","params":{"progress":1,"total":4,"message":"First lap."}}'
   )
 })
 
 test_that("report_progress() refuses a progress that does not increase", {
-  local_progress_call()
+  local_worker_call()
   report_progress(
     2
   )
@@ -109,7 +77,7 @@ test_that("report_progress() refuses a progress that does not increase", {
 })
 
 test_that("report_progress() sends at most ten progress notifications per second", {
-  socket <- local_progress_call()
+  socket <- local_worker_call()
 
   report_progress(
     1
@@ -137,13 +105,13 @@ test_that("report_progress() sends at most ten progress notifications per second
       )
     ),
     c(
-      '{"key":"k1","progress":1}',
-      '{"key":"k1","progress":3}'
+      '{"key":"k1","method":"notifications/progress","params":{"progress":1}}',
+      '{"key":"k1","method":"notifications/progress","params":{"progress":3}}'
     )
   )
 })
 
-test_that("forward_progress() sends the progress to the client of the call", {
+test_that("forward_message() sends the progress to the client of the call, with its token", {
   sent <- list()
   front <- new_front()
   call <- new_call(
@@ -163,17 +131,17 @@ test_that("forward_progress() sends the progress to the client of the call", {
   )
   call$open()
 
-  forward_progress(
+  forward_message(
     front,
     paste0(
       '{"key":"',
       call$key,
-      '","progress":1,"total":4}'
+      '","method":"notifications/progress","params":{"progress":1,"total":4}}'
     )
   )
-  forward_progress(
+  forward_message(
     front,
-    '{"key":"gone","progress":2}'
+    '{"key":"gone","method":"notifications/progress","params":{"progress":2}}'
   )
 
   expect_identical(
@@ -241,13 +209,13 @@ test_that("new_call() takes a progress token that is a string or an integer", {
   )
 })
 
-test_that("new_call() asks the worker for progress only when the client wants it and the front can forward it", {
+test_that("new_call() gives the worker the channel of the front, and whether the client wants progress", {
   front <- new_front()
   front$channel <- list(
     url = "inproc://channel"
   )
-  progress_of <- function(front, token) {
-    new_call(
+  channel_of <- function(front, token) {
+    call <- new_call(
       front,
       list(
         params = list(
@@ -257,24 +225,31 @@ test_that("new_call() asks the worker for progress only when the client wants it
         )
       ),
       new_peer()
-    )$progress
+    )
+    call$channel
   }
 
   expect_identical(
-    progress_of(
+    channel_of(
       front,
       "p1"
-    )$url,
-    "inproc://channel"
-  )
-  expect_null(
-    progress_of(
-      front,
-      NULL
+    )[c(
+      "url",
+      "progress"
+    )],
+    list(
+      url = "inproc://channel",
+      progress = TRUE
     )
   )
+  expect_false(
+    channel_of(
+      front,
+      NULL
+    )$progress
+  )
   expect_null(
-    progress_of(
+    channel_of(
       new_front(),
       "p1"
     )

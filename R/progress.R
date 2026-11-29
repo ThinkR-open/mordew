@@ -30,8 +30,8 @@ report_progress <- function(
     total,
     message
   )
-  call <- the$progress
-  if (is.null(call)) {
+  call <- the$call
+  if (is.null(call) || !call$progress) {
     return(
       invisible()
     )
@@ -56,29 +56,44 @@ report_progress <- function(
     )
   }
   call$sent <- now
+  send_front(
+    call,
+    "notifications/progress",
+    Filter(
+      Negate(
+        is.null
+      ),
+      list(
+        progress = progress,
+        total = total,
+        message = message
+      )
+    )
+  )
+  invisible()
+}
+
+send_front <- function(
+  call,
+  method,
+  params
+) {
   nanonext::send(
-    progress_socket(
+    channel_socket(
       call$url
     ),
     as.character(
       json_line(
-        Filter(
-          Negate(
-            is.null
-          ),
-          list(
-            key = call$key,
-            progress = progress,
-            total = total,
-            message = message
-          )
+        list(
+          key = call$key,
+          method = method,
+          params = params
         )
       )
     ),
     mode = "raw",
     block = FALSE
   )
-  invisible()
 }
 
 check_progress <- function(
@@ -115,28 +130,36 @@ is_finite_number <- function(
   is.numeric(x) && length(x) == 1 && is.finite(x)
 }
 
-new_progress <- function(
-  progress
+new_context <- function(
+  channel,
+  package
 ) {
   list2env(
     c(
-      progress,
+      channel,
       list(
+        package = package,
         last = NULL,
-        sent = 0
+        sent = 0,
+        logged = numeric()
       )
     )
   )
 }
 
-progress_socket <- function(
+channel_socket <- function(
   url
 ) {
   if (is.null(the$sockets[[url]])) {
-    the$sockets[[url]] <- nanonext::socket(
+    socket <- nanonext::socket(
       "push",
       dial = url
     )
+    nanonext::opt(
+      socket,
+      "send-buffer"
+    ) <- 32L
+    the$sockets[[url]] <- socket
   }
   the$sockets[[url]]
 }
@@ -161,7 +184,7 @@ channel_receive <- function(
       mode = "string"
     ),
     onFulfilled = function(text) {
-      forward_progress(
+      forward_message(
         front,
         text
       )
@@ -175,27 +198,38 @@ channel_receive <- function(
   )
 }
 
-forward_progress <- function(
+forward_message <- function(
   front,
   text
 ) {
-  progress <- jsonlite::fromJSON(
+  sent <- jsonlite::fromJSON(
     text,
     simplifyVector = FALSE
   )
-  call <- front$calls[[progress$key]]
-  if (!is.null(call)) {
-    call$send(
-      list(
-        jsonrpc = "2.0",
-        method = "notifications/progress",
-        params = c(
-          list(
-            progressToken = call$token
-          ),
-          progress[names(progress) != "key"]
-        )
+  call <- front$calls[[sent$key]]
+  params <- sent$params
+  if (
+    is.null(call) ||
+      below_level(
+        params$level,
+        call$session$level
       )
+  ) {
+    return()
+  }
+  if (identical(sent$method, "notifications/progress")) {
+    params <- c(
+      list(
+        progressToken = call$token
+      ),
+      params
     )
   }
+  call$send(
+    list(
+      jsonrpc = "2.0",
+      method = sent$method,
+      params = params
+    )
+  )
 }

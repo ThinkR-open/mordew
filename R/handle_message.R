@@ -38,6 +38,7 @@ handle_message <- function(
             resources = empty_object(),
             prompts = empty_object(),
             completions = empty_object(),
+            logging = empty_object(),
             tasks = list(
               cancel = empty_object(),
               requests = list(

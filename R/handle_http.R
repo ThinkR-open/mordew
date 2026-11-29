@@ -50,7 +50,8 @@ handle_http <- function(
   peer <- new_peer(
     id,
     session$client,
-    stream$send
+    stream$send,
+    if (is.null(session)) new.env() else session
   )
   response <- front_respond(
     request$body,

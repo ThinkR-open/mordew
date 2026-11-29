@@ -29,13 +29,15 @@ new_front <- function(
 new_peer <- function(
   scope = NULL,
   client = NULL,
-  send = ignore_message
+  send = ignore_message,
+  session = new.env()
 ) {
   list2env(
     list(
       scope = scope,
       client = client,
       send = send,
+      session = session,
       initialized = FALSE
     )
   )
@@ -136,6 +138,18 @@ front_respond <- function(
         front,
         peer,
         message[["params"]]
+      )
+    )
+  }
+  if (
+    is.list(message) &&
+      identical(message[["method"]], "logging/setLevel") &&
+      !is.null(message[["id"]])
+  ) {
+    return(
+      set_level(
+        peer,
+        message
       )
     )
   }
@@ -287,10 +301,12 @@ new_call <- function(
   )
   call$send <- peer$send
   call$client <- peer$client
-  call$progress <- if (!is.null(call$token) && !is.null(front$channel)) {
+  call$session <- peer$session
+  call$channel <- if (!is.null(front$channel)) {
     list(
       url = front$channel$url,
-      key = call$key
+      key = call$key,
+      progress = !is.null(call$token)
     )
   }
   call$open <- function() {
