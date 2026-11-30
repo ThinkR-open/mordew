@@ -23,7 +23,8 @@ start_server <- function(
 
 server_args <- function(
   package,
-  path
+  path,
+  options = ""
 ) {
   c(
     "--no-init-file",
@@ -38,20 +39,46 @@ server_args <- function(
       ),
       "); ",
       if (
-        from_source(
-          path
+        is_script(
+          package
         )
       ) {
         paste0(
-          "pkgload::load_all(",
-          deparse(
-            path
+          "mordew::run_mcp_server(",
+          paste(
+            c(
+              deparse(
+                normalizePath(
+                  package
+                )
+              ),
+              options[nzchar(options)]
+            ),
+            collapse = ", "
           ),
-          ", quiet = TRUE); "
+          ")"
         )
-      },
-      package,
-      "::run_mcp_server()"
+      } else {
+        paste0(
+          if (
+            from_source(
+              path
+            )
+          ) {
+            paste0(
+              "pkgload::load_all(",
+              deparse(
+                path
+              ),
+              ", quiet = TRUE); "
+            )
+          },
+          package,
+          "::run_mcp_server(",
+          options,
+          ")"
+        )
+      }
     )
   )
 }

@@ -3,17 +3,32 @@ start_workers <- function(
   package
 ) {
   share_libpaths()
-  load <- package_load(
+  script <- is_script(
     package
   )
+  load <- if (!script) {
+    package_load(
+      package
+    )
+  }
   mirai::daemons(
     workers,
     dispatcher = TRUE
   )
   invisible(
-    mirai::everywhere(
-      load
-    )[]
+    if (script) {
+      mirai::everywhere(
+        served(
+          package
+        ),
+        served = served,
+        package = package
+      )[]
+    } else {
+      mirai::everywhere(
+        load
+      )[]
+    }
   )
 }
 
@@ -333,25 +348,28 @@ worker_respond <- function(
     libs
   )
   the$inputs <- inputs
+  the$trace <- request_trace(
+    text
+  )
   the$call <- if (!is.null(channel)) {
     new_context(
       channel,
-      package
+      server$name
     )
   }
   on.exit(
-    the$call <- the$inputs <- NULL
+    the$call <- the$inputs <- the$trace <- NULL
   )
-  namespace <- asNamespace(
+  entries <- served(
     package
   )
   respond(
     text,
     server,
-    namespace$mordew_registry,
-    namespace,
-    namespace$mordew_resources,
-    namespace$mordew_prompts,
+    entries$registry,
+    entries$envir,
+    entries$resources,
+    entries$prompts,
     elicited = elicited
   )
 }

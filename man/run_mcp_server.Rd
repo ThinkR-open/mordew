@@ -21,7 +21,9 @@ run_mcp_server(
 }
 \arguments{
 \item{package}{Name of the installed package whose tools, resources and
-prompts to serve.}
+prompts to serve, or the path of an R script that ends with
+\code{\link[=mcp_server]{mcp_server()}}: the front and each worker source it once, from its
+folder.}
 
 \item{transport}{\code{"stdio"} or \code{"http"}.}
 

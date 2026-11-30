@@ -529,6 +529,42 @@ arguments separated by spaces, so an argument cannot hold a space there.
 Its documentation mentions neither completion nor resource templates
 (checked on 2026-11-28).
 
+### Writing a server in a script
+
+A server can also be an R script rather than a package: it ends with
+`mcp_server()`, which gathers tools, resources and prompts declared with
+`mcp_tool()`, `mcp_resource()` and `mcp_prompt()`. Each takes a name, the
+function, a title, a description, the descriptions of the arguments, and
+the same roxygen tags a package uses, written as text, so the same checks
+apply:
+
+```r
+runs <- read.csv("runs.csv")
+
+mordew::mcp_server(
+  "runlog",
+  "1.0.0",
+  "Answers questions about a running log.",
+  tools = list(
+    mordew::mcp_tool(
+      "longest_runs",
+      function(n) utils::head(runs[order(-runs$distance_km), ], n),
+      "Longest runs",
+      "Returns the n longest runs, longest first.",
+      params = c(n = "Number of runs, from 1 to 50."),
+      tags = c("@mcpType n type_integer(min = 1, max = 50)", "@mcpReturns table")
+    )
+  )
+)
+```
+
+`run_mcp_server("server.R")` serves it, over stdio or HTTP, and
+`call_tool(package = "server.R")` calls its tools in tests. The front and
+each worker source the script once, from its folder, so a tool sees what
+the script defines before it, such as `runs` above. `mcp_server()` also
+takes the `title`, `description` and `website_url` of the server, which a
+package takes from its DESCRIPTION and clients get in `serverInfo`.
+
 ### Return conventions
 
 | R value                   | Sent to the model as                                                         |
@@ -593,6 +629,13 @@ sends its progress until it ends, with its ID in
 over stdio, an event of the stream of the GET over HTTP, which a client
 without that stream does not get. Outside a server, or when the client did not ask,
 `report_progress()` only checks its arguments.
+
+**Tracing.** A client may send an OpenTelemetry trace context in the
+`_meta` of a request: `traceparent`, `tracestate` and `baggage`.
+`mordew::trace_context()` gives it to the function that runs, which can
+make it the parent of its own spans, with
+`otel::extract_http_context(mordew::trace_context())`, or send it on to
+the services it calls. `{mordew}` creates no span itself.
 
 **Logging.** `mordew::log_message(data, level, logger)` sends the client
 a `notifications/message` while a tool, a resource, a prompt or a
@@ -1412,7 +1455,14 @@ The helpers: `call_tool()`, `expect_tool_error()`, `read_resource()`,
 `expect_resource()`, `get_prompt()`, `expect_prompt()`,
 `expect_structured_output()`, `expect_tool_schema()`, `use_evals()`, `eval_case()`, `tool_call()`,
 `partial()`, `run_evals()`, `assert_pass_rate()`, `check_tools()`,
-`expect_hostile_safe()`.
+`expect_hostile_safe()`, `expect_conformance()`.
+
+`expect_conformance()` serves the package over HTTP and runs scenarios of
+the official conformance suite against it, through `npx`: by default the
+twelve that need no tool of the suite, such as `server-initialize`,
+`tools-list` or `dns-rebinding-protection`. `mcp_client()`,
+`mcp_request()` and `mcp_close()` talk to any MCP server over stdio, as
+`call_tool()` does inside.
 
 **The official conformance suite.** `Rscript dev/conformance.R` builds a
 test package from `dev/conformance/`, with the tools, resources and
@@ -1742,14 +1792,14 @@ tried by others.
 - [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, `tasks/list`, time to live, tasks tied to the session, status notifications, progress and logs until the task ends
 - [ ] Tasks, the rest: a task store shared by replicas, handle checks, and `expect_task()`
 - [x] `@mcpConfirm` and `@mcpElicit`, resolved before the tool runs; `elicit_url()` and `/elicitation/complete`; `call_tool(answer = )` to test them
-- [ ] `mordew::elicit()` under Multi Round-Trip Requests (2026-07-28) for questions that depend on the run
+- [x] Questions that depend on the run, under Multi Round-Trip Requests (2026-07-28): `ask()`
 - [ ] Deployment guide for replicas behind a load balancer (architecture A), with nginx and Kubernetes examples
 - [ ] Load tests: concurrent users, slow tools, timeouts, queue saturation
 - [ ] Check that tools keep no in-memory state (a contract test)
 - [ ] Generated `docker-compose.yml`: MCP server and reverse proxy
 - [ ] Audit log, with queue time and run time
 - [ ] Session-scoped object store, if the prototype shows it is needed
-- [ ] OpenTelemetry tracing
+- [ ] OpenTelemetry spans of the server itself, beyond `trace_context()`
 - [ ] Kubernetes manifests example
 - [ ] Redaction hook and output policies
 - [ ] Automate the restriction check: a separate CI job starts the session that `mcp_client_config("claude_code")` writes and checks that the model only gets the server's tools. It needs the `claude` CLI and an API key in the repository secrets, and costs a request per run. To verify first: that the session's `stream-json` init message lists its tools
@@ -1770,7 +1820,8 @@ tried by others.
 - [x] `Mcp-Method` and `Mcp-Name` headers, with `HeaderMismatchError`
 - [x] `x-mcp-header` on tool parameters: `@mcpHeader` mirrors a parameter into an `Mcp-Param` HTTP header
 - [x] JSON Schema 2020-12 keywords in the input schema of a tool: `@mcpSchema`
-- [ ] Tool icons (`icons`)
+- [x] Tool icons (`icons`): `@mcpIcon`; the server takes its title, description and website from its DESCRIPTION
+- [ ] Server icons in `serverInfo`
 - [x] Serve 2025-11-25 and 2026-07-28 clients side by side, request by request
 - [x] 2026-07-28 questions to the user through Multi Round-Trip Requests: `@mcpConfirm`, `@mcpElicit` and `elicit_url()` answer with `resultType: "input_required"`
 - [x] 2026-07-28 tasks: the `io.modelcontextprotocol/tasks` extension
@@ -1783,11 +1834,11 @@ tried by others.
 - [x] Prompts of content blocks: images, audio, resource links and embedded resources
 - [x] The official conformance suite: `dev/conformance.R`, every check of 2025-11-25 and every scored check of 2026-07-28
 - [x] Questions while a function runs: `ask()`, `input_form()`, `input_sample()`, `input_roots()`, `can_ask()`, with a signed `requestState` for 2026-07-28
-- [ ] OpenTelemetry trace context propagation from `_meta`
-- [ ] Conformance test suite for both revisions, with `expect_conformance()`
-- [ ] Export a public SDK API, kept stable from then on: a server built from a registry rather than a package, over stdio and HTTP (the HTTP workers read the registry from the package today)
-- [ ] Declare tools in code as well as with roxygen
-- [ ] Export the stdio client
+- [x] OpenTelemetry trace context propagation from `_meta`: `trace_context()`
+- [x] Conformance test suite for both revisions, with `expect_conformance()`
+- [x] Export a public SDK API, kept stable from then on: a server written in a script, `mcp_server()`, served over stdio and HTTP
+- [x] Declare tools in code as well as with roxygen: `mcp_tool()`, `mcp_resource()`, `mcp_prompt()`
+- [x] Export the stdio client: `mcp_client()`, `mcp_request()`, `mcp_close()`
 
 ### Phase 5: extensions
 

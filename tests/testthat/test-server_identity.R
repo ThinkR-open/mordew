@@ -18,6 +18,14 @@ test_that("server_identity() reads the identity of an installed package", {
       "instructions.md"
     )
   )
+  cat(
+    "URL: https://runlog.example, https://github.com/runlog/runlog\n",
+    file = file.path(
+      path,
+      "DESCRIPTION"
+    ),
+    append = TRUE
+  )
   local_install(
     path
   )
@@ -35,6 +43,9 @@ test_that("server_identity() reads the identity of an installed package", {
         ),
         "Version"
       )[[1]],
+      title = "What the Server Does (One Line, Title Case)",
+      description = "What the server does (one paragraph).",
+      websiteUrl = "https://runlog.example",
       instructions = paste0(
         "Answers questions about a running log.\n",
         "Use summarise_runs for yearly volume."

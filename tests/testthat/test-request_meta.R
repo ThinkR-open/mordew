@@ -373,3 +373,51 @@ test_that("front_respond() refuses 2026-07-28 inputResponses that are not an obj
     )
   }
 })
+
+test_that("server/discover and initialize send the whole identity of the server, the other results its name and version", {
+  front <- new_front(
+    c(
+      runlog_server,
+      list(
+        title = "Runlog",
+        websiteUrl = "https://runlog.example"
+      )
+    )
+  )
+  identity <- list(
+    name = "runlog",
+    version = "0.1.0",
+    instructions = NULL,
+    title = "Runlog",
+    websiteUrl = "https://runlog.example"
+  )[-3]
+
+  expect_identical(
+    list(
+      front_respond(
+        modern_request(
+          "server/discover"
+        ),
+        front
+      )$result[["_meta"]][["io.modelcontextprotocol/serverInfo"]],
+      front_respond(
+        modern_request(
+          "tools/list"
+        ),
+        front
+      )$result[["_meta"]][["io.modelcontextprotocol/serverInfo"]],
+      front_respond(
+        '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"c","version":"1"}}}',
+        front
+      )$result$serverInfo
+    ),
+    list(
+      identity,
+      identity[c(
+        "name",
+        "version"
+      )],
+      identity
+    )
+  )
+})

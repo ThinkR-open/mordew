@@ -46,6 +46,26 @@
   requirements of the conformance suite, and those of the tasks
   extension.
 
+* A server can be an R script that ends with `mcp_server()`, which gathers
+  tools, resources and prompts declared in code with `mcp_tool()`,
+  `mcp_resource()` and `mcp_prompt()`, with the roxygen tags of a package
+  written as text. `run_mcp_server()` serves the path of such a script
+  over stdio or HTTP, the front and each worker sourcing it once, and
+  `call_tool()` calls its tools.
+
+* `mcp_client()`, `mcp_request()` and `mcp_close()` talk to any MCP server
+  over stdio.
+
+* `trace_context()` gives a function the OpenTelemetry trace context
+  (`traceparent`, `tracestate`, `baggage`) its client sent in `_meta`.
+
+* `expect_conformance()` runs scenarios of the official conformance suite
+  against the package.
+
+* `serverInfo` carries the `title`, `description` and `websiteUrl` of the
+  server, from the DESCRIPTION of a package or the arguments of
+  `mcp_server()`, in the answer to `initialize` and `server/discover`.
+
 * `call_tool()`, `get_prompt()` and `read_resource()` take `sample`, the
   text the model of the client writes, and `roots`, the URIs of its roots,
   and answer the requests of `ask()` and `@mcpSample` with them and with

@@ -1,0 +1,63 @@
+#' Talk to an MCP server over stdio
+#'
+#' `mcp_client()` starts an MCP server as a child process, as a client
+#' application does, and opens an MCP 2025-11-25 session with it over
+#' stdio. `mcp_request()` sends it a request and returns the result;
+#' `mcp_close()` closes the session and stops the server. The server can be
+#' written in any language. The client answers the questions of the server
+#' with `answer`, `sample` and `roots`, as [call_tool()] does, and declares
+#' only the capabilities it got an answer for.
+#'
+#' @param command The command that starts the server.
+#' @param args Its arguments.
+#' @param timeout Seconds to wait for each answer of the server.
+#' @inheritParams call_tool
+#' @param client A client made by `mcp_client()`.
+#' @param method The method of the request, such as `"tools/call"`.
+#' @param params The parameters of the request, a named list.
+#'
+#' @return `mcp_client()`: the client. `mcp_request()`: the result of the
+#'   request, a list; an error of the server stops with its message.
+#'   `mcp_close()`: `NULL`, invisibly.
+#' @export
+mcp_client <- function(
+  command,
+  args = character(),
+  timeout = 30,
+  answer = NULL,
+  sample = NULL,
+  roots = NULL
+) {
+  stdio_client(
+    command,
+    args,
+    timeout,
+    answer,
+    sample,
+    roots
+  )
+}
+
+#' @rdname mcp_client
+#' @export
+mcp_request <- function(
+  client,
+  method,
+  params = NULL
+) {
+  request_result(
+    client,
+    method,
+    params
+  )
+}
+
+#' @rdname mcp_client
+#' @export
+mcp_close <- function(
+  client
+) {
+  client_stop(
+    client
+  )
+}

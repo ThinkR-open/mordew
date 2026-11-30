@@ -291,10 +291,16 @@ complete_result <- function(
     }
     response$result[["_meta"]][[
       "io.modelcontextprotocol/serverInfo"
-    ]] <- server[c(
-      "name",
-      "version"
-    )]
+    ]] <- if (identical(method, "server/discover")) {
+      server_info(
+        server
+      )
+    } else {
+      server[c(
+        "name",
+        "version"
+      )]
+    }
   }
   response
 }

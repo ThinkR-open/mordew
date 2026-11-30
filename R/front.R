@@ -87,7 +87,7 @@ package_front <- function(
   tasks,
   task_requests
 ) {
-  namespace <- asNamespace(
+  entries <- served(
     package
   )
   server <- server_identity(
@@ -101,10 +101,10 @@ package_front <- function(
   )
   front <- new_front(
     server,
-    namespace$mordew_registry,
-    namespace,
-    namespace$mordew_resources,
-    namespace$mordew_prompts,
+    entries$registry,
+    entries$envir,
+    entries$resources,
+    entries$prompts,
     pool,
     rate_limits(
       completions,

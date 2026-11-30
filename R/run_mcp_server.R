@@ -11,7 +11,9 @@
 #' that it keeps reading requests while tools run.
 #'
 #' @param package Name of the installed package whose tools, resources and
-#'   prompts to serve.
+#'   prompts to serve, or the path of an R script that ends with
+#'   [mcp_server()]: the front and each worker source it once, from its
+#'   folder.
 #' @param transport `"stdio"` or `"http"`.
 #' @param host Address to listen on over HTTP: `"127.0.0.1"` serves this
 #'   machine only, as the MCP specification recommends for a local server.
@@ -65,6 +67,15 @@ run_mcp_server <- function(
   transport <- match.arg(
     transport
   )
+  if (
+    is_script(
+      package
+    )
+  ) {
+    package <- normalizePath(
+      package
+    )
+  }
   if (transport == "http") {
     if (identical(token, "")) {
       token <- NULL

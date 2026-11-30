@@ -54,21 +54,6 @@ http_request <- function(
   )
 }
 
-free_port <- function() {
-  socket <- nanonext::socket(
-    listen = "tcp://127.0.0.1:0"
-  )
-  on.exit(
-    close(
-      socket
-    )
-  )
-  nanonext::opt(
-    socket$listener[[1]],
-    "tcp-bound-port"
-  )
-}
-
 initialize_body <- '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"elicitation":{}},"clientInfo":{"name":"test","version":"1"}}}'
 
 open_session <- function(

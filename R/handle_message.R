@@ -51,10 +51,9 @@ handle_message <- function(
               )
             )
           ),
-          serverInfo = server[c(
-            "name",
-            "version"
-          )],
+          serverInfo = server_info(
+            server
+          ),
           instructions = server$instructions
         )
       ),

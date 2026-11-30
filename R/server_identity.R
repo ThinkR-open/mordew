@@ -1,6 +1,17 @@
 server_identity <- function(
   package
 ) {
+  if (
+    is_script(
+      package
+    )
+  ) {
+    return(
+      served(
+        package
+      )$server
+    )
+  }
   instructions <- file.path(
     find.package(
       package
@@ -25,17 +36,47 @@ server_identity <- function(
       call. = FALSE
     )
   }
-  list(
-    name = package,
-    version = utils::packageDescription(
-      package,
-      fields = "Version"
-    ),
-    instructions = paste(
-      readLines(
-        instructions[[1]]
-      ),
-      collapse = "\n"
+  fields <- utils::packageDescription(
+    package,
+    fields = c(
+      "Version",
+      "Title",
+      "Description",
+      "URL"
     )
   )
+  Filter(
+    function(field) !is.na(field),
+    list(
+      name = package,
+      version = fields$Version,
+      title = fields$Title,
+      description = gsub(
+        "\\s+",
+        " ",
+        fields$Description
+      ),
+      websiteUrl = strsplit(
+        as.character(
+          fields$URL
+        ),
+        "[,[:space:]]+"
+      )[[1]][1],
+      instructions = paste(
+        readLines(
+          instructions[[1]]
+        ),
+        collapse = "\n"
+      )
+    )
+  )
+}
+
+server_info <- function(
+  server
+) {
+  server[setdiff(
+    names(server),
+    "instructions"
+  )]
 }
