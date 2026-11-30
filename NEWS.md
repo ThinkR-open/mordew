@@ -1,3 +1,11 @@
+# mordew 0.0.0.9049
+
+* Over HTTP, every answer that is not a stream carries
+  `Connection: close`, since the server closes the connection after it.
+  Without it, a client could send its next request on that connection and
+  read the end of the previous answer, which nanonext writes twice after
+  an empty body, as the start of its response.
+
 # mordew 0.0.0.9048
 
 * Over HTTP, a 2026-07-28 request whose client closed its stream is

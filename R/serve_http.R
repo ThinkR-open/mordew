@@ -269,6 +269,10 @@ send_reply <- function(
     conn$set_status(
       reply$status
     )
+    conn$set_header(
+      "Connection",
+      "close"
+    )
     for (name in names(reply$headers)) {
       conn$set_header(
         name,

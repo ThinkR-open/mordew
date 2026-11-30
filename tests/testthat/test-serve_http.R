@@ -22,6 +22,7 @@ test_that("http_handler() answers the requests nanonext receives", {
     list(
       status = 200L,
       headers = list(
+        Connection = "close",
         "Content-Type" = "application/json"
       ),
       sent = '{"jsonrpc":"2.0","id":1,"result":{}}',
@@ -234,6 +235,30 @@ test_that("new_stream() opens an event stream on its first message", {
       ),
       sent = 'data: {"jsonrpc":"2.0","method":"notifications/progress"}\n\n'
     )
+  )
+})
+
+test_that("send_reply() tells the client it closes the connection after an answer", {
+  conn <- fake_conn()
+
+  send_reply(
+    conn,
+    http_response(
+      202L
+    ),
+    new_stream(
+      conn
+    )
+  )
+
+  expect_identical(
+    conn$headers,
+    list(
+      Connection = "close"
+    )
+  )
+  expect_true(
+    conn$closed
   )
 })
 
