@@ -24,8 +24,14 @@
 #' @param answer What the user answers when the tool asks before it runs
 #'   (`@mcpConfirm`, `@mcpElicit`), with the `"mordew"` client: a named list
 #'   of the fields of the form, accepted, `list()` to accept a confirmation,
-#'   or `"decline"` or `"cancel"`. `NULL` calls as a client that cannot ask
-#'   the user.
+#'   or `"decline"` or `"cancel"`, also the answer to every form of
+#'   [ask()]. `NULL` calls as a client that cannot ask the user.
+#' @param sample The text the model of the client writes when the tool asks
+#'   for one (`@mcpSample`, [input_sample()]), with the `"mordew"` client.
+#'   `NULL` calls as a client that cannot sample.
+#' @param roots The URIs of the roots of the client, a character vector, when
+#'   the tool asks for them ([input_roots()]), with the `"mordew"` client.
+#'   `NULL` calls as a client without roots.
 #'
 #' @return The tool result: a list with `content` and `isError`.
 #'
@@ -41,7 +47,9 @@ call_tool <- function(
     "inspector"
   ),
   task = FALSE,
-  answer = NULL
+  answer = NULL,
+  sample = NULL,
+  roots = NULL
 ) {
   match.arg(
     transport,
@@ -57,7 +65,9 @@ call_tool <- function(
       package,
       timeout,
       task,
-      answer
+      answer,
+      sample,
+      roots
     ),
     inspector = inspector_call(
       tool,
@@ -77,12 +87,16 @@ mordew_call <- function(
   package,
   timeout,
   task,
-  answer
+  answer,
+  sample,
+  roots
 ) {
   client <- start_server(
     package,
     timeout = timeout,
-    answer = answer
+    answer = answer,
+    sample = sample,
+    roots = roots
   )
   on.exit(
     client_stop(

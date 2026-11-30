@@ -660,8 +660,8 @@ schema the model sees. A tool asks the model or the user, not both. When
 the client refuses, or the model answers without text, the tool does not
 run and the model gets an `isError` result saying why; a client that did
 not declare sampling gets such a result at once, and a 2026-07-28 one
-gets -32021. `call_tool()` cannot answer it yet, so a test of such a
-tool gets that result.
+gets -32021. In tests, `call_tool(sample = )` answers with the text it
+is given.
 
 **Asking the client while the function runs.** `mordew::ask()` asks the
 client while a tool, a resource or a prompt runs. It takes named
@@ -698,7 +698,10 @@ result for 2025-11-25. A completion cannot ask. A task of a 2026-07-28
 client that asks waits in `input_required`, its requests in the
 `inputRequests` of `tasks/get`, until `tasks/update` has answered them
 all, then runs the tool again with the answers; a task of a 2025-11-25
-client that asks fails.
+client that asks fails. In tests, `call_tool()`, `get_prompt()` and
+`read_resource()` answer every form with `answer`, every text of the
+model with `sample` and the roots with `roots`, a character vector of
+URIs; a client given none of them declares none of these capabilities.
 
 A client that no longer needs an answer sends `notifications/cancelled`
 with the ID of its request: the server takes the call out of the queue,

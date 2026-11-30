@@ -7,6 +7,8 @@ fake_server <- function(
   ...,
   timeout = 10,
   answer = NULL,
+  sample = NULL,
+  roots = NULL,
   env = parent.frame()
 ) {
   skip_if_not_installed(
@@ -39,7 +41,9 @@ fake_server <- function(
       script
     ),
     timeout = timeout,
-    answer = answer
+    answer = answer,
+    sample = sample,
+    roots = roots
   )
   withr::defer(
     client_stop(
@@ -307,7 +311,10 @@ test_that("client_stop() stops the server", {
 question <- '{"jsonrpc":"2.0","id":"q1","method":"elicitation/create","params":{"mode":"form","message":"Note?","requestedSchema":{"type":"object","properties":{}}}}'
 
 answered <- function(
-  answer
+  answer,
+  request = question,
+  sample = NULL,
+  roots = NULL
 ) {
   received <- withr::local_tempfile()
   client <- fake_server(
@@ -322,7 +329,7 @@ answered <- function(
     sprintf(
       "reply(%s)",
       deparse(
-        question
+        request
       )
     ),
     sprintf(
@@ -333,7 +340,9 @@ answered <- function(
     ),
     'reply(\'{"jsonrpc":"2.0","id":2,"result":{}}\')',
     "readLines(input)",
-    answer = answer
+    answer = answer,
+    sample = sample,
+    roots = roots
   )
   id <- client_request(
     client,
@@ -401,6 +410,61 @@ test_that("client_request() answers the questions of the server with the answer 
       list(
         action = "accept",
         content = empty_object()
+      )
+    )
+  )
+})
+
+test_that("client_request() answers sampling and roots requests with the text and the roots it was given", {
+  sampled <- answered(
+    NULL,
+    '{"jsonrpc":"2.0","id":"q1","method":"sampling/createMessage","params":{"messages":[],"maxTokens":10}}',
+    sample = "Hill repeats.",
+    roots = "file:///runs"
+  )
+
+  expect_identical(
+    sampled[c(
+      "capabilities",
+      "reply"
+    )],
+    list(
+      capabilities = list(
+        sampling = empty_object(),
+        roots = empty_object()
+      ),
+      reply = list(
+        jsonrpc = "2.0",
+        id = "q1",
+        result = list(
+          role = "assistant",
+          content = list(
+            type = "text",
+            text = "Hill repeats."
+          ),
+          model = "mordew",
+          stopReason = "endTurn"
+        )
+      )
+    )
+  )
+  expect_identical(
+    answered(
+      NULL,
+      '{"jsonrpc":"2.0","id":"q1","method":"roots/list","params":{}}',
+      roots = c(
+        "file:///runs",
+        "file:///shoes"
+      )
+    )$reply$result,
+    list(
+      roots = list(
+        list(
+          uri = "file:///runs"
+        ),
+        list(
+          uri = "file:///shoes"
+        )
       )
     )
   )

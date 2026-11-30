@@ -2,13 +2,17 @@ stdio_client <- function(
   command,
   args = character(),
   timeout = 30,
-  answer = NULL
+  answer = NULL,
+  sample = NULL,
+  roots = NULL
 ) {
   client <- new.env(
     parent = emptyenv()
   )
   client$timeout <- timeout
   client$answer <- answer
+  client$sample <- sample
+  client$roots <- roots
   client$last_id <- 0L
   client$buffer <- ""
   client$errors <- tempfile()
@@ -25,15 +29,9 @@ stdio_client <- function(
     "initialize",
     list(
       protocolVersion = "2025-11-25",
-      capabilities = if (is.null(answer)) {
-        empty_object()
-      } else {
-        list(
-          elicitation = list(
-            form = empty_object()
-          )
-        )
-      },
+      capabilities = client_capabilities_of(
+        client
+      ),
       clientInfo = list(
         name = "mordew",
         version = as.character(
@@ -172,17 +170,40 @@ client_receive <- function(
           response
         )
       }
-      if (
-        is.list(response) && identical(response$method, "elicitation/create")
-      ) {
+      reply <- if (is.list(response) && is_string(response$method)) {
+        switch(
+          response$method,
+          "elicitation/create" = elicitation_reply(
+            client$answer
+          ),
+          "sampling/createMessage" = list(
+            role = "assistant",
+            content = list(
+              type = "text",
+              text = client$sample
+            ),
+            model = "mordew",
+            stopReason = "endTurn"
+          ),
+          "roots/list" = list(
+            roots = lapply(
+              client$roots,
+              function(uri) {
+                list(
+                  uri = uri
+                )
+              }
+            )
+          )
+        )
+      }
+      if (!is.null(reply)) {
         client_send(
           client,
           list(
             jsonrpc = "2.0",
             id = response$id,
-            result = elicitation_reply(
-              client$answer
-            )
+            result = reply
           )
         )
       }
@@ -301,6 +322,31 @@ client_stop <- function(
   )
   client$process$kill()
   invisible()
+}
+
+client_capabilities_of <- function(
+  client
+) {
+  capabilities <- c(
+    if (!is.null(client$answer)) {
+      list(
+        elicitation = list(
+          form = empty_object()
+        )
+      )
+    },
+    if (!is.null(client$sample)) {
+      list(
+        sampling = empty_object()
+      )
+    },
+    if (!is.null(client$roots)) {
+      list(
+        roots = empty_object()
+      )
+    }
+  )
+  if (length(capabilities) == 0) empty_object() else capabilities
 }
 
 elicitation_reply <- function(

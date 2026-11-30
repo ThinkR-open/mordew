@@ -4,7 +4,9 @@ start_server <- function(
     package
   ),
   timeout = 30,
-  answer = NULL
+  answer = NULL,
+  sample = NULL,
+  roots = NULL
 ) {
   stdio_client(
     rscript(),
@@ -13,7 +15,9 @@ start_server <- function(
       path
     ),
     timeout,
-    answer
+    answer,
+    sample,
+    roots
   )
 }
 
@@ -158,11 +162,13 @@ request_server <- function(
   package,
   timeout,
   method,
-  params
+  params,
+  ...
 ) {
   client <- start_server(
     package,
-    timeout = timeout
+    timeout = timeout,
+    ...
   )
   on.exit(
     client_stop(

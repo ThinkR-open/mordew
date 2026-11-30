@@ -8,7 +8,10 @@ get_prompt(
   prompt,
   args = list(),
   package = testthat::testing_package(),
-  timeout = 30
+  timeout = 30,
+  answer = NULL,
+  sample = NULL,
+  roots = NULL
 )
 }
 \arguments{
@@ -21,6 +24,20 @@ tested.}
 
 \item{timeout}{Seconds to wait for each answer of the server, with the
 \code{"mordew"} client.}
+
+\item{answer}{What the user answers when the tool asks before it runs
+(\verb{@mcpConfirm}, \verb{@mcpElicit}), with the \code{"mordew"} client: a named list
+of the fields of the form, accepted, \code{list()} to accept a confirmation,
+or \code{"decline"} or \code{"cancel"}, also the answer to every form of
+\code{\link[=ask]{ask()}}. \code{NULL} calls as a client that cannot ask the user.}
+
+\item{sample}{The text the model of the client writes when the tool asks
+for one (\verb{@mcpSample}, \code{\link[=input_sample]{input_sample()}}), with the \code{"mordew"} client.
+\code{NULL} calls as a client that cannot sample.}
+
+\item{roots}{The URIs of the roots of the client, a character vector, when
+the tool asks for them (\code{\link[=input_roots]{input_roots()}}), with the \code{"mordew"} client.
+\code{NULL} calls as a client without roots.}
 }
 \value{
 The result of \code{prompts/get}: a list with \code{messages}.

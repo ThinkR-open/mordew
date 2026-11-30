@@ -46,6 +46,11 @@
   requirements of the conformance suite, and those of the tasks
   extension.
 
+* `call_tool()`, `get_prompt()` and `read_resource()` take `sample`, the
+  text the model of the client writes, and `roots`, the URIs of its roots,
+  and answer the requests of `ask()` and `@mcpSample` with them and with
+  `answer`.
+
 * `@mcpSchema list(...)` adds JSON Schema 2020-12 keywords (`$schema`,
   `$defs`, `allOf`, `if`…) to the root of the input schema of a tool.
 

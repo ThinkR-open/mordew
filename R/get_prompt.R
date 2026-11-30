@@ -14,7 +14,10 @@ get_prompt <- function(
   prompt,
   args = list(),
   package = testthat::testing_package(),
-  timeout = 30
+  timeout = 30,
+  answer = NULL,
+  sample = NULL,
+  roots = NULL
 ) {
   request_server(
     package,
@@ -23,6 +26,9 @@ get_prompt <- function(
     named_call(
       prompt,
       args
-    )
+    ),
+    answer = answer,
+    sample = sample,
+    roots = roots
   )
 }

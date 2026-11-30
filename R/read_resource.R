@@ -12,7 +12,10 @@
 read_resource <- function(
   uri,
   package = testthat::testing_package(),
-  timeout = 30
+  timeout = 30,
+  answer = NULL,
+  sample = NULL,
+  roots = NULL
 ) {
   request_server(
     package,
@@ -20,6 +23,9 @@ read_resource <- function(
     "resources/read",
     list(
       uri = uri
-    )
+    ),
+    answer = answer,
+    sample = sample,
+    roots = roots
   )
 }

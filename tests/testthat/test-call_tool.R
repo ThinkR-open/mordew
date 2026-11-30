@@ -294,6 +294,54 @@ test_that("call_tool() refuses the MCP Inspector on Windows", {
   )
 })
 
+test_that("call_tool() answers ask() and @mcpSample as the user, the model and the roots it is given", {
+  skip_if_not_installed(
+    "processx"
+  )
+  local_dev_package(
+    local_tool_package(
+      tools = c(
+        "#' Plan a run",
+        "#'",
+        "#' Plans a run with the user, the model and the roots of the client.",
+        "#'",
+        "#' @param idea The idea of the model.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpType idea type_string()",
+        "#' @mcpReturns text",
+        "#' @mcpSample idea Suggest a run.",
+        "plan_run <- function(idea) {",
+        "  answers <- mordew::ask(",
+        "    note = mordew::input_form(\"Note?\", note = mordew::type_string()),",
+        "    name = mordew::input_sample(\"Name the run.\"),",
+        "    roots = mordew::input_roots()",
+        "  )",
+        "  paste(",
+        "    idea,",
+        "    answers$note$content$note,",
+        "    answers$name$content$text,",
+        "    answers$roots$roots[[1]]$uri",
+        "  )",
+        "}"
+      )
+    )
+  )
+
+  expect_identical(
+    call_tool(
+      "plan_run",
+      package = "runlog",
+      answer = list(
+        note = "Easy."
+      ),
+      sample = "Hill repeats.",
+      roots = "file:///runs"
+    )$content[[1]]$text,
+    "Hill repeats. Easy. Hill repeats. file:///runs"
+  )
+})
+
 test_that("call_tool() answers the questions of a tool as the user would", {
   skip_if_not_installed(
     "processx"
