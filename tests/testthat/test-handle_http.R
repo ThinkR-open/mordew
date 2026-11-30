@@ -1125,3 +1125,40 @@ test_that("handle_http() keeps the stream of a 2026-07-28 subscriptions/listen o
     '[{"jsonrpc":"2.0","method":"notifications/subscriptions/acknowledged","params":{"notifications":{},"_meta":{"io.modelcontextprotocol/subscriptionId":1}}}]'
   )
 })
+
+test_that("handle_http() ends a 2026-07-28 subscription whose stream the client closed", {
+  front <- new_front(
+    runlog_server
+  )
+  stream <- new_stream(
+    fake_conn()
+  )
+  reply <- handle_http(
+    http_request(
+      modern_request(
+        "subscriptions/listen",
+        '"notifications":{},'
+      ),
+      headers = modern_headers(
+        "subscriptions/listen"
+      )
+    ),
+    front,
+    stream = stream
+  )
+
+  expect_message(
+    stream$on_lost(),
+    "Request 1 cancelled: the client closed its stream"
+  )
+  expect_length(
+    front$listeners,
+    0
+  )
+  expect_identical(
+    wait_for(
+      reply
+    )$status,
+    200L
+  )
+})

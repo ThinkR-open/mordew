@@ -150,6 +150,11 @@ listen_subscription <- function(
   )
   front$listeners[[key]] <- subscription
   front$calls[[key]] <- subscription
+  stop_on_close(
+    front,
+    peer,
+    key
+  )
   for (task in tasks) {
     task$listeners[[key]] <- subscription
   }

@@ -31,7 +31,8 @@ new_peer <- function(
   scope = NULL,
   client = NULL,
   send = ignore_message,
-  session = new.env()
+  session = new.env(),
+  on_close = ignore_message
 ) {
   list2env(
     list(
@@ -39,6 +40,7 @@ new_peer <- function(
       client = client,
       send = send,
       session = session,
+      on_close = on_close,
       initialized = FALSE
     )
   )
@@ -397,7 +399,44 @@ new_call <- function(
   call$close <- function() {
     front$calls[[call$key]] <- NULL
   }
+  stop_on_close(
+    front,
+    peer,
+    call$key
+  )
   call
+}
+
+stop_on_close <- function(
+  front,
+  peer,
+  key
+) {
+  peer$on_close(
+    function() {
+      call <- front$calls[[key]]
+      if (!is.null(call) && is.null(call$task)) {
+        stop_request(
+          call,
+          "the client closed its stream"
+        )
+      }
+    }
+  )
+}
+
+stop_request <- function(
+  call,
+  reason
+) {
+  message(
+    "Request ",
+    call$id,
+    " cancelled",
+    if (is.character(reason)) paste0(": ", reason) else "."
+  )
+  call$cancelled <- TRUE
+  call$cancel()
 }
 
 cancel_call <- function(
@@ -416,15 +455,10 @@ cancel_call <- function(
     front$calls
   )
   if (!is.null(call)) {
-    reason <- params[["reason"]]
-    message(
-      "Request ",
-      id,
-      " cancelled",
-      if (is.character(reason)) paste0(": ", reason) else "."
+    stop_request(
+      call,
+      params[["reason"]]
     )
-    call$cancelled <- TRUE
-    call$cancel()
   }
   NULL
 }

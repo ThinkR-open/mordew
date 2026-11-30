@@ -127,6 +127,9 @@ open_stream <- function(
   start_events(
     stream$conn
   )
+  keep_alive(
+    stream
+  )
   if (!is.null(stream$session)) {
     stream$id <- nanonext::random(
       8
@@ -187,11 +190,41 @@ deliver <- function(
   stream,
   event
 ) {
-  tryCatch(
+  sent <- tryCatch(
     stream$conn$send(
       event
     ),
-    error = ignore_message
+    error = identity
+  )
+  lost <- stream$on_lost
+  if (
+    !is.null(lost) &&
+      (inherits(sent, "error") || nanonext::is_error_value(sent))
+  ) {
+    stream$on_lost <- NULL
+    lost()
+  }
+}
+
+keep_alive <- function(
+  stream,
+  every = 15
+) {
+  later::later(
+    function() {
+      if (stream$closed || is.null(stream$on_lost)) {
+        return()
+      }
+      deliver(
+        stream,
+        ":\n\n"
+      )
+      keep_alive(
+        stream,
+        every
+      )
+    },
+    every
   )
 }
 

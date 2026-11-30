@@ -169,7 +169,8 @@ modern_respond <- function(
       list(
         level = if (is.null(level)) "off" else level
       )
-    )
+    ),
+    peer$on_close
   )
   response <- if (identical(message[["method"]], "server/discover")) {
     rpc_response(

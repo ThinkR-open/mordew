@@ -77,7 +77,14 @@ handle_http <- function(
     id,
     session$client,
     stream$send,
-    if (is.null(session)) new.env() else session
+    if (is.null(session)) new.env() else session,
+    if (is_modern(message)) {
+      function(stop) {
+        stream$on_lost <- stop
+      }
+    } else {
+      ignore_message
+    }
   )
   response <- front_respond(
     request$body,

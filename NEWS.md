@@ -1,3 +1,11 @@
+# mordew 0.0.0.9048
+
+* Over HTTP, a 2026-07-28 request whose client closed its stream is
+  cancelled: the server writes an SSE comment every 15 seconds on an open
+  stream of a 2026-07-28 request, and once a write fails, it ends the
+  subscription or stops the call, but not a call that runs as a task.
+  2025-11-25 streams are left as they were.
+
 # mordew 0.0.0.9047
 
 * `subscriptions/listen` for 2026-07-28 clients: the server acknowledges

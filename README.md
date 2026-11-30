@@ -782,8 +782,8 @@ carries the ID of the request in
 `_meta["io.modelcontextprotocol/subscriptionId"]`, so one client can
 hold several subscriptions. The request gets no answer while it lasts:
 over stdio the client ends it with `notifications/cancelled`, and over
-HTTP its POST gets an SSE stream that stays open. A closed stream does
-not end the subscription yet, and the server sends no closing answer.
+HTTP its POST gets an SSE stream that stays open until the client closes
+it. The server sends no closing answer.
 
 ### Runtime and process model
 
@@ -925,7 +925,15 @@ header the name or URI of a `tools/call`, `prompts/get` or
 server that runs the body see the same request.
 A 2026-07-28 request the server refuses for its `_meta`, or that needs a
 capability the client did not declare (-32021), gets 400, and one with
-a method the server does not know 404.
+a method the server does not know 404. A client cancels a 2026-07-28
+request by closing its stream. The server only learns it when a write
+fails, so it writes an SSE comment every 15 seconds on an open stream of
+a 2026-07-28 request; once a write fails, it cancels the request as
+`notifications/cancelled` does over stdio: a subscription ends, a call
+leaves the queue or its worker stops, and a call that runs as a task
+goes on. A request that has not opened its stream, such as a tool call
+that sends neither progress nor logs, runs to its end. A 2025-11-25
+stream that closes cancels nothing, since the client can resume it.
 
 **Sessions.** The answer to `initialize` carries an `MCP-Session-Id`
 header, a random 128-bit ID that the client sends back with every
@@ -1677,7 +1685,7 @@ tried by others.
 - [x] 2026-07-28 questions to the user through Multi Round-Trip Requests: `@mcpConfirm`, `@mcpElicit` and `elicit_url()` answer with `resultType: "input_required"`
 - [x] 2026-07-28 tasks: the `io.modelcontextprotocol/tasks` extension
 - [x] `subscriptions/listen`: resource updates and task status for 2026-07-28 clients
-- [ ] 2026-07-28 over HTTP: a closed response stream cancels its request
+- [x] 2026-07-28 over HTTP: a closed response stream cancels its request
 - [x] Structured output: `@mcpOutput`, `structuredContent` validated against the schema, and `expect_structured_output()`
 - [x] Completion: `@mcpComplete` for prompt arguments and URI template variables
 - [x] Rate limiting of completion requests, which the specification asks for (SHOULD, and MUST in its security section)

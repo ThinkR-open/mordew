@@ -307,3 +307,57 @@ test_that("an HTTP request that was cancelled gets an empty event stream", {
     'data: "first"\n\n'
   )
 })
+
+test_that("handle_http() cancels a 2026-07-28 request whose stream the client closed, and not a 2025-11-25 one", {
+  front <- busy_front()
+  stream <- new_stream(
+    fake_conn()
+  )
+  reply <- handle_http(
+    http_request(
+      modern_request(
+        "tools/call",
+        '"name":"nap","arguments":{"seconds":1},'
+      ),
+      headers = modern_headers(
+        "tools/call",
+        "nap"
+      )
+    ),
+    front,
+    stream = stream
+  )
+
+  expect_message(
+    stream$on_lost(),
+    "Request 1 cancelled: the client closed its stream"
+  )
+  expect_length(
+    front$pool$waiting,
+    0
+  )
+  expect_identical(
+    wait_for(
+      reply
+    )$status,
+    200L
+  )
+
+  legacy <- new_stream(
+    fake_conn()
+  )
+  handle_http(
+    http_request(
+      nap_body(
+        2,
+        1
+      )
+    ),
+    front,
+    stream = legacy
+  )
+
+  expect_null(
+    legacy$on_lost
+  )
+})

@@ -580,3 +580,91 @@ test_that("send_reply() keeps the stream of a GET open, and makes it the stream 
     conn$closed
   )
 })
+
+test_that("deliver() runs the on_lost hook of a stream once, when its client has left", {
+  conn <- fake_conn()
+  conn$send <- function(data) {
+    structure(
+      7L,
+      class = "errorValue"
+    )
+  }
+  stream <- new_stream(
+    conn
+  )
+  lost <- 0
+  stream$on_lost <- function() {
+    lost <<- lost + 1
+  }
+
+  deliver(
+    stream,
+    ":\n\n"
+  )
+  deliver(
+    stream,
+    ":\n\n"
+  )
+
+  expect_identical(
+    lost,
+    1
+  )
+})
+
+test_that("keep_alive() writes a comment on an open stream that can be lost, until it closes", {
+  stream <- new_stream(
+    fake_conn()
+  )
+  stream$open <- TRUE
+  stream$on_lost <- function() {
+    NULL
+  }
+  plain <- new_stream(
+    fake_conn()
+  )
+  plain$open <- TRUE
+
+  keep_alive(
+    stream,
+    0.01
+  )
+  keep_alive(
+    plain,
+    0.01
+  )
+  deadline <- Sys.time() + 5
+  while (length(stream$conn$sent) < 2 && Sys.time() < deadline) {
+    later::run_now(
+      0.05
+    )
+  }
+  stream$closed <- TRUE
+  later::run_now(
+    0.05
+  )
+  sent <- stream$conn$sent
+  later::run_now(
+    0.05
+  )
+
+  expect_gte(
+    length(
+      sent
+    ),
+    2
+  )
+  expect_true(
+    all(
+      sent == ":\n\n"
+    )
+  )
+  expect_identical(
+    stream$conn$sent,
+    sent
+  )
+  expect_length(
+    plain$conn$sent,
+    0
+  )
+})
