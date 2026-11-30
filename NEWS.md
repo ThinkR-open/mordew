@@ -46,6 +46,16 @@
   requirements of the conformance suite, and those of the tasks
   extension.
 
+* `@mcpSchema list(...)` adds JSON Schema 2020-12 keywords (`$schema`,
+  `$defs`, `allOf`, `if`…) to the root of the input schema of a tool.
+
+* `@mcpHeader <param> <Name>` marks a parameter with `x-mcp-header`; over
+  HTTP, a 2026-07-28 call whose `Mcp-Param-<Name>` header does not match
+  the argument gets 400 and -32020. Base64 header values must be strict.
+
+* `dev/conformance.R` passes all the 194 checks of 2026-07-28, pending
+  scenarios included.
+
 * A 2026-07-28 task whose tool calls `ask()` waits in `input_required`,
   its requests in `tasks/get`, until `tasks/update` answers them all,
   then runs the tool again with the answers; a key answered alone leaves

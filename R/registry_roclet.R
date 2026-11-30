@@ -141,6 +141,27 @@ roxy_tag_parse.roxy_tag_mcpSample <- function(
 }
 
 #' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpHeader <- function(
+  x
+) {
+  roxygen2::tag_two_part(
+    x,
+    "a parameter",
+    "a header name",
+    markdown = FALSE
+  )
+}
+
+#' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpSchema <- function(
+  x
+) {
+  roxygen2::tag_value(
+    x
+  )
+}
+
+#' @exportS3Method roxygen2::roxy_tag_parse
 roxy_tag_parse.roxy_tag_mcpType <- function(
   x
 ) {
@@ -626,12 +647,23 @@ tool_entry <- function(
     name = name,
     title = title,
     description = description,
-    inputSchema = model_schema(
-      schema,
-      names(
-        elicit$requestedSchema$properties
+    inputSchema = c(
+      model_schema(
+        schema,
+        names(
+          elicit$requestedSchema$properties
+        )
+      ),
+      schema_keywords(
+        block,
+        fun
       )
     )
+  )
+  tool$inputSchema <- header_params(
+    block,
+    fun,
+    tool$inputSchema
   )
   tool$icons <- icons(
     block,
@@ -1038,6 +1070,116 @@ icon_theme <- function(
     )
   }
   value
+}
+
+header_params <- function(
+  block,
+  fun,
+  schema
+) {
+  headers <- character()
+  for (tag in roxygen2::block_get_tags(
+    block,
+    "mcpHeader"
+  )) {
+    param <- tag$val$name
+    header <- trimws(
+      tag$val$description
+    )
+    type <- schema$properties[[param]]$type
+    if (is.null(type)) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpHeader ",
+        param,
+        "` names no parameter the model gives."
+      )
+    }
+    if (!type %in% c("string", "integer", "boolean")) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpHeader ",
+        param,
+        "` needs a string, integer or boolean parameter."
+      )
+    }
+    if (!grepl("^[!#$%&'*+.^_`|~0-9A-Za-z-]+$", header)) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpHeader ",
+        param,
+        "` needs a header name made of letters, digits and !#$%&'*+-.^_`|~."
+      )
+    }
+    if (tolower(header) %in% tolower(headers)) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpHeader` names `",
+        header,
+        "` twice, whatever the case."
+      )
+    }
+    headers <- c(
+      headers,
+      header
+    )
+    schema$properties[[param]][["x-mcp-header"]] <- header
+  }
+  schema
+}
+
+schema_keywords <- function(
+  block,
+  fun
+) {
+  value <- roxygen2::block_get_tag_value(
+    block,
+    "mcpSchema"
+  )
+  if (is.null(value)) {
+    return(
+      NULL
+    )
+  }
+  keywords <- eval(
+    str2lang(
+      value
+    ),
+    topenv()
+  )
+  if (
+    !is.list(keywords) ||
+      is.null(names(keywords)) ||
+      !all(nzchar(names(keywords)))
+  ) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpSchema` must be a named list of JSON Schema keywords."
+    )
+  }
+  if (
+    any(
+      names(keywords) %in%
+        c(
+          "type",
+          "properties",
+          "required",
+          "additionalProperties"
+        )
+    )
+  ) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpSchema` cannot set type, properties, required or additionalProperties, which the `@mcpType` tags write."
+    )
+  }
+  keywords
 }
 
 output_schema <- function(

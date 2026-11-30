@@ -20,7 +20,8 @@ handle_http <- function(
   )
   rejected <- header_rejection(
     request$headers,
-    message
+    message,
+    front$registry
   )
   if (!is.null(rejected)) {
     return(
@@ -210,7 +211,8 @@ name_fields <- list(
 
 header_rejection <- function(
   headers,
-  message
+  message,
+  registry
 ) {
   header <- headers[["mcp-protocol-version"]]
   if (!is.null(header) && !header %in% supported_versions) {
@@ -278,9 +280,83 @@ header_rejection <- function(
       )
     )
   }
+  mirrored <- param_mismatch(
+    headers,
+    message,
+    registry
+  )
+  if (!is.null(mirrored)) {
+    return(
+      header_mismatch(
+        paste0(
+          "Mcp-Param-",
+          mirrored
+        ),
+        "the argument it mirrors"
+      )
+    )
+  }
   request_error(
     message
   )
+}
+
+param_mismatch <- function(
+  headers,
+  message,
+  registry
+) {
+  params <- message[["params"]]
+  arguments <- params[["arguments"]]
+  if (!identical(message[["method"]], "tools/call") || !is.list(arguments)) {
+    return()
+  }
+  properties <- entry_of(
+    registry,
+    params[["name"]]
+  )$tool$inputSchema$properties
+  for (name in names(properties)) {
+    header <- properties[[name]][["x-mcp-header"]]
+    value <- arguments[[name]]
+    if (
+      !is.null(header) &&
+        !is.null(value) &&
+        !identical(
+          header_value(
+            headers[[paste0(
+              "mcp-param-",
+              tolower(
+                header
+              )
+            )]]
+          ),
+          header_text(
+            value
+          )
+        )
+    ) {
+      return(
+        header
+      )
+    }
+  }
+}
+
+header_text <- function(
+  value
+) {
+  if (is.logical(value)) {
+    tolower(
+      value
+    )
+  } else if (is.numeric(value)) {
+    sprintf(
+      "%.0f",
+      value
+    )
+  } else {
+    value
+  }
 }
 
 header_mismatch <- function(
@@ -308,15 +384,26 @@ header_value <- function(
       value
     )
   }
+  encoded <- sub(
+    pattern,
+    "\\1",
+    value
+  )
+  if (
+    !grepl(
+      "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+      encoded
+    )
+  ) {
+    return(
+      NULL
+    )
+  }
   tryCatch(
     {
       decoded <- rawToChar(
         jsonlite::base64_dec(
-          sub(
-            pattern,
-            "\\1",
-            value
-          )
+          encoded
         )
       )
       Encoding(decoded) <- "UTF-8"

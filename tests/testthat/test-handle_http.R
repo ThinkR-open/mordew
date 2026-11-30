@@ -318,6 +318,143 @@ test_that("handle_http() answers 400 to a 2026-07-28 request it refuses, and 404
   )
 })
 
+test_that("handle_http() answers 400 and -32020 when an Mcp-Param header differs from the argument it mirrors", {
+  front <- new_front(
+    runlog_server,
+    registry = list(
+      count_laps = list(
+        fun = "count_laps",
+        tool = list(
+          name = "count_laps",
+          inputSchema = list(
+            type = "object",
+            properties = list(
+              surface = list(
+                type = "string",
+                "x-mcp-header" = "Surface"
+              ),
+              laps = list(
+                type = "integer",
+                "x-mcp-header" = "Laps"
+              ),
+              indoor = list(
+                type = "boolean",
+                "x-mcp-header" = "Indoor"
+              )
+            )
+          )
+        ),
+        returns = "text"
+      )
+    )
+  )
+  answer <- function(arguments, params) {
+    reply <- handle_http(
+      http_request(
+        modern_request(
+          "tools/call",
+          paste0(
+            '"name":"count_laps","arguments":',
+            arguments,
+            ","
+          )
+        ),
+        headers = c(
+          modern_headers(
+            "tools/call",
+            "count_laps"
+          ),
+          params
+        )
+      ),
+      front
+    )
+    list(
+      reply$status,
+      jsonlite::fromJSON(
+        reply$body
+      )$error$message
+    )
+  }
+  all <- '{"surface":"road","laps":12,"indoor":true}'
+  mirrored <- list(
+    "mcp-param-surface" = "road",
+    "mcp-param-laps" = "12",
+    "mcp-param-indoor" = "true"
+  )
+  surface <- "The Mcp-Param-Surface header does not match the argument it mirrors."
+
+  expect_identical(
+    list(
+      answer(
+        all,
+        mirrored
+      ),
+      answer(
+        all,
+        utils::modifyList(
+          mirrored,
+          list(
+            "mcp-param-surface" = "=?base64?cm9hZA==?="
+          )
+        )
+      ),
+      answer(
+        '{"laps":12,"indoor":true}',
+        mirrored[-1]
+      ),
+      answer(
+        all,
+        mirrored[-1]
+      ),
+      answer(
+        all,
+        utils::modifyList(
+          mirrored,
+          list(
+            "mcp-param-surface" = "=?base64?cm9hZA?="
+          )
+        )
+      ),
+      answer(
+        all,
+        utils::modifyList(
+          mirrored,
+          list(
+            "mcp-param-laps" = "13"
+          )
+        )
+      )
+    ),
+    list(
+      list(
+        200L,
+        NULL
+      ),
+      list(
+        200L,
+        NULL
+      ),
+      list(
+        200L,
+        NULL
+      ),
+      list(
+        400L,
+        surface
+      ),
+      list(
+        400L,
+        surface
+      ),
+      list(
+        400L,
+        "The Mcp-Param-Laps header does not match the argument it mirrors."
+      )
+    )
+  )
+})
+
 test_that("handle_http() answers 400 and -32020 when Mcp-Method or Mcp-Name differs from the request", {
   rejected <- function(body, headers) {
     jsonlite::fromJSON(

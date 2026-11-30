@@ -1813,3 +1813,154 @@ test_that("@mcpElicit refuses a type that MCP forms do not take", {
     fixed = TRUE
   )
 })
+
+schema_tool <- function(
+  tags
+) {
+  roxygen2::roc_proc_text(
+    registry_roclet(),
+    paste0(
+      "
+      #' Find a runner
+      #'
+      #' Finds a runner by name or phone.
+      #' @param name Name of the runner.
+      #' @param phone Phone of the runner.
+      #' @mcpTool
+      #' @mcpType name type_string(required = FALSE)
+      #' @mcpType phone type_string(required = FALSE)
+      #' @mcpReturns text
+      ",
+      paste0(
+        "#' ",
+        tags,
+        collapse = "\n"
+      ),
+      "
+      find_runner <- function(name = NULL, phone = NULL) NULL
+      "
+    )
+  )$tools$find_runner
+}
+
+test_that("@mcpSchema adds JSON Schema keywords to the root of the input schema", {
+  schema <- schema_tool(
+    "@mcpSchema list(`$schema` = \"https://json-schema.org/draft/2020-12/schema\", anyOf = list(list(required = list(\"name\")), list(required = list(\"phone\"))))"
+  )$tool$inputSchema
+
+  expect_identical(
+    names(
+      schema
+    ),
+    c(
+      "type",
+      "properties",
+      "additionalProperties",
+      "$schema",
+      "anyOf"
+    )
+  )
+  expect_identical(
+    schema$anyOf,
+    list(
+      list(
+        required = list(
+          "name"
+        )
+      ),
+      list(
+        required = list(
+          "phone"
+        )
+      )
+    )
+  )
+})
+
+test_that("@mcpSchema takes named keywords, and leaves the ones of @mcpType alone", {
+  expect_error(
+    schema_tool(
+      "@mcpSchema \"draft\""
+    ),
+    "`find_runner`: `@mcpSchema` must be a named list of JSON Schema keywords.",
+    fixed = TRUE
+  )
+  expect_error(
+    schema_tool(
+      "@mcpSchema list(required = list(\"name\"))"
+    ),
+    "`find_runner`: `@mcpSchema` cannot set type, properties, required or additionalProperties, which the `@mcpType` tags write.",
+    fixed = TRUE
+  )
+})
+
+test_that("@mcpHeader mirrors a parameter into an Mcp-Param header, with x-mcp-header", {
+  properties <- elicit_tool(
+    c(
+      "@mcpHeader surface Surface",
+      "@mcpHeader run_id Run-Id"
+    )
+  )$tool$inputSchema$properties
+
+  expect_identical(
+    lapply(
+      properties,
+      `[[`,
+      "x-mcp-header"
+    ),
+    list(
+      run_id = "Run-Id",
+      note = NULL,
+      surface = "Surface"
+    )
+  )
+})
+
+test_that("the roclet stops on an @mcpHeader the specification forbids", {
+  expect_error(
+    elicit_tool(
+      c(
+        "@mcpConfirm Add a note?",
+        "@mcpElicit note",
+        "@mcpHeader note Note"
+      )
+    ),
+    "`note_run`: `@mcpHeader note` names no parameter the model gives.",
+    fixed = TRUE
+  )
+  expect_error(
+    elicit_tool(
+      "@mcpHeader note Run Note"
+    ),
+    "`note_run`: `@mcpHeader note` needs a header name made of letters, digits and !#$%&'*+-.^_`|~.",
+    fixed = TRUE
+  )
+  expect_error(
+    elicit_tool(
+      c(
+        "@mcpHeader note Run",
+        "@mcpHeader surface run"
+      )
+    ),
+    "`note_run`: `@mcpHeader` names `run` twice, whatever the case.",
+    fixed = TRUE
+  )
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Pace
+      #'
+      #' Gives a pace.
+      #' @param pace Pace in minutes per km.
+      #' @mcpTool
+      #' @mcpType pace type_number()
+      #' @mcpHeader pace Pace
+      #' @mcpReturns text
+      pace <- function(pace) NULL
+      "
+    ),
+    "`pace`: `@mcpHeader pace` needs a string, integer or boolean parameter.",
+    fixed = TRUE
+  )
+})

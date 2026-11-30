@@ -718,6 +718,13 @@ block. A result that does not match the schema comes back as an
 `isError` result naming the field: the server never sends structured
 content that breaks its schema.
 
+`@mcpSchema list(...)` adds JSON Schema 2020-12 keywords to the root of
+the input schema of a tool, such as `$schema`, `$defs`, `allOf`, `anyOf`,
+or `if`, `then` and `else`. The client gets them as they are; the server
+checks the arguments against what the `@mcpType` tags describe, not
+against these keywords. They cannot set `type`, `properties`, `required`
+or `additionalProperties`, which the `@mcpType` tags write.
+
 The server catches errors along the whole call: argument validation, the
 tool itself, then serialisation, since a ggplot only fails when printed.
 Each one comes back as an `isError` result.
@@ -980,6 +987,14 @@ header the name or URI of a `tools/call`, `prompts/get` or
 `tasks/cancel`, decoded first when it comes as `=?base64?…?=`; otherwise they get
 400 and -32020 too, so that a proxy that routes on the headers and the
 server that runs the body see the same request.
+`@mcpHeader region Region` marks the parameter `region` of a tool with
+`x-mcp-header`: a 2026-07-28 client over HTTP mirrors its value into an
+`Mcp-Param-Region` header, so that a proxy can route on it, and a call
+whose header does not match the argument gets 400 and -32020. The
+parameter must be a string, an integer or a boolean that the model
+gives, and the header names of a tool must be unique whatever their case.
+A header value that comes as `=?base64?…?=` must be strict Base64,
+padded and in its alphabet.
 A 2026-07-28 request the server refuses for its `_meta`, or that needs a
 capability the client did not declare (-32021), gets 400, and one with
 a method the server does not know 404. A client cancels a 2026-07-28
@@ -1405,9 +1420,8 @@ Node, and its arguments go to the suite, such as `--scenario
 tools-list`. The suite runs its scenarios at once, so the server answers
 up to 100 tool calls and 1000 task requests per second there, and runs
 32 tasks at once. Its 72 checks of 2025-11-25 pass, and with
-`--requirements 2026-07-28`, 178 checks out of 184: every scored one,
-and those of the tasks extension. Two pending scenarios fail:
-`json-schema-2020-12` and `http-custom-header-server-validation`.
+`--requirements 2026-07-28`, its 194 checks of 2026-07-28, those of the
+tasks extension and of the pending scenarios included.
 
 ---
 
@@ -1751,7 +1765,8 @@ tried by others.
 - [x] 2026-07-28 core: the version and the client capabilities in the `_meta` of each request, `server/discover`, `resultType`, `serverInfo` in `_meta`, per-request log levels, -32602 for a resource not found, tools in the order of the registry
 - [x] Cacheable results: `ttlMs` and `cacheScope` on lists and resource reads
 - [x] `Mcp-Method` and `Mcp-Name` headers, with `HeaderMismatchError`
-- [ ] `x-mcp-header` on tool parameters: mirrors a parameter into an HTTP header
+- [x] `x-mcp-header` on tool parameters: `@mcpHeader` mirrors a parameter into an `Mcp-Param` HTTP header
+- [x] JSON Schema 2020-12 keywords in the input schema of a tool: `@mcpSchema`
 - [ ] Tool icons (`icons`)
 - [x] Serve 2025-11-25 and 2026-07-28 clients side by side, request by request
 - [x] 2026-07-28 questions to the user through Multi Round-Trip Requests: `@mcpConfirm`, `@mcpElicit` and `elicit_url()` answer with `resultType: "input_required"`
