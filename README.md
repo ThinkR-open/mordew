@@ -724,8 +724,27 @@ A resource not found gets -32602 instead of -32002, and `ping`,
 `logging/setLevel`, `resources/subscribe` and `resources/unsubscribe`,
 which 2026-07-28 removed, get -32601. The rest of the revision is on the
 [roadmap](#roadmap-and-task-list): until then, a 2026-07-28 client is
-not offered tasks or subscriptions, and a tool that asks the user
-answers that the client cannot ask.
+not offered tasks or subscriptions.
+
+A 2026-07-28 client takes no request from the server, so a tool that
+asks the user sends it no `elicitation/create`: it answers
+`resultType: "input_required"` with the question in `inputRequests`,
+under the key `mordew-question`, and runs once the client sends the
+same call again with the answer in `params.inputResponses`, checked as
+for 2025-11-25. The retry carries the name and the arguments again, so
+the server keeps nothing between the two rounds and sends no
+`requestState`; the answer is not tied to the arguments of the first
+round. `elicit_url()` gives a 2026-07-28 `tools/call`, `prompts/get` or
+`resources/read` an `input_required` result with the page, under its
+ID, instead of -32042: at the retry the function runs again and decides
+from its own state whether the user is done, and a retry where the user
+declined or dismissed the page gets an error. A completion that calls
+`elicit_url()` gets -32603, since only those three methods may ask. A
+tool with both a form and a page asks the form again after the page,
+since a retry needs to carry only the answers of the last round. A
+client that did not declare the form mode, or the URL mode, gets -32021
+with the capability it lacks, and `inputResponses` that are not an
+object of results get -32602.
 
 ### Runtime and process model
 
@@ -864,8 +883,9 @@ Their `Mcp-Method` header must be their method, and for `tools/call`,
 URI, decoded first when it comes as `=?base64?…?=`; otherwise they get
 400 and -32020 too, so that a proxy that routes on the headers and the
 server that runs the body see the same request.
-A 2026-07-28 request the server refuses for its `_meta` gets 400, and
-one with a method the server does not know 404.
+A 2026-07-28 request the server refuses for its `_meta`, or that needs a
+capability the client did not declare (-32021), gets 400, and one with
+a method the server does not know 404.
 
 **Sessions.** The answer to `initialize` carries an `MCP-Session-Id`
 header, a random 128-bit ID that the client sends back with every
@@ -1614,7 +1634,7 @@ tried by others.
 - [ ] `x-mcp-header` on tool parameters: mirrors a parameter into an HTTP header
 - [ ] Tool icons (`icons`)
 - [x] Serve 2025-11-25 and 2026-07-28 clients side by side, request by request
-- [ ] 2026-07-28 questions to the user through Multi Round-Trip Requests: `@mcpConfirm`, `@mcpElicit` and `elicit_url()` answer with `resultType: "input_required"`
+- [x] 2026-07-28 questions to the user through Multi Round-Trip Requests: `@mcpConfirm`, `@mcpElicit` and `elicit_url()` answer with `resultType: "input_required"`
 - [ ] 2026-07-28 tasks: the `io.modelcontextprotocol/tasks` extension
 - [ ] `subscriptions/listen`: resource updates for 2026-07-28 clients
 - [ ] 2026-07-28 over HTTP: a closed response stream cancels its request

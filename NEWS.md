@@ -1,3 +1,18 @@
+# mordew 0.0.0.9045
+
+* Questions to the user for 2026-07-28 clients, through Multi Round-Trip
+  Requests: a tool with `@mcpConfirm` or `@mcpElicit` answers
+  `resultType: "input_required"` with the form under the key
+  `mordew-question`, and runs when the client calls again with the
+  answer in `params.inputResponses`. `elicit_url()` gives a
+  `tools/call`, `prompts/get` or `resources/read` an `input_required`
+  result with the page under its ID instead of -32042, and an error
+  once the user declined it; a completion that calls it gets -32603.
+* A 2026-07-28 client that did not declare the elicitation mode a
+  request needs gets -32021 with `data.requiredCapabilities`, 400 over
+  HTTP, and `inputResponses` that are not an object of results get
+  -32602.
+
 # mordew 0.0.0.9044
 
 * Over HTTP, a 2026-07-28 request whose `Mcp-Method` header is missing or

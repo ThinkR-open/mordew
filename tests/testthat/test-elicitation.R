@@ -763,3 +763,210 @@ test_that("handle_http() answers a completion without an elicitation ID with 400
     401L
   )
 })
+
+modern_note_body <- function(
+  responses = NULL,
+  capabilities = list(
+    elicitation = empty_object()
+  )
+) {
+  as.character(
+    json_line(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        method = "tools/call",
+        params = Filter(
+          Negate(
+            is.null
+          ),
+          list(
+            name = "note_run",
+            arguments = list(
+              run_id = 12
+            ),
+            inputResponses = responses,
+            `_meta` = list(
+              "io.modelcontextprotocol/protocolVersion" = "2026-07-28",
+              "io.modelcontextprotocol/clientCapabilities" = capabilities
+            )
+          )
+        )
+      )
+    )
+  )
+}
+
+test_that("a 2026-07-28 tool that asks the user answers input_required with the question, then runs with the answer of the retry", {
+  front <- local_note_front()
+  peer <- asking_peer()
+
+  expect_identical(
+    front_respond(
+      modern_note_body(),
+      front,
+      peer
+    )$result[c(
+      "resultType",
+      "inputRequests"
+    )],
+    list(
+      resultType = "input_required",
+      inputRequests = list(
+        "mordew-question" = list(
+          method = "elicitation/create",
+          params = list(
+            mode = "form",
+            message = "Add a note to run 12?",
+            requestedSchema = note_registry$note_run$elicit$requestedSchema
+          )
+        )
+      )
+    )
+  )
+  expect_length(
+    peer$sent,
+    0
+  )
+  expect_identical(
+    result_text(
+      settle(
+        front_respond(
+          modern_note_body(
+            list(
+              "mordew-question" = list(
+                action = "accept",
+                content = list(
+                  note = "Tired."
+                )
+              )
+            )
+          ),
+          front,
+          peer
+        )
+      )
+    ),
+    "Noted: Tired."
+  )
+})
+
+test_that("a 2026-07-28 tool that asks the user does not run unless the retry accepts with a fitting answer", {
+  front <- local_note_front()
+  outcome <- function(answer) {
+    response <- front_respond(
+      modern_note_body(
+        list(
+          "mordew-question" = answer
+        )
+      ),
+      front,
+      asking_peer()
+    )
+    c(
+      result_text(
+        response
+      ),
+      response$result$isError
+    )
+  }
+
+  expect_identical(
+    list(
+      outcome(
+        list(
+          action = "decline"
+        )
+      ),
+      outcome(
+        list(
+          action = "accept",
+          content = list(
+            note = "Far too long a note."
+          )
+        )
+      )
+    ),
+    list(
+      c(
+        "The user declined to run the tool.",
+        "TRUE"
+      ),
+      c(
+        "The answer of the user does not fit the form: Field `note` must be at most 10 characters long.",
+        "TRUE"
+      )
+    )
+  )
+})
+
+test_that("a 2026-07-28 tool that asks the user answers -32021 to a client that cannot ask in a form", {
+  front <- local_note_front()
+
+  for (capabilities in list(
+    empty_object(),
+    list(
+      elicitation = list(
+        url = empty_object()
+      )
+    )
+  )) {
+    expect_identical(
+      front_respond(
+        modern_note_body(
+          capabilities = capabilities
+        ),
+        front,
+        asking_peer()
+      )$error,
+      list(
+        code = -32021,
+        message = "This request needs the form mode of elicitation, which the client did not declare.",
+        data = list(
+          requiredCapabilities = list(
+            elicitation = list(
+              form = empty_object()
+            )
+          )
+        )
+      )
+    )
+  }
+})
+
+test_that("a 2026-07-28 tool call that needs a web page gets -32021, not the 2025-11-25 fallback, from a client that cannot open one", {
+  front <- local_note_front(
+    function(call) {
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        error = list(
+          code = -32042,
+          message = "This request requires more information.",
+          data = list(
+            elicitations = list(
+              list(
+                mode = "url",
+                elicitationId = "runlog-key",
+                url = "https://runlog.example/key",
+                message = "Give runlog your API key."
+              )
+            )
+          )
+        )
+      )
+    }
+  )
+  front$registry$note_run$elicit <- NULL
+
+  expect_identical(
+    settle(
+      front_respond(
+        modern_note_body(),
+        front,
+        asking_peer()
+      )
+    )$error$code,
+    -32021
+  )
+})

@@ -249,13 +249,30 @@ dispatch <- function(
     front,
     message
   )
+  then <- function() {
+    hand_over(
+      front,
+      message,
+      text,
+      call
+    )
+  }
   if (is.null(question)) {
     return(
-      hand_over(
-        front,
+      then()
+    )
+  }
+  if (
+    is_modern(
+      message
+    )
+  ) {
+    return(
+      ask_in_result(
+        call,
+        question,
         message,
-        text,
-        call
+        then
       )
     )
   }
@@ -265,14 +282,7 @@ dispatch <- function(
     call,
     question,
     message,
-    function() {
-      hand_over(
-        front,
-        message,
-        text,
-        call
-      )
-    }
+    then
   )
 }
 
@@ -309,6 +319,15 @@ hand_over <- function(
   promises::then(
     response,
     function(response) {
+      if (
+        is_modern(
+          message
+        )
+      ) {
+        return(
+          response
+        )
+      }
       keep_elicitations(
         url_fallback(
           response,

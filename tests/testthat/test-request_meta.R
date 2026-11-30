@@ -267,3 +267,101 @@ test_that("a 2026-07-28 call gets the logs at the level it asks for, and none wi
     "complete"
   )
 })
+
+test_that("front_respond() asks a 2026-07-28 client for the web page a read needs, without cache hints", {
+  expect_identical(
+    front_text(
+      modern_request(
+        "resources/read",
+        '"uri":"runlog://key",',
+        url_meta
+      ),
+      url_front()
+    ),
+    paste0(
+      '{"jsonrpc":"2.0","id":1,"result":{"resultType":"input_required",',
+      '"inputRequests":{"runlog-key":{"method":"elicitation/create","params":',
+      '{"mode":"url","message":"Give runlog your API key.","url":"https://runlog.example/key"}}},',
+      server_info,
+      "}}"
+    )
+  )
+})
+
+test_that("front_respond() answers -32021 to a 2026-07-28 client that cannot open the page, and an error once the user declined it", {
+  front <- url_front()
+
+  expect_identical(
+    front_text(
+      modern_request(
+        "resources/read",
+        '"uri":"runlog://key",'
+      ),
+      front
+    ),
+    paste0(
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32021,',
+      '"message":"This request needs the url mode of elicitation, which the client did not declare.",',
+      '"data":{"requiredCapabilities":{"elicitation":{"url":{}}}}}}'
+    )
+  )
+  for (action in c(
+    "decline",
+    "cancel"
+  )) {
+    expect_identical(
+      front_text(
+        modern_request(
+          "resources/read",
+          paste0(
+            '"uri":"runlog://key","inputResponses":{"runlog-key":{"action":"',
+            action,
+            '"}},'
+          ),
+          url_meta
+        ),
+        front
+      ),
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"The user did not open the web page this request needs."}}'
+    )
+  }
+})
+
+test_that("front_respond() does not ask for a web page in a 2026-07-28 completion", {
+  expect_identical(
+    front_text(
+      modern_request(
+        "completion/complete",
+        '"ref":{"type":"ref/resource","uri":"runlog://runs/{year}"},"argument":{"name":"year","value":"20"},',
+        url_meta
+      ),
+      url_front()
+    ),
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"A completion cannot ask the user to open a web page."}}'
+  )
+})
+
+test_that("front_respond() refuses 2026-07-28 inputResponses that are not an object of results", {
+  for (responses in c(
+    '"yes"',
+    "[]",
+    '{"runlog-key":"yes"}'
+  )) {
+    expect_identical(
+      front_text(
+        modern_request(
+          "tools/list",
+          paste0(
+            '"inputResponses":',
+            responses,
+            ","
+          )
+        ),
+        new_front(
+          runlog_server
+        )
+      ),
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"The inputResponses of the request must be an object of results."}}'
+    )
+  }
+})

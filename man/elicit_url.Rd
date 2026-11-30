@@ -32,4 +32,8 @@ page can send \code{{"elicitationId": id}} in a POST to
 \verb{/elicitation/complete} on the MCP server, with its token if it has one:
 the client that got \code{id} is then told with
 \code{notifications/elicitation/complete}, and can call again by itself.
+A 2026-07-28 client gets instead a result that asks for the page, under
+\code{id}, and calls again once the user is done or declined: the function
+runs again, and calls \code{elicit_url()} again as long as the page has not
+received what it needs.
 }

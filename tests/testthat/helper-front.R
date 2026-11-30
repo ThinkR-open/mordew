@@ -37,3 +37,39 @@ runlog_server <- list(
 )
 
 server_info <- '"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"runlog","version":"0.1.0"}}'
+
+url_meta <- '"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{"elicitation":{"url":{}}}'
+
+url_front <- function() {
+  envir <- new.env()
+  envir$key_page <- function(...) {
+    elicit_url(
+      "https://runlog.example/key",
+      "Give runlog your API key.",
+      "runlog-key"
+    )
+  }
+  new_front(
+    runlog_server,
+    envir = envir,
+    resources = list(
+      "runlog://key" = list(
+        fun = "key_page",
+        returns = "text",
+        resource = list(
+          uri = "runlog://key",
+          name = "key"
+        )
+      ),
+      "runlog://runs/{year}" = list(
+        fun = "key_page",
+        resource = list(
+          uriTemplate = "runlog://runs/{year}"
+        ),
+        complete = list(
+          year = "key_page"
+        )
+      )
+    )
+  )
+}

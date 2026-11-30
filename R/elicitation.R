@@ -13,6 +13,10 @@
 #' `/elicitation/complete` on the MCP server, with its token if it has one:
 #' the client that got `id` is then told with
 #' `notifications/elicitation/complete`, and can call again by itself.
+#' A 2026-07-28 client gets instead a result that asks for the page, under
+#' `id`, and calls again once the user is done or declined: the function
+#' runs again, and calls `elicit_url()` again as long as the page has not
+#' received what it needs.
 #'
 #' @param url The `http` or `https` URL of the page, without credentials or
 #'   personal data in it. Use `https` outside development.
@@ -232,10 +236,8 @@ ask_user <- function(
       jsonrpc = "2.0",
       id = id,
       method = "elicitation/create",
-      params = list(
-        mode = "form",
-        message = question$message,
-        requestedSchema = question$requestedSchema
+      params = form_request(
+        question
       )
     )
   )
@@ -245,27 +247,94 @@ ask_user <- function(
       if (is.null(answer)) {
         return()
       }
-      outcome <- answer_outcome(
+      follow_answer(
         answer,
-        question$requestedSchema
+        question,
+        message,
+        call,
+        then
       )
-      if (is.character(outcome)) {
-        call$close()
-        return(
-          rpc_response(
-            message[["id"]],
-            list(
-              result = error_result(
-                outcome
-              )
-            )
-          )
-        )
-      }
-      call$elicited <- outcome$content
-      then()
     }
   )
+}
+
+ask_in_result <- function(
+  call,
+  question,
+  message,
+  then
+) {
+  answer <- message[["params"]][["inputResponses"]][["mordew-question"]]
+  if (!is.null(answer)) {
+    return(
+      follow_answer(
+        list(
+          result = answer
+        ),
+        question,
+        message,
+        call,
+        then
+      )
+    )
+  }
+  rpc_response(
+    message[["id"]],
+    if (
+      !form_supported(
+        call$client
+      )
+    ) {
+      missing_capability(
+        "form"
+      )
+    } else {
+      input_required(
+        "mordew-question",
+        form_request(
+          question
+        )
+      )
+    }
+  )
+}
+
+form_request <- function(
+  question
+) {
+  list(
+    mode = "form",
+    message = question$message,
+    requestedSchema = question$requestedSchema
+  )
+}
+
+follow_answer <- function(
+  answer,
+  question,
+  message,
+  call,
+  then
+) {
+  outcome <- answer_outcome(
+    answer,
+    question$requestedSchema
+  )
+  if (is.character(outcome)) {
+    call$close()
+    return(
+      rpc_response(
+        message[["id"]],
+        list(
+          result = error_result(
+            outcome
+          )
+        )
+      )
+    )
+  }
+  call$elicited <- outcome$content
+  then()
 }
 
 answer_outcome <- function(

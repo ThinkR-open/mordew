@@ -437,6 +437,8 @@ http_reply <- function(
     400L
   } else if (modern && isTRUE(response$error$code == -32601)) {
     404L
+  } else if (modern && isTRUE(response$error$code == -32021)) {
+    400L
   } else {
     200L
   }

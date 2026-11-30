@@ -59,6 +59,21 @@ is_modern <- function(
     )
 }
 
+client_capabilities <- function(
+  message
+) {
+  meta_field(
+    message,
+    "io.modelcontextprotocol/clientCapabilities"
+  )
+}
+
+is_object <- function(
+  x
+) {
+  is.list(x) && !is.null(names(x))
+}
+
 request_error <- function(
   message
 ) {
@@ -69,15 +84,15 @@ request_error <- function(
     message,
     "io.modelcontextprotocol/logLevel"
   )
+  responses <- message[["params"]][["inputResponses"]]
   if (!identical(version, modern_version)) {
     unsupported_version(
       version
     )
   } else if (
     !is.list(
-      meta_field(
-        message,
-        "io.modelcontextprotocol/clientCapabilities"
+      client_capabilities(
+        message
       )
     )
   ) {
@@ -87,6 +102,21 @@ request_error <- function(
     )
   } else if (!is.null(level) && !is_level(level)) {
     invalid_level()
+  } else if (
+    !is.null(responses) &&
+      !(is_object(responses) &&
+        all(
+          vapply(
+            responses,
+            is_object,
+            logical(1)
+          )
+        ))
+  ) {
+    rpc_error(
+      -32602,
+      "The inputResponses of the request must be an object of results."
+    )
   }
 }
 
@@ -146,8 +176,11 @@ modern_respond <- function(
       front,
       new_peer(
         peer$scope,
-        send = peer$send,
-        session = list2env(
+        client_capabilities(
+          message
+        ),
+        peer$send,
+        list2env(
           list(
             level = if (is.null(level)) "off" else level
           )
@@ -155,24 +188,26 @@ modern_respond <- function(
       )
     )
   }
+  finish <- function(response) {
+    complete_result(
+      url_request(
+        response,
+        message
+      ),
+      front$server,
+      message[["method"]]
+    )
+  }
   if (promises::is.promise(response)) {
     return(
       promises::then(
         response,
-        function(response) {
-          complete_result(
-            response,
-            front$server,
-            message[["method"]]
-          )
-        }
+        finish
       )
     )
   }
-  complete_result(
-    response,
-    front$server,
-    message[["method"]]
+  finish(
+    response
   )
 }
 
@@ -203,11 +238,13 @@ complete_result <- function(
     response$error$code <- -32602
   }
   if (!is.null(response$result)) {
-    response$result <- c(
-      response$result,
-      cache_hints[[method]]
-    )
-    response$result$resultType <- "complete"
+    if (is.null(response$result$resultType)) {
+      response$result <- c(
+        response$result,
+        cache_hints[[method]]
+      )
+      response$result$resultType <- "complete"
+    }
     response$result[["_meta"]][[
       "io.modelcontextprotocol/serverInfo"
     ]] <- server[c(
@@ -216,4 +253,102 @@ complete_result <- function(
     )]
   }
   response
+}
+
+url_request <- function(
+  response,
+  message
+) {
+  if (!isTRUE(response$error$code == -32042)) {
+    return(
+      response
+    )
+  }
+  if (identical(message[["method"]], "completion/complete")) {
+    return(
+      failure_response(
+        message,
+        "A completion cannot ask the user to open a web page."
+      )
+    )
+  }
+  elicitation <- response$error$data$elicitations[[1]]
+  answer <- message[["params"]][["inputResponses"]][[
+    elicitation$elicitationId
+  ]]
+  if (!is.null(answer) && !identical(answer$action, "accept")) {
+    return(
+      failure_response(
+        message,
+        "The user did not open the web page this request needs."
+      )
+    )
+  }
+  rpc_response(
+    message[["id"]],
+    if (
+      !url_supported(
+        client_capabilities(
+          message
+        )
+      )
+    ) {
+      missing_capability(
+        "url"
+      )
+    } else {
+      input_required(
+        elicitation$elicitationId,
+        elicitation[c(
+          "mode",
+          "message",
+          "url"
+        )]
+      )
+    }
+  )
+}
+
+input_required <- function(
+  key,
+  params
+) {
+  list(
+    result = list(
+      resultType = "input_required",
+      inputRequests = structure(
+        list(
+          list(
+            method = "elicitation/create",
+            params = params
+          )
+        ),
+        names = key
+      )
+    )
+  )
+}
+
+missing_capability <- function(
+  mode
+) {
+  error <- rpc_error(
+    -32021,
+    paste0(
+      "This request needs the ",
+      mode,
+      " mode of elicitation, which the client did not declare."
+    )
+  )
+  error$error$data <- list(
+    requiredCapabilities = list(
+      elicitation = structure(
+        list(
+          empty_object()
+        ),
+        names = mode
+      )
+    )
+  )
+  error
 }

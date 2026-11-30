@@ -294,6 +294,22 @@ test_that("handle_http() answers 400 to a 2026-07-28 request it refuses, and 404
     )$status,
     200L
   )
+  expect_identical(
+    handle_http(
+      http_request(
+        modern_request(
+          "resources/read",
+          '"uri":"runlog://key",'
+        ),
+        headers = modern_headers(
+          "resources/read",
+          "runlog://key"
+        )
+      ),
+      url_front()
+    )$status,
+    400L
+  )
 })
 
 test_that("handle_http() answers 400 and -32020 when Mcp-Method or Mcp-Name differs from the request", {
