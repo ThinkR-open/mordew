@@ -383,6 +383,17 @@ new_task <- function(
       )
     }
   )
+  watch_task(
+    store,
+    task
+  )
+  created
+}
+
+watch_task <- function(
+  store,
+  task
+) {
   store$wait(
     task$handle,
     function() {
@@ -390,7 +401,7 @@ new_task <- function(
         task
       )
       notify_session(
-        call$session,
+        task$call$session,
         list(
           jsonrpc = "2.0",
           method = "notifications/tasks/status",
@@ -399,9 +410,27 @@ new_task <- function(
           )
         )
       )
+      tell_listeners(
+        task
+      )
     }
   )
-  created
+}
+
+tell_listeners <- function(
+  task
+) {
+  for (listener in task$listeners) {
+    listener$notify(
+      list(
+        jsonrpc = "2.0",
+        method = "notifications/tasks",
+        params = detailed_task(
+          task
+        )
+      )
+    )
+  }
 }
 
 task_list <- function(
@@ -649,6 +678,10 @@ answer_task <- function(
       task$text,
       task$call
     )
+    watch_task(
+      store,
+      task
+    )
   } else {
     task$status <- "completed"
     task$outcome <- list(
@@ -657,6 +690,9 @@ answer_task <- function(
       )
     )
   }
+  tell_listeners(
+    task
+  )
 }
 
 task_result <- function(
@@ -746,6 +782,9 @@ stop_task <- function(
   )
   task$status <- "cancelled"
   task$updated <- Sys.time()
+  tell_listeners(
+    task
+  )
 }
 
 purge_tasks <- function(

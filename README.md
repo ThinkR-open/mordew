@@ -723,8 +723,6 @@ version of the server in `_meta["io.modelcontextprotocol/serverInfo"]`.
 A resource not found gets -32602 instead of -32002, and `ping`,
 `logging/setLevel`, `resources/subscribe`, `resources/unsubscribe`,
 `tasks/result` and `tasks/list`, which 2026-07-28 removed, get -32601.
-The rest of the revision is on the [roadmap](#roadmap-and-task-list):
-until then, a 2026-07-28 client is not offered subscriptions.
 
 A 2026-07-28 client takes no request from the server, so a tool that
 asks the user sends it no `elicitation/create`: it answers
@@ -767,8 +765,25 @@ a `tasks/update` that accepts runs the tool again in the same task, one
 that declines ends the task with an `isError` result, and a client that
 cannot open a page gets a task `failed` with -32021. `tools/list` leaves
 out `execution`, which 2026-07-28 does not define. A 2026-07-28 task
-sends neither progress nor logs, and its status notifications come with
-`subscriptions/listen`.
+sends neither progress nor logs.
+
+A 2026-07-28 client listens with `subscriptions/listen`, which replaces
+`resources/subscribe` and the GET stream, and whose `notifications` say
+what it wants: `resourceSubscriptions`, URIs of resources, and
+`taskIds`, IDs of tasks, which need the tasks extension or get -32021.
+A filter that is missing or malformed gets -32602. The server first
+sends `notifications/subscriptions/acknowledged` with what it watches:
+the URIs of resources it has, and the tasks of the same client that
+exist; it leaves out the list changes, since its lists never change.
+Then it sends `notifications/resources/updated` for each update of
+those resources, and `notifications/tasks`, with the task as `tasks/get`
+shows it, each time one of those tasks changes status. Each message
+carries the ID of the request in
+`_meta["io.modelcontextprotocol/subscriptionId"]`, so one client can
+hold several subscriptions. The request gets no answer while it lasts:
+over stdio the client ends it with `notifications/cancelled`, and over
+HTTP its POST gets an SSE stream that stays open. A closed stream does
+not end the subscription yet, and the server sends no closing answer.
 
 ### Runtime and process model
 
@@ -1661,7 +1676,7 @@ tried by others.
 - [x] Serve 2025-11-25 and 2026-07-28 clients side by side, request by request
 - [x] 2026-07-28 questions to the user through Multi Round-Trip Requests: `@mcpConfirm`, `@mcpElicit` and `elicit_url()` answer with `resultType: "input_required"`
 - [x] 2026-07-28 tasks: the `io.modelcontextprotocol/tasks` extension
-- [ ] `subscriptions/listen`: resource updates for 2026-07-28 clients
+- [x] `subscriptions/listen`: resource updates and task status for 2026-07-28 clients
 - [ ] 2026-07-28 over HTTP: a closed response stream cancels its request
 - [x] Structured output: `@mcpOutput`, `structuredContent` validated against the schema, and `expect_structured_output()`
 - [x] Completion: `@mcpComplete` for prompt arguments and URI template variables

@@ -18,5 +18,6 @@ Sends \code{notifications/resources/updated} to the MCP clients subscribed to
 a resource, while a tool, a resource, a prompt or a completion function
 runs, so they read it again. Outside a server, it only checks its
 argument, so the function stays callable anywhere. Over HTTP, a client
-gets the notification on the stream it opens with a GET.
+gets the notification on the stream it opens with a GET, or, for a
+2026-07-28 client, on the stream of its \code{subscriptions/listen}.
 }

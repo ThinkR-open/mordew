@@ -231,7 +231,7 @@ forward_message <- function(
     params = params
   )
   if (identical(sent$method, "notifications/resources/updated")) {
-    for (session in front$sessions) {
+    for (session in c(front$sessions, front$listeners)) {
       if (params$uri %in% session$subscriptions) {
         session$notify(
           message

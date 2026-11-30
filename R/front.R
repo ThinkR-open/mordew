@@ -19,6 +19,7 @@ new_front <- function(
       limits = limits,
       tasks = tasks,
       sessions = list(),
+      listeners = list(),
       calls = list(),
       elicitations = list(),
       channel = NULL

@@ -1087,3 +1087,41 @@ test_that("handle_http() checks that the Mcp-Name of a 2026-07-28 task request i
     )
   }
 })
+
+test_that("handle_http() keeps the stream of a 2026-07-28 subscriptions/listen open after its acknowledgement", {
+  sent <- list()
+
+  reply <- handle_http(
+    http_request(
+      modern_request(
+        "subscriptions/listen",
+        '"notifications":{},'
+      ),
+      headers = modern_headers(
+        "subscriptions/listen"
+      )
+    ),
+    new_front(
+      runlog_server
+    ),
+    stream = list(
+      send = function(message) {
+        sent[[length(sent) + 1]] <<- message
+      }
+    )
+  )
+
+  expect_true(
+    promises::is.promise(
+      reply
+    )
+  )
+  expect_identical(
+    as.character(
+      json_line(
+        sent
+      )
+    ),
+    '[{"jsonrpc":"2.0","method":"notifications/subscriptions/acknowledged","params":{"notifications":{},"_meta":{"io.modelcontextprotocol/subscriptionId":1}}}]'
+  )
+})

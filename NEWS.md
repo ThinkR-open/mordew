@@ -1,3 +1,13 @@
+# mordew 0.0.0.9047
+
+* `subscriptions/listen` for 2026-07-28 clients: the server acknowledges
+  the resources and the tasks it watches, then sends their updates and
+  their status, each with the ID of the subscription in `_meta`. Task IDs
+  need the tasks extension (-32021), and a malformed filter gets -32602.
+  Over stdio, `notifications/cancelled` ends a subscription; over HTTP,
+  its POST gets a stream that stays open. `server/discover` declares
+  `resources.subscribe`.
+
 # mordew 0.0.0.9046
 
 * Tasks for 2026-07-28 clients, through the `io.modelcontextprotocol/tasks`

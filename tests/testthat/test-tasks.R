@@ -1120,8 +1120,6 @@ test_that("a task run by a worker sends its progress, then its status, to the se
   )
 })
 
-tasks_meta <- '"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{"extensions":{"io.modelcontextprotocol/tasks":{}}}'
-
 modern_task_front <- function(
   store = resolved_store(),
   support = "optional"
@@ -1666,5 +1664,160 @@ test_that("a 2026-07-28 task that needs a web page fails with -32021 for a clien
         )
       )
     )
+  )
+})
+
+test_that("2026-07-28 subscriptions/listen sends the status of the tasks it watches, and needs the tasks extension for them", {
+  front <- modern_task_front(
+    new_task_store(
+      start = function(text, call) {
+        mirai::mirai(
+          Sys.sleep(
+            10
+          )
+        )
+      },
+      wait = wait_promise
+    )
+  )
+  id <- modern_task(
+    front,
+    "tools/call",
+    '"name":"totals",'
+  )$result$taskId
+  sent <- list()
+  listen <- function(meta) {
+    front_respond(
+      modern_request(
+        "subscriptions/listen",
+        paste0(
+          '"notifications":{"taskIds":["',
+          id,
+          '","nope"]},'
+        ),
+        meta
+      ),
+      front,
+      new_peer(
+        send = function(message) {
+          sent[[length(sent) + 1]] <<- message
+        }
+      )
+    )
+  }
+
+  expect_identical(
+    listen(
+      modern_meta
+    )$error$code,
+    -32021
+  )
+  listen(
+    tasks_meta
+  )
+  modern_task(
+    front,
+    "tasks/cancel",
+    task_params(
+      id
+    )
+  )
+
+  expect_identical(
+    sent[[1]]$params$notifications,
+    list(
+      taskIds = list(
+        id
+      )
+    )
+  )
+  expect_identical(
+    sent[[2]]$method,
+    "notifications/tasks"
+  )
+  expect_identical(
+    sent[[2]]$params[c(
+      "taskId",
+      "status",
+      "_meta"
+    )],
+    list(
+      taskId = id,
+      status = "cancelled",
+      `_meta` = list(
+        "io.modelcontextprotocol/subscriptionId" = 1L
+      )
+    )
+  )
+})
+
+test_that("a 2026-07-28 subscription that the client cancels stops sending the status of its tasks", {
+  front <- modern_task_front(
+    new_task_store(
+      start = function(text, call) {
+        mirai::mirai(
+          Sys.sleep(
+            10
+          )
+        )
+      },
+      wait = wait_promise
+    )
+  )
+  sent <- list()
+  peer <- new_peer(
+    "stdio",
+    send = function(message) {
+      sent[[length(sent) + 1]] <<- message
+    }
+  )
+  ask <- function(method, params) {
+    front_respond(
+      modern_request(
+        method,
+        params,
+        tasks_meta
+      ),
+      front,
+      peer
+    )
+  }
+  id <- ask(
+    "tools/call",
+    '"name":"totals",'
+  )$result$taskId
+  ask(
+    "subscriptions/listen",
+    paste0(
+      '"notifications":{"taskIds":["',
+      id,
+      '"]},'
+    )
+  )
+
+  expect_message(
+    front_respond(
+      '{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}',
+      front,
+      peer
+    ),
+    "Request 1 cancelled."
+  )
+  ask(
+    "tasks/cancel",
+    task_params(
+      id
+    )
+  )
+
+  expect_identical(
+    vapply(
+      sent,
+      function(message) {
+        message$method
+      },
+      character(1)
+    ),
+    "notifications/subscriptions/acknowledged"
   )
 })

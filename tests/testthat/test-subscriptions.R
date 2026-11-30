@@ -421,3 +421,130 @@ test_that("a tool call tells the sessions subscribed to a resource that it chang
     "Added."
   )
 })
+
+listening_peer <- function() {
+  peer <- new_peer(
+    "stdio"
+  )
+  peer$sent <- list()
+  peer$send <- function(message) {
+    peer$sent[[length(peer$sent) + 1]] <- message
+  }
+  peer
+}
+
+listen_front <- function() {
+  front <- new_front(
+    runlog_server,
+    resources = subscription_resources
+  )
+  front$calls$k1 <- list(
+    send = ignore_message
+  )
+  front
+}
+
+subscribed_update <- update_message
+subscribed_update$params[["_meta"]] <- list(
+  "io.modelcontextprotocol/subscriptionId" = 1L
+)
+
+test_that("2026-07-28 subscriptions/listen acknowledges the resources it watches, then sends their updates with the ID of the subscription", {
+  front <- listen_front()
+  peer <- listening_peer()
+
+  response <- front_respond(
+    modern_request(
+      "subscriptions/listen",
+      '"notifications":{"toolsListChanged":true,"resourceSubscriptions":["runlog://surfaces","runlog://nothing"]},'
+    ),
+    front,
+    peer
+  )
+  forward_message(
+    front,
+    update_text
+  )
+
+  expect_true(
+    promises::is.promise(
+      response
+    )
+  )
+  expect_identical(
+    peer$sent,
+    list(
+      list(
+        jsonrpc = "2.0",
+        method = "notifications/subscriptions/acknowledged",
+        params = list(
+          notifications = list(
+            resourceSubscriptions = list(
+              "runlog://surfaces"
+            )
+          ),
+          `_meta` = list(
+            "io.modelcontextprotocol/subscriptionId" = 1L
+          )
+        )
+      ),
+      subscribed_update
+    )
+  )
+})
+
+test_that("2026-07-28 subscriptions/listen refuses a filter that is missing or malformed", {
+  for (params in c(
+    "",
+    '"notifications":[],',
+    '"notifications":{"resourceSubscriptions":"runlog://surfaces"},',
+    '"notifications":{"taskIds":[1]},'
+  )) {
+    expect_identical(
+      front_text(
+        modern_request(
+          "subscriptions/listen",
+          params
+        ),
+        listen_front()
+      ),
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid params"}}'
+    )
+  }
+})
+
+test_that("2026-07-28 subscriptions/listen ends when the client cancels it over stdio", {
+  front <- listen_front()
+  peer <- listening_peer()
+  response <- front_respond(
+    modern_request(
+      "subscriptions/listen",
+      '"notifications":{"resourceSubscriptions":["runlog://surfaces"]},'
+    ),
+    front,
+    peer
+  )
+
+  expect_message(
+    front_respond(
+      '{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}',
+      front,
+      peer
+    ),
+    "Request 1 cancelled."
+  )
+  forward_message(
+    front,
+    update_text
+  )
+
+  expect_null(
+    wait_for(
+      response
+    )
+  )
+  expect_length(
+    peer$sent,
+    1
+  )
+})

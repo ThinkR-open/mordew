@@ -159,6 +159,18 @@ modern_respond <- function(
     message,
     "io.modelcontextprotocol/logLevel"
   )
+  peer <- new_peer(
+    peer$scope,
+    client_capabilities(
+      message
+    ),
+    peer$send,
+    list2env(
+      list(
+        level = if (is.null(level)) "off" else level
+      )
+    )
+  )
   response <- if (identical(message[["method"]], "server/discover")) {
     rpc_response(
       message[["id"]],
@@ -173,23 +185,18 @@ modern_respond <- function(
         message[["method"]]
       )
     )
+  } else if (identical(message[["method"]], "subscriptions/listen")) {
+    listen_subscription(
+      front,
+      peer,
+      message
+    )
   } else {
     dispatch(
       message,
       text,
       front,
-      new_peer(
-        peer$scope,
-        client_capabilities(
-          message
-        ),
-        peer$send,
-        list2env(
-          list(
-            level = if (is.null(level)) "off" else level
-          )
-        )
-      )
+      peer
     )
   }
   finish <- function(response) {
@@ -223,7 +230,9 @@ discover <- function(
       supportedVersions = supported_versions,
       capabilities = list(
         tools = empty_object(),
-        resources = empty_object(),
+        resources = list(
+          subscribe = TRUE
+        ),
         prompts = empty_object(),
         completions = empty_object(),
         logging = empty_object(),

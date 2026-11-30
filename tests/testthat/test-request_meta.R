@@ -10,7 +10,7 @@ test_that("front_respond() answers server/discover with the versions, the capabi
     ),
     paste0(
       '{"jsonrpc":"2.0","id":1,"result":{"supportedVersions":["2026-07-28","2025-11-25"],',
-      '"capabilities":{"tools":{},"resources":{},"prompts":{},"completions":{},"logging":{},',
+      '"capabilities":{"tools":{},"resources":{"subscribe":true},"prompts":{},"completions":{},"logging":{},',
       '"extensions":{"io.modelcontextprotocol/tasks":{}}},',
       '"instructions":"Answers about runs.","ttlMs":3600000,"cacheScope":"public",',
       '"resultType":"complete",',
