@@ -49,28 +49,6 @@ note_body <- function(
   )
 }
 
-answer_body <- function(
-  id,
-  result = NULL,
-  error = NULL
-) {
-  as.character(
-    json_line(
-      Filter(
-        Negate(
-          is.null
-        ),
-        list(
-          jsonrpc = "2.0",
-          id = id,
-          result = result,
-          error = error
-        )
-      )
-    )
-  )
-}
-
 local_note_front <- function(
   answer = function(call) {
     list(
@@ -117,29 +95,6 @@ local_note_front <- function(
       0
     )
   )
-}
-
-asking_peer <- function(
-  scope = "s1",
-  client = list(
-    elicitation = empty_object()
-  )
-) {
-  peer <- new_peer(
-    scope,
-    client
-  )
-  peer$sent <- list()
-  peer$send <- function(message) {
-    peer$sent[[length(peer$sent) + 1]] <- message
-  }
-  peer
-}
-
-result_text <- function(
-  response
-) {
-  response$result$content[[1]]$text
 }
 
 test_that("a tool that asks the user sends elicitation/create, then runs with the answer", {

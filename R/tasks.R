@@ -606,6 +606,11 @@ settle_task <- function(
       )
     )
   }
+  if (identical(value$result$resultType, "input_required")) {
+    value$result <- error_result(
+      "A tool that runs as a task cannot ask the client with ask()."
+    )
+  }
   task$outcome <- Filter(
     Negate(
       is.null

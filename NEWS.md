@@ -25,6 +25,26 @@
 * `type_enum(enum_names = TRUE)` writes the titles in the deprecated
   `enumNames`.
 
+* `ask()` asks the client while a tool, a resource or a prompt runs, with
+  requests made by `input_form()`, `input_sample()` and `input_roots()`;
+  `can_ask()` tells whether the client declared what a request needs. A
+  2026-07-28 client gets the requests in an `input_required` result, with
+  the answers so far in a `requestState` signed with HMAC-SHA256 (the key
+  is `MORDEW_STATE_KEY`, or a random one), and -32602 for a
+  `requestState` the server did not give; a 2025-11-25 client gets each
+  request, then the server runs the function again with the answers.
+  `{mordew}` now imports `{digest}`.
+
+* The `type_*()` functions are exported, for the fields of `input_form()`.
+
+* For 2026-07-28: `initialize` gets -32601 and 404, a request with
+  `MCP-Protocol-Version: 2026-07-28` and no version in its `_meta` gets
+  -32602 rather than -32020, and a resource not found carries its URI in
+  `data.uri`, for 2025-11-25 too.
+
+* `dev/conformance.R` passes every scored check of the 2026-07-28
+  requirements of the conformance suite.
+
 # mordew 0.0.0.9048
 
 * Over HTTP, a 2026-07-28 request whose client closed its stream is

@@ -305,6 +305,37 @@ test_that("tasks/get tells whether a task completed or failed", {
   )
 })
 
+test_that("a task whose tool asks the client with ask() fails, since a task cannot ask", {
+  store <- resolved_store(
+    done(
+      input_needed(
+        list(
+          requests = list(
+            colour = input_roots()
+          )
+        )
+      )
+    )
+  )
+
+  expect_equal(
+    task_request(
+      store,
+      "tasks/get",
+      create_task(
+        store
+      )$result$task$taskId
+    )$result[c(
+      "status",
+      "statusMessage"
+    )],
+    list(
+      status = "failed",
+      statusMessage = "A tool that runs as a task cannot ask the client with ask()."
+    )
+  )
+})
+
 test_that("tasks/result sends the result of the call, tied to its task", {
   store <- resolved_store()
   id <- create_task(

@@ -6,6 +6,7 @@ supported_versions <- c(
 )
 
 removed_methods <- c(
+  "initialize",
   "ping",
   "logging/setLevel",
   "resources/subscribe",
@@ -155,6 +156,18 @@ modern_respond <- function(
       )
     )
   }
+  inputs <- request_answers(
+    front,
+    message
+  )
+  if (!is.null(inputs$error)) {
+    return(
+      rpc_response(
+        message[["id"]],
+        inputs$error
+      )
+    )
+  }
   level <- meta_field(
     message,
     "io.modelcontextprotocol/logLevel"
@@ -172,6 +185,7 @@ modern_respond <- function(
     ),
     peer$on_close
   )
+  peer$answers <- inputs$answers
   response <- if (identical(message[["method"]], "server/discover")) {
     rpc_response(
       message[["id"]],
@@ -203,7 +217,13 @@ modern_respond <- function(
   finish <- function(response) {
     complete_result(
       url_request(
-        response,
+        seal_inputs(
+          response,
+          front,
+          message,
+          peer$answers,
+          peer$client
+        ),
         message
       ),
       front$server,

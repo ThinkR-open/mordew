@@ -230,6 +230,7 @@ tools_call <- function(
       )
     },
     mordew_url_elicitation = url_required,
+    mordew_input_required = input_needed,
     error = function(
       error
     ) {
@@ -264,14 +265,18 @@ resources_read <- function(
     resources
   )
   if (is.null(found)) {
-    return(
-      rpc_error(
-        -32002,
-        paste0(
-          "Resource not found: ",
-          params[["uri"]]
-        )
+    missing <- rpc_error(
+      -32002,
+      paste0(
+        "Resource not found: ",
+        params[["uri"]]
       )
+    )
+    missing$error$data <- list(
+      uri = params[["uri"]]
+    )
+    return(
+      missing
     )
   }
   resource_result(
@@ -408,6 +413,7 @@ resource_result <- function(
       )
     },
     mordew_url_elicitation = url_required,
+    mordew_input_required = input_needed,
     error = function(
       error
     ) {
@@ -557,6 +563,7 @@ prompt_result <- function(
       )
     },
     mordew_url_elicitation = url_required,
+    mordew_input_required = input_needed,
     error = function(
       error
     ) {

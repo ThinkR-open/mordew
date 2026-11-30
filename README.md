@@ -439,7 +439,7 @@ under a MIME type:
 
 A function that fails, or that returns anything else than what it
 declares, gets a JSON-RPC error -32603 with the message; an unknown URI
-gets -32002. Over HTTP, the workers read the resources, as they run the
+gets -32002, with the URI in `data.uri`. Over HTTP, the workers read the resources, as they run the
 tools.
 
 A URI with variables, such as `runlog://runs/{year}`, makes a resource
@@ -663,6 +663,40 @@ not declare sampling gets such a result at once, and a 2026-07-28 one
 gets -32021. `call_tool()` cannot answer it yet, so a test of such a
 tool gets that result.
 
+**Asking the client while the function runs.** `mordew::ask()` asks the
+client while a tool, a resource or a prompt runs. It takes named
+requests, made by `input_form()` (a form for the user, its fields made by
+the exported `type_*()` functions), `input_sample()` (a text from the
+model of the client) and `input_roots()` (the roots of the client), and
+returns the answers of the client by name:
+
+```r
+pick_shoes <- function(run_id) {
+  answers <- mordew::ask(
+    shoes = mordew::input_form(
+      "Which shoes did you wear?",
+      model = mordew::type_string()
+    )
+  )
+  paste("Run", run_id, "in", answers$shoes$content$model)
+}
+```
+
+While one answer is missing, the call stops: the server sends the client
+the requests not answered yet, and runs the function again from the
+start once it has them, so the code before `ask()` runs once per round
+and must not change anything. A 2026-07-28 client gets them in an
+`input_required` result, with the answers so far in `requestState`,
+signed with HMAC-SHA256: a retry with a `requestState` the server did
+not give for that method and that name or URI gets -32602. The key is
+`MORDEW_STATE_KEY`, or a random one per process. A 2025-11-25 client gets
+each request as `elicitation/create`, `sampling/createMessage` or
+`roots/list`, and the server runs the function again with the answers.
+`can_ask()` tells whether the client declared what a request needs; a
+request it did not declare gets -32021 for 2026-07-28 and an `isError`
+result for 2025-11-25. A completion cannot ask, nor yet a tool that runs
+as a task: its task fails.
+
 A client that no longer needs an answer sends `notifications/cancelled`
 with the ID of its request: the server takes the call out of the queue,
 or stops the worker running it, which then serves the next call, and
@@ -711,8 +745,9 @@ and `logging/setLevel`.
 | Progress                   | Notifications on how far a call got                                   | `report_progress()`                              |
 | Logging                    | Messages from the server, from the levels the client asks for         | `log_message()`, `logging/setLevel` or `logLevel` |
 | Cancellation               | The client stops a request it no longer needs                         | Built in: the worker is stopped                  |
-| Elicitation                | The server asks the user, through the client, in a form or a web page | `@mcpConfirm`, `@mcpElicit`, `elicit_url()`      |
-| Sampling                   | The server asks the model of the client for a text                    | `@mcpSample`                                     |
+| Elicitation                | The server asks the user, through the client, in a form or a web page | `@mcpConfirm`, `@mcpElicit`, `ask()`, `elicit_url()` |
+| Sampling                   | The server asks the model of the client for a text                    | `@mcpSample`, `ask(input_sample())`              |
+| Roots                      | The server asks the client for the directories it may work in         | `ask(input_roots())`                             |
 | Error reporting            | Tool errors as `isError` results, protocol errors with standard codes | Built in                                         |
 | Transports                 | stdio, and Streamable HTTP                                            | Both; HTTP with sessions, resumable SSE streams  |
 
@@ -737,9 +772,10 @@ of the caller. Every
 2026-07-28 result carries `resultType: "complete"` and the name and
 version of the server in `_meta["io.modelcontextprotocol/serverInfo"]`.
 `tools/list` keeps the order of the registry, the same at every request.
-A resource not found gets -32602 instead of -32002, and `ping`,
-`logging/setLevel`, `resources/subscribe`, `resources/unsubscribe`,
-`tasks/result` and `tasks/list`, which 2026-07-28 removed, get -32601.
+A resource not found gets -32602 instead of -32002, and `initialize`,
+`ping`, `logging/setLevel`, `resources/subscribe`,
+`resources/unsubscribe`, `tasks/result` and `tasks/list`, which
+2026-07-28 removed, get -32601.
 
 A 2026-07-28 client takes no request from the server, so a tool that
 asks the user sends it no `elicitation/create`: it answers
@@ -932,8 +968,9 @@ listens on `127.0.0.1` only by default, as the specification recommends
 for a local server.
 
 **2026-07-28 requests** need no session. Their `MCP-Protocol-Version`
-header must be the version in their `_meta`, or they get 400 and -32020,
-like a 2025-11-25 request sent with `MCP-Protocol-Version: 2026-07-28`.
+header must be the version in their `_meta`, or they get 400 and -32020;
+a request sent with `MCP-Protocol-Version: 2026-07-28` and no version in
+its `_meta` gets 400 and -32602, since it lacks a required field.
 Their `Mcp-Method` header must be their method, and their `Mcp-Name`
 header the name or URI of a `tools/call`, `prompts/get` or
 `resources/read`, or the task ID of a `tasks/get`, `tasks/update` or
@@ -1364,7 +1401,11 @@ HTTP, and runs version 0.2.0-alpha.12 of
 Node, and its arguments go to the suite, such as `--scenario
 tools-list`. The suite runs its scenarios at once, so the server answers
 up to 100 tool calls per second there. Its 72 checks of 2025-11-25
-pass.
+pass, and with `--requirements 2026-07-28`, every scored check of
+2026-07-28, 149. The scenarios it does not score fail: those of the tasks
+extension, which the suite checks against a later draft of the
+extension, and two pending ones, `json-schema-2020-12` and
+`http-custom-header-server-validation`.
 
 ---
 
@@ -1508,7 +1549,9 @@ are two ways to serve concurrent calls.
 **A. Replicas behind a load balancer.** N identical R processes or
 containers, behind nginx, Traefik or a Kubernetes Service. It works as
 long as the HTTP transport stays stateless. The cost is memory: each
-replica loads its own copy of the data.
+replica loads its own copy of the data. The replicas share the key that
+signs the `requestState` of [`ask()`](#return-conventions) in
+`MORDEW_STATE_KEY`, so that a retry may reach any of them.
 
 ```mermaid
 flowchart LR
@@ -1718,7 +1761,8 @@ tried by others.
 - [x] Rate limiting of completion requests, which the specification asks for (SHOULD, and MUST in its security section)
 - [x] Sampling before a tool runs: `@mcpSample`, for 2025-11-25 and 2026-07-28 clients
 - [x] Prompts of content blocks: images, audio, resource links and embedded resources
-- [x] The official conformance suite for 2025-11-25: `dev/conformance.R`, 72 checks out of 72
+- [x] The official conformance suite: `dev/conformance.R`, every check of 2025-11-25 and every scored check of 2026-07-28
+- [x] Questions while a function runs: `ask()`, `input_form()`, `input_sample()`, `input_roots()`, `can_ask()`, with a signed `requestState` for 2026-07-28
 - [ ] OpenTelemetry trace context propagation from `_meta`
 - [ ] Conformance test suite for both revisions, with `expect_conformance()`
 - [ ] Export a public SDK API, kept stable from then on: a server built from a registry rather than a package, over stdio and HTTP (the HTTP workers read the registry from the package today)

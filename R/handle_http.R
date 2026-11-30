@@ -226,15 +226,24 @@ header_rejection <- function(
   if (
     is.list(message) &&
       !is.null(message[["id"]]) &&
-      !identical(header, version) &&
-      (!is.null(version) || identical(header, modern_version))
+      !identical(header, version)
   ) {
-    return(
-      header_mismatch(
-        "MCP-Protocol-Version",
-        "io.modelcontextprotocol/protocolVersion in _meta"
+    if (!is.null(version)) {
+      return(
+        header_mismatch(
+          "MCP-Protocol-Version",
+          "io.modelcontextprotocol/protocolVersion in _meta"
+        )
       )
-    )
+    }
+    if (identical(header, modern_version)) {
+      return(
+        rpc_error(
+          -32602,
+          "The request has no io.modelcontextprotocol/protocolVersion in its _meta."
+        )
+      )
+    }
   }
   if (
     !is_modern(

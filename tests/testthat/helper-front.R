@@ -75,3 +75,48 @@ url_front <- function() {
     )
   )
 }
+
+asking_peer <- function(
+  scope = "s1",
+  client = list(
+    elicitation = empty_object()
+  )
+) {
+  peer <- new_peer(
+    scope,
+    client
+  )
+  peer$sent <- list()
+  peer$send <- function(message) {
+    peer$sent[[length(peer$sent) + 1]] <- message
+  }
+  peer
+}
+
+answer_body <- function(
+  id,
+  result = NULL,
+  error = NULL
+) {
+  as.character(
+    json_line(
+      Filter(
+        Negate(
+          is.null
+        ),
+        list(
+          jsonrpc = "2.0",
+          id = id,
+          result = result,
+          error = error
+        )
+      )
+    )
+  )
+}
+
+result_text <- function(
+  response
+) {
+  response$result$content[[1]]$text
+}

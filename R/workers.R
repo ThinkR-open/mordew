@@ -294,6 +294,10 @@ in_worker <- function(
   libs <- .libPaths()
   channel <- call$channel
   elicited <- call$elicited
+  inputs <- list(
+    answers = call$answers,
+    client = call$client
+  )
   mirai::mirai(
     worker_respond(
       text,
@@ -301,7 +305,8 @@ in_worker <- function(
       server,
       libs,
       channel,
-      elicited
+      elicited,
+      inputs
     ),
     worker_respond = worker_respond,
     text = text,
@@ -310,6 +315,7 @@ in_worker <- function(
     libs = libs,
     channel = channel,
     elicited = elicited,
+    inputs = inputs,
     .timeout = if (!is.null(timeout)) timeout * 1000
   )
 }
@@ -320,11 +326,13 @@ worker_respond <- function(
   server,
   libs,
   channel = NULL,
-  elicited = NULL
+  elicited = NULL,
+  inputs = NULL
 ) {
   .libPaths(
     libs
   )
+  the$inputs <- inputs
   the$call <- if (!is.null(channel)) {
     new_context(
       channel,
@@ -332,7 +340,7 @@ worker_respond <- function(
     )
   }
   on.exit(
-    the$call <- NULL
+    the$call <- the$inputs <- NULL
   )
   namespace <- asNamespace(
     package

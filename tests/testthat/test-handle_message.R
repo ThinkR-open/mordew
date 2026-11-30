@@ -356,7 +356,10 @@ test_that("handle_message() matches a template variable to one segment of the UR
     )$error,
     list(
       code = -32002,
-      message = "Resource not found: runlog://runs/2024/extra"
+      message = "Resource not found: runlog://runs/2024/extra",
+      data = list(
+        uri = "runlog://runs/2024/extra"
+      )
     )
   )
 })
@@ -408,7 +411,10 @@ test_that("handle_message() answers an unknown resource with a JSON-RPC error", 
       id = 1,
       error = list(
         code = -32002,
-        message = "Resource not found: runlog://shoes"
+        message = "Resource not found: runlog://shoes",
+        data = list(
+          uri = "runlog://shoes"
+        )
       )
     )
   )
@@ -2258,6 +2264,72 @@ test_that("a call that needs a web page first answers -32042 with its URL elicit
       )
     ),
     required
+  )
+})
+
+test_that("a call that asks the client answers input_required with the requests not answered yet", {
+  entries <- url_package_entries()
+  entries$envir$connect <- function() {
+    ask(
+      watch = input_form(
+        "Which watch?",
+        model = type_string()
+      )
+    )
+    "Connected."
+  }
+  answer <- function(method, params) {
+    handle_message(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        method = method,
+        params = params
+      ),
+      registry = entries$registry,
+      envir = entries$envir,
+      resources = entries$resources,
+      prompts = entries$prompts
+    )$result
+  }
+  required <- list(
+    resultType = "input_required",
+    inputRequests = list(
+      watch = unclass(
+        input_form(
+          "Which watch?",
+          model = type_string()
+        )
+      )
+    )
+  )
+
+  expect_identical(
+    list(
+      answer(
+        "tools/call",
+        list(
+          name = "import_runs"
+        )
+      ),
+      answer(
+        "resources/read",
+        list(
+          uri = "runlog://watch"
+        )
+      ),
+      answer(
+        "prompts/get",
+        list(
+          name = "review_watch"
+        )
+      )
+    ),
+    list(
+      required,
+      required,
+      required
+    )
   )
 })
 

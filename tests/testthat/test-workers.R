@@ -80,6 +80,60 @@ test_that("worker_respond() answers a message with the tools of the package", {
   )
 })
 
+test_that("worker_respond() gives a tool the answers and the capabilities of the client", {
+  skip_if_not_installed(
+    "processx"
+  )
+  local_dev_package(
+    local_tool_package(
+      tools = c(
+        "#' Pick a colour",
+        "#'",
+        "#' Asks the user for a colour.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpReturns text",
+        "pick_colour <- function() {",
+        "  answer <- mordew::ask(",
+        "    colour = mordew::input_form(\"Colour?\", colour = mordew::type_string())",
+        "  )",
+        "  paste(answer$colour$content$colour, mordew::can_ask(mordew::input_roots()))",
+        "}"
+      )
+    )
+  )
+
+  expect_identical(
+    worker_respond(
+      tool_call_body(
+        "pick_colour"
+      ),
+      "runlog",
+      server_identity(
+        "runlog"
+      ),
+      .libPaths(),
+      inputs = list(
+        answers = list(
+          colour = list(
+            action = "accept",
+            content = list(
+              colour = "teal"
+            )
+          )
+        ),
+        client = list(
+          roots = empty_object()
+        )
+      )
+    )$result$content[[1]]$text,
+    "teal TRUE"
+  )
+  expect_null(
+    the$inputs
+  )
+})
+
 test_that("worker_respond() reads a resource of the package", {
   skip_if_not_installed(
     "processx"

@@ -157,12 +157,13 @@ test_that("front_respond() answers -32602 to a 2026-07-28 read of a resource it 
         runlog_server
       )
     ),
-    '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Resource not found: runlog://nothing"}}'
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Resource not found: runlog://nothing","data":{"uri":"runlog://nothing"}}}'
   )
 })
 
 test_that("front_respond() does not know the 2025-11-25 methods that 2026-07-28 removed", {
   for (method in c(
+    "initialize",
     "ping",
     "logging/setLevel",
     "resources/subscribe",

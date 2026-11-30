@@ -210,7 +210,13 @@ test_that("handle_http() answers 400 and -32020 when the protocol version of the
         "mcp-protocol-version" = "2026-07-28"
       )
     ),
-    expected
+    http_response(
+      400L,
+      list(
+        "Content-Type" = "application/json"
+      ),
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"The request has no io.modelcontextprotocol/protocolVersion in its _meta."}}'
+    )
   )
   expect_identical(
     mismatch(

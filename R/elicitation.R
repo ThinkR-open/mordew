@@ -144,27 +144,26 @@ form_question <- function(
   message,
   schema
 ) {
-  list(
-    method = "elicitation/create",
-    params = list(
-      mode = "form",
-      message = message,
-      requestedSchema = schema
+  c(
+    list(
+      method = "elicitation/create",
+      params = list(
+        mode = "form",
+        message = message,
+        requestedSchema = schema
+      ),
+      supported = form_supported,
+      refusal = "asks the user before it runs, and the client cannot ask.",
+      outcome = function(answer) {
+        answer_outcome(
+          answer,
+          schema
+        )
+      }
     ),
-    supported = form_supported,
-    need = "the form mode of elicitation",
-    required = list(
-      elicitation = list(
-        form = empty_object()
-      )
-    ),
-    refusal = "asks the user before it runs, and the client cannot ask.",
-    outcome = function(answer) {
-      answer_outcome(
-        answer,
-        schema
-      )
-    }
+    input_needs(
+      "elicitation/create"
+    )
   )
 }
 
@@ -172,38 +171,33 @@ sample_question <- function(
   message,
   schema
 ) {
-  list(
-    method = "sampling/createMessage",
-    params = list(
-      messages = list(
-        list(
-          role = "user",
-          content = list(
-            type = "text",
-            text = message
+  request <- input_sample(
+    message
+  )
+  c(
+    unclass(
+      request
+    ),
+    list(
+      supported = function(client) {
+        input_supported(
+          request,
+          client
+        )
+      },
+      refusal = "asks the model of the client before it runs, and the client cannot sample.",
+      outcome = function(answer) {
+        sample_outcome(
+          answer,
+          names(
+            schema$properties
           )
         )
-      ),
-      maxTokens = 1000
+      }
     ),
-    supported = function(client) {
-      is.list(
-        client[["sampling"]]
-      )
-    },
-    need = "sampling",
-    required = list(
-      sampling = empty_object()
-    ),
-    refusal = "asks the model of the client before it runs, and the client cannot sample.",
-    outcome = function(answer) {
-      sample_outcome(
-        answer,
-        names(
-          schema$properties
-        )
-      )
-    }
+    input_needs(
+      request$method
+    )
   )
 }
 

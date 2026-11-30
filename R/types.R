@@ -13,6 +13,37 @@ new_type <- function(
   )
 }
 
+#' Types of parameters, fields and results
+#'
+#' Describe the JSON schema of a value: a parameter of a tool in
+#' `@mcpType`, the structured result of a tool in `@mcpOutput`, or a field
+#' of a form in [input_form()]. Forms take strings, numbers, integers,
+#' booleans and choices, single or as an array.
+#'
+#' @param pattern A regular expression the string must match.
+#' @param format `"email"`, `"uri"`, `"date"` or `"date-time"`.
+#' @param min_length,max_length Bounds on the number of characters.
+#' @param min,max Bounds on the value.
+#' @param required Whether the value must be given.
+#' @param description The description of the value, for the model or the
+#'   user.
+#' @param values The values to choose from.
+#' @param titles The titles shown for the values, one per value.
+#' @param enum_names Whether to write the titles in the deprecated
+#'   `enumNames` rather than `oneOf`, for the clients that read only it.
+#' @param items The type of each item.
+#' @param min_items,max_items Bounds on the number of items.
+#' @param ... The fields of the object, named, made by the `type_*()`
+#'   functions.
+#' @param .required,.description `required` and `description` of the
+#'   object.
+#'
+#' @return A type: a list with the `schema` and whether it is `required`.
+#' @name types
+NULL
+
+#' @rdname types
+#' @export
 type_string <- function(
   pattern = NULL,
   format = NULL,
@@ -49,6 +80,8 @@ type_string <- function(
   )
 }
 
+#' @rdname types
+#' @export
 type_integer <- function(
   min = NULL,
   max = NULL,
@@ -64,6 +97,8 @@ type_integer <- function(
   )
 }
 
+#' @rdname types
+#' @export
 type_number <- function(
   min = NULL,
   max = NULL,
@@ -79,6 +114,8 @@ type_number <- function(
   )
 }
 
+#' @rdname types
+#' @export
 type_boolean <- function(
   required = TRUE,
   description = NULL
@@ -90,6 +127,8 @@ type_boolean <- function(
   )
 }
 
+#' @rdname types
+#' @export
 type_enum <- function(
   values,
   titles = NULL,
@@ -137,6 +176,8 @@ type_enum <- function(
   )
 }
 
+#' @rdname types
+#' @export
 type_array <- function(
   items,
   min_items = NULL,
@@ -164,6 +205,8 @@ type_array <- function(
   )
 }
 
+#' @rdname types
+#' @export
 type_object <- function(
   ...,
   .required = TRUE,

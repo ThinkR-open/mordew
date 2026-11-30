@@ -22,9 +22,23 @@ new_front <- function(
       listeners = list(),
       calls = list(),
       elicitations = list(),
-      channel = NULL
+      channel = NULL,
+      state_key = state_key()
     )
   )
+}
+
+state_key <- function() {
+  key <- Sys.getenv(
+    "MORDEW_STATE_KEY"
+  )
+  if (nzchar(key)) {
+    key
+  } else {
+    nanonext::random(
+      32
+    )
+  }
 }
 
 new_peer <- function(
@@ -331,6 +345,17 @@ hand_over <- function(
           response
         )
       }
+      if (identical(response$result$resultType, "input_required")) {
+        return(
+          ask_inputs(
+            front,
+            call,
+            message,
+            text,
+            response$result$inputRequests
+          )
+        )
+      }
       keep_elicitations(
         url_fallback(
           response,
@@ -385,6 +410,7 @@ new_call <- function(
   )
   call$send <- peer$send
   call$client <- peer$client
+  call$answers <- peer$answers
   call$session <- peer$session
   call$channel <- if (!is.null(front$channel)) {
     list(
