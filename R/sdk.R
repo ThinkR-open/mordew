@@ -18,6 +18,10 @@
 #'   by `mcp_tool()`, `mcp_resource()` and `mcp_prompt()`.
 #' @param website_url The website of the server, which clients may show. A
 #'   package takes the first `URL` of its DESCRIPTION.
+#' @param icons The icons of the server, each written as an `@mcpIcon` tag
+#'   without the tag: the URI, then `mimeType=`, `sizes=` and `theme=`. A
+#'   package takes them from the `@mcpIcon` tags of the roxygen block that
+#'   documents `"_PACKAGE"`.
 #' @param fun The function that runs the tool, reads the resource or gets the
 #'   prompt.
 #' @param title,description The title and the description: of the server,
@@ -41,7 +45,8 @@ mcp_server <- function(
   prompts = list(),
   title = NULL,
   description = NULL,
-  website_url = NULL
+  website_url = NULL,
+  icons = character()
 ) {
   gather <- function(entries, key, duplicate) {
     gathered <- list()
@@ -69,6 +74,16 @@ mcp_server <- function(
           title = title,
           description = description,
           websiteUrl = website_url,
+          icons = if (length(icons) > 0) {
+            lapply(
+              strsplit(
+                icons,
+                "[[:space:]]+"
+              ),
+              icon,
+              name
+            )
+          },
           instructions = instructions
         )
       ),

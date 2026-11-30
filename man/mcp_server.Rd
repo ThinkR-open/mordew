@@ -16,7 +16,8 @@ mcp_server(
   prompts = list(),
   title = NULL,
   description = NULL,
-  website_url = NULL
+  website_url = NULL,
+  icons = character()
 )
 
 mcp_tool(
@@ -66,6 +67,11 @@ the first lines of its roxygen block.}
 
 \item{website_url}{The website of the server, which clients may show. A
 package takes the first \code{URL} of its DESCRIPTION.}
+
+\item{icons}{The icons of the server, each written as an \verb{@mcpIcon} tag
+without the tag: the URI, then \verb{mimeType=}, \verb{sizes=} and \verb{theme=}. A
+package takes them from the \verb{@mcpIcon} tags of the roxygen block that
+documents \code{"_PACKAGE"}.}
 
 \item{fun}{The function that runs the tool, reads the resource or gets the
 prompt.}

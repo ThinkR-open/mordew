@@ -29,6 +29,11 @@ test_that("server_identity() reads the identity of an installed package", {
   local_install(
     path
   )
+  withr::defer(
+    unloadNamespace(
+      "runlog"
+    )
+  )
 
   expect_equal(
     server_identity(
@@ -70,5 +75,31 @@ test_that("server_identity() refuses a package without instructions", {
       "runlog"
     ),
     "`runlog` has no inst/mordew/instructions.md."
+  )
+})
+
+test_that("server_identity() takes the icons of the documentation of the package", {
+  local_dev_package(
+    local_tool_package(
+      tools = c(
+        "#' runlog",
+        "#'",
+        "#' Answers about runs.",
+        "#' @mcpIcon https://runlog.example/icon.png mimeType=image/png",
+        "\"_PACKAGE\""
+      )
+    )
+  )
+
+  expect_identical(
+    server_identity(
+      "runlog"
+    )$icons,
+    list(
+      list(
+        src = "https://runlog.example/icon.png",
+        mimeType = "image/png"
+      )
+    )
   )
 })

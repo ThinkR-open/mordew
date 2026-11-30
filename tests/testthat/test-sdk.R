@@ -421,3 +421,20 @@ test_that("mcp_server() keys a resource by its URI, or a template by its URI tem
     )
   )
 })
+
+test_that("mcp_server() takes the icons of the server, as @mcpIcon writes them", {
+  expect_identical(
+    mcp_server(
+      "runlog",
+      "0.1.0",
+      "Answers about runs.",
+      icons = "https://runlog.example/icon.png mimeType=image/png"
+    )$server$icons,
+    list(
+      list(
+        src = "https://runlog.example/icon.png",
+        mimeType = "image/png"
+      )
+    )
+  )
+})

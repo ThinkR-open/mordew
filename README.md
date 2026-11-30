@@ -563,7 +563,9 @@ mordew::mcp_server(
 each worker source the script once, from its folder, so a tool sees what
 the script defines before it, such as `runs` above. `mcp_server()` also
 takes the `title`, `description` and `website_url` of the server, which a
-package takes from its DESCRIPTION and clients get in `serverInfo`.
+package takes from its DESCRIPTION, and its `icons`, which a package
+takes from the `@mcpIcon` tags of the roxygen block that documents
+`"_PACKAGE"`; clients get them in `serverInfo`.
 
 ### Return conventions
 
@@ -1821,7 +1823,7 @@ tried by others.
 - [x] `x-mcp-header` on tool parameters: `@mcpHeader` mirrors a parameter into an `Mcp-Param` HTTP header
 - [x] JSON Schema 2020-12 keywords in the input schema of a tool: `@mcpSchema`
 - [x] Tool icons (`icons`): `@mcpIcon`; the server takes its title, description and website from its DESCRIPTION
-- [ ] Server icons in `serverInfo`
+- [x] Server icons in `serverInfo`: `@mcpIcon` in the documentation of the package, or `mcp_server(icons = )`
 - [x] Serve 2025-11-25 and 2026-07-28 clients side by side, request by request
 - [x] 2026-07-28 questions to the user through Multi Round-Trip Requests: `@mcpConfirm`, `@mcpElicit` and `elicit_url()` answer with `resultType: "input_required"`
 - [x] 2026-07-28 tasks: the `io.modelcontextprotocol/tasks` extension

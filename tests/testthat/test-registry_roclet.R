@@ -1964,3 +1964,83 @@ test_that("the roclet stops on an @mcpHeader the specification forbids", {
     fixed = TRUE
   )
 })
+
+test_that("@mcpIcon in the documentation of the package gives the server its icons, written only when there are some", {
+  package <- file.path(
+    withr::local_tempfile(),
+    "runlog"
+  )
+  create_mordew(
+    package
+  )
+  package_block <- function(tags) {
+    withr::with_dir(
+      package,
+      roxygen2::roc_proc_text(
+        registry_roclet(),
+        paste0(
+          "#' runlog\n#'\n#' Answers about runs.\n",
+          paste0(
+            "#' ",
+            tags,
+            "\n",
+            collapse = ""
+          ),
+          "\"_PACKAGE\""
+        )
+      )
+    )
+  }
+  results <- package_block(
+    "@mcpIcon https://runlog.example/icon.png mimeType=image/png"
+  )
+  written <- function(results) {
+    path <- tempfile()
+    dir.create(
+      file.path(
+        path,
+        "R"
+      ),
+      recursive = TRUE
+    )
+    roxygen2::roclet_output(
+      registry_roclet(),
+      results,
+      base_path = path
+    )
+    env <- new.env()
+    sys.source(
+      file.path(
+        path,
+        "R",
+        "mordew_registry.R"
+      ),
+      envir = env
+    )
+    env$mordew_icons
+  }
+  icons <- list(
+    list(
+      src = "https://runlog.example/icon.png",
+      mimeType = "image/png"
+    )
+  )
+
+  expect_identical(
+    results$icons,
+    icons
+  )
+  expect_identical(
+    written(
+      results
+    ),
+    icons
+  )
+  expect_null(
+    written(
+      package_block(
+        character()
+      )
+    )
+  )
+})

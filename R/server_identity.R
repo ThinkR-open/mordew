@@ -45,7 +45,7 @@ server_identity <- function(
       "URL"
     )
   )
-  Filter(
+  identity <- Filter(
     function(field) !is.na(field),
     list(
       name = package,
@@ -70,6 +70,10 @@ server_identity <- function(
       )
     )
   )
+  identity$icons <- asNamespace(
+    package
+  )$mordew_icons
+  identity
 }
 
 server_info <- function(

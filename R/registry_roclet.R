@@ -183,7 +183,14 @@ roclet_process.roclet_registry <- function(
   registry <- list()
   resources <- list()
   prompts <- list()
+  server_icons <- NULL
   for (block in blocks) {
+    if (identical(block$call, "_PACKAGE")) {
+      server_icons <- icons(
+        block,
+        "The package"
+      )
+    }
     if (
       roxygen2::block_has_tags(
         block,
@@ -236,7 +243,8 @@ roclet_process.roclet_registry <- function(
   list(
     tools = registry,
     resources = resources,
-    prompts = prompts
+    prompts = prompts,
+    icons = server_icons
   )
 }
 
@@ -1441,7 +1449,16 @@ roclet_output.roclet_registry <- function(
       assignment(
         "mordew_prompts",
         results$prompts
-      )
+      ),
+      if (!is.null(results$icons)) {
+        c(
+          "",
+          assignment(
+            "mordew_icons",
+            results$icons
+          )
+        )
+      }
     ),
     file.path(
       base_path,

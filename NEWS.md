@@ -62,9 +62,11 @@
 * `expect_conformance()` runs scenarios of the official conformance suite
   against the package.
 
-* `serverInfo` carries the `title`, `description` and `websiteUrl` of the
-  server, from the DESCRIPTION of a package or the arguments of
-  `mcp_server()`, in the answer to `initialize` and `server/discover`.
+* `serverInfo` carries the `title`, `description`, `websiteUrl` and
+  `icons` of the server, in the answer to `initialize` and
+  `server/discover`: from the DESCRIPTION of a package and the `@mcpIcon`
+  tags of its `"_PACKAGE"` block, or from the arguments of
+  `mcp_server()`.
 
 * `call_tool()`, `get_prompt()` and `read_resource()` take `sample`, the
   text the model of the client writes, and `roots`, the URIs of its roots,

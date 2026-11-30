@@ -150,11 +150,14 @@ local_tool_package <- function(
   )
   roxygen2::roclet_output(
     registry_roclet(),
-    roxygen2::roc_proc_text(
-      registry_roclet(),
-      paste(
-        tools,
-        collapse = "\n"
+    withr::with_dir(
+      path,
+      roxygen2::roc_proc_text(
+        registry_roclet(),
+        paste(
+          tools,
+          collapse = "\n"
+        )
       )
     ),
     base_path = path
