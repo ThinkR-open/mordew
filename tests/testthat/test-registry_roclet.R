@@ -1633,6 +1633,53 @@ test_that("@mcpConfirm alone asks the user to confirm, with an empty form", {
   )
 })
 
+test_that("the registry file keeps the properties an object when the user fills every parameter", {
+  path <- tempfile()
+  dir.create(
+    file.path(
+      path,
+      "R"
+    ),
+    recursive = TRUE
+  )
+  roxygen2::roclet_output(
+    registry_roclet(),
+    list(
+      tools = list(
+        note_run = elicit_tool(
+          c(
+            "@mcpConfirm Add a note?",
+            "@mcpElicit run_id",
+            "@mcpElicit note",
+            "@mcpElicit surface"
+          )
+        )
+      ),
+      resources = list(),
+      prompts = list()
+    ),
+    base_path = path
+  )
+  env <- new.env()
+  sys.source(
+    file.path(
+      path,
+      "R",
+      "mordew_registry.R"
+    ),
+    envir = env
+  )
+
+  expect_identical(
+    as.character(
+      json_line(
+        env$mordew_registry$note_run$tool$inputSchema
+      )
+    ),
+    '{"type":"object","properties":{},"required":[],"additionalProperties":false}'
+  )
+})
+
 test_that("a tool without @mcpConfirm asks nothing", {
   expect_null(
     elicit_tool(

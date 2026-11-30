@@ -1254,7 +1254,11 @@ as_code <- function(
   }
   if (length(x) == 0) {
     return(
-      "list()"
+      if (is.null(names(x))) {
+        "list()"
+      } else {
+        "structure(list(), names = character())"
+      }
     )
   }
   inner <- paste0(

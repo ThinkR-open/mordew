@@ -6,6 +6,13 @@
   read the end of the previous answer, which nanonext writes twice after
   an empty body, as the start of its response.
 
+* The registry written by the roclet keeps `properties` an object for a
+  tool whose parameters the user fills all: it was written as `list()`,
+  sent as `[]`, an invalid `inputSchema`.
+
+* `dev/conformance.R` runs the official MCP conformance suite against a
+  test package built from `dev/conformance/`.
+
 # mordew 0.0.0.9048
 
 * Over HTTP, a 2026-07-28 request whose client closed its stream is

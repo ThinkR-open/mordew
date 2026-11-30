@@ -1339,6 +1339,21 @@ The helpers: `call_tool()`, `expect_tool_error()`, `read_resource()`,
 `partial()`, `run_evals()`, `assert_pass_rate()`, `check_tools()`,
 `expect_hostile_safe()`.
 
+**The official conformance suite.** `Rscript dev/conformance.R` builds a
+test package from `dev/conformance/`, with the tools, resources and
+prompts that the official MCP conformance suite calls, serves it over
+HTTP, and runs `npx @modelcontextprotocol/conformance server` against
+it; it needs Node, and its arguments go to the suite, such as
+`--scenario tools-list`. The suite runs its scenarios at once, so the
+server answers up to 100 tool calls per second there. With version
+0.1.16 of the suite, which tests 2025-11-25, 34 checks out of 39 pass.
+Five fail: sampling and prompts with an image or an embedded
+resource, which `{mordew}` does not have; the `enumNames` of the
+deprecated titled choices, which it does not write; and
+`server-sse-multiple-streams`, where the suite sends the version
+2025-03-26 in the `MCP-Protocol-Version` header after it negotiated
+2025-11-25, which the server must refuse.
+
 ---
 
 ## Security model
