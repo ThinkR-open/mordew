@@ -849,6 +849,45 @@ test_that("handle_message() gets a prompt as a user message, with its arguments"
   )
 })
 
+test_that("handle_message() gets a prompt of content blocks as one user message per block", {
+  expect_equal(
+    get_review(
+      review_run = function(run_id) {
+        list(
+          content_resource(
+            "runlog://runs/42",
+            text = "Run 42: 10 km."
+          ),
+          content_text(
+            "Review this run."
+          )
+        )
+      }
+    )$result,
+    list(
+      messages = list(
+        list(
+          role = "user",
+          content = list(
+            type = "resource",
+            resource = list(
+              uri = "runlog://runs/42",
+              text = "Run 42: 10 km."
+            )
+          )
+        ),
+        list(
+          role = "user",
+          content = list(
+            type = "text",
+            text = "Review this run."
+          )
+        )
+      )
+    )
+  )
+})
+
 test_that("handle_message() answers an unknown prompt as invalid params", {
   expect_equal(
     get_review(
@@ -957,7 +996,7 @@ test_that("handle_message() answers a prompt that fails or does not return text 
     )$error,
     list(
       code = -32603,
-      message = "The prompt returns text, but returned class numeric."
+      message = "The prompt returns text or content blocks, but returned class numeric."
     )
   )
 })

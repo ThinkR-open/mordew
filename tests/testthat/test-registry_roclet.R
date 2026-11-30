@@ -1729,6 +1729,69 @@ test_that("the roclet stops on an elicitation that MCP forms cannot carry", {
   )
 })
 
+test_that("@mcpSample asks the model of the client for a parameter, which the model calling the tool no longer sees", {
+  entry <- elicit_tool(
+    "@mcpSample note Write a note on run {run_id}."
+  )
+
+  expect_identical(
+    names(
+      entry$tool$inputSchema$properties
+    ),
+    c(
+      "run_id",
+      "surface"
+    )
+  )
+  expect_equal(
+    entry$elicit,
+    list(
+      message = "Write a note on run {run_id}.",
+      requestedSchema = list(
+        type = "object",
+        properties = list(
+          note = list(
+            type = "string",
+            maxLength = 200,
+            description = "Note on the run."
+          )
+        ),
+        required = list(
+          "note"
+        )
+      ),
+      method = "sampling/createMessage"
+    )
+  )
+})
+
+test_that("the roclet stops on a sampling that MCP cannot carry", {
+  expect_error(
+    elicit_tool(
+      "@mcpSample run_id Pick a run."
+    ),
+    "`note_run`: `@mcpSample run_id` needs a string parameter, which gets the text of the model.",
+    fixed = TRUE
+  )
+  expect_error(
+    elicit_tool(
+      c(
+        "@mcpSample note Write a note.",
+        "@mcpConfirm Add a note?"
+      )
+    ),
+    "`note_run`: a tool asks the model with `@mcpSample` or the user with `@mcpConfirm`, not both.",
+    fixed = TRUE
+  )
+  expect_error(
+    elicit_tool(
+      "@mcpSample note Rewrite {note}."
+    ),
+    "`note_run`: `@mcpSample` quotes `{note}`, which is not a parameter the model gives.",
+    fixed = TRUE
+  )
+})
+
 test_that("@mcpElicit refuses a type that MCP forms do not take", {
   expect_error(
     roxygen2::roc_proc_text(

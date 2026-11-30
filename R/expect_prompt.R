@@ -1,8 +1,8 @@
 #' Expect a prompt to be got through an MCP client
 #'
-#' Gets the prompt with [get_prompt()], and expects its text to match
-#' `regexp`. A prompt that cannot be got, an unknown name, invalid
-#' arguments or a function that fails, is an error.
+#' Gets the prompt with [get_prompt()], and expects the text of its
+#' messages, one per line, to match `regexp`. A prompt that cannot be got,
+#' an unknown name, invalid arguments or a function that fails, is an error.
 #'
 #' @inheritParams get_prompt
 #' @param regexp Regular expression the text of the prompt must match, or
@@ -24,7 +24,17 @@ expect_prompt <- function(
     ...
   )
   expect_text(
-    result$messages[[1]]$content$text,
+    paste(
+      unlist(
+        lapply(
+          result$messages,
+          function(message) {
+            message$content$text
+          }
+        )
+      ),
+      collapse = "\n"
+    ),
     regexp,
     paste0(
       "prompt `",

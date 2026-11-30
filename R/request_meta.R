@@ -333,14 +333,16 @@ url_request <- function(
 
 input_required <- function(
   key,
-  params
+  params,
+  method = "elicitation/create"
 ) {
   list(
     result = list(
       resultType = "input_required",
       inputRequests = input_requests(
         key,
-        params
+        params,
+        method
       )
     )
   )
@@ -348,12 +350,13 @@ input_required <- function(
 
 input_requests <- function(
   key,
-  params
+  params,
+  method = "elicitation/create"
 ) {
   structure(
     list(
       list(
-        method = "elicitation/create",
+        method = method,
         params = params
       )
     ),

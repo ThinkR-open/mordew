@@ -10,8 +10,20 @@
   tool whose parameters the user fills all: it was written as `list()`,
   sent as `[]`, an invalid `inputSchema`.
 
-* `dev/conformance.R` runs the official MCP conformance suite against a
-  test package built from `dev/conformance/`.
+* `dev/conformance.R` runs version 0.2.0-alpha.12 of the official MCP
+  conformance suite against a test package built from
+  `dev/conformance/`: its 72 checks of 2025-11-25 pass.
+
+* `@mcpSample <param> <message>` asks the model of the client for a text
+  before the tool runs, with `sampling/createMessage`, and gives it to the
+  tool as that parameter; a 2026-07-28 client gets it in `inputRequests`,
+  or -32021 without the `sampling` capability.
+
+* A prompt may return a list of `content_*()` blocks, sent as one `user`
+  message per block; `expect_prompt()` matches the text of every message.
+
+* `type_enum(enum_names = TRUE)` writes the titles in the deprecated
+  `enumNames`.
 
 # mordew 0.0.0.9048
 

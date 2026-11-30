@@ -89,6 +89,7 @@ local_note_front <- function(
       )
     )
   },
+  registry = note_registry,
   env = parent.frame()
 ) {
   local_mocked_bindings(
@@ -108,7 +109,7 @@ local_note_front <- function(
     .env = env
   )
   new_front(
-    registry = note_registry,
+    registry = registry,
     pool = new_pool(
       "runlog",
       1,
@@ -968,5 +969,250 @@ test_that("a 2026-07-28 tool call that needs a web page gets -32021, not the 202
       )
     )$error$code,
     -32021
+  )
+})
+
+sample_registry <- note_registry
+sample_registry$note_run$elicit <- list(
+  message = "Write a note on run {run_id}.",
+  requestedSchema = type_object(
+    note = type_string()
+  )$schema,
+  method = "sampling/createMessage"
+)
+
+sample_request <- list(
+  messages = list(
+    list(
+      role = "user",
+      content = list(
+        type = "text",
+        text = "Write a note on run 12."
+      )
+    )
+  ),
+  maxTokens = 1000
+)
+
+model_answer <- function(
+  content = list(
+    type = "text",
+    text = "Tired."
+  )
+) {
+  list(
+    role = "assistant",
+    content = content,
+    model = "runlog-model",
+    stopReason = "endTurn"
+  )
+}
+
+test_that("a tool that asks the model sends sampling/createMessage, then runs with its text", {
+  front <- local_note_front(
+    registry = sample_registry
+  )
+  peer <- asking_peer(
+    client = list(
+      sampling = empty_object()
+    )
+  )
+
+  response <- front_respond(
+    note_body(),
+    front,
+    peer
+  )
+  question <- peer$sent[[1]]
+
+  expect_identical(
+    question[c(
+      "method",
+      "params"
+    )],
+    list(
+      method = "sampling/createMessage",
+      params = sample_request
+    )
+  )
+  front_respond(
+    answer_body(
+      question$id,
+      model_answer()
+    ),
+    front,
+    peer
+  )
+  expect_identical(
+    result_text(
+      settle(
+        response
+      )
+    ),
+    "Noted: Tired."
+  )
+})
+
+test_that("a tool that asks the model does not run without a text from the model", {
+  outcome <- function(answer) {
+    front <- local_note_front(
+      registry = sample_registry
+    )
+    peer <- asking_peer(
+      client = list(
+        sampling = empty_object()
+      )
+    )
+    response <- front_respond(
+      note_body(),
+      front,
+      peer
+    )
+    front_respond(
+      do.call(
+        answer_body,
+        c(
+          list(
+            peer$sent[[1]]$id
+          ),
+          answer
+        )
+      ),
+      front,
+      peer
+    )
+    response <- settle(
+      response
+    )
+    c(
+      result_text(
+        response
+      ),
+      response$result$isError
+    )
+  }
+
+  expect_identical(
+    list(
+      outcome(
+        list(
+          error = list(
+            code = -1,
+            message = "The user rejected the request."
+          )
+        )
+      ),
+      outcome(
+        list(
+          result = model_answer(
+            list(
+              type = "image",
+              data = "",
+              mimeType = "image/png"
+            )
+          )
+        )
+      ),
+      outcome(
+        list(
+          result = model_answer(
+            list(
+              list(
+                type = "text",
+                text = "Tired"
+              ),
+              list(
+                type = "text",
+                text = "legs."
+              )
+            )
+          )
+        )
+      )
+    ),
+    list(
+      c(
+        "The client could not ask the model: The user rejected the request.",
+        "TRUE"
+      ),
+      c(
+        "The model of the client answered without text.",
+        "TRUE"
+      ),
+      "Noted: Tired\nlegs."
+    )
+  )
+})
+
+test_that("a tool that asks the model does not run for a client that cannot sample", {
+  expect_identical(
+    result_text(
+      front_respond(
+        note_body(),
+        local_note_front(
+          registry = sample_registry
+        ),
+        asking_peer()
+      )
+    ),
+    "The tool `note_run` asks the model of the client before it runs, and the client cannot sample."
+  )
+})
+
+test_that("a 2026-07-28 tool that asks the model answers input_required with the request, then runs with the text of the retry", {
+  front <- local_note_front(
+    registry = sample_registry
+  )
+  sampling <- list(
+    sampling = empty_object()
+  )
+
+  expect_identical(
+    front_respond(
+      modern_note_body(
+        capabilities = sampling
+      ),
+      front,
+      asking_peer()
+    )$result$inputRequests,
+    list(
+      "mordew-question" = list(
+        method = "sampling/createMessage",
+        params = sample_request
+      )
+    )
+  )
+  expect_identical(
+    result_text(
+      settle(
+        front_respond(
+          modern_note_body(
+            list(
+              "mordew-question" = model_answer()
+            ),
+            sampling
+          ),
+          front,
+          asking_peer()
+        )
+      )
+    ),
+    "Noted: Tired."
+  )
+  expect_identical(
+    front_respond(
+      modern_note_body(),
+      front,
+      asking_peer()
+    )$error,
+    list(
+      code = -32021,
+      message = "This request needs sampling, which the client did not declare.",
+      data = list(
+        requiredCapabilities = list(
+          sampling = empty_object()
+        )
+      )
+    )
   )
 })

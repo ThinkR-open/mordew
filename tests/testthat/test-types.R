@@ -200,6 +200,33 @@ test_that("type_enum() gives each value its title", {
   )
 })
 
+test_that("type_enum() writes the titles as the deprecated enumNames on demand", {
+  expect_equal(
+    type_enum(
+      c(
+        "road",
+        "trail"
+      ),
+      titles = c(
+        "Road",
+        "Trail"
+      ),
+      enum_names = TRUE
+    )$schema,
+    list(
+      type = "string",
+      enum = list(
+        "road",
+        "trail"
+      ),
+      enumNames = list(
+        "Road",
+        "Trail"
+      )
+    )
+  )
+})
+
 test_that("type_array() takes bounds on its number of items", {
   expect_equal(
     type_array(

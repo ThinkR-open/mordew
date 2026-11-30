@@ -20,7 +20,7 @@ expect_prompt(prompt, args = list(), regexp = NULL, ...)
 The result of \code{prompts/get}, invisibly.
 }
 \description{
-Gets the prompt with \code{\link[=get_prompt]{get_prompt()}}, and expects its text to match
-\code{regexp}. A prompt that cannot be got, an unknown name, invalid
-arguments or a function that fails, is an error.
+Gets the prompt with \code{\link[=get_prompt]{get_prompt()}}, and expects the text of its
+messages, one per line, to match \code{regexp}. A prompt that cannot be got,
+an unknown name, invalid arguments or a function that fails, is an error.
 }

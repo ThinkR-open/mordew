@@ -474,7 +474,9 @@ A prompt is a message prepared by the server, which the user picks in
 the client, such as a slash command, and the client sends to the model:
 the model does not call it. A prompt is a function tagged `@mcpPrompt`
 that returns a character vector, sent as one `user` text message, one
-element per line. `add_prompt("review_run")` creates
+element per line, or a list of blocks made by the `content_*()`
+functions (see [Return conventions](#return-conventions)), sent as one
+`user` message per block, such as an image then a question on it. `add_prompt("review_run")` creates
 `R/prompt_review_run.R`, a function that reads its text from
 `inst/mordew/prompts/review_run.md`, and its test file. With an argument,
 a prompt looks like this:
@@ -500,8 +502,8 @@ title, description and arguments: each argument needs an `@param`, its
 description, and is required when it has no default value. Arguments
 always come as strings, as MCP sends them: an unknown or missing
 argument, or one that is not a string, gets a JSON-RPC error -32602,
-as an unknown prompt does; a function that fails, or does not return a
-character vector, gets -32603. Over HTTP, the workers get the prompts,
+as an unknown prompt does; a function that fails, or returns neither a
+character vector nor a list of blocks, gets -32603. Over HTTP, the workers get the prompts,
 as they run the tools.
 
 `@mcpComplete run_id complete_run_ids` links an argument to
@@ -617,7 +619,9 @@ form, which the user fills instead of the model: the parameter leaves the
 schema the model sees, and its default value in the signature becomes
 the default of the field. A field takes a string (with a `format`, a
 length), a number, an integer, a boolean, or choices (`type_enum()`,
-titled or not, or an array of them for several). The server checks the
+titled or not, or an array of them for several; `enum_names = TRUE`
+writes the titles in the deprecated `enumNames` rather than `oneOf`, for
+the clients that read only it). The server checks the
 answer against the form, then runs the tool with it; when the user
 declines or dismisses the question, or the answer does not fit, the tool
 does not run and the model gets an `isError` result saying why. A client
@@ -646,6 +650,18 @@ Over stdio, the server has no port for that POST, and sends no such
 notification.
 `call_tool(answer = )` answers the questions of a tool in tests: a named
 list of fields, `list()` to confirm, `"decline"` or `"cancel"`.
+
+**Asking the model of the client.** `@mcpSample summary Summarise run
+{run_id} in one sentence.` makes the server ask the model of the client
+for a text before the tool runs (a `sampling/createMessage` request, of
+1000 tokens at most), with the arguments of the model in the message;
+the text goes to the `summary` parameter, a string that leaves the
+schema the model sees. A tool asks the model or the user, not both. When
+the client refuses, or the model answers without text, the tool does not
+run and the model gets an `isError` result saying why; a client that did
+not declare sampling gets such a result at once, and a 2026-07-28 one
+gets -32021. `call_tool()` cannot answer it yet, so a test of such a
+tool gets that result.
 
 A client that no longer needs an answer sends `notifications/cancelled`
 with the ID of its request: the server takes the call out of the queue,
@@ -685,7 +701,7 @@ and `logging/setLevel`.
 | Tool title and annotations | Display name, read-only, destructive, idempotent, open-world hints    | roxygen title and annotation tags                |
 | Resources                  | Data the client reads by URI and adds to the context                  | One R function per resource or URI template      |
 | Resource subscriptions     | Notifications when a resource the client follows changes              | `notify_resource_updated()`                      |
-| Prompts                    | Messages the user picks, which the client sends to the model          | One R function per prompt                        |
+| Prompts                    | Messages the user picks, which the client sends to the model          | One R function per prompt, text or `content_*()` |
 | Completion                 | Suggestions for prompt arguments and URI template variables           | `@mcpComplete` and a function of the package     |
 | Structured output          | Tool results as JSON, checked against a schema the tool declares      | `@mcpOutput` and `structuredContent`             |
 | Icons                      | Images that clients show for tools, resources and prompts             | `@mcpIcon`                                       |
@@ -696,6 +712,7 @@ and `logging/setLevel`.
 | Logging                    | Messages from the server, from the levels the client asks for         | `log_message()`, `logging/setLevel` or `logLevel` |
 | Cancellation               | The client stops a request it no longer needs                         | Built in: the worker is stopped                  |
 | Elicitation                | The server asks the user, through the client, in a form or a web page | `@mcpConfirm`, `@mcpElicit`, `elicit_url()`      |
+| Sampling                   | The server asks the model of the client for a text                    | `@mcpSample`                                     |
 | Error reporting            | Tool errors as `isError` results, protocol errors with standard codes | Built in                                         |
 | Transports                 | stdio, and Streamable HTTP                                            | Both; HTTP with sessions, resumable SSE streams  |
 
@@ -1342,17 +1359,12 @@ The helpers: `call_tool()`, `expect_tool_error()`, `read_resource()`,
 **The official conformance suite.** `Rscript dev/conformance.R` builds a
 test package from `dev/conformance/`, with the tools, resources and
 prompts that the official MCP conformance suite calls, serves it over
-HTTP, and runs `npx @modelcontextprotocol/conformance server` against
-it; it needs Node, and its arguments go to the suite, such as
-`--scenario tools-list`. The suite runs its scenarios at once, so the
-server answers up to 100 tool calls per second there. With version
-0.1.16 of the suite, which tests 2025-11-25, 34 checks out of 39 pass.
-Five fail: sampling and prompts with an image or an embedded
-resource, which `{mordew}` does not have; the `enumNames` of the
-deprecated titled choices, which it does not write; and
-`server-sse-multiple-streams`, where the suite sends the version
-2025-03-26 in the `MCP-Protocol-Version` header after it negotiated
-2025-11-25, which the server must refuse.
+HTTP, and runs version 0.2.0-alpha.12 of
+`npx @modelcontextprotocol/conformance server` against it; it needs
+Node, and its arguments go to the suite, such as `--scenario
+tools-list`. The suite runs its scenarios at once, so the server answers
+up to 100 tool calls per second there. Its 72 checks of 2025-11-25
+pass.
 
 ---
 
@@ -1704,6 +1716,9 @@ tried by others.
 - [x] Structured output: `@mcpOutput`, `structuredContent` validated against the schema, and `expect_structured_output()`
 - [x] Completion: `@mcpComplete` for prompt arguments and URI template variables
 - [x] Rate limiting of completion requests, which the specification asks for (SHOULD, and MUST in its security section)
+- [x] Sampling before a tool runs: `@mcpSample`, for 2025-11-25 and 2026-07-28 clients
+- [x] Prompts of content blocks: images, audio, resource links and embedded resources
+- [x] The official conformance suite for 2025-11-25: `dev/conformance.R`, 72 checks out of 72
 - [ ] OpenTelemetry trace context propagation from `_meta`
 - [ ] Conformance test suite for both revisions, with `expect_conformance()`
 - [ ] Export a public SDK API, kept stable from then on: a server built from a registry rather than a package, over stdio and HTTP (the HTTP workers read the registry from the package today)

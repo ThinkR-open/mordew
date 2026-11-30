@@ -520,28 +520,38 @@ prompt_result <- function(
         arguments,
         envir = envir
       )
-      if (
-        !has_kind(
-          value,
-          "text"
+      kind <- Find(
+        function(kind) {
+          has_kind(
+            value,
+            kind
+          )
+        },
+        c(
+          "text",
+          "content"
         )
-      ) {
+      )
+      if (is.null(kind)) {
         stop(
-          "The prompt returns text, but returned class ",
+          "The prompt returns text or content blocks, but returned class ",
           class(value)[[1]],
           "."
         )
       }
       list(
         result = list(
-          messages = list(
-            list(
-              role = "user",
-              content = kind_content(
-                value,
-                "text"
-              )[[1]]
-            )
+          messages = lapply(
+            kind_content(
+              value,
+              kind
+            ),
+            function(content) {
+              list(
+                role = "user",
+                content = content
+              )
+            }
           )
         )
       )

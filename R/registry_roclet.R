@@ -129,6 +129,18 @@ roxy_tag_parse.roxy_tag_mcpConfirm <- function(
 }
 
 #' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpSample <- function(
+  x
+) {
+  roxygen2::tag_two_part(
+    x,
+    "a parameter",
+    "a message",
+    markdown = FALSE
+  )
+}
+
+#' @exportS3Method roxygen2::roxy_tag_parse
 roxy_tag_parse.roxy_tag_mcpType <- function(
   x
 ) {
@@ -598,11 +610,18 @@ tool_entry <- function(
     block,
     fun
   )
-  elicit <- tool_elicitation(
+  elicit <- tool_sampling(
     block,
     fun,
     schema
   )
+  if (is.null(elicit)) {
+    elicit <- tool_elicitation(
+      block,
+      fun,
+      schema
+    )
+  }
   tool <- list(
     name = name,
     title = title,
@@ -681,24 +700,13 @@ tool_elicitation <- function(
       name
     )
   }
-  quoted <- setdiff(
-    placeholders(
-      message
-    ),
-    setdiff(
-      names(schema$properties),
-      asked
-    )
+  check_quoted(
+    message,
+    schema,
+    asked,
+    fun,
+    "@mcpConfirm"
   )
-  if (length(quoted) > 0) {
-    stop(
-      "`",
-      fun,
-      "`: `@mcpConfirm` quotes `{",
-      quoted[[1]],
-      "}`, which is not a parameter the model gives."
-    )
-  }
   properties <- schema$properties[asked]
   defaults <- formals(
     block$object$value
@@ -723,6 +731,101 @@ tool_elicitation <- function(
       )
     )
   )
+}
+
+tool_sampling <- function(
+  block,
+  fun,
+  schema
+) {
+  sample <- roxygen2::block_get_tag_value(
+    block,
+    "mcpSample"
+  )
+  if (is.null(sample)) {
+    return(
+      NULL
+    )
+  }
+  if (
+    !identical(
+      schema$properties[[sample$name]]$type,
+      "string"
+    )
+  ) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpSample ",
+      sample$name,
+      "` needs a string parameter, which gets the text of the model."
+    )
+  }
+  if (
+    length(
+      roxygen2::block_get_tags(
+        block,
+        c(
+          "mcpConfirm",
+          "mcpElicit"
+        )
+      )
+    ) >
+      0
+  ) {
+    stop(
+      "`",
+      fun,
+      "`: a tool asks the model with `@mcpSample` or the user with `@mcpConfirm`, not both."
+    )
+  }
+  check_quoted(
+    sample$description,
+    schema,
+    sample$name,
+    fun,
+    "@mcpSample"
+  )
+  list(
+    message = sample$description,
+    requestedSchema = list(
+      type = "object",
+      properties = schema$properties[sample$name],
+      required = list(
+        sample$name
+      )
+    ),
+    method = "sampling/createMessage"
+  )
+}
+
+check_quoted <- function(
+  message,
+  schema,
+  asked,
+  fun,
+  tag
+) {
+  quoted <- setdiff(
+    placeholders(
+      message
+    ),
+    setdiff(
+      names(schema$properties),
+      asked
+    )
+  )
+  if (length(quoted) > 0) {
+    stop(
+      "`",
+      fun,
+      "`: `",
+      tag,
+      "` quotes `{",
+      quoted[[1]],
+      "}`, which is not a parameter the model gives."
+    )
+  }
 }
 
 check_form_field <- function(

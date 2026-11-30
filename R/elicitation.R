@@ -124,15 +124,126 @@ elicitation_question <- function(
       }
     )
   if (valid) {
-    list(
-      tool = params[["name"]],
-      message = fill_arguments(
-        entry$elicit$message,
-        arguments
+    ask <- if (is.null(entry$elicit$method)) form_question else sample_question
+    c(
+      list(
+        tool = params[["name"]]
       ),
-      requestedSchema = entry$elicit$requestedSchema
+      ask(
+        fill_arguments(
+          entry$elicit$message,
+          arguments
+        ),
+        entry$elicit$requestedSchema
+      )
     )
   }
+}
+
+form_question <- function(
+  message,
+  schema
+) {
+  list(
+    method = "elicitation/create",
+    params = list(
+      mode = "form",
+      message = message,
+      requestedSchema = schema
+    ),
+    supported = form_supported,
+    need = "the form mode of elicitation",
+    required = list(
+      elicitation = list(
+        form = empty_object()
+      )
+    ),
+    refusal = "asks the user before it runs, and the client cannot ask.",
+    outcome = function(answer) {
+      answer_outcome(
+        answer,
+        schema
+      )
+    }
+  )
+}
+
+sample_question <- function(
+  message,
+  schema
+) {
+  list(
+    method = "sampling/createMessage",
+    params = list(
+      messages = list(
+        list(
+          role = "user",
+          content = list(
+            type = "text",
+            text = message
+          )
+        )
+      ),
+      maxTokens = 1000
+    ),
+    supported = function(client) {
+      is.list(
+        client[["sampling"]]
+      )
+    },
+    need = "sampling",
+    required = list(
+      sampling = empty_object()
+    ),
+    refusal = "asks the model of the client before it runs, and the client cannot sample.",
+    outcome = function(answer) {
+      sample_outcome(
+        answer,
+        names(
+          schema$properties
+        )
+      )
+    }
+  )
+}
+
+sample_outcome <- function(
+  answer,
+  name
+) {
+  if (!is.null(answer$error)) {
+    return(
+      paste0(
+        "The client could not ask the model: ",
+        answer$error$message
+      )
+    )
+  }
+  content <- answer$result$content
+  text <- unlist(
+    lapply(
+      if (is.null(names(content))) content else list(content),
+      function(block) {
+        if (identical(block$type, "text")) block$text
+      }
+    )
+  )
+  if (!is.character(text)) {
+    return(
+      "The model of the client answered without text."
+    )
+  }
+  list(
+    content = stats::setNames(
+      list(
+        paste(
+          text,
+          collapse = "\n"
+        )
+      ),
+      name
+    )
+  )
 }
 
 fill_arguments <- function(
@@ -180,7 +291,7 @@ ask_user <- function(
   then
 ) {
   if (
-    !form_supported(
+    !question$supported(
       peer$client
     )
   ) {
@@ -192,7 +303,8 @@ ask_user <- function(
             paste0(
               "The tool `",
               question$tool,
-              "` asks the user before it runs, and the client cannot ask."
+              "` ",
+              question$refusal
             )
           )
         )
@@ -235,10 +347,8 @@ ask_user <- function(
     list(
       jsonrpc = "2.0",
       id = id,
-      method = "elicitation/create",
-      params = form_request(
-        question
-      )
+      method = question$method,
+      params = question$params
     )
   )
   promises::then(
@@ -281,36 +391,21 @@ ask_in_result <- function(
   rpc_response(
     message[["id"]],
     if (
-      !form_supported(
+      !question$supported(
         call$client
       )
     ) {
       missing_capability(
-        "the form mode of elicitation",
-        list(
-          elicitation = list(
-            form = empty_object()
-          )
-        )
+        question$need,
+        question$required
       )
     } else {
       input_required(
         "mordew-question",
-        form_request(
-          question
-        )
+        question$params,
+        question$method
       )
     }
-  )
-}
-
-form_request <- function(
-  question
-) {
-  list(
-    mode = "form",
-    message = question$message,
-    requestedSchema = question$requestedSchema
   )
 }
 
@@ -321,9 +416,8 @@ follow_answer <- function(
   call,
   then
 ) {
-  outcome <- answer_outcome(
-    answer,
-    question$requestedSchema
+  outcome <- question$outcome(
+    answer
   )
   if (is.character(outcome)) {
     call$close()

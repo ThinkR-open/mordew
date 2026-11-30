@@ -208,6 +208,7 @@ test_elicitation_sep1034_defaults <- function(
 #'
 #' @param untitledSingle A choice without titles.
 #' @param titledSingle A choice with titles.
+#' @param legacyEnum A choice with titles in the deprecated enumNames.
 #' @param untitledMulti Several choices without titles.
 #' @param titledMulti Several choices with titles.
 #' @mcpTool
@@ -215,20 +216,45 @@ test_elicitation_sep1034_defaults <- function(
 #' @mcpConfirm Please select options from the enum fields.
 #' @mcpElicit untitledSingle
 #' @mcpElicit titledSingle
+#' @mcpElicit legacyEnum
 #' @mcpElicit untitledMulti
 #' @mcpElicit titledMulti
 #' @mcpType untitledSingle type_enum(c("option1", "option2", "option3"))
 #' @mcpType titledSingle type_enum(c("value1", "value2", "value3"), titles = c("First Option", "Second Option", "Third Option"))
+#' @mcpType legacyEnum type_enum(c("opt1", "opt2", "opt3"), titles = c("Option One", "Option Two", "Option Three"), enum_names = TRUE)
 #' @mcpType untitledMulti type_array(type_enum(c("option1", "option2", "option3")))
 #' @mcpType titledMulti type_array(type_enum(c("value1", "value2", "value3"), titles = c("First Choice", "Second Choice", "Third Choice")))
 #' @export
 test_elicitation_sep1330_enums <- function(
   untitledSingle,
   titledSingle,
+  legacyEnum,
   untitledMulti,
   titledMulti
 ) {
   "Elicitation completed"
+}
+
+#' Sampling
+#'
+#' Tests server-initiated sampling (LLM completion request).
+#'
+#' @param prompt The prompt to send to the model.
+#' @param answer The text of the model.
+#' @mcpTool
+#' @mcpReturns text
+#' @mcpType prompt type_string()
+#' @mcpType answer type_string()
+#' @mcpSample answer {prompt}
+#' @export
+test_sampling <- function(
+  prompt,
+  answer
+) {
+  paste0(
+    "LLM response: ",
+    answer
+  )
 }
 
 asset <- function(

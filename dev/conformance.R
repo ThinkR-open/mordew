@@ -75,7 +75,7 @@ system2(
   "npx",
   c(
     "-y",
-    "@modelcontextprotocol/conformance",
+    "@modelcontextprotocol/conformance@0.2.0-alpha.12",
     "server",
     "--url",
     paste0(

@@ -94,9 +94,16 @@ type_enum <- function(
   values,
   titles = NULL,
   required = TRUE,
-  description = NULL
+  description = NULL,
+  enum_names = FALSE
 ) {
-  if (is.null(titles)) {
+  if (!is.null(titles) && length(titles) != length(values)) {
+    stop(
+      "`titles` must have one title per value.",
+      call. = FALSE
+    )
+  }
+  if (is.null(titles) || enum_names) {
     return(
       new_type(
         required,
@@ -104,14 +111,11 @@ type_enum <- function(
         enum = as.list(
           values
         ),
+        enumNames = as.list(
+          titles
+        ),
         description = description
       )
-    )
-  }
-  if (length(titles) != length(values)) {
-    stop(
-      "`titles` must have one title per value.",
-      call. = FALSE
     )
   }
   new_type(
