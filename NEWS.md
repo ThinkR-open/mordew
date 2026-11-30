@@ -43,7 +43,13 @@
   `data.uri`, for 2025-11-25 too.
 
 * `dev/conformance.R` passes every scored check of the 2026-07-28
-  requirements of the conformance suite.
+  requirements of the conformance suite, and those of the tasks
+  extension.
+
+* A 2026-07-28 task whose tool calls `ask()` waits in `input_required`,
+  its requests in `tasks/get`, until `tasks/update` answers them all,
+  then runs the tool again with the answers; a key answered alone leaves
+  the others pending. A 2025-11-25 task that asks fails.
 
 # mordew 0.0.0.9048
 

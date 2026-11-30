@@ -305,7 +305,7 @@ test_that("tasks/get tells whether a task completed or failed", {
   )
 })
 
-test_that("a task whose tool asks the client with ask() fails, since a task cannot ask", {
+test_that("a 2025-11-25 task whose tool asks the client with ask() fails", {
   store <- resolved_store(
     done(
       input_needed(
@@ -331,7 +331,7 @@ test_that("a task whose tool asks the client with ask() fails, since a task cann
     )],
     list(
       status = "failed",
-      statusMessage = "A tool that runs as a task cannot ask the client with ask()."
+      statusMessage = "A task of a 2025-11-25 client cannot ask the client with ask()."
     )
   )
 })
@@ -1520,12 +1520,13 @@ sequence_store <- function(
 
 page_task <- function(
   values,
-  meta = page_meta
+  meta = page_meta,
+  store = sequence_store(
+    values
+  )
 ) {
   front <- modern_task_front(
-    sequence_store(
-      values
-    )
+    store
   )
   id <- modern_task(
     front,
@@ -1850,5 +1851,130 @@ test_that("a 2026-07-28 subscription that the client cancels stops sending the s
       character(1)
     ),
     "notifications/subscriptions/acknowledged"
+  )
+})
+
+form_meta <- '"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{"elicitation":{},"extensions":{"io.modelcontextprotocol/tasks":{}}}'
+
+two_questions <- done(
+  input_needed(
+    list(
+      requests = list(
+        colour = input_form(
+          "Colour?",
+          colour = type_string()
+        ),
+        shoes = input_form(
+          "Shoes?",
+          model = type_string()
+        )
+      )
+    )
+  )
+)
+
+test_that("a 2026-07-28 task whose tool asks with ask() waits in input_required until every key is answered, then runs again with the answers", {
+  values <- list(
+    two_questions,
+    done()
+  )
+  answers <- list()
+  task <- page_task(
+    values,
+    form_meta,
+    new_task_store(
+      start = function(text, call) {
+        answers[length(answers) + 1] <<- list(
+          call$answers
+        )
+        list(
+          data = values[[length(answers)]]
+        )
+      },
+      wait = function(handle, then) {
+        then()
+      }
+    )
+  )
+
+  first <- task$get()
+  task$send(
+    "tasks/update",
+    "colour",
+    "accept"
+  )
+  second <- task$get()
+  task$send(
+    "tasks/update",
+    "shoes",
+    "accept"
+  )
+
+  expect_identical(
+    list(
+      first$status,
+      names(
+        first$inputRequests
+      ),
+      second$status,
+      names(
+        second$inputRequests
+      )
+    ),
+    list(
+      "input_required",
+      c(
+        "colour",
+        "shoes"
+      ),
+      "input_required",
+      "shoes"
+    )
+  )
+  expect_identical(
+    task$get()[c(
+      "status",
+      "result"
+    )],
+    list(
+      status = "completed",
+      result = done()$result
+    )
+  )
+  expect_identical(
+    answers[[2]],
+    list(
+      colour = list(
+        action = "accept"
+      ),
+      shoes = list(
+        action = "accept"
+      )
+    )
+  )
+})
+
+test_that("a 2026-07-28 task whose tool asks what the client did not declare fails with -32021", {
+  expect_identical(
+    page_task(
+      list(
+        two_questions
+      ),
+      tasks_meta
+    )$get()[c(
+      "status",
+      "error"
+    )],
+    list(
+      status = "failed",
+      error = missing_capability(
+        "the form mode of elicitation",
+        list(
+          elicitation = list(
+            form = empty_object()
+          )
+        )
+      )$error
+    )
   )
 })

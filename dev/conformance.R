@@ -47,7 +47,7 @@ server <- processx::process$new(
     "--no-init-file",
     "-e",
     sprintf(
-      '.libPaths(c("%s", .libPaths())); mordew::run_mcp_server("conformance", transport = "http", port = %d, token = NULL, tool_calls = 100)',
+      '.libPaths(c("%s", .libPaths())); mordew::run_mcp_server("conformance", transport = "http", port = %d, token = NULL, tool_calls = 100, tasks = 32, task_requests = 1000)',
       lib,
       port
     )

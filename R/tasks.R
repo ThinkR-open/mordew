@@ -607,8 +607,16 @@ settle_task <- function(
     )
   }
   if (identical(value$result$resultType, "input_required")) {
+    if (task$modern) {
+      return(
+        ask_in_task(
+          task,
+          value$result$inputRequests
+        )
+      )
+    }
     value$result <- error_result(
-      "A tool that runs as a task cannot ask the client with ask()."
+      "A task of a 2025-11-25 client cannot ask the client with ask()."
     )
   }
   task$outcome <- Filter(
@@ -639,11 +647,11 @@ ask_page <- function(
       task$client
     )
   ) {
-    task$status <- "failed"
-    task$outcome <- missing_url()
-    task$message <- task$outcome$error$message
     return(
-      invisible()
+      fail_task(
+        task,
+        missing_url()
+      )
     )
   }
   task$round <- task$round + 1
@@ -662,38 +670,92 @@ ask_page <- function(
   )
 }
 
+ask_in_task <- function(
+  task,
+  requests
+) {
+  for (request in requests) {
+    if (
+      !input_supported(
+        request,
+        task$client
+      )
+    ) {
+      needs <- input_needs(
+        request$method
+      )
+      return(
+        fail_task(
+          task,
+          missing_capability(
+            needs$need,
+            needs$required
+          )
+        )
+      )
+    }
+  }
+  task$status <- "input_required"
+  task$requests <- requests
+}
+
+fail_task <- function(
+  task,
+  outcome
+) {
+  task$status <- "failed"
+  task$outcome <- outcome
+  task$message <- outcome$error$message
+  invisible()
+}
+
 answer_task <- function(
   store,
   task,
   responses
 ) {
-  answer <- if (task$status == "input_required") {
-    responses[[names(task$requests)]]
+  answered <- if (task$status == "input_required") {
+    intersect(
+      names(task$requests),
+      names(responses)
+    )
   }
-  if (is.null(answer)) {
+  if (length(answered) == 0) {
     return(
       invisible()
     )
   }
-  task$requests <- NULL
   task$updated <- Sys.time()
-  if (identical(answer$action, "accept")) {
-    task$status <- "working"
-    task$handle <- store$start(
-      task$text,
-      task$call
-    )
-    watch_task(
-      store,
-      task
-    )
-  } else {
+  declined <- Filter(
+    function(key) {
+      identical(task$requests[[key]]$params$mode, "url") &&
+        !identical(responses[[key]]$action, "accept")
+    },
+    answered
+  )
+  if (length(declined) > 0) {
+    task$requests <- NULL
     task$status <- "completed"
     task$outcome <- list(
       result = error_result(
         page_declined
       )
     )
+  } else {
+    task$call$answers[answered] <- responses[answered]
+    task$requests[answered] <- NULL
+    if (length(task$requests) == 0) {
+      task$requests <- NULL
+      task$status <- "working"
+      task$handle <- store$start(
+        task$text,
+        task$call
+      )
+      watch_task(
+        store,
+        task
+      )
+    }
   }
   tell_listeners(
     task

@@ -694,8 +694,11 @@ each request as `elicitation/create`, `sampling/createMessage` or
 `roots/list`, and the server runs the function again with the answers.
 `can_ask()` tells whether the client declared what a request needs; a
 request it did not declare gets -32021 for 2026-07-28 and an `isError`
-result for 2025-11-25. A completion cannot ask, nor yet a tool that runs
-as a task: its task fails.
+result for 2025-11-25. A completion cannot ask. A task of a 2026-07-28
+client that asks waits in `input_required`, its requests in the
+`inputRequests` of `tasks/get`, until `tasks/update` has answered them
+all, then runs the tool again with the answers; a task of a 2025-11-25
+client that asks fails.
 
 A client that no longer needs an answer sends `notifications/cancelled`
 with the ID of its request: the server takes the call out of the queue,
@@ -1400,12 +1403,11 @@ HTTP, and runs version 0.2.0-alpha.12 of
 `npx @modelcontextprotocol/conformance server` against it; it needs
 Node, and its arguments go to the suite, such as `--scenario
 tools-list`. The suite runs its scenarios at once, so the server answers
-up to 100 tool calls per second there. Its 72 checks of 2025-11-25
-pass, and with `--requirements 2026-07-28`, every scored check of
-2026-07-28, 149. The scenarios it does not score fail: those of the tasks
-extension, which the suite checks against a later draft of the
-extension, and two pending ones, `json-schema-2020-12` and
-`http-custom-header-server-validation`.
+up to 100 tool calls and 1000 task requests per second there, and runs
+32 tasks at once. Its 72 checks of 2025-11-25 pass, and with
+`--requirements 2026-07-28`, 178 checks out of 184: every scored one,
+and those of the tasks extension. Two pending scenarios fail:
+`json-schema-2020-12` and `http-custom-header-server-validation`.
 
 ---
 
