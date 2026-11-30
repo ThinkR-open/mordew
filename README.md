@@ -1908,8 +1908,8 @@ tried by others.
 - **`{mordew}` speaks MCP 2025-11-25.** It is what clients send today:
   Claude Code 2.1.251 and 2.1.330 both open with `initialize` and
   `protocolVersion: 2025-11-25` (checked on 2026-11-22). 2026-07-28
-  requests are served side by side, request by request, and the rest of
-  that revision is on the roadmap.
+  requests are served side by side, request by request, and both
+  revisions pass the official conformance suite (`dev/conformance.R`).
 
 ---
 
