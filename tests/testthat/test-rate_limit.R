@@ -141,4 +141,10 @@ test_that("rate limits share one limit between the task requests", {
       message = "Too many task requests: retry later."
     )
   )
+  expect_equal(
+    task_request(
+      "tasks/update"
+    )$error$message,
+    "Too many task requests: retry later."
+  )
 })

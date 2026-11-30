@@ -10,7 +10,8 @@ test_that("front_respond() answers server/discover with the versions, the capabi
     ),
     paste0(
       '{"jsonrpc":"2.0","id":1,"result":{"supportedVersions":["2026-07-28","2025-11-25"],',
-      '"capabilities":{"tools":{},"resources":{},"prompts":{},"completions":{},"logging":{}},',
+      '"capabilities":{"tools":{},"resources":{},"prompts":{},"completions":{},"logging":{},',
+      '"extensions":{"io.modelcontextprotocol/tasks":{}}},',
       '"instructions":"Answers about runs.","ttlMs":3600000,"cacheScope":"public",',
       '"resultType":"complete",',
       server_info,
@@ -165,7 +166,9 @@ test_that("front_respond() does not know the 2025-11-25 methods that 2026-07-28 
     "ping",
     "logging/setLevel",
     "resources/subscribe",
-    "resources/unsubscribe"
+    "resources/unsubscribe",
+    "tasks/result",
+    "tasks/list"
   )) {
     expect_identical(
       front_text(
@@ -173,7 +176,11 @@ test_that("front_respond() does not know the 2025-11-25 methods that 2026-07-28 
           method
         ),
         new_front(
-          runlog_server
+          runlog_server,
+          tasks = new_task_store(
+            identity,
+            identity
+          )
         )
       ),
       paste0(

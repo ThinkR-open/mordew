@@ -324,7 +324,7 @@ Tag specification. Tag names are camelCase, as roxygen2's own
 | `@mcpReturns <kind>`              | Required: `text`, `table`, `image`, `json` or `content`; drives serialisation.                                                                                             |
 | `@mcpOutput <expression>`         | A `type_object()` sent as the `outputSchema`; needs `@mcpReturns json`. The result, checked against it, is sent as `structuredContent` and as JSON text.                   |
 | `@mcpIcon <src> [options]`        | Icons for clients: an http, https or data URI, then `mimeType=`, `sizes=` (`48x48,96x96` or `any`) and `theme=` (`light` or `dark`). One tag per icon.                     |
-| `@mcpTask <optional\|required>`   | `optional` or `required`: the tool runs as a task when the client asks, or only as one, in a background R process (see below).                                             |
+| `@mcpTask <optional\|required>`   | `optional` or `required`: the tool runs as a task when the client asks (2025-11-25) or supports tasks (2026-07-28), or only as one, in a background R process (see below). |
 | `@mcpReadOnly`                    | `readOnlyHint: true`: the tool does not modify its environment.                                                                                                            |
 | `@mcpNonDestructive`              | `destructiveHint: false`. Redundant next to `@mcpReadOnly`, which already implies it.                                                                                      |
 | `@mcpIdempotent`                  | `idempotentHint: true`: a second call with the same arguments has no further effect. Redundant next to `@mcpReadOnly`, which already implies it.                           |
@@ -573,9 +573,9 @@ task ends, or stops after `tasks/cancel`, the server sends the session
 that created it `notifications/tasks/status`, with the task as
 `tasks/get` shows it: a line over stdio, an event of the stream of the
 GET over HTTP (see [Connecting external
-clients](#connecting-external-clients)). The server never asks for input
-during a task (`input_required`): a tool that asks the user does it
-before the task starts. `call_tool()` runs as a task a
+clients](#connecting-external-clients)). A 2025-11-25 task never asks
+for input (`input_required`): a tool that asks the user does it before
+the task starts. `call_tool()` runs as a task a
 tool that requires one, or any tool with `task = TRUE`.
 
 A tool, a resource, a prompt or a completion function tells the user
@@ -721,10 +721,10 @@ of the caller. Every
 version of the server in `_meta["io.modelcontextprotocol/serverInfo"]`.
 `tools/list` keeps the order of the registry, the same at every request.
 A resource not found gets -32602 instead of -32002, and `ping`,
-`logging/setLevel`, `resources/subscribe` and `resources/unsubscribe`,
-which 2026-07-28 removed, get -32601. The rest of the revision is on the
-[roadmap](#roadmap-and-task-list): until then, a 2026-07-28 client is
-not offered tasks or subscriptions.
+`logging/setLevel`, `resources/subscribe`, `resources/unsubscribe`,
+`tasks/result` and `tasks/list`, which 2026-07-28 removed, get -32601.
+The rest of the revision is on the [roadmap](#roadmap-and-task-list):
+until then, a 2026-07-28 client is not offered subscriptions.
 
 A 2026-07-28 client takes no request from the server, so a tool that
 asks the user sends it no `elicitation/create`: it answers
@@ -745,6 +745,30 @@ since a retry needs to carry only the answers of the last round. A
 client that did not declare the form mode, or the URL mode, gets -32021
 with the capability it lacks, and `inputResponses` that are not an
 object of results get -32602.
+
+Tasks for 2026-07-28 clients follow the `io.modelcontextprotocol/tasks`
+extension, which `server/discover` declares. The client declares it in
+the `extensions` of its capabilities, and the server decides: a tool
+with `@mcpTask optional` or `@mcpTask required` runs as a task for such
+a client, and the call answers `resultType: "task"` with the fields of
+the task at the top of the result, `ttlMs` an hour and `pollIntervalMs`
+a second; `params.task` is ignored. For a client without the extension,
+a tool with `@mcpTask optional` runs at once, and one with
+`@mcpTask required` gets -32021, as `tasks/get`, `tasks/update` and
+`tasks/cancel` do. `tasks/get` gives the status of the task and, at the
+end, the result of the tool as `completed`, even a result with
+`isError`, or the JSON-RPC error as `failed`. `tasks/cancel` stops a
+task and `tasks/update` passes answers; both answer an empty result, and
+a task they do not know gets -32602. A tool that calls `elicit_url()`
+during a task puts the task in `input_required`, with the page in the
+`inputRequests` of `tasks/get`, under the ID of the elicitation followed
+by the number of the round, since a key never comes back during a task:
+a `tasks/update` that accepts runs the tool again in the same task, one
+that declines ends the task with an `isError` result, and a client that
+cannot open a page gets a task `failed` with -32021. `tools/list` leaves
+out `execution`, which 2026-07-28 does not define. A 2026-07-28 task
+sends neither progress nor logs, and its status notifications come with
+`subscriptions/listen`.
 
 ### Runtime and process model
 
@@ -878,9 +902,10 @@ for a local server.
 **2026-07-28 requests** need no session. Their `MCP-Protocol-Version`
 header must be the version in their `_meta`, or they get 400 and -32020,
 like a 2025-11-25 request sent with `MCP-Protocol-Version: 2026-07-28`.
-Their `Mcp-Method` header must be their method, and for `tools/call`,
-`prompts/get` and `resources/read` their `Mcp-Name` header their name or
-URI, decoded first when it comes as `=?base64?…?=`; otherwise they get
+Their `Mcp-Method` header must be their method, and their `Mcp-Name`
+header the name or URI of a `tools/call`, `prompts/get` or
+`resources/read`, or the task ID of a `tasks/get`, `tasks/update` or
+`tasks/cancel`, decoded first when it comes as `=?base64?…?=`; otherwise they get
 400 and -32020 too, so that a proxy that routes on the headers and the
 server that runs the body see the same request.
 A 2026-07-28 request the server refuses for its `_meta`, or that needs a
@@ -1603,7 +1628,7 @@ tried by others.
 - [x] Resource subscriptions: `resources/subscribe`, `resources/unsubscribe`, `mordew::notify_resource_updated()`, and the stream of a GET
 - [x] Cancellation that stops the worker
 - [x] Tasks of the 2025-11-25 utility: `@mcpTask`, `tasks/get`, `tasks/result`, `tasks/cancel`, `tasks/list`, time to live, tasks tied to the session, status notifications, progress and logs until the task ends
-- [ ] Tasks, the rest: `tasks/update`, a task store shared by replicas, handle checks, and `expect_task()`
+- [ ] Tasks, the rest: a task store shared by replicas, handle checks, and `expect_task()`
 - [x] `@mcpConfirm` and `@mcpElicit`, resolved before the tool runs; `elicit_url()` and `/elicitation/complete`; `call_tool(answer = )` to test them
 - [ ] `mordew::elicit()` under Multi Round-Trip Requests (2026-07-28) for questions that depend on the run
 - [ ] Deployment guide for replicas behind a load balancer (architecture A), with nginx and Kubernetes examples
@@ -1635,7 +1660,7 @@ tried by others.
 - [ ] Tool icons (`icons`)
 - [x] Serve 2025-11-25 and 2026-07-28 clients side by side, request by request
 - [x] 2026-07-28 questions to the user through Multi Round-Trip Requests: `@mcpConfirm`, `@mcpElicit` and `elicit_url()` answer with `resultType: "input_required"`
-- [ ] 2026-07-28 tasks: the `io.modelcontextprotocol/tasks` extension
+- [x] 2026-07-28 tasks: the `io.modelcontextprotocol/tasks` extension
 - [ ] `subscriptions/listen`: resource updates for 2026-07-28 clients
 - [ ] 2026-07-28 over HTTP: a closed response stream cancels its request
 - [x] Structured output: `@mcpOutput`, `structuredContent` validated against the schema, and `expect_structured_output()`
@@ -1678,6 +1703,13 @@ tried by others.
   to a `{mordew}` server through MCP, like any client.
 - **`{mordew}` ships its own protocol layer**, server and stdio client
   (see [Why not build on mcptools](#why-not-build-on-mcptools)).
+- **Evals have their own runner, without
+  [vitals](https://vitals.tidyverse.org/).** An eval checks tool calls,
+  not a text answer: the tool, and each argument on its own terms,
+  through a Claude Code session restricted to the server (see
+  [Testing strategy](#testing-strategy)). That fits in a few functions of
+  `{mordew}`; vitals stays out until its log viewer is worth the extra
+  dependency.
 - **One package.** Runtime `Imports` stay minimal — what
   `run_mcp_server()` executes: jsonlite for the protocol, and mirai,
   nanonext, promises and later for the front and its workers. The development and testing tooling (testthat,

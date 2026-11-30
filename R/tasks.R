@@ -32,6 +32,22 @@ task_response <- function(
       NULL
     )
   }
+  if (
+    is_modern(
+      message
+    )
+  ) {
+    return(
+      modern_task_response(
+        message,
+        text,
+        registry,
+        store,
+        call,
+        scope
+      )
+    )
+  }
   params <- message[["params"]]
   if (identical(message[["method"]], "tools/call")) {
     entry <- if (is.list(params) && !is.null(params[["task"]])) {
@@ -51,7 +67,7 @@ task_response <- function(
         new_task(
           store,
           entry,
-          params,
+          message,
           text,
           call,
           scope
@@ -67,10 +83,10 @@ task_response <- function(
       NULL
     )
   }
-  purge_tasks(
-    store
-  )
   if (identical(message[["method"]], "tasks/list")) {
+    purge_tasks(
+      store
+    )
     return(
       rpc_response(
         message[["id"]],
@@ -82,26 +98,19 @@ task_response <- function(
       )
     )
   }
-  task <- if (is.list(params)) {
-    entry_of(
-      store$tasks,
-      params[["taskId"]]
-    )
-  }
-  if (is.null(task) || !identical(task$scope, scope)) {
+  task <- find_task(
+    store,
+    params,
+    scope
+  )
+  if (is.null(task)) {
     return(
       rpc_response(
         message[["id"]],
-        rpc_error(
-          -32602,
-          "Failed to retrieve task: Task not found"
-        )
+        unknown_task()
       )
     )
   }
-  refresh_task(
-    task
-  )
   body <- switch(
     message[["method"]],
     "tasks/get" = list(
@@ -136,14 +145,153 @@ task_response <- function(
   )
 }
 
+modern_task_response <- function(
+  message,
+  text,
+  registry,
+  store,
+  call,
+  scope
+) {
+  params <- message[["params"]]
+  declared <- tasks_declared(
+    client_capabilities(
+      message
+    )
+  )
+  if (identical(message[["method"]], "tools/call")) {
+    entry <- entry_of(
+      registry,
+      params[["name"]]
+    )
+    support <- entry$tool$execution$taskSupport
+    if (is.null(support) || (!declared && identical(support, "optional"))) {
+      return(
+        NULL
+      )
+    }
+    return(
+      rpc_response(
+        message[["id"]],
+        if (declared) {
+          new_task(
+            store,
+            entry,
+            message,
+            text,
+            call,
+            scope
+          )
+        } else {
+          missing_tasks()
+        }
+      )
+    )
+  }
+  if (
+    !message[["method"]] %in% c("tasks/get", "tasks/update", "tasks/cancel")
+  ) {
+    return(
+      NULL
+    )
+  }
+  if (!declared) {
+    return(
+      rpc_response(
+        message[["id"]],
+        missing_tasks()
+      )
+    )
+  }
+  task <- find_task(
+    store,
+    params,
+    scope
+  )
+  if (is.null(task)) {
+    return(
+      rpc_response(
+        message[["id"]],
+        unknown_task()
+      )
+    )
+  }
+  if (identical(message[["method"]], "tasks/get")) {
+    return(
+      rpc_response(
+        message[["id"]],
+        list(
+          result = detailed_task(
+            task
+          )
+        )
+      )
+    )
+  }
+  if (identical(message[["method"]], "tasks/update")) {
+    answer_task(
+      store,
+      task,
+      params[["inputResponses"]]
+    )
+  }
+  if (
+    identical(message[["method"]], "tasks/cancel") &&
+      task$status %in% c("working", "input_required")
+  ) {
+    stop_task(
+      task
+    )
+  }
+  rpc_response(
+    message[["id"]],
+    list(
+      result = empty_object()
+    )
+  )
+}
+
+find_task <- function(
+  store,
+  params,
+  scope
+) {
+  purge_tasks(
+    store
+  )
+  task <- if (is.list(params)) {
+    entry_of(
+      store$tasks,
+      params[["taskId"]]
+    )
+  }
+  if (!is.null(task) && identical(task$scope, scope)) {
+    refresh_task(
+      task
+    )
+    task
+  }
+}
+
+unknown_task <- function() {
+  rpc_error(
+    -32602,
+    "Failed to retrieve task: Task not found"
+  )
+}
+
 new_task <- function(
   store,
   entry,
-  params,
+  message,
   text,
   call,
   scope
 ) {
+  params <- message[["params"]]
+  modern <- is_modern(
+    message
+  )
   if (
     !isTRUE(
       entry$tool$execution$taskSupport %in%
@@ -196,11 +344,18 @@ new_task <- function(
     list(
       id = id,
       scope = scope,
+      modern = modern,
+      client = client_capabilities(
+        message
+      ),
+      text = text,
+      call = call,
+      round = 0,
       status = "working",
       created = now,
       updated = now,
       ttl = task_ttl(
-        if (is.list(params[["task"]])) params[["task"]][["ttl"]],
+        if (!modern && is.list(params[["task"]])) params[["task"]][["ttl"]],
         store$max_ttl
       ),
       handle = store$start(
@@ -211,11 +366,22 @@ new_task <- function(
   )
   store$tasks[[task$id]] <- task
   created <- list(
-    result = list(
-      task = task_view(
-        task
+    result = if (modern) {
+      c(
+        list(
+          resultType = "task"
+        ),
+        task_view(
+          task
+        )
       )
-    )
+    } else {
+      list(
+        task = task_view(
+          task
+        )
+      )
+    }
   )
   store$wait(
     task$handle,
@@ -343,8 +509,28 @@ task_view <- function(
       lastUpdatedAt = iso_time(
         task$updated
       ),
-      ttl = task$ttl,
-      pollInterval = 1000
+      ttl = if (!task$modern) task$ttl,
+      ttlMs = if (task$modern) task$ttl,
+      pollInterval = if (!task$modern) 1000,
+      pollIntervalMs = if (task$modern) 1000
+    )
+  )
+}
+
+detailed_task <- function(
+  task
+) {
+  c(
+    task_view(
+      task
+    ),
+    switch(
+      task$status,
+      completed = task$outcome["result"],
+      failed = task$outcome["error"],
+      input_required = list(
+        inputRequests = task$requests
+      )
     )
   )
 }
@@ -383,6 +569,14 @@ settle_task <- function(
       invisible()
     )
   }
+  if (task$modern && isTRUE(value$error$code == -32042)) {
+    return(
+      ask_page(
+        task,
+        value$error$data$elicitations[[1]]
+      )
+    )
+  }
   task$outcome <- Filter(
     Negate(
       is.null
@@ -392,12 +586,76 @@ settle_task <- function(
       "error"
     )]
   )
-  failed <- !is.null(value$error) || isTRUE(value$result$isError)
+  failed <- !is.null(value$error) ||
+    (!task$modern && isTRUE(value$result$isError))
   task$status <- if (failed) "failed" else "completed"
   task$message <- if (!is.null(value$error)) {
     value$error$message
   } else if (failed) {
     value$result$content[[1]]$text
+  }
+}
+
+ask_page <- function(
+  task,
+  elicitation
+) {
+  if (
+    !url_supported(
+      task$client
+    )
+  ) {
+    task$status <- "failed"
+    task$outcome <- missing_url()
+    task$message <- task$outcome$error$message
+    return(
+      invisible()
+    )
+  }
+  task$round <- task$round + 1
+  task$status <- "input_required"
+  task$requests <- input_requests(
+    paste0(
+      elicitation$elicitationId,
+      "-",
+      task$round
+    ),
+    elicitation[c(
+      "mode",
+      "message",
+      "url"
+    )]
+  )
+}
+
+answer_task <- function(
+  store,
+  task,
+  responses
+) {
+  answer <- if (task$status == "input_required") {
+    responses[[names(task$requests)]]
+  }
+  if (is.null(answer)) {
+    return(
+      invisible()
+    )
+  }
+  task$requests <- NULL
+  task$updated <- Sys.time()
+  if (identical(answer$action, "accept")) {
+    task$status <- "working"
+    task$handle <- store$start(
+      task$text,
+      task$call
+    )
+  } else {
+    task$status <- "completed"
+    task$outcome <- list(
+      result = error_result(
+        page_declined
+      )
+    )
   }
 }
 
@@ -470,16 +728,24 @@ cancel_task <- function(
       )
     )
   }
-  mirai::stop_mirai(
-    task$handle
+  stop_task(
+    task
   )
-  task$status <- "cancelled"
-  task$updated <- Sys.time()
   list(
     result = task_view(
       task
     )
   )
+}
+
+stop_task <- function(
+  task
+) {
+  mirai::stop_mirai(
+    task$handle
+  )
+  task$status <- "cancelled"
+  task$updated <- Sys.time()
 }
 
 purge_tasks <- function(

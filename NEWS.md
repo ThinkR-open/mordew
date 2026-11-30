@@ -1,3 +1,20 @@
+# mordew 0.0.0.9046
+
+* Tasks for 2026-07-28 clients, through the `io.modelcontextprotocol/tasks`
+  extension that `server/discover` declares: a tool with `@mcpTask` runs
+  as a task for a client that declares the extension, and the call
+  answers `resultType: "task"`. `tasks/get` gives the result or the
+  error of the tool at the end, a tool error counting as `completed`;
+  `tasks/cancel` and `tasks/update` answer an empty result. A client
+  without the extension gets -32021 for the task requests and for a tool
+  with `@mcpTask required`; `tasks/result` and `tasks/list` get -32601.
+* A tool that calls `elicit_url()` during a 2026-07-28 task puts the
+  task in `input_required` with the page; `tasks/update` runs the tool
+  again once the user accepts, and ends the task with a tool error once
+  the user declines.
+* 2026-07-28 `tools/list` leaves out `execution`, and over HTTP the
+  `Mcp-Name` of a task request must be its task ID.
+
 # mordew 0.0.0.9045
 
 * Questions to the user for 2026-07-28 clients, through Multi Round-Trip

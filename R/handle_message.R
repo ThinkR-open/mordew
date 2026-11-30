@@ -175,6 +175,13 @@ tools_call <- function(
   }
   if (
     is.null(params[["task"]]) &&
+      is.null(
+        request_version(
+          list(
+            params = params
+          )
+        )
+      ) &&
       identical(
         entry$tool$execution$taskSupport,
         "required"

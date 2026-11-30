@@ -195,7 +195,10 @@ resume_stream <- function(
 name_fields <- list(
   "tools/call" = "name",
   "prompts/get" = "name",
-  "resources/read" = "uri"
+  "resources/read" = "uri",
+  "tasks/get" = "taskId",
+  "tasks/update" = "taskId",
+  "tasks/cancel" = "taskId"
 )
 
 header_rejection <- function(

@@ -2248,3 +2248,17 @@ test_that("elicit_url() takes an http or https URL, a message and an ID", {
     "`id` must be a non-empty string."
   )
 })
+
+test_that("handle_message() runs a 2026-07-28 call to a tool that requires a task, since the front made it one", {
+  expect_equal(
+    call_task_tool(
+      list(
+        name = "totals",
+        `_meta` = list(
+          "io.modelcontextprotocol/protocolVersion" = "2026-07-28"
+        )
+      )
+    )$result$content[[1]]$text,
+    "12 runs"
+  )
+})

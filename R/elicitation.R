@@ -286,7 +286,12 @@ ask_in_result <- function(
       )
     ) {
       missing_capability(
-        "form"
+        "the form mode of elicitation",
+        list(
+          elicitation = list(
+            form = empty_object()
+          )
+        )
       )
     } else {
       input_required(

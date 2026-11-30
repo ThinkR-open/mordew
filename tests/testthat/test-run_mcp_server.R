@@ -119,7 +119,8 @@ test_that("run_mcp_server() serves the tools of an installed package", {
       "tools/call" = 10,
       "tasks/get" = 20,
       "tasks/result" = 20,
-      "tasks/cancel" = 20
+      "tasks/cancel" = 20,
+      "tasks/update" = 20
     )
   )
   expect_identical(

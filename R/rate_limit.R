@@ -18,7 +18,8 @@ rate_limits <- function(
     ),
     "tasks/get" = tasks,
     "tasks/result" = tasks,
-    "tasks/cancel" = tasks
+    "tasks/cancel" = tasks,
+    "tasks/update" = tasks
   )
 }
 

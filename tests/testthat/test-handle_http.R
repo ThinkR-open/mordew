@@ -718,6 +718,7 @@ test_that("handle_http() answers a task result it waits for with a promise", {
   tasks$tasks$abc <- list2env(
     list(
       id = "abc",
+      modern = FALSE,
       status = "working",
       created = Sys.time(),
       updated = Sys.time(),
@@ -1047,4 +1048,42 @@ test_that("handle_http() keeps the log level for the session", {
     '"code":-32603',
     fixed = TRUE
   )
+})
+
+test_that("handle_http() checks that the Mcp-Name of a 2026-07-28 task request is its task ID", {
+  for (method in c(
+    "tasks/get",
+    "tasks/update",
+    "tasks/cancel"
+  )) {
+    answer <- function(name) {
+      handle_http(
+        http_request(
+          modern_request(
+            method,
+            '"taskId":"runlog-task",'
+          ),
+          headers = modern_headers(
+            method,
+            name
+          )
+        )
+      )
+    }
+
+    expect_identical(
+      answer(
+        "runlog-task"
+      )$status,
+      404L
+    )
+    expect_identical(
+      jsonlite::fromJSON(
+        answer(
+          "other-task"
+        )$body
+      )$error$code,
+      -32020L
+    )
+  }
 })

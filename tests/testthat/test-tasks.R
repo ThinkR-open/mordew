@@ -1119,3 +1119,552 @@ test_that("a task run by a worker sends its progress, then its status, to the se
     "completed"
   )
 })
+
+tasks_meta <- '"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{"extensions":{"io.modelcontextprotocol/tasks":{}}}'
+
+modern_task_front <- function(
+  store = resolved_store(),
+  support = "optional"
+) {
+  envir <- new.env()
+  envir$totals <- function() {
+    "12 runs"
+  }
+  new_front(
+    runlog_server,
+    tool_registry(
+      support
+    ),
+    envir,
+    tasks = store
+  )
+}
+
+modern_task <- function(
+  front,
+  method,
+  params,
+  meta = tasks_meta
+) {
+  front_respond(
+    modern_request(
+      method,
+      params,
+      meta
+    ),
+    front
+  )
+}
+
+task_params <- function(
+  id
+) {
+  paste0(
+    '"taskId":"',
+    id,
+    '",'
+  )
+}
+
+test_that("a 2026-07-28 call to a task tool creates a task when the client declares the extension, and ignores params.task", {
+  created <- modern_task(
+    modern_task_front(),
+    "tools/call",
+    '"name":"totals","task":{"ttl":5},'
+  )$result
+
+  expect_identical(
+    names(
+      created
+    ),
+    c(
+      "resultType",
+      "taskId",
+      "status",
+      "createdAt",
+      "lastUpdatedAt",
+      "ttlMs",
+      "pollIntervalMs",
+      "_meta"
+    )
+  )
+  expect_identical(
+    created[c(
+      "resultType",
+      "status",
+      "ttlMs",
+      "pollIntervalMs"
+    )],
+    list(
+      resultType = "task",
+      status = "working",
+      ttlMs = 3600000,
+      pollIntervalMs = 1000
+    )
+  )
+})
+
+test_that("2026-07-28 tasks/get gives the result of a completed task, even a tool error, and the error of a failed one", {
+  outcome <- function(value) {
+    front <- modern_task_front(
+      resolved_store(
+        value
+      )
+    )
+    id <- modern_task(
+      front,
+      "tools/call",
+      '"name":"totals",'
+    )$result$taskId
+    result <- modern_task(
+      front,
+      "tasks/get",
+      task_params(
+        id
+      )
+    )$result
+    result[setdiff(
+      names(
+        result
+      ),
+      c(
+        "taskId",
+        "createdAt",
+        "lastUpdatedAt",
+        "ttlMs",
+        "pollIntervalMs",
+        "_meta"
+      )
+    )]
+  }
+  tool_error <- list(
+    result = list(
+      content = list(
+        list(
+          type = "text",
+          text = "No runs today."
+        )
+      ),
+      isError = TRUE
+    )
+  )
+
+  expect_identical(
+    outcome(
+      done()
+    ),
+    list(
+      status = "completed",
+      result = done()$result,
+      resultType = "complete"
+    )
+  )
+  expect_identical(
+    outcome(
+      done(
+        tool_error
+      )
+    ),
+    list(
+      status = "completed",
+      result = tool_error$result,
+      resultType = "complete"
+    )
+  )
+  expect_identical(
+    outcome(
+      done(
+        rpc_error(
+          -32602,
+          "Unknown tool: totals"
+        )
+      )
+    ),
+    list(
+      status = "failed",
+      statusMessage = "Unknown tool: totals",
+      error = list(
+        code = -32602,
+        message = "Unknown tool: totals"
+      ),
+      resultType = "complete"
+    )
+  )
+})
+
+test_that("2026-07-28 tasks/cancel stops a working task, and tasks/cancel and tasks/update answer an empty acknowledgement", {
+  front <- modern_task_front(
+    new_task_store(
+      start = function(text, call) {
+        mirai::mirai(
+          Sys.sleep(
+            10
+          )
+        )
+      },
+      wait = wait_promise
+    )
+  )
+  id <- modern_task(
+    front,
+    "tools/call",
+    '"name":"totals",'
+  )$result$taskId
+  acknowledged <- paste0(
+    '{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete",',
+    server_info,
+    "}}"
+  )
+  answer <- function(method) {
+    front_text(
+      modern_request(
+        method,
+        task_params(
+          id
+        ),
+        tasks_meta
+      ),
+      front
+    )
+  }
+
+  expect_identical(
+    answer(
+      "tasks/update"
+    ),
+    acknowledged
+  )
+  expect_identical(
+    answer(
+      "tasks/cancel"
+    ),
+    acknowledged
+  )
+  expect_identical(
+    modern_task(
+      front,
+      "tasks/get",
+      task_params(
+        id
+      )
+    )$result$status,
+    "cancelled"
+  )
+  expect_identical(
+    answer(
+      "tasks/cancel"
+    ),
+    acknowledged
+  )
+})
+
+test_that("2026-07-28 task requests on an unknown task get -32602", {
+  for (method in c(
+    "tasks/get",
+    "tasks/update",
+    "tasks/cancel"
+  )) {
+    expect_identical(
+      modern_task(
+        modern_task_front(),
+        method,
+        task_params(
+          "nope"
+        )
+      )$error,
+      list(
+        code = -32602,
+        message = "Failed to retrieve task: Task not found"
+      )
+    )
+  }
+})
+
+test_that("a 2026-07-28 client without the extension gets -32021 for the task requests and for a tool that requires a task, and runs the others at once", {
+  missing <- paste0(
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32021,',
+    '"message":"This request needs the io.modelcontextprotocol/tasks extension, which the client did not declare.",',
+    '"data":{"requiredCapabilities":{"extensions":{"io.modelcontextprotocol/tasks":{}}}}}}'
+  )
+  front <- modern_task_front(
+    support = "required"
+  )
+
+  for (request in list(
+    c(
+      "tools/call",
+      '"name":"totals",'
+    ),
+    c(
+      "tasks/get",
+      task_params(
+        "nope"
+      )
+    ),
+    c(
+      "tasks/update",
+      task_params(
+        "nope"
+      )
+    ),
+    c(
+      "tasks/cancel",
+      task_params(
+        "nope"
+      )
+    )
+  )) {
+    expect_identical(
+      front_text(
+        modern_request(
+          request[[1]],
+          request[[2]]
+        ),
+        front
+      ),
+      missing
+    )
+  }
+  expect_identical(
+    modern_task(
+      modern_task_front(),
+      "tools/call",
+      '"name":"totals",',
+      modern_meta
+    )$result$content[[1]]$text,
+    "12 runs"
+  )
+})
+
+test_that("2026-07-28 tools/list leaves out the execution field of 2025-11-25", {
+  expect_identical(
+    modern_task(
+      modern_task_front(),
+      "tools/list",
+      ""
+    )$result$tools,
+    list(
+      list(
+        name = "totals"
+      )
+    )
+  )
+})
+
+page_meta <- '"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{"elicitation":{"url":{}},"extensions":{"io.modelcontextprotocol/tasks":{}}}'
+
+page_needed <- done(
+  list(
+    error = list(
+      code = -32042,
+      message = "This request requires more information.",
+      data = list(
+        elicitations = list(
+          list(
+            mode = "url",
+            elicitationId = "runlog-key",
+            url = "https://runlog.example/key",
+            message = "Give runlog your API key."
+          )
+        )
+      )
+    )
+  )
+)
+
+sequence_store <- function(
+  values
+) {
+  started <- 0
+  new_task_store(
+    start = function(text, call) {
+      started <<- started + 1
+      list(
+        data = values[[started]]
+      )
+    },
+    wait = function(handle, then) {
+      then()
+    }
+  )
+}
+
+page_task <- function(
+  values,
+  meta = page_meta
+) {
+  front <- modern_task_front(
+    sequence_store(
+      values
+    )
+  )
+  id <- modern_task(
+    front,
+    "tools/call",
+    '"name":"totals",',
+    meta
+  )$result$taskId
+  list(
+    get = function() {
+      modern_task(
+        front,
+        "tasks/get",
+        task_params(
+          id
+        ),
+        meta
+      )$result
+    },
+    send = function(method, key = "", action = "") {
+      modern_task(
+        front,
+        method,
+        paste0(
+          task_params(
+            id
+          ),
+          '"inputResponses":{"',
+          key,
+          '":{"action":"',
+          action,
+          '"}},'
+        ),
+        meta
+      )
+    }
+  )
+}
+
+test_that("a 2026-07-28 task that needs a web page asks for it in tasks/get, and runs the tool again once tasks/update accepts it", {
+  task <- page_task(
+    list(
+      page_needed,
+      page_needed,
+      done()
+    )
+  )
+
+  expect_identical(
+    task$get()[c(
+      "status",
+      "inputRequests"
+    )],
+    list(
+      status = "input_required",
+      inputRequests = list(
+        "runlog-key-1" = list(
+          method = "elicitation/create",
+          params = list(
+            mode = "url",
+            message = "Give runlog your API key.",
+            url = "https://runlog.example/key"
+          )
+        )
+      )
+    )
+  )
+  task$send(
+    "tasks/update",
+    "other-key",
+    "accept"
+  )
+  expect_identical(
+    names(
+      task$get()$inputRequests
+    ),
+    "runlog-key-1"
+  )
+  task$send(
+    "tasks/update",
+    "runlog-key-1",
+    "accept"
+  )
+  expect_identical(
+    names(
+      task$get()$inputRequests
+    ),
+    "runlog-key-2"
+  )
+  task$send(
+    "tasks/update",
+    "runlog-key-2",
+    "accept"
+  )
+  expect_identical(
+    task$get()[c(
+      "status",
+      "result"
+    )],
+    list(
+      status = "completed",
+      result = done()$result
+    )
+  )
+})
+
+test_that("a 2026-07-28 task that needs a web page ends with a tool error when the user declines, and stops when cancelled", {
+  declined <- page_task(
+    list(
+      page_needed
+    )
+  )
+  declined$send(
+    "tasks/update",
+    "runlog-key-1",
+    "decline"
+  )
+  cancelled <- page_task(
+    list(
+      page_needed
+    )
+  )
+  cancelled$get()
+  cancelled$send(
+    "tasks/cancel"
+  )
+
+  expect_identical(
+    declined$get()[c(
+      "status",
+      "result"
+    )],
+    list(
+      status = "completed",
+      result = error_result(
+        "The user did not open the web page this request needs."
+      )
+    )
+  )
+  expect_identical(
+    cancelled$get()$status,
+    "cancelled"
+  )
+})
+
+test_that("a 2026-07-28 task that needs a web page fails with -32021 for a client that cannot open one", {
+  expect_identical(
+    page_task(
+      list(
+        page_needed
+      ),
+      tasks_meta
+    )$get()[c(
+      "status",
+      "error"
+    )],
+    list(
+      status = "failed",
+      error = list(
+        code = -32021,
+        message = "This request needs the url mode of elicitation, which the client did not declare.",
+        data = list(
+          requiredCapabilities = list(
+            elicitation = list(
+              url = empty_object()
+            )
+          )
+        )
+      )
+    )
+  )
+})

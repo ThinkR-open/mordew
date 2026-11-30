@@ -9,8 +9,12 @@ removed_methods <- c(
   "ping",
   "logging/setLevel",
   "resources/subscribe",
-  "resources/unsubscribe"
+  "resources/unsubscribe",
+  "tasks/result",
+  "tasks/list"
 )
+
+page_declined <- "The user did not open the web page this request needs."
 
 static_hints <- list(
   ttlMs = 3600000L,
@@ -222,7 +226,8 @@ discover <- function(
         resources = empty_object(),
         prompts = empty_object(),
         completions = empty_object(),
-        logging = empty_object()
+        logging = empty_object(),
+        extensions = tasks_extension()
       ),
       instructions = server$instructions
     )
@@ -238,6 +243,15 @@ complete_result <- function(
     response$error$code <- -32602
   }
   if (!is.null(response$result)) {
+    if (identical(method, "tools/list")) {
+      response$result$tools <- lapply(
+        response$result$tools,
+        function(tool) {
+          tool$execution <- NULL
+          tool
+        }
+      )
+    }
     if (is.null(response$result$resultType)) {
       response$result <- c(
         response$result,
@@ -280,7 +294,7 @@ url_request <- function(
     return(
       failure_response(
         message,
-        "The user did not open the web page this request needs."
+        page_declined
       )
     )
   }
@@ -293,9 +307,7 @@ url_request <- function(
         )
       )
     ) {
-      missing_capability(
-        "url"
-      )
+      missing_url()
     } else {
       input_required(
         elicitation$elicitationId,
@@ -316,39 +328,77 @@ input_required <- function(
   list(
     result = list(
       resultType = "input_required",
-      inputRequests = structure(
-        list(
-          list(
-            method = "elicitation/create",
-            params = params
-          )
-        ),
-        names = key
+      inputRequests = input_requests(
+        key,
+        params
+      )
+    )
+  )
+}
+
+input_requests <- function(
+  key,
+  params
+) {
+  structure(
+    list(
+      list(
+        method = "elicitation/create",
+        params = params
+      )
+    ),
+    names = key
+  )
+}
+
+missing_url <- function() {
+  missing_capability(
+    "the url mode of elicitation",
+    list(
+      elicitation = list(
+        url = empty_object()
       )
     )
   )
 }
 
 missing_capability <- function(
-  mode
+  need,
+  required
 ) {
   error <- rpc_error(
     -32021,
     paste0(
-      "This request needs the ",
-      mode,
-      " mode of elicitation, which the client did not declare."
+      "This request needs ",
+      need,
+      ", which the client did not declare."
     )
   )
   error$error$data <- list(
-    requiredCapabilities = list(
-      elicitation = structure(
-        list(
-          empty_object()
-        ),
-        names = mode
-      )
-    )
+    requiredCapabilities = required
   )
   error
+}
+
+tasks_extension <- function() {
+  list(
+    "io.modelcontextprotocol/tasks" = empty_object()
+  )
+}
+
+tasks_declared <- function(
+  client
+) {
+  extensions <- client[["extensions"]]
+  is.list(extensions) &&
+    !is.null(extensions[["io.modelcontextprotocol/tasks"]])
+}
+
+missing_tasks <- function() {
+  missing_capability(
+    "the io.modelcontextprotocol/tasks extension",
+    list(
+      extensions = tasks_extension()
+    )
+  )
 }
