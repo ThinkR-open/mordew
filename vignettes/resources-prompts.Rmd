@@ -52,9 +52,8 @@ under a MIME type:
 | `image`          | `image/png` blob, base64                          |
 | `html`           | `text/html;profile=mcp-app` text, one element per line |
 
-`html` is the page of an MCP App, which the client shows to the user:
-its URI starts with `ui://`, and the roclet stops on a `ui://` URI
-without `@mcpReturns html`, or the reverse.
+`html` is the page of an MCP App, with a `ui://` URI (see [MCP
+Apps](apps.html)).
 
 A function that fails, or that returns anything else than what it
 declares, gets a JSON-RPC error -32603 with the message; an unknown URI

@@ -238,7 +238,10 @@ dispatch <- function(
       respond(
         text,
         front$server,
-        front$registry,
+        visible_tools(
+          front$registry,
+          peer$client
+        ),
         front$envir,
         front$resources,
         front$prompts,

@@ -78,6 +78,7 @@ runlog::run_mcp_server()
 - [Get started](https://thinkr-open.github.io/mordew/articles/mordew.html): create a package, add a tool, try it, serve it
 - [Writing tools](https://thinkr-open.github.io/mordew/articles/tools.html): tags, types and return conventions
 - [Resources and prompts](https://thinkr-open.github.io/mordew/articles/resources-prompts.html)
+- [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.html): pages that the client shows with the result of a tool
 - [Tasks, progress, logs and questions](https://thinkr-open.github.io/mordew/articles/interaction.html)
 - [Servers in a script, and the client](https://thinkr-open.github.io/mordew/articles/script-servers.html)
 - [Connecting clients](https://thinkr-open.github.io/mordew/articles/clients.html) and [the HTTP transport](https://thinkr-open.github.io/mordew/articles/http.html)
@@ -131,14 +132,13 @@ tried by others.
 
 ### Phase 5: extensions
 
-- [ ] MCP Apps: `@mcpApp`, htmlwidgets rendered inline, self-contained HTML
+- [ ] MCP Apps: the `_meta.ui` of a page (Content Security Policy, permissions, domain, border), htmlwidgets rendered inline as self-contained HTML
 - [ ] Skills over MCP: skills shipped in `inst/mordew/skills/`
 - [ ] Change notifications through `subscriptions/listen`, if dynamic registries need them
 
 ### Phase 6: documentation and launch
 
-- [ ] Vignettes: getting started, writing tool descriptions, testing, security, deployment
-- [ ] Publish the pkgdown site
+- [ ] A vignette on writing tool descriptions
 - [ ] `runlog`, a demo package built with `{mordew}` on a fake running log (distance, elevation gain, pace, surface), in its own repository
 - [ ] Hex sticker
 - [ ] Blog post and conference talk

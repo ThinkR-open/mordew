@@ -62,6 +62,25 @@ mcp_server <- function(
     }
     gathered
   }
+  registry <- gather(
+    tools,
+    function(entry) entry$tool$name,
+    "Two tools are named"
+  )
+  resources <- gather(
+    resources,
+    function(entry) {
+      c(
+        entry$resource[["uri"]],
+        entry$resource[["uriTemplate"]]
+      )
+    },
+    "Two resources have the URI"
+  )
+  check_app_pages(
+    registry,
+    resources
+  )
   structure(
     list(
       server = Filter(
@@ -87,21 +106,8 @@ mcp_server <- function(
           instructions = instructions
         )
       ),
-      registry = gather(
-        tools,
-        function(entry) entry$tool$name,
-        "Two tools are named"
-      ),
-      resources = gather(
-        resources,
-        function(entry) {
-          c(
-            entry$resource[["uri"]],
-            entry$resource[["uriTemplate"]]
-          )
-        },
-        "Two resources have the URI"
-      ),
+      registry = registry,
+      resources = resources,
       prompts = gather(
         prompts,
         function(entry) entry$prompt$name,

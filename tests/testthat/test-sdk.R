@@ -422,6 +422,30 @@ test_that("mcp_server() keys a resource by its URI, or a template by its URI tem
   )
 })
 
+test_that("mcp_server() stops on a tool whose @mcpApp page is not one of its resources", {
+  expect_error(
+    mcp_server(
+      "runlog",
+      "0.1.0",
+      "Answers about runs.",
+      tools = list(
+        mcp_tool(
+          "summarise_runs",
+          function() "Totals",
+          "Year summary",
+          "Returns the totals of one year.",
+          tags = c(
+            "@mcpReturns text",
+            "@mcpApp ui://runlog/year-chart"
+          )
+        )
+      )
+    ),
+    "`summarise_runs`: the page `ui://runlog/year-chart` of `@mcpApp` is not a resource of the server.",
+    fixed = TRUE
+  )
+})
+
 test_that("mcp_server() takes the icons of the server, as @mcpIcon writes them", {
   expect_identical(
     mcp_server(

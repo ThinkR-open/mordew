@@ -34,6 +34,12 @@ roxy_tag_parse.roxy_tag_mcpResource <- function(
 }
 
 #' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpApp <- roxy_tag_parse.roxy_tag_mcpResource
+
+#' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpVisibility <- roxy_tag_parse.roxy_tag_mcpResource
+
+#' @exportS3Method roxygen2::roxy_tag_parse
 roxy_tag_parse.roxy_tag_mcpReturns <- function(
   x
 ) {
@@ -240,12 +246,34 @@ roclet_process.roclet_registry <- function(
       )
     }
   }
+  check_app_pages(
+    registry,
+    resources
+  )
   list(
     tools = registry,
     resources = resources,
     prompts = prompts,
     icons = server_icons
   )
+}
+
+check_app_pages <- function(
+  tools,
+  resources
+) {
+  for (entry in tools) {
+    page <- entry$tool[["_meta"]]$ui$resourceUri
+    if (!is.null(page) && !page %in% names(resources)) {
+      stop(
+        "`",
+        entry$tool$name,
+        "`: the page `",
+        page,
+        "` of `@mcpApp` is not a resource of the server."
+      )
+    }
+  }
 }
 
 add_entry <- function(
@@ -341,7 +369,7 @@ resource_entry <- function(
       table = "text/markdown",
       image = "image/png",
       json = "application/json",
-      html = "text/html;profile=mcp-app"
+      html = app_mime_type
     )[[returns]]
   )
   if (length(variables) > 0) {
@@ -704,6 +732,10 @@ tool_entry <- function(
   tool$annotations <- tool_annotations(
     block
   )
+  tool[["_meta"]] <- tool_app(
+    block,
+    fun
+  )
   entry <- list(
     fun = fun,
     tool = tool,
@@ -716,6 +748,57 @@ tool_entry <- function(
   )
   entry$elicit <- elicit
   entry
+}
+
+tool_app <- function(
+  block,
+  fun
+) {
+  ui <- list()
+  page <- roxygen2::block_get_tag_value(
+    block,
+    "mcpApp"
+  )
+  if (!is.null(page)) {
+    if (
+      !startsWith(
+        page,
+        "ui://"
+      )
+    ) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpApp` takes the `ui://` URI of a page."
+      )
+    }
+    ui$resourceUri <- page
+  }
+  visibility <- roxygen2::block_get_tag_value(
+    block,
+    "mcpVisibility"
+  )
+  if (!is.null(visibility)) {
+    callers <- strsplit(
+      visibility,
+      "[[:space:]]+"
+    )[[1]]
+    if (!all(callers %in% c("model", "app"))) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpVisibility` takes `model`, `app` or both."
+      )
+    }
+    ui$visibility <- as.list(
+      callers
+    )
+  }
+  if (length(ui) > 0) {
+    list(
+      ui = ui
+    )
+  }
 }
 
 tool_elicitation <- function(

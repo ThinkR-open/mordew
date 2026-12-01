@@ -971,6 +971,132 @@ test_that("a ui:// resource that returns html is the page of an MCP App", {
   )
 })
 
+test_that("@mcpApp links a tool to the page of its MCP App", {
+  expect_identical(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Year chart
+      #'
+      #' A chart of the totals of a year.
+      #' @mcpResource ui://runlog/year-chart
+      #' @mcpReturns html
+      year_chart <- function() NULL
+
+      #' Year summary
+      #'
+      #' Returns the totals of one year.
+      #' @mcpTool
+      #' @mcpReturns text
+      #' @mcpApp ui://runlog/year-chart
+      summarise_runs <- function() NULL
+      "
+    )$tools$summarise_runs$tool[["_meta"]],
+    list(
+      ui = list(
+        resourceUri = "ui://runlog/year-chart"
+      )
+    )
+  )
+})
+
+test_that("@mcpApp takes the ui:// URI of a page of the package", {
+  app_tool <- function(
+    uri
+  ) {
+    paste0(
+      "
+      #' Year summary
+      #'
+      #' Returns the totals of one year.
+      #' @mcpTool
+      #' @mcpReturns text
+      #' @mcpApp ",
+      uri,
+      "
+      summarise_runs <- function() NULL
+      "
+    )
+  }
+
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      app_tool(
+        "runlog://year-chart"
+      )
+    ),
+    "`summarise_runs`: `@mcpApp` takes the `ui://` URI of a page.",
+    fixed = TRUE
+  )
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      app_tool(
+        "ui://runlog/year-chart"
+      )
+    ),
+    "`summarise_runs`: the page `ui://runlog/year-chart` of `@mcpApp` is not a resource of the server.",
+    fixed = TRUE
+  )
+})
+
+test_that("@mcpVisibility says who may call a tool: the model, the page of an MCP App, or both", {
+  visibility <- function(
+    words
+  ) {
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      paste0(
+        "
+        #' Year totals
+        #'
+        #' Returns the totals of one year, for the page.
+        #' @mcpTool
+        #' @mcpReturns text
+        #' @mcpVisibility ",
+        words,
+        "
+        year_totals <- function() NULL
+        "
+      )
+    )$tools$year_totals$tool[["_meta"]]
+  }
+
+  expect_identical(
+    visibility(
+      "app"
+    ),
+    list(
+      ui = list(
+        visibility = list(
+          "app"
+        )
+      )
+    )
+  )
+  expect_identical(
+    visibility(
+      "model app"
+    ),
+    list(
+      ui = list(
+        visibility = list(
+          "model",
+          "app"
+        )
+      )
+    )
+  )
+  expect_error(
+    visibility(
+      "user"
+    ),
+    "`year_totals`: `@mcpVisibility` takes `model`, `app` or both.",
+    fixed = TRUE
+  )
+})
+
 test_that("a ui:// URI and @mcpReturns html go together", {
   page_error <- "`year_chart`: a `ui://` URI and `@mcpReturns html` go together, for the page of an MCP App."
   expect_error(

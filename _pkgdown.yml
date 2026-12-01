@@ -16,6 +16,7 @@ articles:
     contents:
       - tools
       - resources-prompts
+      - apps
       - interaction
       - script-servers
   - title: Use and test it

@@ -278,6 +278,7 @@ how several users share one server.
 
 - [Writing tools](tools.html): tags, types and return conventions
 - [Resources and prompts](resources-prompts.html)
+- [MCP Apps](apps.html): pages that the client shows with the result of a tool
 - [Tasks, progress, logs and questions](interaction.html)
 - [Servers in a script, and the client](script-servers.html)
 - [Connecting clients](clients.html) and [the HTTP transport](http.html)

@@ -227,7 +227,8 @@ modern_respond <- function(
         message
       ),
       front$server,
-      message[["method"]]
+      message[["method"]],
+      front$registry
     )
   }
   if (promises::is.promise(response)) {
@@ -267,11 +268,13 @@ discover <- function(
 complete_result <- function(
   response,
   server,
-  method
+  method,
+  registry
 ) {
   if (isTRUE(response$error$code == -32002)) {
     response$error$code <- -32602
   }
+  hints <- cache_hints[[method]]
   if (!is.null(response$result)) {
     if (identical(method, "tools/list")) {
       response$result$tools <- lapply(
@@ -281,11 +284,22 @@ complete_result <- function(
           tool
         }
       )
+      if (
+        !identical(
+          visible_tools(
+            registry,
+            NULL
+          ),
+          registry
+        )
+      ) {
+        hints$cacheScope <- "private"
+      }
     }
     if (is.null(response$result$resultType)) {
       response$result <- c(
         response$result,
-        cache_hints[[method]]
+        hints
       )
       response$result$resultType <- "complete"
     }
