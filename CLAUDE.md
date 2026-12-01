@@ -57,7 +57,7 @@ goes into this package. Code the developer cannot explain does not go in.
 ## MCP revision
 
 - `{mordew}` implements MCP 2025-11-25, the revision clients send today,
-  and serves 2026-07-28 requests side by side (README, Design decisions).
+  and serves 2026-07-28 requests side by side (vignettes/why.Rmd, Design decisions).
   Check protocol code against the specification of the revision the
   request follows, and run `dev/conformance.R` for both.
 

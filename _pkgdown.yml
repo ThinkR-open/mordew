@@ -1,4 +1,93 @@
-url: ~
+url: https://thinkr-open.github.io/mordew/
+
 template:
   bootstrap: 5
   package: golemversetemplate
+  includes:
+    in_header: |
+      <script type="module">
+        import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
+        mermaid.initialize({ startOnLoad: true });
+      </script>
+
+articles:
+  - title: Build a server
+    navbar: Build a server
+    contents:
+      - tools
+      - resources-prompts
+      - interaction
+      - script-servers
+  - title: Use and test it
+    navbar: Use and test it
+    contents:
+      - clients
+      - http
+      - testing
+  - title: Run it in production
+    navbar: Run it in production
+    contents:
+      - security
+      - deployment
+  - title: Reference
+    navbar: Reference
+    contents:
+      - protocol
+      - why
+
+reference:
+  - title: Create a package
+    contents:
+      - create_mordew
+      - add_tool
+      - add_resource
+      - add_prompt
+      - add_mcp_client_config
+      - install_dev_deps
+      - registry_roclet
+  - title: Types of parameters and form fields
+    contents:
+      - types
+  - title: Return values
+    contents:
+      - content_blocks
+  - title: While a function runs
+    contents:
+      - report_progress
+      - log_message
+      - notify_resource_updated
+      - trace_context
+      - ask
+      - elicit_url
+  - title: Serve
+    contents:
+      - run_mcp_server
+      - mcp_server
+      - mcp_client_config
+  - title: Try and test
+    contents:
+      - call_tool
+      - read_resource
+      - get_prompt
+      - mcp_client
+      - run_dev
+      - expect_tool_schema
+      - expect_tool_error
+      - expect_resource
+      - expect_prompt
+      - expect_structured_output
+      - expect_hostile_safe
+      - expect_conformance
+      - check_tools
+  - title: Evals
+    contents:
+      - use_evals
+      - eval_case
+      - tool_call
+      - partial
+      - run_evals
+      - assert_pass_rate
+  - title: Deploy
+    contents:
+      - add_dockerfile
+      - add_connect
