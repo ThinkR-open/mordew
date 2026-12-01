@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9050</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9051</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Build a server</h6></li>
     <li><a class="dropdown-item" href="articles/tools.html">Writing tools</a></li>
     <li><a class="dropdown-item" href="articles/resources-prompts.html">Resources and prompts</a></li>
+    <li><a class="dropdown-item" href="articles/apps.html">MCP Apps</a></li>
     <li><a class="dropdown-item" href="articles/interaction.html">Tasks, progress, logs and questions</a></li>
     <li><a class="dropdown-item" href="articles/script-servers.html">Servers in a script, and the client</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -93,6 +94,12 @@
 <ul><li>After every change to R/ or inst/mordewexample/, run <code>Rscript --no-init-file dev/example.R</code>: inst/runlog/ shows what <code><a href="reference/create_mordew.html">create_mordew()</a></code> and <code><a href="reference/add_tool.html">add_tool()</a></code> generate, filled with the fictional tools and data of dev/runlog/. Never edit inst/runlog/ by hand: edit dev/runlog/.</li>
 <li>
 <code>Rscript --no-init-file dev/evals.R</code> then measures, through a restricted Claude Code session, whether the model calls the right runlog tool with the right arguments. It costs one request per case.</li>
+</ul></div>
+<div class="section level2">
+<h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a></h2>
+<ul><li>Every change updates the whole documentation in the same step, not only NEWS.md: the vignettes (the pkgdown articles), <code>_pkgdown.yml</code> (a new article, a new exported function in the reference), the README (its list of articles, its roadmap) and NEWS.md.</li>
+<li>The roadmap lists only what is left: the part of a line that is done is removed, and a line goes once nothing is left. No <code>[x]</code>.</li>
+<li>The README and the vignettes describe what the package does today, for a reader who arrives with no history of the project.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="mcp-revision">MCP revision<a class="anchor" aria-label="anchor" href="#mcp-revision"></a></h2>

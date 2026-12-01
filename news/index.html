@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9050</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9051</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Build a server</h6></li>
     <li><a class="dropdown-item" href="../articles/tools.html">Writing tools</a></li>
     <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources and prompts</a></li>
+    <li><a class="dropdown-item" href="../articles/apps.html">MCP Apps</a></li>
     <li><a class="dropdown-item" href="../articles/interaction.html">Tasks, progress, logs and questions</a></li>
     <li><a class="dropdown-item" href="../articles/script-servers.html">Servers in a script, and the client</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -58,6 +59,11 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9051" id="mordew-0009051">mordew 0.0.0.9051<a class="anchor" aria-label="anchor" href="#mordew-0009051"></a></h2>
+<ul><li><p><code>@mcpApp &lt;ui://uri&gt;</code> links a tool to the page of its MCP App, in <code>_meta.ui.resourceUri</code> of its definition; the roclet and <code><a href="../reference/mcp_server.html">mcp_server()</a></code> stop on a page that is not a resource of the server.</p></li>
+<li><p><code>@mcpVisibility model</code>, <code>app</code> or both says who may call a tool: the model, the page of an MCP App, or both. A client that does not declare the <code>io.modelcontextprotocol/ui</code> extension gets no tool for the page only in <code>tools/list</code>, which is then private to the client for 2026-07-28.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9050" id="mordew-0009050">mordew 0.0.0.9050<a class="anchor" aria-label="anchor" href="#mordew-0009050"></a></h2>
 <ul><li>A resource with a <code>ui://</code> URI and <code>@mcpReturns html</code> is the page of an MCP App: it is sent as <code>text/html;profile=mcp-app</code> text.</li>

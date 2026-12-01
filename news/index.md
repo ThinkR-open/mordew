@@ -1,5 +1,18 @@
 # Changelog
 
+## mordew 0.0.0.9051
+
+- `@mcpApp <ui://uri>` links a tool to the page of its MCP App, in
+  `_meta.ui.resourceUri` of its definition; the roclet and
+  [`mcp_server()`](https://thinkr-open.github.io/mordew/reference/mcp_server.md)
+  stop on a page that is not a resource of the server.
+
+- `@mcpVisibility model`, `app` or both says who may call a tool: the
+  model, the page of an MCP App, or both. A client that does not declare
+  the `io.modelcontextprotocol/ui` extension gets no tool for the page
+  only in `tools/list`, which is then private to the client for
+  2026-07-28.
+
 ## mordew 0.0.0.9050
 
 - A resource with a `ui://` URI and `@mcpReturns html` is the page of an

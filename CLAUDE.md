@@ -58,6 +58,17 @@ go in.
   restricted Claude Code session, whether the model calls the right
   runlog tool with the right arguments. It costs one request per case.
 
+## Documentation
+
+- Every change updates the whole documentation in the same step, not
+  only NEWS.md: the vignettes (the pkgdown articles), `_pkgdown.yml` (a
+  new article, a new exported function in the reference), the README
+  (its list of articles, its roadmap) and NEWS.md.
+- The roadmap lists only what is left: the part of a line that is done
+  is removed, and a line goes once nothing is left. No `[x]`.
+- The README and the vignettes describe what the package does today, for
+  a reader who arrives with no history of the project.
+
 ## MCP revision
 
 - [mordew](https://github.com/ThinkR-open/mordew) implements MCP

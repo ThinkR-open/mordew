@@ -306,6 +306,8 @@ how several users share one server.
   types and return conventions
 - [Resources and
   prompts](https://thinkr-open.github.io/mordew/articles/resources-prompts.md)
+- [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.md):
+  pages that the client shows with the result of a tool
 - [Tasks, progress, logs and
   questions](https://thinkr-open.github.io/mordew/articles/interaction.md)
 - [Servers in a script, and the

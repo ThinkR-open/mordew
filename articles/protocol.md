@@ -29,6 +29,7 @@ It handles `initialize`, `ping`, `tools/list`, `tools/call`,
 | Sampling | The server asks the model of the client for a text | `@mcpSample`, `ask(input_sample())` |
 | Roots | The server asks the client for the directories it may work in | `ask(input_roots())` |
 | Error reporting | Tool errors as `isError` results, protocol errors with standard codes | Built in |
+| MCP Apps | Pages that the client shows to the user with the result of a tool | `ui://` resources with `@mcpReturns html`, `@mcpApp`, `@mcpVisibility` |
 | Transports | stdio, and Streamable HTTP | Both; HTTP with sessions, resumable SSE streams |
 
 The lists do not change while a server runs: the roclet writes the
