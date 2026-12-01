@@ -83,6 +83,7 @@ kind_content <- function(
 ) {
   switch(
     returns,
+    html = ,
     text = text_content(
       paste(
         value,
@@ -281,6 +282,7 @@ has_kind <- function(
 ) {
   switch(
     returns,
+    html = ,
     text = is.character(
       value
     ),

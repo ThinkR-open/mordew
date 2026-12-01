@@ -1,3 +1,8 @@
+# mordew 0.0.0.9050
+
+* A resource with a `ui://` URI and `@mcpReturns html` is the page of an
+  MCP App: it is sent as `text/html;profile=mcp-app` text.
+
 # mordew 0.0.0.9049
 
 * Over HTTP, every answer that is not a stream carries

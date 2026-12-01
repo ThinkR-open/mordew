@@ -950,7 +950,57 @@ test_that("an unknown return kind of a resource is an error", {
       surfaces <- function() NULL
       "
     ),
-    "`surfaces` needs `@mcpReturns` text, table, image or json."
+    "`surfaces` needs `@mcpReturns` text, table, image, json or html."
+  )
+})
+
+test_that("a ui:// resource that returns html is the page of an MCP App", {
+  expect_identical(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Year chart
+      #'
+      #' A chart of the totals of a year.
+      #' @mcpResource ui://runlog/year-chart
+      #' @mcpReturns html
+      year_chart <- function() NULL
+      "
+    )$resources[["ui://runlog/year-chart"]]$resource$mimeType,
+    "text/html;profile=mcp-app"
+  )
+})
+
+test_that("a ui:// URI and @mcpReturns html go together", {
+  page_error <- "`year_chart`: a `ui://` URI and `@mcpReturns html` go together, for the page of an MCP App."
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Year chart
+      #'
+      #' A chart of the totals of a year.
+      #' @mcpResource ui://runlog/year-chart
+      year_chart <- function() NULL
+      "
+    ),
+    page_error,
+    fixed = TRUE
+  )
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Year chart
+      #'
+      #' A chart of the totals of a year.
+      #' @mcpResource runlog://year-chart
+      #' @mcpReturns html
+      year_chart <- function() NULL
+      "
+    ),
+    page_error,
+    fixed = TRUE
   )
 })
 
@@ -1466,7 +1516,7 @@ test_that("@mcpReturns content is a kind of tools only", {
       surfaces <- function() NULL
       "
     ),
-    "`surfaces` needs `@mcpReturns` text, table, image or json."
+    "`surfaces` needs `@mcpReturns` text, table, image, json or html."
   )
 })
 

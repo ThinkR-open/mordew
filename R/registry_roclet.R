@@ -287,13 +287,27 @@ resource_entry <- function(
       "text",
       "table",
       "image",
-      "json"
+      "json",
+      "html"
     )
   )
   uri <- roxygen2::block_get_tag_value(
     block,
     "mcpResource"
   )
+  if (
+    startsWith(
+      uri,
+      "ui://"
+    ) !=
+      (returns == "html")
+  ) {
+    stop(
+      "`",
+      fun,
+      "`: a `ui://` URI and `@mcpReturns html` go together, for the page of an MCP App."
+    )
+  }
   variables <- uri_variables(
     uri
   )
@@ -326,7 +340,8 @@ resource_entry <- function(
       text = "text/plain",
       table = "text/markdown",
       image = "image/png",
-      json = "application/json"
+      json = "application/json",
+      html = "text/html;profile=mcp-app"
     )[[returns]]
   )
   if (length(variables) > 0) {

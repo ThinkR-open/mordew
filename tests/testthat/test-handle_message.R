@@ -626,6 +626,47 @@ test_that("handle_message() reads a resource and sends its text", {
   )
 })
 
+test_that("handle_message() sends the page of an MCP App as HTML text", {
+  year_chart <- function() {
+    c(
+      "<!DOCTYPE html>",
+      "<html></html>"
+    )
+  }
+
+  expect_equal(
+    handle_message(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        method = "resources/read",
+        params = list(
+          uri = "ui://runlog/year-chart"
+        )
+      ),
+      envir = environment(),
+      resources = list(
+        "ui://runlog/year-chart" = list(
+          fun = "year_chart",
+          resource = list(
+            uri = "ui://runlog/year-chart",
+            name = "year_chart",
+            mimeType = "text/html;profile=mcp-app"
+          ),
+          returns = "html"
+        )
+      )
+    )$result$contents,
+    list(
+      list(
+        uri = "ui://runlog/year-chart",
+        mimeType = "text/html;profile=mcp-app",
+        text = "<!DOCTYPE html>\n<html></html>"
+      )
+    )
+  )
+})
+
 test_that("handle_message() sends a table resource as markdown", {
   surfaces <- function() {
     data.frame(
