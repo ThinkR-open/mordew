@@ -1,0 +1,29 @@
+# Add a Dockerfile
+
+Writes a Dockerfile that installs the package with
+[`dockerfiler::dock_from_desc()`](https://github.com/ThinkR-open/dockerfiler/reference/dockerfiles.html),
+then serves it over HTTP with its worker pool, as a non-root user, on
+`0.0.0.0`, probed on `/health`. Give it a token,
+`docker run -e MORDEW_TOKEN=... -p 8080:8080 <image>`, unless a proxy in
+front authenticates the clients: without one, it warns at start-up.
+
+## Usage
+
+``` r
+add_dockerfile(pkg = ".", port = 8080, ...)
+```
+
+## Arguments
+
+- pkg:
+
+  Path to the package.
+
+- port:
+
+  Port the server listens on in the container.
+
+- ...:
+
+  Passed to
+  [`dockerfiler::dock_from_desc()`](https://github.com/ThinkR-open/dockerfiler/reference/dockerfiles.html).

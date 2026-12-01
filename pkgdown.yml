@@ -1,0 +1,20 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  clients: clients.html
+  deployment: deployment.html
+  http: http.html
+  interaction: interaction.html
+  mordew: mordew.html
+  protocol: protocol.html
+  resources-prompts: resources-prompts.html
+  script-servers: script-servers.html
+  security: security.html
+  testing: testing.html
+  tools: tools.html
+  why: why.html
+last_built: 2026-12-01T06:45Z
+urls:
+  reference: https://thinkr-open.github.io/mordew/reference
+  article: https://thinkr-open.github.io/mordew/articles

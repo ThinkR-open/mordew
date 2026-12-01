@@ -1,0 +1,23 @@
+# Add the Claude Code configuration file
+
+Writes the configuration file of
+[`mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/mcp_client_config.md)
+for Claude Code at the root of the package, as `<package>.json`, and
+adds it to `.Rbuildignore` and `.gitignore`: it holds the path of the
+current `Rscript`, which differs from one machine to the next.
+
+## Usage
+
+``` r
+add_mcp_client_config(pkg = ".", overwrite = FALSE)
+```
+
+## Arguments
+
+- pkg:
+
+  Path to the package.
+
+- overwrite:
+
+  Whether to replace an existing file.
