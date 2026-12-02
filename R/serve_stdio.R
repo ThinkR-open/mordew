@@ -33,6 +33,9 @@ serve_stdio <- function(
       function(line) {
         if (is.null(line)) {
           open <<- FALSE
+          for (subscription in front$listeners) {
+            subscription$cancel()
+          }
           return()
         }
         receive()

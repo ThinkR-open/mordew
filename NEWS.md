@@ -62,6 +62,10 @@
   `accept`, `decline` or `cancel`, and on an accepted `content` that does
   not fit the fields. The function got whatever the client sent.
 
+* Over stdio, the server ends the `subscriptions/listen` that are open
+  when its input closes, and leaves: it stayed for as long as one was
+  open.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

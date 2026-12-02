@@ -493,6 +493,54 @@ test_that("2026-07-28 subscriptions/listen acknowledges the resources it watches
   )
 })
 
+test_that("serve_stdio() ends a 2026-07-28 subscriptions/listen when its input closes", {
+  written <- character()
+  front <- listen_front()
+  give_up <- later::later(
+    function() {
+      for (subscription in front$listeners) {
+        subscription$cancel()
+      }
+    },
+    5
+  )
+  withr::defer(
+    give_up()
+  )
+  started <- Sys.time()
+
+  serve_stdio(
+    lines_input(
+      modern_request(
+        "subscriptions/listen",
+        '"notifications":{"resourceSubscriptions":["runlog://surfaces"]},'
+      )
+    ),
+    function(line) {
+      written <<- c(
+        written,
+        line
+      )
+    },
+    front
+  )
+
+  expect_lt(
+    as.numeric(
+      difftime(
+        Sys.time(),
+        started,
+        units = "secs"
+      )
+    ),
+    3
+  )
+  expect_length(
+    written,
+    1
+  )
+})
+
 test_that("2026-07-28 subscriptions/listen refuses a filter that is missing or malformed", {
   for (params in c(
     "",

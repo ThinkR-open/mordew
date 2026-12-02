@@ -123,7 +123,8 @@ shows it, each time one of those tasks changes status. Each message
 carries the ID of the request in
 `_meta["io.modelcontextprotocol/subscriptionId"]`, so one client can
 hold several subscriptions. The request gets no answer while it lasts:
-over stdio the client ends it with `notifications/cancelled`, and over
+over stdio the client ends it with `notifications/cancelled`, or by
+closing the input of the server, which then leaves; over
 HTTP its POST gets an SSE stream that stays open until the client closes
 it. The server sends no closing answer.
 
