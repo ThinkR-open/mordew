@@ -228,7 +228,8 @@ test_that("server_identity() reads the skills of inst/mordew/skills/", {
         dir
       ),
       skill_dir = normalizePath(
-        dir
+        dir,
+        winslash = "/"
       )
     )
   )

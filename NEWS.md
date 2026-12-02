@@ -1,3 +1,8 @@
+# mordew 0.0.0.9053
+
+* The test of the skills of a package compares their folder with forward
+  slashes, as `find.package()` gives it on Windows.
+
 # mordew 0.0.0.9052
 
 * The tags of the page of an MCP App fill its `_meta.ui`, sent in
