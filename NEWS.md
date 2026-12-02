@@ -151,6 +151,11 @@
   on results without a run: `min = 80` gave "a pass rate of 8000%", and
   no result passed in silence.
 
+* `add_tool()`, `add_resource()`, `add_prompt()` and `add_skill()` stop
+  on a `pkg` without `DESCRIPTION`, before they write anything:
+  `add_tool()` created `R/` and `tests/` in a folder that was not a
+  package.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

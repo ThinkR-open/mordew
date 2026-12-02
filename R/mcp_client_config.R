@@ -204,11 +204,24 @@ write_dev_config <- function(
 package_name <- function(
   pkg
 ) {
-  read.dcf(
-    file.path(
+  description <- file.path(
+    pkg,
+    "DESCRIPTION"
+  )
+  if (
+    !file.exists(
+      description
+    )
+  ) {
+    stop(
+      "`",
       pkg,
-      "DESCRIPTION"
-    ),
+      "` is not a package: it has no DESCRIPTION.",
+      call. = FALSE
+    )
+  }
+  read.dcf(
+    description,
     "Package"
   )[[1]]
 }

@@ -796,3 +796,21 @@ test_that("mcp_server() serves the skills of a folder", {
     )
   )
 })
+
+test_that("add_skill() refuses a folder that is not a package, and writes nothing", {
+  path <- tempfile()
+
+  expect_error(
+    add_skill(
+      "weekly-review",
+      pkg = path
+    ),
+    "is not a package: it has no DESCRIPTION.",
+    fixed = TRUE
+  )
+  expect_false(
+    file.exists(
+      path
+    )
+  )
+})

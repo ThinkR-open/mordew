@@ -184,3 +184,21 @@ test_that("add_tool() refuses a name that is not syntactic before writing", {
     )
   )
 })
+
+test_that("add_tool() refuses a folder that is not a package, and writes nothing", {
+  path <- tempfile()
+
+  expect_error(
+    add_tool(
+      "summarise_runs",
+      pkg = path
+    ),
+    "is not a package: it has no DESCRIPTION.",
+    fixed = TRUE
+  )
+  expect_false(
+    file.exists(
+      path
+    )
+  )
+})

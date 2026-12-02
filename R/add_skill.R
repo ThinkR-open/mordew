@@ -14,6 +14,9 @@ add_skill <- function(
   name,
   pkg = "."
 ) {
+  package <- package_name(
+    pkg
+  )
   if (
     !is_skill_name(
       name
@@ -49,8 +52,6 @@ add_skill <- function(
     path,
     "mordewskill",
     name,
-    package_name(
-      pkg
-    )
+    package
   )
 }

@@ -3,6 +3,9 @@ function_file <- function(
   pkg,
   kind
 ) {
+  package_name(
+    pkg
+  )
   if (
     make.names(
       name
