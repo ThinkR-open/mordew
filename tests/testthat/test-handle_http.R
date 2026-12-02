@@ -524,6 +524,21 @@ test_that("handle_http() answers 400 and -32020 when an Mcp-Param header differs
       )
     )
   )
+  expect_identical(
+    answer(
+      all,
+      utils::modifyList(
+        mirrored,
+        list(
+          "mcp-param-laps" = "12.0"
+        )
+      )
+    ),
+    list(
+      200L,
+      NULL
+    )
+  )
 })
 
 test_that("handle_http() answers 400 and -32020 when Mcp-Method or Mcp-Name differs from the request", {

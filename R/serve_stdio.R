@@ -39,6 +39,9 @@ serve_stdio <- function(
           return()
         }
         receive()
+        if (!nzchar(trimws(line))) {
+          return()
+        }
         Encoding(line) <- "UTF-8"
         response <- front_respond(
           line,

@@ -60,6 +60,19 @@ test_that("serve_stdio() answers a line that is not JSON with a parse error", {
   )
 })
 
+test_that("serve_stdio() skips a line that is empty", {
+  expect_equal(
+    serve_lines(
+      c(
+        "",
+        "  ",
+        '{"jsonrpc":"2.0","id":1,"method":"ping"}'
+      )
+    ),
+    '{"jsonrpc":"2.0","id":1,"result":{}}'
+  )
+})
+
 test_that("serve_stdio() answers a line that is the path of a file with a parse error", {
   request <- withr::local_tempfile()
   writeLines(

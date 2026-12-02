@@ -98,7 +98,7 @@ request_error <- function(
       version
     )
   } else if (
-    !is.list(
+    !is_object(
       client_capabilities(
         message
       )

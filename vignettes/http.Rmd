@@ -52,8 +52,9 @@ server that runs the body see the same request.
 `@mcpHeader region Region` marks the parameter `region` of a tool with
 `x-mcp-header`: a 2026-07-28 client over HTTP mirrors its value into an
 `Mcp-Param-Region` header, so that a proxy can route on it, and a call
-whose header does not match the argument gets 400 and -32020. The
-parameter must be a string, an integer or a boolean that the model
+whose header does not match the argument gets 400 and -32020; an
+integer is compared as a number, so `12.0` matches 12. The parameter
+must be a string, an integer or a boolean that the model
 gives, and the header names of a tool must be unique whatever their case.
 A header value that comes as `=?base64?…?=` must be strict Base64,
 padded and in its alphabet.

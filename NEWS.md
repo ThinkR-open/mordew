@@ -306,6 +306,12 @@
   credentials, as its help asks; the signature of a `requestState` is
   compared in constant time, as the token is.
 
+* An `Mcp-Param-*` header that mirrors a number is compared as a number,
+  as 2026-07-28 asks: `12.0` was refused for the argument 12. A
+  2026-07-28 request whose client capabilities are an array is refused as
+  one without them, and an empty line over stdio is skipped, where it got
+  a parse error.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

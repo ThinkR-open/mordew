@@ -135,6 +135,16 @@ test_that("front_respond() refuses a 2026-07-28 request with another version, wi
     front_text(
       modern_request(
         "tools/list",
+        meta = '"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":[]'
+      ),
+      front
+    ),
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"The request has no io.modelcontextprotocol/clientCapabilities in its _meta."}}'
+  )
+  expect_identical(
+    front_text(
+      modern_request(
+        "tools/list",
         meta = paste0(
           modern_meta,
           ',"io.modelcontextprotocol/logLevel":"loud"'

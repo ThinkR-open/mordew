@@ -381,7 +381,7 @@ param_mismatch <- function(
     if (
       !is.null(header) &&
         !is.null(value) &&
-        !identical(
+        !header_matches(
           header_value(
             headers[[paste0(
               "mcp-param-",
@@ -390,9 +390,7 @@ param_mismatch <- function(
               )
             )]]
           ),
-          header_text(
-            value
-          )
+          value
         )
     ) {
       return(
@@ -402,21 +400,26 @@ param_mismatch <- function(
   }
 }
 
-header_text <- function(
+header_matches <- function(
+  header,
   value
 ) {
-  if (is.logical(value)) {
-    tolower(
-      value
+  if (is.numeric(value)) {
+    return(
+      isTRUE(
+        suppressWarnings(
+          as.numeric(
+            header
+          )
+        ) ==
+          value
+      )
     )
-  } else if (is.numeric(value)) {
-    sprintf(
-      "%.0f",
-      value
-    )
-  } else {
-    value
   }
+  identical(
+    header,
+    if (is.logical(value)) tolower(value) else value
+  )
 }
 
 header_mismatch <- function(

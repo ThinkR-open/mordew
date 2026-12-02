@@ -145,7 +145,7 @@ of a skill, and gives -32602 for a URI that is not one.
 
 ## Malformed input
 
-A line that is not JSON
+Over stdio, an empty line is skipped. A line that is not JSON
 gets a -32700 error, a message that is not a JSON-RPC 2.0 message gets
 -32600: an array, an object whose `jsonrpc` is not `"2.0"`, whose `id` is
 neither a string nor an integer, `null` included, or that has no string
