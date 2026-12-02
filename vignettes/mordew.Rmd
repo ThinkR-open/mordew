@@ -42,7 +42,9 @@ mordew::create_mordew(
 )
 ```
 
-Its `DESCRIPTION` adds `mordew::registry_roclet` to the roclets of
+Its `DESCRIPTION` holds placeholders to fill before the first
+`devtools::check()`: the title, the author, the description and the
+license. It adds `mordew::registry_roclet` to the roclets of
 roxygen, so that `devtools::document()` writes the registry of the
 tools, resources and prompts in `R/mordew_registry.R`. The `dev/`
 scripts list the steps of the project. `dev/01_start.R`, run once:
