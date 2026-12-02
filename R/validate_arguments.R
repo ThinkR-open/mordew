@@ -323,7 +323,10 @@ has_type <- function(
         .Machine$integer.max,
     number = is.numeric(
       value
-    ),
+    ) &&
+      is.finite(
+        value
+      ),
     boolean = is.logical(
       value
     ),

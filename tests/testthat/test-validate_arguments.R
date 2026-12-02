@@ -150,6 +150,20 @@ test_that("validate_arguments() rejects a value outside the enum", {
   )
 })
 
+test_that("validate_arguments() rejects a number too large for a double", {
+  expect_error(
+    validate_arguments(
+      jsonlite::parse_json(
+        '{"distance": 1e999}'
+      ),
+      type_object(
+        distance = type_number()
+      )$schema
+    ),
+    "Argument `distance` must be of type number."
+  )
+})
+
 test_that("validate_arguments() rejects a value under the minimum", {
   expect_error(
     validate_arguments(

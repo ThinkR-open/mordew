@@ -118,6 +118,9 @@
   has, as the one of a tool with `@mcpWidget`: the result went out with
   the `_meta` of the widget alone.
 
+* A number too large for a double, such as `1e999`, is refused as not
+  being a number: it reached the tool as `Inf`.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
