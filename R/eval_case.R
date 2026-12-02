@@ -21,6 +21,12 @@ eval_case <- function(
         ...
       ),
       function(answer) {
+        if (!is.list(answer)) {
+          stop(
+            "The answers of `eval_case()` are `tool_call()`s, or lists of them.",
+            call. = FALSE
+          )
+        }
         if (is.null(answer$tool)) {
           return(
             answer

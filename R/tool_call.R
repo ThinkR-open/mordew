@@ -13,10 +13,20 @@ tool_call <- function(
   tool,
   ...
 ) {
+  args <- list(
+    ...
+  )
+  if (
+    length(args) > 0 &&
+      (is.null(names(args)) || !all(nzchar(names(args))))
+  ) {
+    stop(
+      "The arguments of `tool_call()` are named.",
+      call. = FALSE
+    )
+  }
   list(
     tool = tool,
-    args = list(
-      ...
-    )
+    args = args
   )
 }

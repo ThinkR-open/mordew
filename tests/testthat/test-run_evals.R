@@ -122,3 +122,15 @@ test_that("run_evals() flags more calls than the longest answer", {
     )$too_many_calls
   )
 })
+
+test_that("run_evals() takes a list of cases only", {
+  expect_error(
+    run_evals(
+      eval_case(
+        "Longest runs?"
+      )
+    ),
+    "`cases` is a list of `eval_case()`.",
+    fixed = TRUE
+  )
+})

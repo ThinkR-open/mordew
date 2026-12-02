@@ -23,6 +23,12 @@ run_evals <- function(
   runs = 1,
   pkg = "."
 ) {
+  if (!is.null(cases$question)) {
+    stop(
+      "`cases` is a list of `eval_case()`.",
+      call. = FALSE
+    )
+  }
   do.call(
     rbind,
     Map(

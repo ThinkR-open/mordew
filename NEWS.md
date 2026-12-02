@@ -201,6 +201,11 @@
   `_server.yml` does not install: the server started without it, and the
   error that followed said nothing of the installation.
 
+* `tool_call()` stops on an argument without a name, `eval_case()` on an
+  answer that is not a `tool_call()`, and `run_evals()` on a case given
+  without a list: the first was accepted and ignored by the comparison,
+  the others stopped with "$ operator is invalid for atomic vectors".
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

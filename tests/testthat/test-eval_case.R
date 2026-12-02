@@ -59,3 +59,14 @@ test_that("eval_case() keeps a list of calls as one answer", {
     )
   )
 })
+
+test_that("eval_case() takes its answers as tool_call()s only", {
+  expect_error(
+    eval_case(
+      "Longest runs?",
+      "longest_runs"
+    ),
+    "The answers of `eval_case()` are `tool_call()`s, or lists of them.",
+    fixed = TRUE
+  )
+})
