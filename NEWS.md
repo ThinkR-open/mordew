@@ -79,6 +79,11 @@
   empty result, and a request it does not know with -32601: both got no
   answer.
 
+* A list of one item in the frontmatter of a `SKILL.md`, such as
+  `allowed-tools: [Read]`, is served as a list: `skills/list` and
+  `skills/get` sent it as the scalar `"Read"`, which a client that
+  compares the frontmatter with the file refuses.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

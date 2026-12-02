@@ -127,6 +127,25 @@ test_that("read_skills() keeps the folders above a skill as the prefix of its UR
   )
 })
 
+test_that("read_skills() keeps a list of one item of the frontmatter a list", {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = paste0(
+      "---\nname: weekly-review\n",
+      "description: Review the runs of a week.\n",
+      "allowed-tools: [Read]\n---\n\nCall summarise_runs on the week.\n"
+    )
+  )
+
+  expect_identical(
+    read_skills(
+      dir
+    )[["skill://weekly-review/SKILL.md"]]$frontmatter[["allowed-tools"]],
+    list(
+      "Read"
+    )
+  )
+})
+
 test_that("read_skills() stops on a skill without frontmatter, name or description", {
   expect_error(
     read_skills(

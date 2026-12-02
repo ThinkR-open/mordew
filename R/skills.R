@@ -118,6 +118,9 @@ skill_frontmatter <- function(
     paste(
       lines[seq_len(fences[2] - 2) + 1],
       collapse = "\n"
+    ),
+    handlers = list(
+      seq = as.list
     )
   )
   name <- frontmatter$name
