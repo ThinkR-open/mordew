@@ -14,7 +14,9 @@ A server can also be an R script rather than a package: it ends with
 `mcp_tool()`, `mcp_resource()` and `mcp_prompt()`. Each takes a name, the
 function, a title, a description, the descriptions of the arguments, and
 the same roxygen tags a package uses, written as text, so the same checks
-apply:
+apply. The script reads these tags with roxygen2 each time it starts:
+roxygen2 must be installed where the server runs, which `{mordew}` alone
+does not do.
 
 ```r
 runs <- read.csv("runs.csv")

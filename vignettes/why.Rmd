@@ -249,8 +249,11 @@ than mcptools' `engine: mcptools` (see [Posit Connect](deployment.html#posit-con
   `{mordew}`; vitals stays out until its log viewer is worth the extra
   dependency.
 - **One package.** Runtime `Imports` stay minimal — what
-  `run_mcp_server()` executes: jsonlite for the protocol, and mirai,
-  nanonext, promises and later for the front and its workers. The development and testing tooling (testthat,
+  `run_mcp_server()` executes for a package: jsonlite for the protocol,
+  mirai, nanonext, promises and later for the front and its workers,
+  digest for the signed state and the digests of the skills, and yaml
+  for their frontmatter. A server written as a script also needs
+  roxygen2 where it runs. The development and testing tooling (testthat,
   pkgload, processx, dockerfiler…) lives in `Suggests`, installed on a
   development machine with `mordew::install_dev_deps()`, the golem
   pattern.
