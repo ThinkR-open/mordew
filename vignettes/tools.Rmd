@@ -156,7 +156,9 @@ and, for the clients that do not read it, as the same JSON in a text
 block. A result that does not match the schema comes back as an
 `isError` result naming the field, and so does a result that is not an
 object, such as an empty list or a list without names: the server never
-sends structured content that breaks its schema.
+sends structured content that breaks its schema. A vector of one value
+is written as a JSON scalar: for a field that is an array, return
+`I(x)` or `as.list(x)`, so that one value stays an array.
 
 ## Schema keywords
 
