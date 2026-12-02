@@ -156,7 +156,10 @@ listen_or_resume <- function(
   if (is.null(session)) {
     return(
       http_response(
-        400L
+        405L,
+        list(
+          Allow = "POST"
+        )
       )
     )
   }

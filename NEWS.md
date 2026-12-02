@@ -132,6 +132,10 @@
   `run_mcp_server()` takes it out before it starts them, and puts it back
   when it ends.
 
+* `GET /mcp` without a session gets 405 with `Allow: POST`, as the
+  specification asks of a server that offers no stream there: it got
+  400.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

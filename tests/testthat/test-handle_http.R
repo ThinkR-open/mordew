@@ -119,8 +119,14 @@ test_that("handle_http() keeps a GET of a session open to send it the messages o
   expect_identical(
     listen(
       list()
-    )$status,
-    400L
+    ),
+    list(
+      status = 405L,
+      headers = list(
+        Allow = "POST"
+      ),
+      body = ""
+    )
   )
 })
 
@@ -1213,7 +1219,7 @@ test_that("handle_http() hands a GET with Last-Event-ID the stream of the sessio
     c(
       400L,
       400L,
-      400L,
+      405L,
       404L
     )
   )

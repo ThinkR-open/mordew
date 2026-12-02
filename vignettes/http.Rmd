@@ -101,7 +101,8 @@ opens with the same
 empty event and numbers its events as the stream of a POST does, and
 resumes the same way. The server sends each message on one stream only,
 so a new GET of the session takes over from the one before. A GET
-without a session gets 400. The server keeps the events of that stream
+without a session gets 405, as the specification asks of a server that
+offers no stream there. The server keeps the events of that stream
 for as long as the session lives.
 
 ## Authentication
