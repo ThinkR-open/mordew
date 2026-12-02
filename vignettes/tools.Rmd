@@ -88,6 +88,12 @@ can be proposed to ellmer.
 
 Every constructor also takes `required = TRUE` and `description = NULL`
 (`.required` and `.description` for `type_object()`, as in ellmer).
+
+The server checks a `pattern` with the Perl-compatible expressions of R,
+where `$` also matches before a line break that ends the text:
+`^[a-z]+$` accepts `"abc\n"`. Write `^[a-z]+$(?!\n)` to refuse it: a
+client, which reads the pattern as JSON Schema does, reads that one the
+same way.
 `required = FALSE` matches a parameter that has a default value in the
 function's signature, and only that: the roclet fails on any mismatch. A
 parameter's description comes from its `@param`, which the roclet
