@@ -549,7 +549,7 @@ test_that("a 2026-07-28 call refuses a requestState the server did not give for 
   )$result$requestState
   refused <- list(
     code = -32602,
-    message = "The requestState of the request is not one the server gave."
+    message = "The requestState of the request is not one the server gave for this call, or it has expired."
   )
 
   expect_identical(
@@ -575,6 +575,91 @@ test_that("a 2026-07-28 call refuses a requestState the server did not give for 
         ),
         front,
         asking_peer()
+      )$error
+    ),
+    list(
+      refused,
+      refused
+    )
+  )
+})
+
+test_that("a 2026-07-28 requestState is tied to the arguments of its call, in any order, and expires", {
+  front <- local_ask_front()
+  with_arguments <- function(
+    arguments,
+    state = NULL
+  ) {
+    front_respond(
+      sub(
+        '"arguments":{}',
+        paste0(
+          '"arguments":',
+          arguments
+        ),
+        pick_body(
+          state = state
+        ),
+        fixed = TRUE
+      ),
+      front,
+      asking_peer()
+    )
+  }
+  state <- settle(
+    with_arguments(
+      '{"year":2025,"kind":{"b":1,"a":2}}'
+    )
+  )$result$requestState
+  expired <- base64(
+    as.character(
+      json_line(
+        list(
+          target = request_target(
+            json_message(
+              pick_body()
+            )
+          ),
+          answers = empty_object(),
+          expires = as.numeric(
+            Sys.time()
+          ) -
+            1
+        )
+      )
+    )
+  )
+  refused <- list(
+    code = -32602,
+    message = "The requestState of the request is not one the server gave for this call, or it has expired."
+  )
+
+  expect_identical(
+    settle(
+      with_arguments(
+        '{"kind":{"a":2,"b":1},"year":2025}',
+        state
+      )
+    )$result$resultType,
+    "input_required"
+  )
+  expect_identical(
+    list(
+      with_arguments(
+        '{"year":2024,"kind":{"b":1,"a":2}}',
+        state
+      )$error,
+      with_arguments(
+        "{}",
+        paste0(
+          expired,
+          ".",
+          digest::hmac(
+            front$state_key,
+            expired,
+            "sha256"
+          )
+        )
       )$error
     ),
     list(
@@ -800,7 +885,7 @@ test_that("a request for roots needs the roots capability, and a state is tied t
       )
     )
   )
-  expect_identical(
+  expect_match(
     request_target(
       list(
         method = "resources/read",
@@ -809,6 +894,6 @@ test_that("a request for roots needs the roots capability, and a state is tied t
         )
       )
     ),
-    "resources/read runlog://latest"
+    "^resources/read runlog://latest [0-9a-f]{64}$"
   )
 })

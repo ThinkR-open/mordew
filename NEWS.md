@@ -257,6 +257,12 @@
   an integer between -2147483647 and 2147483647": the error said "must
   be of type integer" of a value that is one.
 
+* The `requestState` of a 2026-07-28 `input_required` result is signed
+  with a digest of the arguments of the call and an expiry an hour later,
+  as the specification recommends: a state given for one call was
+  accepted with other arguments of the same tool, for as long as the key
+  lived.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

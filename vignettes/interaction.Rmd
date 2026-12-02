@@ -169,8 +169,10 @@ the requests not answered yet, and runs the function again from the
 start once it has them, so the code before `ask()` runs once per round
 and must not change anything. A 2026-07-28 client gets them in an
 `input_required` result, with the answers so far in `requestState`,
-signed with HMAC-SHA256: a retry with a `requestState` the server did
-not give for that method and that name or URI gets -32602. The key is
+signed with HMAC-SHA256 together with the method, the name or URI, a
+digest of the arguments and an expiry an hour later: a retry with a
+`requestState` the server did not give for that call, or that has
+expired, gets -32602. The key is
 `MORDEW_STATE_KEY`, or a random one per process. A 2025-11-25 client gets
 each request as `elicitation/create`, `sampling/createMessage` or
 `roots/list`, and the server runs the function again with the answers.

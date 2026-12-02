@@ -311,12 +311,15 @@ request_answers <- function(
     front$state_key,
     state
   )
-  if (!identical(opened$target, request_target(message))) {
+  if (
+    !identical(opened$target, request_target(message)) ||
+      opened$expires < as.numeric(Sys.time())
+  ) {
     return(
       list(
         error = rpc_error(
           -32602,
-          "The requestState of the request is not one the server gave."
+          "The requestState of the request is not one the server gave for this call, or it has expired."
         )
       )
     )
@@ -370,7 +373,11 @@ seal_inputs <- function(
           target = request_target(
             message
           ),
-          answers = if (length(answers) > 0) answers else empty_object()
+          answers = if (length(answers) > 0) answers else empty_object(),
+          expires = as.numeric(
+            Sys.time()
+          ) +
+            3600
         )
       )
     )
@@ -429,7 +436,33 @@ request_target <- function(
       params[["uri"]]
     } else {
       params[["name"]]
-    }
+    },
+    digest::digest(
+      sorted_by_name(
+        params[["arguments"]]
+      ),
+      "sha256"
+    )
+  )
+}
+
+sorted_by_name <- function(
+  x
+) {
+  if (!is.list(x)) {
+    return(
+      x
+    )
+  }
+  if (!is.null(names(x))) {
+    x <- x[order(
+      names(x),
+      method = "radix"
+    )]
+  }
+  lapply(
+    x,
+    sorted_by_name
   )
 }
 

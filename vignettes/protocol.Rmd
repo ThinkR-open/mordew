@@ -74,9 +74,11 @@ under the key `mordew-question`, and runs once the client sends the
 same call again with the answer in `params.inputResponses`, checked as
 for 2025-11-25. The retry carries the name and the arguments again, so
 the server keeps nothing between the two rounds: the result carries a
-signed `requestState` that names the method and the tool, and the answer
-is not tied to the arguments of the first round. `elicit_url()` gives a 2026-07-28 `tools/call`, `prompts/get` or
-`resources/read` an `input_required` result with the page, under its
+signed `requestState` that names the method, the tool and a digest of
+its arguments, and expires after an hour. It is not tied to a principal:
+the server has none, its token being shared. `elicit_url()` gives a
+2026-07-28 `tools/call`, `prompts/get` or `resources/read` an
+`input_required` result with the page, under its
 ID, instead of -32042: at the retry the function runs again and decides
 from its own state whether the user is done, and a retry where the user
 declined or dismissed the page gets an error. A completion that calls
