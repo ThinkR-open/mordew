@@ -160,6 +160,9 @@ client_receive <- function(
         is.list(
           response
         ) &&
+          is.null(
+            response[["method"]]
+          ) &&
           identical(
             response$id,
             client$last_id

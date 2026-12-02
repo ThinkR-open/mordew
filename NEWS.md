@@ -71,6 +71,10 @@
   the instructions of the server: in a C locale, `café` came back as
   `caf<c3><a9>`.
 
+* The client of `mcp_client()` does not take a request of the server for
+  the response it waits for when the two carry the same id: it answers
+  the request, then gets its response.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

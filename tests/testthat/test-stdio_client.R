@@ -503,3 +503,30 @@ test_that("client_request() answers sampling and roots requests with the text an
     )
   )
 })
+
+test_that("client_request() does not take a request of the server for its response when their ids are the same", {
+  expect_identical(
+    answered(
+      NULL,
+      '{"jsonrpc":"2.0","id":2,"method":"roots/list","params":{}}',
+      roots = "file:///runs"
+    )[c(
+      "id",
+      "reply"
+    )],
+    list(
+      id = 2L,
+      reply = list(
+        jsonrpc = "2.0",
+        id = 2L,
+        result = list(
+          roots = list(
+            list(
+              uri = "file:///runs"
+            )
+          )
+        )
+      )
+    )
+  )
+})
