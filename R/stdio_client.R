@@ -24,23 +24,31 @@ stdio_client <- function(
     stderr = client$errors,
     encoding = "UTF-8"
   )
-  response <- client_request(
-    client,
-    "initialize",
-    list(
-      protocolVersion = "2025-11-25",
-      capabilities = client_capabilities_of(
-        client
-      ),
-      clientInfo = list(
-        name = "mordew",
-        version = as.character(
-          utils::packageVersion(
-            "mordew"
+  response <- tryCatch(
+    client_request(
+      client,
+      "initialize",
+      list(
+        protocolVersion = "2025-11-25",
+        capabilities = client_capabilities_of(
+          client
+        ),
+        clientInfo = list(
+          name = "mordew",
+          version = as.character(
+            utils::packageVersion(
+              "mordew"
+            )
           )
         )
       )
-    )
+    ),
+    error = function(error) {
+      client$process$kill()
+      stop(
+        error
+      )
+    }
   )
   if (
     !identical(

@@ -558,3 +558,42 @@ test_that("client_request() answers a ping of the server, and -32601 to a reques
     )
   )
 })
+
+test_that("stdio_client() stops the server when it does not answer initialize", {
+  skip_if_not_installed(
+    "processx"
+  )
+  skip_on_os(
+    "windows"
+  )
+  pid <- withr::local_tempfile()
+
+  expect_error(
+    stdio_client(
+      "sh",
+      c(
+        "-c",
+        paste0(
+          "echo $$ > ",
+          shQuote(
+            pid
+          ),
+          "; exec sleep 30"
+        )
+      ),
+      timeout = 2
+    ),
+    "did not answer `initialize` within 2 seconds",
+    fixed = TRUE
+  )
+  expect_false(
+    tools::pskill(
+      as.integer(
+        readLines(
+          pid
+        )
+      ),
+      0
+    )
+  )
+})

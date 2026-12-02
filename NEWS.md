@@ -164,6 +164,10 @@
   `expect_structured_output()` fail on a result without text, with their
   message: they stopped with an R error.
 
+* The client of `mcp_client()` stops the server when `initialize` fails:
+  a server that did not answer in time stayed, until R collected the
+  client.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
