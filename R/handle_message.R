@@ -337,7 +337,7 @@ find_resource <- function(
   resources
 ) {
   entry <- resources[[uri]]
-  if (!is.null(entry$resource$uri)) {
+  if (!is.null(entry$resource[["uri"]])) {
     return(
       list(
         entry = entry,

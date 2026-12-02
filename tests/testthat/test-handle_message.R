@@ -393,6 +393,15 @@ test_that("handle_message() reads a resource before a template that matches its 
   )
 })
 
+test_that("handle_message() reads the text of a template as any other URI of that template", {
+  expect_identical(
+    read_runs(
+      "runlog://runs/{year}"
+    )$result$contents[[1]]$text,
+    "Runs of {year}"
+  )
+})
+
 test_that("handle_message() answers an unknown resource with a JSON-RPC error", {
   expect_equal(
     handle_message(

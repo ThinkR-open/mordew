@@ -102,6 +102,10 @@
   method: the worker failed on it before the method checked it, and the
   client got "The worker running the tool stopped", with the R error.
 
+* `resources/read` of the text of a template itself, such as
+  `runlog://runs/{year}`, is read as any URI of that template: it got
+  -32603, the template being taken for a plain resource.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
