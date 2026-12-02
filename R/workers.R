@@ -176,11 +176,9 @@ run_in_pool <- function(
           return()
         }
         if (
-          startsWith(
-            conditionMessage(
-              error
-            ),
-            "19 |"
+          stopped_with(
+            handle,
+            connection_reset
           )
         ) {
           mirai::launch_local(
@@ -190,6 +188,7 @@ run_in_pool <- function(
         failure_response(
           message,
           worker_failure(
+            handle,
             error,
             pool$timeout
           )
@@ -250,16 +249,26 @@ release_worker <- function(
   }
 }
 
+timed_out <- 5L
+
+connection_reset <- 19L
+
+stopped_with <- function(
+  handle,
+  code
+) {
+  is.integer(handle$data) && handle$data == code
+}
+
 worker_failure <- function(
+  handle,
   error,
   timeout
 ) {
   if (
-    startsWith(
-      conditionMessage(
-        error
-      ),
-      "5 |"
+    stopped_with(
+      handle,
+      timed_out
     )
   ) {
     return(
