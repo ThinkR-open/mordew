@@ -118,7 +118,7 @@ the token crosses the network in clear unless a proxy in front adds TLS,
 and a token typed in a command shows in the list of the processes. The token
 is optional: a proxy or a gateway in front may authenticate the clients
 instead, or the network may be private. Serving on another host than
-`127.0.0.1`, `localhost` or `::1` without one prints a warning at
+`127.0.0.1`, `localhost` or `::1` without one prints a message at
 start-up, so that an open server does not go unnoticed.
 
 The 403, 404, 401, 405 and 400 above are settled on the headers, before

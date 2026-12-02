@@ -88,17 +88,17 @@ runlog::run_mcp_server()
 
 ## Roadmap and task list
 
-Phases 0 to 4 are built: the proof of concept (tools over stdio and
+Phases 0 to 5 are built: the proof of concept (tools over stdio and
 HTTP, the testing toolkit, deployment to Docker and Posit Connect), then
-the coverage of the specification and the SDK API. What is left to
+the coverage of the specification and the SDK API, then MCP Apps and
+skills. What is left to
 publish the proof of concept comes first; what follows is a direction,
 not a commitment. The aim is to make `{mordew}` an MCP SDK as well as a
 framework.
 
 ### Publish the proof of concept
 
-Checks rather than code: each needs the repository public or a real
-instance.
+Checks rather than code: each needs a real instance.
 
 - [ ] Run the evals workflow on a real CI job: the `claude` CLI on the runner, and a missing `ANTHROPIC_API_KEY` secret, are untested
 
@@ -116,7 +116,7 @@ tried by others.
 - [ ] A timeout per tool (`@mcpLimit seconds`), stopping a worker that ignores the interrupt at its timeout (compiled code), and resource limits
 - [ ] Rows per session on top of rows per call: `@mcpLimit rows` caps one call, and a model can split its request to get around it
 - [ ] Tasks: a task store shared by replicas, handle checks, and `expect_task()`
-- [ ] Deployment guide for replicas behind a load balancer (architecture A), with nginx and Kubernetes examples
+- [ ] Deployment guide for replicas behind a load balancer ([architecture A](https://thinkr-open.github.io/mordew/articles/deployment.html)), with nginx and Kubernetes examples
 - [ ] Load tests: concurrent users, slow tools, timeouts, queue saturation
 - [ ] Check that tools keep no in-memory state (a contract test)
 - [ ] Generated `docker-compose.yml`: MCP server and reverse proxy

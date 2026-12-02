@@ -42,7 +42,7 @@
 #'   as `Authorization: Bearer <token>`, or get a 401. Taken from the
 #'   `MORDEW_TOKEN` environment variable by default; `NULL` or `""` serves
 #'   without a token. Serving on another host
-#'   than `127.0.0.1`, `localhost` or `::1` without one prints a warning.
+#'   than `127.0.0.1`, `localhost` or `::1` without one prints a message.
 #'
 #' @return Nothing: it serves until its input closes over stdio, and
 #'   until the process stops over HTTP.
