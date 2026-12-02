@@ -139,26 +139,53 @@ front_respond <- function(
   message <- json_message(
     text
   )
-  if (
-    is_modern(
-      message
-    )
-  ) {
-    return(
+  tryCatch(
+    if (
+      is_modern(
+        message
+      )
+    ) {
       modern_respond(
         message,
         text,
         front,
         peer
       )
+    } else {
+      dispatch(
+        message,
+        text,
+        front,
+        peer
+      )
+    },
+    error = function(error) {
+      internal_error(
+        message,
+        error
+      )
+    }
+  )
+}
+
+internal_error <- function(
+  request,
+  error
+) {
+  message(
+    conditionMessage(
+      error
+    )
+  )
+  if (is.list(request) && !is.null(request[["id"]])) {
+    rpc_response(
+      request[["id"]],
+      rpc_error(
+        -32603,
+        "Internal error"
+      )
     )
   }
-  dispatch(
-    message,
-    text,
-    front,
-    peer
-  )
 }
 
 dispatch <- function(

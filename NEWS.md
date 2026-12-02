@@ -9,6 +9,12 @@
   `ui/initialize`, as the schema of MCP Apps asks: it sent `clientInfo`
   and `capabilities`, which a client that validates the request refuses.
 
+* A request whose handling fails in the front gets -32603, "Internal
+  error", and the R error goes to stderr; over HTTP, a request the server
+  cannot read gets 500. Such a request got no response: `skills/get`
+  with `params` that are not an object, or `resources/directory/read` on
+  a server without skills.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

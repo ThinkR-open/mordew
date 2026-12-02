@@ -31,6 +31,43 @@ test_that("http_handler() answers the requests nanonext receives", {
   )
 })
 
+test_that("http_handler() answers 500 to a request it cannot read, and logs the error", {
+  conn <- fake_conn()
+  request <- nano_request()
+  request$body <- as.raw(
+    c(
+      0,
+      1
+    )
+  )
+
+  expect_message(
+    http_handler(
+      new_front(),
+      NULL
+    )(
+      conn,
+      request
+    ),
+    "embedded nul"
+  )
+  expect_identical(
+    mget(
+      c(
+        "status",
+        "sent",
+        "closed"
+      ),
+      conn
+    ),
+    list(
+      status = 500L,
+      sent = "",
+      closed = TRUE
+    )
+  )
+})
+
 test_that("http_handler() reads the headers nanonext receives, whatever their case", {
   conn <- fake_conn()
 

@@ -52,13 +52,25 @@ http_handler <- function(
     )
     send_reply(
       conn,
-      handle_http(
-        request_of(
-          req
+      tryCatch(
+        handle_http(
+          request_of(
+            req
+          ),
+          front,
+          token,
+          stream
         ),
-        front,
-        token,
-        stream
+        error = function(error) {
+          message(
+            conditionMessage(
+              error
+            )
+          )
+          http_response(
+            500L
+          )
+        }
       ),
       stream
     )

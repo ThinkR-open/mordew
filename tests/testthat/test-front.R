@@ -8,6 +8,49 @@ test_that("front_respond() answers in the front when there are no workers", {
   )
 })
 
+test_that("front_respond() answers -32603 to a request whose handling fails, and logs the error", {
+  local_mocked_bindings(
+    dispatch = function(...) {
+      stop(
+        "boom"
+      )
+    }
+  )
+
+  expect_message(
+    response <- front_text(
+      '{"jsonrpc":"2.0","id":1,"method":"ping"}',
+      new_front()
+    ),
+    "boom"
+  )
+  expect_identical(
+    response,
+    '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error"}}'
+  )
+})
+
+test_that("front_respond() answers nothing to a notification whose handling fails", {
+  local_mocked_bindings(
+    dispatch = function(...) {
+      stop(
+        "boom"
+      )
+    }
+  )
+
+  expect_message(
+    response <- front_respond(
+      '{"jsonrpc":"2.0","method":"notifications/initialized"}',
+      new_front()
+    ),
+    "boom"
+  )
+  expect_null(
+    response
+  )
+})
+
 test_that("front_respond() hands the calls that run package code to the workers", {
   pool <- new_pool(
     "runlog",

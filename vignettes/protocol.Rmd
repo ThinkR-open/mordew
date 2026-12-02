@@ -145,6 +145,8 @@ A line that is not JSON
 gets a -32700 error, a message that is not a request object or has no
 string `method` gets -32600, and a tool call without a string `name`,
 or whose `params` or `arguments` are not objects, gets -32602; the
-server then reads the next line. Messages are read
+server then reads the next line. A request whose handling fails in the
+server gets -32603, "Internal error", and the R error goes to stderr;
+over HTTP, a request the server cannot read gets 500. Messages are read
 and written as UTF-8 whatever the locale, as the specification
 requires, and numbers are written without rounding.
