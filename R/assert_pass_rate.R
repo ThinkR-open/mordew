@@ -14,6 +14,18 @@ assert_pass_rate <- function(
   results,
   min = 0.8
 ) {
+  if (!is.numeric(min) || length(min) != 1 || min < 0 || min > 1) {
+    stop(
+      "`min` is a pass rate, between 0 and 1.",
+      call. = FALSE
+    )
+  }
+  if (length(results$passed) == 0) {
+    stop(
+      "`results` has no run to check.",
+      call. = FALSE
+    )
+  }
   rates <- tapply(
     results$passed,
     results$question,

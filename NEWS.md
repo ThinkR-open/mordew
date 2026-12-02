@@ -147,6 +147,10 @@
 * The page of `widget_page()` writes the error in its console when the
   client refuses its `ui/initialize`: it stayed blank without a word.
 
+* `assert_pass_rate()` stops on a `min` that is not between 0 and 1, and
+  on results without a run: `min = 80` gave "a pass rate of 8000%", and
+  no result passed in silence.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
