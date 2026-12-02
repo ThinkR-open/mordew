@@ -282,3 +282,82 @@ test_that("embed_dependency() reads the files of a dependency from its package",
     )
   )
 })
+
+test_that("embed_dependency() refuses a dependency that has no local files", {
+  expect_error(
+    embed_dependency(
+      htmltools::htmlDependency(
+        "chart-cdn",
+        "1.0.0",
+        src = c(
+          href = "https://cdn.example.com/chart"
+        ),
+        script = "chart.js"
+      )
+    ),
+    "The dependency `chart-cdn` of the widget has no local files: a widget is sent with its scripts and styles, read from files.",
+    fixed = TRUE
+  )
+})
+
+test_that("embed_dependency() reads the scripts and stylesheets given with their attributes", {
+  dir <- withr::local_tempdir()
+  for (file in c(
+    "chart.js",
+    "more.js",
+    "chart.css"
+  )) {
+    writeLines(
+      paste(
+        "content of",
+        file
+      ),
+      file.path(
+        dir,
+        file
+      )
+    )
+  }
+
+  expect_identical(
+    embed_dependency(
+      htmltools::htmlDependency(
+        "chart",
+        "1.0.0",
+        src = dir,
+        script = list(
+          list(
+            src = "chart.js",
+            defer = NA
+          ),
+          "more.js"
+        ),
+        stylesheet = list(
+          href = "chart.css"
+        )
+      )
+    )[c(
+      "scripts",
+      "styles"
+    )],
+    list(
+      scripts = list(
+        "content of chart.js",
+        "content of more.js"
+      ),
+      styles = list(
+        "content of chart.css"
+      )
+    )
+  )
+})
+
+test_that("embed_url() leaves the URL of a file that is not there as it is", {
+  expect_identical(
+    embed_url(
+      "url(missing.png)",
+      withr::local_tempdir()
+    ),
+    "url(missing.png)"
+  )
+})

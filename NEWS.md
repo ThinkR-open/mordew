@@ -263,6 +263,13 @@
   accepted with other arguments of the same tool, for as long as the key
   lived.
 
+* `@mcpWidget` reads the scripts and stylesheets of a dependency that
+  gives them with their attributes, as `list(src = "chart.js", defer =
+  NA)`, leaves in a style the `url()` of a file that is not there, and
+  says of a dependency without local files that it has none: the two
+  first stopped with "cannot open the connection", and the last sent the
+  widget without its scripts.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

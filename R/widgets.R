@@ -46,6 +46,14 @@ embed_dependency <- function(
   dependency
 ) {
   dir <- dependency$src$file
+  if (is.null(dir)) {
+    stop(
+      "The dependency `",
+      dependency$name,
+      "` of the widget has no local files: a widget is sent with its scripts and styles, read from files.",
+      call. = FALSE
+    )
+  }
   if (!is.null(dependency$package)) {
     dir <- system.file(
       dir,
@@ -58,17 +66,42 @@ embed_dependency <- function(
     scripts = lapply(
       file.path(
         dir,
-        dependency$script
+        file_names(
+          dependency$script,
+          "src"
+        )
       ),
       read_text
     ),
     styles = lapply(
       file.path(
         dir,
-        dependency$stylesheet
+        file_names(
+          dependency$stylesheet,
+          "href"
+        )
       ),
       embed_style
     )
+  )
+}
+
+file_names <- function(
+  files,
+  field
+) {
+  if (is.list(files) && !is.null(names(files))) {
+    files <- list(
+      files
+    )
+  }
+  vapply(
+    files,
+    function(file) {
+      if (is.list(file)) file[[field]] else file
+    },
+    "",
+    USE.NAMES = FALSE
   )
 }
 
@@ -142,6 +175,11 @@ embed_url <- function(
       target
     )
   )
+  if (!file.exists(file)) {
+    return(
+      url
+    )
+  }
   paste0(
     "url(\"data:",
     file_type(

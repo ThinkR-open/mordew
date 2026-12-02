@@ -143,8 +143,9 @@ dependencies in `dependencies`, each with its `name`, its `version`, its
 `scripts` and its `styles` as text: the files that the styles use, such
 as images and fonts, become `data:` URIs, so that the page loads nothing
 from outside. A plotly chart carries about 3.7 MB of scripts, a leaflet
-map about 450 KB. A widget function that fails gives an `isError`
-result.
+map about 450 KB. A dependency that names a URL in place of local files
+is refused, since nothing of it could be sent. A widget function that
+fails gives an `isError` result.
 
 `widget_page()` gives the page that draws it, the same for every
 widget:
