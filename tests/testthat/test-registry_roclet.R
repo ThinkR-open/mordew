@@ -1167,6 +1167,18 @@ test_that("@mcpVisibility says who may call a tool: the model, the page of an MC
       )
     )
   )
+  expect_identical(
+    visibility(
+      "app app"
+    ),
+    list(
+      ui = list(
+        visibility = list(
+          "app"
+        )
+      )
+    )
+  )
   expect_error(
     visibility(
       "user"

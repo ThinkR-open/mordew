@@ -527,6 +527,19 @@ test_that("fill_arguments() puts the arguments of the model in the question", {
   )
 })
 
+test_that("fill_arguments() leaves the braces of an argument as they are", {
+  expect_identical(
+    fill_arguments(
+      "Rename {old} to {new}?",
+      list(
+        old = "{new}",
+        new = "tempo"
+      )
+    ),
+    "Rename {new} to tempo?"
+  )
+})
+
 test_that("handle_http() accepts the answer of the client with 202", {
   expect_identical(
     handle_http(

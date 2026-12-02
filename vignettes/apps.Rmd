@@ -15,7 +15,9 @@ tool, and lets it call the tools of the server. The model never sees the
 page: it reads the result of the tool, as for any tool, and a client
 that does not show pages gets only that result. `{mordew}` follows the
 `io.modelcontextprotocol/ui` extension, in its stable revision
-2026-01-26.
+2026-01-26: [its
+specification](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)
+says what a page sends and receives.
 
 ## The page
 

@@ -312,6 +312,10 @@
   one without them, and an empty line over stdio is skipped, where it got
   a parse error.
 
+* A confirmation message of `@mcpConfirm` is filled in one pass: an
+  argument whose value held `{other}` had it replaced by the value of
+  `other`. `@mcpVisibility app app` gives `app` once.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

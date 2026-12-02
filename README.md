@@ -67,7 +67,7 @@ runlog::run_mcp_server()
 ## What `{mordew}` gives
 
 - scaffolding: `create_mordew()`, `add_tool()`, `add_resource()`, `add_prompt()`, `add_skill()`, `use_evals()`, `dev/` scripts
-- a roxygen roclet that turns documentation into a registry of tools, resources and prompts
+- a roclet, an extension of roxygen that runs with `devtools::document()`, which turns documentation into a registry of tools, resources and prompts
 - the MCP specification, revisions 2025-11-25 and 2026-07-28, over stdio and HTTP, with a worker pool and limits
 - a testing toolkit covering three levels: unit, contract, behaviour, plus security
 - an SDK API: servers written in a script, and a stdio client

@@ -292,33 +292,35 @@ fill_arguments <- function(
   template,
   arguments
 ) {
-  for (name in placeholders(template)) {
-    value <- arguments[[name]]
-    text <- if (is.list(value) && !is.null(names(value))) {
-      as.character(
-        json_line(
-          value
-        )
-      )
-    } else {
-      paste(
-        unlist(
-          value
-        ),
-        collapse = ", "
-      )
-    }
-    template <- gsub(
-      paste0(
-        "{",
-        name,
-        "}"
+  found <- gregexpr(
+    "[{][A-Za-z0-9._]+[}]",
+    template
+  )
+  regmatches(template, found) <- list(
+    vapply(
+      placeholders(
+        template
       ),
-      text,
-      template,
-      fixed = TRUE
+      function(name) {
+        value <- arguments[[name]]
+        if (is.list(value) && !is.null(names(value))) {
+          as.character(
+            json_line(
+              value
+            )
+          )
+        } else {
+          paste(
+            unlist(
+              value
+            ),
+            collapse = ", "
+          )
+        }
+      },
+      ""
     )
-  }
+  )
   sanitize_text(
     template
   )

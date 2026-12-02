@@ -871,7 +871,9 @@ tool_app <- function(
       )
     }
     ui$visibility <- as.list(
-      callers
+      unique(
+        callers
+      )
     )
   }
   if (length(ui) > 0) {

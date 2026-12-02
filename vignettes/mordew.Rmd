@@ -45,7 +45,7 @@ mordew::create_mordew(
 Its `DESCRIPTION` holds placeholders to fill before the first
 `devtools::check()`: the title, the author, the description and the
 license. It adds `mordew::registry_roclet` to the roclets of
-roxygen, so that `devtools::document()` writes the registry of the
+roxygen, the extensions that `devtools::document()` runs, so that `devtools::document()` writes the registry of the
 tools, resources and prompts in `R/mordew_registry.R`. The `dev/`
 scripts list the steps of the project. `dev/01_start.R`, run once:
 
@@ -56,7 +56,9 @@ mordew::install_dev_deps()
 ```
 
 It installs the packages `{mordew}` suggests, with devtools and
-rsconnect, which the next scripts call.
+rsconnect, which the next scripts call. The rest of this article runs in
+the folder of the package: open `runlog/` as a project, or move there
+with `setwd("runlog")`.
 
 `dev/02_dev.R`, during development:
 
