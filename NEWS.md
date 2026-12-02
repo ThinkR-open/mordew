@@ -98,6 +98,10 @@
   the Dockerfile copies the folder of the package into the image, and a
   key kept in one of these files stayed in a layer.
 
+* A request whose `params` are not an object gets the -32602 of its
+  method: the worker failed on it before the method checked it, and the
+  client got "The worker running the tool stopped", with the R error.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

@@ -35,3 +35,17 @@ test_that("trace_context() gives a tool the OpenTelemetry trace context of its r
     trace_context()
   )
 })
+
+test_that("request_trace() gives no trace context for a request whose params are not an object", {
+  for (params in c('"abc"', "5", "[1]")) {
+    expect_null(
+      request_trace(
+        paste0(
+          '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":',
+          params,
+          "}"
+        )
+      )
+    )
+  }
+})
