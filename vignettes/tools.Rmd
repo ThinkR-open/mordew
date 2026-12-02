@@ -7,8 +7,12 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-A tool is a regular exported function. Its roxygen block is both the R
-documentation and the MCP definition.
+A tool is a regular function of the package. Its roxygen block is both
+the R documentation and the MCP definition. `@mcpTool` is what makes it
+a tool: `add_tool()` also writes `@export`, so that the function is part
+of the R interface of the package, and the server serves it either way.
+A tag that roxygen does not know, such as a misspelled `@mcpTol`, only
+gets the warning of roxygen: read it, the function is then not served.
 
 ```r
 #' Year summary

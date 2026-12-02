@@ -25,7 +25,7 @@ pak::pak(
 ## The idea in one paragraph
 
 `{mordew}` does for MCP servers what golem does for Shiny apps: **an MCP server
-is an R package**. Each tool is an exported R function, documented with
+is an R package**. Each tool is an R function of the package, documented with
 roxygen and tested with testthat. `{mordew}` scaffolds the package, turns the
 roxygen documentation into an MCP tool registry, serves that registry to
 any MCP client (Claude Code, Claude Desktop, Codex, Copilot…), and provides
