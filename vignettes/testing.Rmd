@@ -131,7 +131,8 @@ mordew::assert_pass_rate(
 ```
 
 `run_evals()` asks each question through a Claude Code session restricted
-to the package's server, in its development version, and checks every call
+to the package's server, in its development version, stops when the
+session did not load that server, and checks every call
 the model makes: each argument on its own terms (`partial()` accepts part
 of a name), any of the answers of the case, all the calls of an answer, and
 no call for a case without an answer. A call matches a `tool_call()` when

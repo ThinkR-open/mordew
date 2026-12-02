@@ -287,6 +287,11 @@
   of a package and get none: they stopped with "attempt to use
   zero-length variable name".
 
+* `run_evals()` stops when the Claude Code session did not load the MCP
+  server of the package, with the status the session gives for it:
+  Claude Code skips a server that fails and goes on, so a case that
+  expects no tool call passed without a server.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

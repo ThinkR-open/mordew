@@ -63,6 +63,27 @@ claude_tool_calls <- function(
       call. = FALSE
     )
   }
+  status <- server_status(
+    lines,
+    package
+  )
+  if (!identical(status, "connected")) {
+    stop(
+      "claude did not load the MCP server of `",
+      package,
+      "`: ",
+      if (is.null(status)) {
+        "it gave no status for it."
+      } else {
+        paste0(
+          "its status is `",
+          status,
+          "`."
+        )
+      },
+      call. = FALSE
+    )
+  }
   stream_tool_calls(
     lines,
     package

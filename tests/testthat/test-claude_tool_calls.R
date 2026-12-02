@@ -162,3 +162,37 @@ test_that("claude_tool_calls() leaves the developer's configuration out when an 
     "--bare"
   )
 })
+
+test_that("claude_tool_calls() stops when the session did not load the server of the package", {
+  skip_on_os(
+    "windows"
+  )
+  path <- local_runlog()
+  local_fake_claude(
+    withr::local_tempdir(),
+    stream = "claude-server-failed.jsonl"
+  )
+
+  expect_error(
+    claude_tool_calls(
+      "What will the weather be in Brussels tomorrow?",
+      path
+    ),
+    "claude did not load the MCP server of `runlog`: its status is `failed`.",
+    fixed = TRUE
+  )
+
+  local_fake_claude(
+    withr::local_tempdir(),
+    stream = "claude-not-logged-in.jsonl"
+  )
+
+  expect_error(
+    claude_tool_calls(
+      "What will the weather be in Brussels tomorrow?",
+      path
+    ),
+    "claude did not load the MCP server of `runlog`: it gave no status for it.",
+    fixed = TRUE
+  )
+})

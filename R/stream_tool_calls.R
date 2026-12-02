@@ -39,6 +39,32 @@ stream_tool_calls <- function(
   )
 }
 
+server_status <- function(
+  lines,
+  package
+) {
+  servers <- unlist(
+    lapply(
+      parse_stream(
+        lines
+      ),
+      function(message) {
+        message[["mcp_servers"]]
+      }
+    ),
+    recursive = FALSE
+  )
+  Find(
+    function(server) {
+      identical(
+        server$name,
+        package
+      )
+    },
+    servers
+  )$status
+}
+
 stream_result <- function(
   lines
 ) {
