@@ -172,6 +172,10 @@
   integer, a boolean or choices, the only types an MCP form takes, as
   `@mcpElicit` does: it sent a nested object in the form.
 
+* `@mcpElicit` keeps a default of `NA` or `Inf` out of the form: JSON
+  has neither, and the form went out with `null`, or with the string
+  `"Inf"` for a number.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

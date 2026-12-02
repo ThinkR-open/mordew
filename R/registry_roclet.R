@@ -909,7 +909,12 @@ tool_elicitation <- function(
     block$object$value
   )[asked]
   for (name in asked) {
-    if (is.atomic(defaults[[name]]) && length(defaults[[name]]) == 1) {
+    if (
+      is.atomic(defaults[[name]]) &&
+        length(defaults[[name]]) == 1 &&
+        !is.na(defaults[[name]]) &&
+        !is.infinite(defaults[[name]])
+    ) {
       properties[[name]]$default <- defaults[[name]]
     }
   }

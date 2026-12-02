@@ -1910,6 +1910,25 @@ elicit_tool <- function(
   )$tools$note_run
 }
 
+test_that("@mcpElicit keeps a default that JSON cannot write out of the form", {
+  entry <- elicit_tool(
+    c(
+      "@mcpConfirm Add a note to run {run_id}?",
+      "@mcpElicit note"
+    ),
+    "run_id, note = NA_character_, surface"
+  )
+
+  expect_identical(
+    entry$elicit$requestedSchema$properties$note,
+    list(
+      type = "string",
+      maxLength = 200,
+      description = "Note on the run."
+    )
+  )
+})
+
 test_that("@mcpElicit asks the user for a parameter, which the model no longer sees", {
   entry <- elicit_tool(
     c(
