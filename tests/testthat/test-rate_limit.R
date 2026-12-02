@@ -77,6 +77,38 @@ test_that("rate limits refuse the tool calls beyond their rate per second with a
   )
 })
 
+test_that("rate limits let the tool calls through up to their rate, and refuse the next one", {
+  limits <- rate_limits(
+    10,
+    2,
+    20
+  )
+  call <- list(
+    jsonrpc = "2.0",
+    id = 1,
+    method = "tools/call"
+  )
+
+  expect_null(
+    limited_response(
+      call,
+      limits
+    )
+  )
+  expect_null(
+    limited_response(
+      call,
+      limits
+    )
+  )
+  expect_true(
+    limited_response(
+      call,
+      limits
+    )$result$isError
+  )
+})
+
 test_that("rate limits let the other requests through", {
   limits <- rate_limits(
     0,

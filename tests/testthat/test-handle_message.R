@@ -58,6 +58,41 @@ test_that("handle_message() answers an unknown method with a JSON-RPC error", {
   )
 })
 
+test_that("handle_message() answers initialize with 2025-11-25 whatever the version asked, or none", {
+  version_for <- function(params) {
+    handle_message(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        method = "initialize",
+        params = params
+      ),
+      list(
+        name = "runlog",
+        version = "0.0.0.9000",
+        instructions = "Answers questions about a running log."
+      )
+    )$result$protocolVersion
+  }
+
+  expect_identical(
+    c(
+      version_for(
+        list(
+          protocolVersion = "2027-01-01"
+        )
+      ),
+      version_for(
+        list()
+      )
+    ),
+    c(
+      "2025-11-25",
+      "2025-11-25"
+    )
+  )
+})
+
 test_that("handle_message() answers initialize with 2025-11-25 and the server identity", {
   expect_equal(
     handle_message(
@@ -1310,6 +1345,34 @@ test_that("handle_message() sends at most 100 completion values, with their tota
     list(
       total = 150,
       hasMore = TRUE
+    )
+  )
+})
+
+test_that("handle_message() sends 100 completion values without saying that there are more", {
+  completion <- complete_message(
+    prompt_completion(),
+    function(value, context) {
+      as.character(
+        1:100
+      )
+    }
+  )$result$completion
+
+  expect_equal(
+    c(
+      length(
+        completion$values
+      ),
+      completion[c(
+        "total",
+        "hasMore"
+      )]
+    ),
+    list(
+      100,
+      total = 100,
+      hasMore = FALSE
     )
   )
 })
