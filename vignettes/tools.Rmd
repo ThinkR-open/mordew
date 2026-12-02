@@ -56,6 +56,13 @@ Tag specification. Tag names are camelCase, as roxygen2's own
 | `@mcpSample <param> <message>`    | Before the tool runs, the server asks the model of the client for the text of `<param>`, a string that leaves the schema the model sees (see [Asking the model of the client](interaction.html#asking-the-model-of-the-client)). |
 | `@mcpSchema <expression>`         | JSON Schema 2020-12 keywords added to the root of the input schema, such as `$defs`, `allOf` or `if` (see [Schema keywords](tools.html#schema-keywords)). |
 | `@mcpHeader <param> <Name>`       | Mirrors the parameter into an `Mcp-Param-<Name>` HTTP header for 2026-07-28 clients (see [The HTTP transport](http.html#requests-of-2026-07-28)). |
+| `@mcpResource <uri>`              | Exposes the function as a resource, or as a resource template when the URI has a `{param}` (see [Resources, prompts and skills](resources-prompts.html#resources)). |
+| `@mcpPrompt`                      | Exposes the function as a prompt, which the user picks in the client (see [Resources, prompts and skills](resources-prompts.html#prompts)). |
+| `@mcpComplete <param> <function>` | Links an argument to a function of the package that suggests its values, through `completion/complete` (see [Resources, prompts and skills](resources-prompts.html#prompts)). |
+| `@mcpCsp <kind> <domain>...`      | On the page of an MCP App: the domains it may reach, by kind, `connect`, `resource`, `frame` or `baseUri` (see [MCP Apps](apps.html)). |
+| `@mcpPermission <permission>...`  | On the page of an MCP App: `camera`, `microphone`, `geolocation` and `clipboardWrite`, which the client may grant (see [MCP Apps](apps.html)). |
+| `@mcpDomain <domain>`             | On the page of an MCP App: a dedicated origin for the page (see [MCP Apps](apps.html)). |
+| `@mcpBorder <true\|false>`        | On the page of an MCP App: whether the client draws a border around it (see [MCP Apps](apps.html)). |
 
 **Annotations err on the side of caution.** A tool without annotation
 tags sends no annotations, and clients apply the MCP defaults: it may
