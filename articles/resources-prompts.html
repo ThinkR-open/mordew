@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Resources and prompts • mordew</title>
+<title>Resources, prompts and skills • mordew</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet">
@@ -12,7 +12,7 @@
 <link href="../deps/Bricolage_Grotesque-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Resources and prompts">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Resources, prompts and skills">
 <script type="module">
   import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
   mermaid.initialize({ startOnLoad: true });
@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9051</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9052</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Build a server</h6></li>
     <li><a class="dropdown-item" href="../articles/tools.html">Writing tools</a></li>
-    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources and prompts</a></li>
+    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources, prompts and skills</a></li>
     <li><a class="dropdown-item" href="../articles/apps.html">MCP Apps</a></li>
     <li><a class="dropdown-item" href="../articles/interaction.html">Tasks, progress, logs and questions</a></li>
     <li><a class="dropdown-item" href="../articles/script-servers.html">Servers in a script, and the client</a></li>
@@ -82,7 +82,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Resources and prompts</h1>
+      <h1>Resources, prompts and skills</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/vignettes/resources-prompts.Rmd" class="external-link"><code>vignettes/resources-prompts.Rmd</code></a></small>
@@ -257,6 +257,64 @@ variable of the template.</p>
 arguments separated by spaces, so an argument cannot hold a space there.
 Its documentation mentions neither completion nor resource templates
 (checked on 2026-11-28).</p>
+</div>
+<div class="section level2">
+<h2 id="skills">Skills<a class="anchor" aria-label="anchor" href="#skills"></a>
+</h2>
+<p>A skill is a set of instructions for the model on how to use the
+tools of the server, such as which tools to call in which order: a
+folder with a <code>SKILL.md</code> file, and any other file that it
+uses. The server serves the skills of the folders of
+<code>inst/mordew/skills/</code>, following the
+<code>io.modelcontextprotocol/skills</code> extension.
+<code>add_skill("year-review")</code> creates
+<code>inst/mordew/skills/year-review/SKILL.md</code>; the other files of
+the skill go next to it:</p>
+<pre><code>inst/mordew/skills/
+└── year-review/
+    ├── SKILL.md
+    └── examples/
+        └── 2024.md</code></pre>
+<p><code>SKILL.md</code> begins with YAML frontmatter between two
+<code>---</code> lines, which gives at least the <code>name</code> of
+the skill and its <code>description</code>, then the instructions:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="an">name:</span><span class="co"> year-review</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="an">description:</span><span class="co"> Review one year of the training log, compared with the year before. Use it when the user asks how a year went.</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="ss">1. </span>Call summarise_runs on the year, then on the year before.</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="ss">2. </span>Call summarise_runs_by_month on the year, to find its biggest and</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>   smallest months.</span></code></pre></div>
+<p>The <code>name</code> is the name of the folder, 1 to 64 lowercase
+letters, digits and single hyphens, and the <code>description</code> a
+text of 1 to 1024 characters. The other fields of the frontmatter are
+sent as they are. The server reads the skills when it starts, and stops
+on a skill without frontmatter, with a wrong <code>name</code> or
+<code>description</code>, or with more than 512 files or 16 MiB.</p>
+<p>Each file of a skill is a resource whose URI follows its path in the
+folder: <code>skill://year-review/SKILL.md</code> and
+<code>skill://year-review/examples/2024.md</code>. The folders above a
+skill stay in its URI, so
+<code>inst/mordew/skills/runlog/year-review/</code> gives
+<code>skill://runlog/year-review/SKILL.md</code>. A skill inside another
+one is a skill of its own, and its files are files of the other one
+too.</p>
+<p>A client of the 2026-07-28 revision finds the skills with
+<code>skills/list</code>, which gives the entry of each skill: the URI
+of its <code>SKILL.md</code>, its frontmatter, and each of its files
+with its size and a SHA-256 digest of its bytes, so the client can check
+what it reads. <code>skills/get</code> gives the entry of one skill from
+the URI of its <code>SKILL.md</code>. The client then reads the files
+with <code>resources/read</code>: a text file comes as it is,
+<code>text/markdown</code> for a <code>.md</code> file and
+<code>text/plain</code> otherwise, and any other file as base64. Skills
+do not show in <code>resources/list</code>. The client can also list a
+folder of a skill, such as <code>skill://year-review</code> or
+<code>skill://year-review/examples</code>, with
+<code>resources/directory/read</code>: it gets the files and the folders
+right inside it, a folder with the type <code>inode/directory</code>.
+The folders above a skill are not listed.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

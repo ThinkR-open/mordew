@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9051</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9052</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Build a server</h6></li>
     <li><a class="dropdown-item" href="../articles/tools.html">Writing tools</a></li>
-    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources and prompts</a></li>
+    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources, prompts and skills</a></li>
     <li><a class="dropdown-item" href="../articles/apps.html">MCP Apps</a></li>
     <li><a class="dropdown-item" href="../articles/interaction.html">Tasks, progress, logs and questions</a></li>
     <li><a class="dropdown-item" href="../articles/script-servers.html">Servers in a script, and the client</a></li>
@@ -214,25 +214,31 @@ tool, a resource of the server (see <a href="apps.html">MCP
 Apps</a>).</td>
 </tr>
 <tr class="odd">
+<td><code>@mcpWidget &lt;function&gt;</code></td>
+<td>A function that draws the value of the tool as an htmlwidget, sent
+to the page of <code>@mcpApp</code> (see <a href="apps.html#widgets">MCP
+Apps</a>).</td>
+</tr>
+<tr class="even">
 <td><code>@mcpVisibility &lt;model\|app&gt;</code></td>
 <td>Who may call the tool: the model, the page of an MCP App, or both,
 the default (see <a href="apps.html#who-may-call-a-tool">MCP
 Apps</a>).</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>@mcpSample &lt;param&gt; &lt;message&gt;</code></td>
 <td>Before the tool runs, the server asks the model of the client for
 the text of <code>&lt;param&gt;</code>, a string that leaves the schema
 the model sees (see <a href="interaction.html#asking-the-model-of-the-client">Asking the model
 of the client</a>).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>@mcpSchema &lt;expression&gt;</code></td>
 <td>JSON Schema 2020-12 keywords added to the root of the input schema,
 such as <code>$defs</code>, <code>allOf</code> or <code>if</code> (see
 <a href="tools.html#schema-keywords">Schema keywords</a>).</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>@mcpHeader &lt;param&gt; &lt;Name&gt;</code></td>
 <td>Mirrors the parameter into an <code>Mcp-Param-&lt;Name&gt;</code>
 HTTP header for 2026-07-28 clients (see <a href="http.html#requests-of-2026-07-28">The HTTP transport</a>).</td>

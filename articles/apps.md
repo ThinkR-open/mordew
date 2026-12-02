@@ -44,6 +44,38 @@ talks to the client, with the protocol of the extension, in JavaScript:
 [mordew](https://github.com/ThinkR-open/mordew) serves the HTML as it
 is.
 
+## What the page may do
+
+The client shows the page in a sandbox that, by default, loads nothing
+from outside: no script, image, font or call to another server. Tags of
+the page loosen it, and set how the client shows it:
+
+| Tag | `_meta.ui` field | What it gives the page |
+|----|----|----|
+| `@mcpCsp connect <domain>...` | `csp.connectDomains` | Servers the page may call, such as an API |
+| `@mcpCsp resource <domain>...` | `csp.resourceDomains` | Where the page may load scripts, images, styles and fonts from |
+| `@mcpCsp frame <domain>...` | `csp.frameDomains` | Pages the page may embed in a frame |
+| `@mcpCsp baseUri <domain>...` | `csp.baseUriDomains` | Base URIs the page may set |
+| `@mcpPermission <permission>...` | `permissions` | `camera`, `microphone`, `geolocation` and `clipboardWrite`, which the client may grant |
+| `@mcpDomain <domain>` | `domain` | A dedicated origin for the page, in the format each client documents |
+| `@mcpBorder <true\|false>` | `prefersBorder` | Whether the client draws a border around the page; without the tag, the client decides |
+
+`@mcpCsp` takes one kind then one domain or more, and repeats for more
+kinds or more domains:
+
+``` r
+
+#' @mcpResource ui://runlog/year-chart
+#' @mcpReturns html
+#' @mcpCsp resource https://cdn.jsdelivr.net
+#' @mcpBorder false
+```
+
+The server sends `_meta.ui` with the page, in `resources/list` and in
+the content of `resources/read`. The roclet stops on an unknown kind,
+permission or border, and on these tags for a resource that is not a
+page. A page that embeds its scripts and styles needs no `@mcpCsp`.
+
 ## The tool
 
 A tool names its page with `@mcpApp`:
@@ -86,3 +118,60 @@ without `model` in `tools/list`; one that calls such a tool by its name
 still gets its result. Since the list then depends on the client, a
 2026-07-28 `tools/list` of a server with such a tool carries
 `cacheScope: "private"`.
+
+## Widgets
+
+`@mcpWidget plot_totals` names a function of the package that takes the
+value of the tool and returns an htmlwidget, such as a plotly chart or a
+leaflet map, drawn from that value; the tool needs `@mcpApp`. The model
+still gets the value of the tool, converted as `@mcpReturns` says, and
+the result carries the widget in `_meta["mordew/widget"]`, which the
+client passes to the page and the specification keeps out of the context
+of the model:
+
+``` r
+
+#' @mcpTool
+#' @mcpReturns table
+#' @mcpApp ui://runlog/year-chart
+#' @mcpWidget plot_totals
+```
+
+`_meta["mordew/widget"]` holds the HTML of the widget in `html`, and its
+dependencies in `dependencies`, each with its `name`, its `version`, its
+`scripts` and its `styles` as text: the files that the styles use, such
+as images and fonts, become `data:` URIs, so that the page loads nothing
+from outside. A plotly chart carries about 3.7 MB of scripts, a leaflet
+map about 450 KB. A widget function that fails gives an `isError`
+result.
+
+[`widget_page()`](https://thinkr-open.github.io/mordew/reference/widget_page.md)
+gives the page that draws it, the same for every widget:
+
+``` r
+
+#' Year chart
+#'
+#' A chart of the totals of a year.
+#'
+#' @mcpResource ui://runlog/year-chart
+#' @mcpReturns html
+year_chart <- function() {
+  mordew::widget_page()
+}
+```
+
+The page sends `ui/initialize` to the client, then
+`ui/notifications/initialized` once the client answers. When
+`ui/notifications/tool-result` brings the result of the tool, it adds
+the styles and scripts of each dependency, once per name, puts the HTML
+of the widget in the page and draws it with htmlwidgets. It sends its
+size with `ui/notifications/size-changed` whenever it changes, answers
+`ping` and `ui/resource-teardown`, and answers any other request with
+the error -32601. Its scripts are inline, which the default sandbox of
+the specification allows. What a widget loads from outside, such as the
+tiles of a leaflet map, needs its domains in `@mcpCsp resource`.
+
+A widget that finds its files from the address of a file in its styles
+breaks, since that address becomes a `data:` URI: leaflet does this for
+the icon of its default markers, which show as a broken image.

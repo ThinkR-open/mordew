@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9051</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9052</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Build a server</h6></li>
     <li><a class="dropdown-item" href="../articles/tools.html">Writing tools</a></li>
-    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources and prompts</a></li>
+    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources, prompts and skills</a></li>
     <li><a class="dropdown-item" href="../articles/apps.html">MCP Apps</a></li>
     <li><a class="dropdown-item" href="../articles/interaction.html">Tasks, progress, logs and questions</a></li>
     <li><a class="dropdown-item" href="../articles/script-servers.html">Servers in a script, and the client</a></li>
@@ -228,8 +228,9 @@ standard codes</td>
 tool</td>
 <td>
 <code>ui://</code> resources with <code>@mcpReturns html</code>,
-<code>@mcpApp</code>, <code>@mcpVisibility</code>
-</td>
+<code>@mcpApp</code>, <code>@mcpVisibility</code>,
+<code>@mcpWidget</code>, <code>@mcpCsp</code> and the other tags of a
+page</td>
 </tr>
 <tr class="even">
 <td>Transports</td>
@@ -337,6 +338,20 @@ it lasts: over stdio the client ends it with
 <code>notifications/cancelled</code>, and over HTTP its POST gets an SSE
 stream that stays open until the client closes it. The server sends no
 closing answer.</p>
+<p>A server with skills in <code>inst/mordew/skills/</code> declares the
+<code>io.modelcontextprotocol/skills</code> extension in
+<code>server/discover</code>, which 2025-11-25 cannot do, as it has no
+<code>extensions</code> in its capabilities. <code>skills/list</code>,
+on one page, and <code>skills/get</code> carry
+<code>ttlMs: 3600000</code> and <code>cacheScope: "public"</code>, as
+the skills do not change while the server runs; <code>skills/get</code>
+gives -32602 for a URI that is not the <code>SKILL.md</code> of one of
+its skills. The files of the skills are read with
+<code>resources/read</code>, and are not in <code>resources/list</code>.
+The extension declares <code>directoryRead</code>:
+<code>resources/directory/read</code>, on one page with the same cache
+hints, lists the files and folders right inside a folder of a skill, and
+gives -32602 for a URI that is not one.</p>
 </div>
 <div class="section level2">
 <h2 id="malformed-input">Malformed input<a class="anchor" aria-label="anchor" href="#malformed-input"></a>

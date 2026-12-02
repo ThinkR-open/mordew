@@ -38,6 +38,7 @@ conventions and the path to production.
   [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md),
   [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md),
   [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md),
+  [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
   [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md),
   `dev/` scripts
 - the MCP specification, revisions 2025-11-25 and 2026-07-28 (see [MCP

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9051</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9052</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,7 +45,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Build a server</h6></li>
     <li><a class="dropdown-item" href="articles/tools.html">Writing tools</a></li>
-    <li><a class="dropdown-item" href="articles/resources-prompts.html">Resources and prompts</a></li>
+    <li><a class="dropdown-item" href="articles/resources-prompts.html">Resources, prompts and skills</a></li>
     <li><a class="dropdown-item" href="articles/apps.html">MCP Apps</a></li>
     <li><a class="dropdown-item" href="articles/interaction.html">Tasks, progress, logs and questions</a></li>
     <li><a class="dropdown-item" href="articles/script-servers.html">Servers in a script, and the client</a></li>
@@ -134,7 +134,7 @@
 <h2 id="what-mordew-gives">What <code>{mordew}</code> gives<a class="anchor" aria-label="anchor" href="#what-mordew-gives"></a>
 </h2>
 <ul>
-<li>scaffolding: <code><a href="reference/create_mordew.html">create_mordew()</a></code>, <code><a href="reference/add_tool.html">add_tool()</a></code>, <code><a href="reference/add_resource.html">add_resource()</a></code>, <code><a href="reference/add_prompt.html">add_prompt()</a></code>, <code><a href="reference/use_evals.html">use_evals()</a></code>, <code>dev/</code> scripts</li>
+<li>scaffolding: <code><a href="reference/create_mordew.html">create_mordew()</a></code>, <code><a href="reference/add_tool.html">add_tool()</a></code>, <code><a href="reference/add_resource.html">add_resource()</a></code>, <code><a href="reference/add_prompt.html">add_prompt()</a></code>, <code><a href="reference/add_skill.html">add_skill()</a></code>, <code><a href="reference/use_evals.html">use_evals()</a></code>, <code>dev/</code> scripts</li>
 <li>a roxygen roclet that turns documentation into a registry of tools, resources and prompts</li>
 <li>the MCP specification, revisions 2025-11-25 and 2026-07-28, over stdio and HTTP, with a worker pool and limits</li>
 <li>a testing toolkit covering three levels: unit, contract, behaviour, plus security</li>
@@ -150,7 +150,7 @@
 <a href="https://thinkr-open.github.io/mordew/articles/mordew.html">Get started</a>: create a package, add a tool, try it, serve it</li>
 <li>
 <a href="https://thinkr-open.github.io/mordew/articles/tools.html">Writing tools</a>: tags, types and return conventions</li>
-<li><a href="https://thinkr-open.github.io/mordew/articles/resources-prompts.html">Resources and prompts</a></li>
+<li><a href="https://thinkr-open.github.io/mordew/articles/resources-prompts.html">Resources, prompts and skills</a></li>
 <li>
 <a href="https://thinkr-open.github.io/mordew/articles/apps.html">MCP Apps</a>: pages that the client shows with the result of a tool</li>
 <li><a href="https://thinkr-open.github.io/mordew/articles/interaction.html">Tasks, progress, logs and questions</a></li>
@@ -208,15 +208,6 @@
 <li><label><input type="checkbox">Launch the session of <code>run_dev(client = "claude")</code> when the R console is itself a terminal, as in VS Code with vscode-R. To test first: <code>system("claude")</code> from the console, and <code>isatty(stdin())</code> to tell it from Positron, whose console is not a terminal</label></li>
 <li><label><input type="checkbox">Extreme values for arrays and objects in <code><a href="reference/expect_hostile_safe.html">expect_hostile_safe()</a></code></label></li>
 <li><label><input type="checkbox">A way to allow a reviewed call in <code><a href="reference/check_tools.html">check_tools()</a></code>, such as <code><a href="https://rdrr.io/r/base/system2.html" class="external-link">system2()</a></code> with fixed arguments, once a real tool needs one</label></li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="phase-5-extensions">Phase 5: extensions<a class="anchor" aria-label="anchor" href="#phase-5-extensions"></a>
-</h3>
-<ul class="task-list">
-<li><label><input type="checkbox">MCP Apps: the <code>_meta.ui</code> of a page (Content Security Policy, permissions, domain, border), htmlwidgets rendered inline as self-contained HTML</label></li>
-<li><label><input type="checkbox">Skills over MCP: skills shipped in <code>inst/mordew/skills/</code></label></li>
-<li><label><input type="checkbox">Change notifications through <code>subscriptions/listen</code>, if dynamic registries need them</label></li>
 </ul>
 </div>
 <div class="section level3">

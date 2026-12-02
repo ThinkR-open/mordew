@@ -73,6 +73,7 @@ runlog::run_mcp_server()
   [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md),
   [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md),
   [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md),
+  [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
   [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md),
   `dev/` scripts
 - a roxygen roclet that turns documentation into a registry of tools,
@@ -92,8 +93,8 @@ runlog::run_mcp_server()
 - [Writing
   tools](https://thinkr-open.github.io/mordew/articles/tools.html):
   tags, types and return conventions
-- [Resources and
-  prompts](https://thinkr-open.github.io/mordew/articles/resources-prompts.html)
+- [Resources, prompts and
+  skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.html)
 - [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.html):
   pages that the client shows with the result of a tool
 - [Tasks, progress, logs and
@@ -195,17 +196,6 @@ A way to allow a reviewed call in
 [`check_tools()`](https://thinkr-open.github.io/mordew/reference/check_tools.md),
 such as [`system2()`](https://rdrr.io/r/base/system2.html) with fixed
 arguments, once a real tool needs one
-
-### Phase 5: extensions
-
-MCP Apps: the `_meta.ui` of a page (Content Security Policy,
-permissions, domain, border), htmlwidgets rendered inline as
-self-contained HTML
-
-Skills over MCP: skills shipped in `inst/mordew/skills/`
-
-Change notifications through `subscriptions/listen`, if dynamic
-registries need them
 
 ### Phase 6: documentation and launch
 

@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9051</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9052</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Build a server</h6></li>
     <li><a class="dropdown-item" href="../articles/tools.html">Writing tools</a></li>
-    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources and prompts</a></li>
+    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources, prompts and skills</a></li>
     <li><a class="dropdown-item" href="../articles/apps.html">MCP Apps</a></li>
     <li><a class="dropdown-item" href="../articles/interaction.html">Tasks, progress, logs and questions</a></li>
     <li><a class="dropdown-item" href="../articles/script-servers.html">Servers in a script, and the client</a></li>
@@ -150,6 +150,10 @@ resources and prompts in <code>R/mordew_registry.R</code>. The
 <span>  name <span class="op">=</span> <span class="st">"name_of_prompt"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_skill.html">add_skill</a></span><span class="op">(</span></span>
+<span>  name <span class="op">=</span> <span class="st">"name-of-skill"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_mcp_client_config.html">add_mcp_client_config</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/use_evals.html">use_evals</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -182,8 +186,9 @@ question about these runs, and for nothing else.</code></pre>
 </h2>
 <p>What <code><a href="../reference/create_mordew.html">create_mordew()</a></code>, <code><a href="../reference/add_tool.html">add_tool()</a></code>,
 <code><a href="../reference/add_resource.html">add_resource()</a></code>, <code><a href="../reference/add_prompt.html">add_prompt()</a></code>,
-<code><a href="../reference/use_evals.html">use_evals()</a></code>, <code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> and
-<code><a href="../reference/add_connect.html">add_connect()</a></code> generate:</p>
+<code><a href="../reference/add_skill.html">add_skill()</a></code>, <code><a href="../reference/use_evals.html">use_evals()</a></code>,
+<code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> and <code><a href="../reference/add_connect.html">add_connect()</a></code>
+generate:</p>
 <pre><code>runlog/
 ├── DESCRIPTION
 ├── NAMESPACE
@@ -196,8 +201,11 @@ question about these runs, and for nothing else.</code></pre>
 ├── inst/
 │   └── mordew/
 │       ├── instructions.md      # server instructions sent to clients
-│       └── prompts/
-│           └── review_run.md    # text of a prompt
+│       ├── prompts/
+│       │   └── review_run.md    # text of a prompt
+│       └── skills/
+│           └── year-review/
+│               └── SKILL.md     # a skill: how to use the tools
 ├── tests/
 │   ├── testthat.R
 │   └── testthat/
@@ -338,7 +346,8 @@ HTTP transport</a> how several users share one server.</p>
 <li>
 <a href="tools.html">Writing tools</a>: tags, types and return
 conventions</li>
-<li><a href="resources-prompts.html">Resources and prompts</a></li>
+<li><a href="resources-prompts.html">Resources, prompts and
+skills</a></li>
 <li>
 <a href="apps.html">MCP Apps</a>: pages that the client shows with
 the result of a tool</li>

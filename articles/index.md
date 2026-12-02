@@ -4,8 +4,8 @@
 
 - [Writing
   tools](https://thinkr-open.github.io/mordew/articles/tools.md):
-- [Resources and
-  prompts](https://thinkr-open.github.io/mordew/articles/resources-prompts.md):
+- [Resources, prompts and
+  skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.md):
 - [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.md):
 - [Tasks, progress, logs and
   questions](https://thinkr-open.github.io/mordew/articles/interaction.md):

@@ -25,6 +25,7 @@
 <url><loc>https://thinkr-open.github.io/mordew/reference/add_mcp_client_config.html</loc></url>
 <url><loc>https://thinkr-open.github.io/mordew/reference/add_prompt.html</loc></url>
 <url><loc>https://thinkr-open.github.io/mordew/reference/add_resource.html</loc></url>
+<url><loc>https://thinkr-open.github.io/mordew/reference/add_skill.html</loc></url>
 <url><loc>https://thinkr-open.github.io/mordew/reference/add_tool.html</loc></url>
 <url><loc>https://thinkr-open.github.io/mordew/reference/ask.html</loc></url>
 <url><loc>https://thinkr-open.github.io/mordew/reference/assert_pass_rate.html</loc></url>
@@ -60,5 +61,6 @@
 <url><loc>https://thinkr-open.github.io/mordew/reference/trace_context.html</loc></url>
 <url><loc>https://thinkr-open.github.io/mordew/reference/types.html</loc></url>
 <url><loc>https://thinkr-open.github.io/mordew/reference/use_evals.html</loc></url>
+<url><loc>https://thinkr-open.github.io/mordew/reference/widget_page.html</loc></url>
 </urlset>
 

@@ -75,6 +75,10 @@ mordew::add_prompt(
   name = "name_of_prompt"
 )
 
+mordew::add_skill(
+  name = "name-of-skill"
+)
+
 mordew::add_mcp_client_config()
 
 mordew::use_evals()
@@ -116,6 +120,7 @@ What
 [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md),
 [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md),
 [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md),
+[`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
 [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md),
 [`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
 and
@@ -134,8 +139,11 @@ generate:
     ├── inst/
     │   └── mordew/
     │       ├── instructions.md      # server instructions sent to clients
-    │       └── prompts/
-    │           └── review_run.md    # text of a prompt
+    │       ├── prompts/
+    │       │   └── review_run.md    # text of a prompt
+    │       └── skills/
+    │           └── year-review/
+    │               └── SKILL.md     # a skill: how to use the tools
     ├── tests/
     │   ├── testthat.R
     │   └── testthat/
@@ -304,8 +312,8 @@ how several users share one server.
 - [Writing
   tools](https://thinkr-open.github.io/mordew/articles/tools.md): tags,
   types and return conventions
-- [Resources and
-  prompts](https://thinkr-open.github.io/mordew/articles/resources-prompts.md)
+- [Resources, prompts and
+  skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.md)
 - [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.md):
   pages that the client shows with the result of a tool
 - [Tasks, progress, logs and

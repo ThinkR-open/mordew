@@ -10,6 +10,8 @@
   : Add a resource
 - [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md)
   : Add a prompt
+- [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md)
+  : Add a skill
 - [`add_mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/add_mcp_client_config.md)
   : Add the Claude Code configuration file
 - [`install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md)
@@ -37,6 +39,11 @@
   [`content_resource()`](https://thinkr-open.github.io/mordew/reference/content_blocks.md)
   [`content_annotations()`](https://thinkr-open.github.io/mordew/reference/content_blocks.md)
   : Content blocks of a tool result
+
+## MCP Apps
+
+- [`widget_page()`](https://thinkr-open.github.io/mordew/reference/widget_page.md)
+  : The page that draws the widget of a tool
 
 ## While a function runs
 

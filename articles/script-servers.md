@@ -43,6 +43,10 @@ also takes the `title`, `description` and `website_url` of the server,
 which a package takes from its DESCRIPTION, and its `icons`, which a
 package takes from the `@mcpIcon` tags of the roxygen block that
 documents `"_PACKAGE"`; clients get them in `serverInfo`.
+`mcp_server(skills = "skills")` serves the skills of the folder
+`skills/` next to the script, as a package serves those of
+`inst/mordew/skills/` (see
+[Skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.html#skills)).
 
 ## The stdio client
 

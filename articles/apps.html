@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9051</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9052</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Build a server</h6></li>
     <li><a class="dropdown-item" href="../articles/tools.html">Writing tools</a></li>
-    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources and prompts</a></li>
+    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources, prompts and skills</a></li>
     <li><a class="dropdown-item" href="../articles/apps.html">MCP Apps</a></li>
     <li><a class="dropdown-item" href="../articles/interaction.html">Tasks, progress, logs and questions</a></li>
     <li><a class="dropdown-item" href="../articles/script-servers.html">Servers in a script, and the client</a></li>
@@ -132,10 +132,85 @@ the client, with the protocol of the extension, in JavaScript:
 <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> serves the HTML as it is.</p>
 </div>
 <div class="section level2">
+<h2 id="what-the-page-may-do">What the page may do<a class="anchor" aria-label="anchor" href="#what-the-page-may-do"></a>
+</h2>
+<p>The client shows the page in a sandbox that, by default, loads
+nothing from outside: no script, image, font or call to another server.
+Tags of the page loosen it, and set how the client shows it:</p>
+<table class="table">
+<colgroup>
+<col width="21%">
+<col width="9%">
+<col width="69%">
+</colgroup>
+<thead><tr class="header">
+<th>Tag</th>
+<th>
+<code>_meta.ui</code> field</th>
+<th>What it gives the page</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>@mcpCsp connect &lt;domain&gt;...</code></td>
+<td><code>csp.connectDomains</code></td>
+<td>Servers the page may call, such as an API</td>
+</tr>
+<tr class="even">
+<td><code>@mcpCsp resource &lt;domain&gt;...</code></td>
+<td><code>csp.resourceDomains</code></td>
+<td>Where the page may load scripts, images, styles and fonts from</td>
+</tr>
+<tr class="odd">
+<td><code>@mcpCsp frame &lt;domain&gt;...</code></td>
+<td><code>csp.frameDomains</code></td>
+<td>Pages the page may embed in a frame</td>
+</tr>
+<tr class="even">
+<td><code>@mcpCsp baseUri &lt;domain&gt;...</code></td>
+<td><code>csp.baseUriDomains</code></td>
+<td>Base URIs the page may set</td>
+</tr>
+<tr class="odd">
+<td><code>@mcpPermission &lt;permission&gt;...</code></td>
+<td><code>permissions</code></td>
+<td>
+<code>camera</code>, <code>microphone</code>,
+<code>geolocation</code> and <code>clipboardWrite</code>, which the
+client may grant</td>
+</tr>
+<tr class="even">
+<td><code>@mcpDomain &lt;domain&gt;</code></td>
+<td><code>domain</code></td>
+<td>A dedicated origin for the page, in the format each client
+documents</td>
+</tr>
+<tr class="odd">
+<td><code>@mcpBorder &lt;true\|false&gt;</code></td>
+<td><code>prefersBorder</code></td>
+<td>Whether the client draws a border around the page; without the tag,
+the client decides</td>
+</tr>
+</tbody>
+</table>
+<p><code>@mcpCsp</code> takes one kind then one domain or more, and
+repeats for more kinds or more domains:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' @mcpResource ui://runlog/year-chart</span></span>
+<span><span class="co">#' @mcpReturns html</span></span>
+<span><span class="co">#' @mcpCsp resource https://cdn.jsdelivr.net</span></span>
+<span><span class="co">#' @mcpBorder false</span></span></code></pre></div>
+<p>The server sends <code>_meta.ui</code> with the page, in
+<code>resources/list</code> and in the content of
+<code>resources/read</code>. The roclet stops on an unknown kind,
+permission or border, and on these tags for a resource that is not a
+page. A page that embeds its scripts and styles needs no
+<code>@mcpCsp</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="the-tool">The tool<a class="anchor" aria-label="anchor" href="#the-tool"></a>
 </h2>
 <p>A tool names its page with <code>@mcpApp</code>:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' @mcpTool</span></span>
 <span><span class="co">#' @mcpApp ui://runlog/year-chart</span></span></code></pre></div>
 <p><code>tools/list</code> sends the URI in
@@ -153,7 +228,7 @@ server.</p>
 <code>model app</code>, both, the default without the tag. A tool for
 the page only, such as one that the page calls when the user picks
 another year, is not one the model needs:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' @mcpTool</span></span>
 <span><span class="co">#' @mcpVisibility app</span></span></code></pre></div>
 <p><code>tools/list</code> sends it in <code>_meta.ui.visibility</code>,
@@ -170,6 +245,59 @@ gets no tool without <code>model</code> in <code>tools/list</code>; one
 that calls such a tool by its name still gets its result. Since the list
 then depends on the client, a 2026-07-28 <code>tools/list</code> of a
 server with such a tool carries <code>cacheScope: "private"</code>.</p>
+</div>
+<div class="section level2">
+<h2 id="widgets">Widgets<a class="anchor" aria-label="anchor" href="#widgets"></a>
+</h2>
+<p><code>@mcpWidget plot_totals</code> names a function of the package
+that takes the value of the tool and returns an htmlwidget, such as a
+plotly chart or a leaflet map, drawn from that value; the tool needs
+<code>@mcpApp</code>. The model still gets the value of the tool,
+converted as <code>@mcpReturns</code> says, and the result carries the
+widget in <code>_meta["mordew/widget"]</code>, which the client passes
+to the page and the specification keeps out of the context of the
+model:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' @mcpTool</span></span>
+<span><span class="co">#' @mcpReturns table</span></span>
+<span><span class="co">#' @mcpApp ui://runlog/year-chart</span></span>
+<span><span class="co">#' @mcpWidget plot_totals</span></span></code></pre></div>
+<p><code>_meta["mordew/widget"]</code> holds the HTML of the widget in
+<code>html</code>, and its dependencies in <code>dependencies</code>,
+each with its <code>name</code>, its <code>version</code>, its
+<code>scripts</code> and its <code>styles</code> as text: the files that
+the styles use, such as images and fonts, become <code>data:</code>
+URIs, so that the page loads nothing from outside. A plotly chart
+carries about 3.7 MB of scripts, a leaflet map about 450 KB. A widget
+function that fails gives an <code>isError</code> result.</p>
+<p><code><a href="../reference/widget_page.html">widget_page()</a></code> gives the page that draws it, the same for
+every widget:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' Year chart</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' A chart of the totals of a year.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @mcpResource ui://runlog/year-chart</span></span>
+<span><span class="co">#' @mcpReturns html</span></span>
+<span><span class="va">year_chart</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/widget_page.html">widget_page</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>The page sends <code>ui/initialize</code> to the client, then
+<code>ui/notifications/initialized</code> once the client answers. When
+<code>ui/notifications/tool-result</code> brings the result of the tool,
+it adds the styles and scripts of each dependency, once per name, puts
+the HTML of the widget in the page and draws it with htmlwidgets. It
+sends its size with <code>ui/notifications/size-changed</code> whenever
+it changes, answers <code>ping</code> and
+<code>ui/resource-teardown</code>, and answers any other request with
+the error -32601. Its scripts are inline, which the default sandbox of
+the specification allows. What a widget loads from outside, such as the
+tiles of a leaflet map, needs its domains in
+<code>@mcpCsp resource</code>.</p>
+<p>A widget that finds its files from the address of a file in its
+styles breaks, since that address becomes a <code>data:</code> URI:
+leaflet does this for the icon of its default markers, which show as a
+broken image.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

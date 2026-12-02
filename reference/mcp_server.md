@@ -23,7 +23,8 @@ mcp_server(
   title = NULL,
   description = NULL,
   website_url = NULL,
-  icons = character()
+  icons = character(),
+  skills = NULL
 )
 
 mcp_tool(
@@ -92,6 +93,12 @@ mcp_prompt(
   tag: the URI, then `mimeType=`, `sizes=` and `theme=`. A package takes
   them from the `@mcpIcon` tags of the roxygen block that documents
   `"_PACKAGE"`.
+
+- skills:
+
+  The folder of the skills of the server, relative to the script: one
+  folder with a `SKILL.md` per skill. A package serves those of
+  `inst/mordew/skills/`.
 
 - fun:
 

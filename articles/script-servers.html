@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9051</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9052</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Build a server</h6></li>
     <li><a class="dropdown-item" href="../articles/tools.html">Writing tools</a></li>
-    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources and prompts</a></li>
+    <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources, prompts and skills</a></li>
     <li><a class="dropdown-item" href="../articles/apps.html">MCP Apps</a></li>
     <li><a class="dropdown-item" href="../articles/interaction.html">Tasks, progress, logs and questions</a></li>
     <li><a class="dropdown-item" href="../articles/script-servers.html">Servers in a script, and the client</a></li>
@@ -127,8 +127,10 @@ folder, so a tool sees what the script defines before it, such as
 <code>website_url</code> of the server, which a package takes from its
 DESCRIPTION, and its <code>icons</code>, which a package takes from the
 <code>@mcpIcon</code> tags of the roxygen block that documents
-<code>"_PACKAGE"</code>; clients get them in
-<code>serverInfo</code>.</p>
+<code>"_PACKAGE"</code>; clients get them in <code>serverInfo</code>.
+<code>mcp_server(skills = "skills")</code> serves the skills of the
+folder <code>skills/</code> next to the script, as a package serves
+those of <code>inst/mordew/skills/</code> (see <a href="resources-prompts.html#skills">Skills</a>).</p>
 </div>
 <div class="section level2">
 <h2 id="the-stdio-client">The stdio client<a class="anchor" aria-label="anchor" href="#the-stdio-client"></a>

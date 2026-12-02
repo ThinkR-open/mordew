@@ -73,6 +73,7 @@ runlog::run_mcp_server()
   [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md),
   [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md),
   [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md),
+  [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
   [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md),
   `dev/` scripts
 - a roxygen roclet that turns documentation into a registry of tools,
@@ -92,8 +93,8 @@ runlog::run_mcp_server()
 - [Writing
   tools](https://thinkr-open.github.io/mordew/articles/tools.html):
   tags, types and return conventions
-- [Resources and
-  prompts](https://thinkr-open.github.io/mordew/articles/resources-prompts.html)
+- [Resources, prompts and
+  skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.html)
 - [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.html):
   pages that the client shows with the result of a tool
 - [Tasks, progress, logs and
@@ -196,17 +197,6 @@ A way to allow a reviewed call in
 such as [`system2()`](https://rdrr.io/r/base/system2.html) with fixed
 arguments, once a real tool needs one
 
-### Phase 5: extensions
-
-MCP Apps: the `_meta.ui` of a page (Content Security Policy,
-permissions, domain, border), htmlwidgets rendered inline as
-self-contained HTML
-
-Skills over MCP: skills shipped in `inst/mordew/skills/`
-
-Change notifications through `subscriptions/listen`, if dynamic
-registries need them
-
 ### Phase 6: documentation and launch
 
 A vignette on writing tool descriptions
@@ -236,6 +226,8 @@ Ask the MCP SDK Working Group to list
   : Add a resource
 - [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md)
   : Add a prompt
+- [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md)
+  : Add a skill
 - [`add_mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/add_mcp_client_config.md)
   : Add the Claude Code configuration file
 - [`install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md)
@@ -263,6 +255,11 @@ Ask the MCP SDK Working Group to list
   [`content_resource()`](https://thinkr-open.github.io/mordew/reference/content_blocks.md)
   [`content_annotations()`](https://thinkr-open.github.io/mordew/reference/content_blocks.md)
   : Content blocks of a tool result
+
+## MCP Apps
+
+- [`widget_page()`](https://thinkr-open.github.io/mordew/reference/widget_page.md)
+  : The page that draws the widget of a tool
 
 ## While a function runs
 
@@ -355,8 +352,8 @@ Ask the MCP SDK Working Group to list
 
 - [Writing
   tools](https://thinkr-open.github.io/mordew/articles/tools.md):
-- [Resources and
-  prompts](https://thinkr-open.github.io/mordew/articles/resources-prompts.md):
+- [Resources, prompts and
+  skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.md):
 - [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.md):
 - [Tasks, progress, logs and
   questions](https://thinkr-open.github.io/mordew/articles/interaction.md):
