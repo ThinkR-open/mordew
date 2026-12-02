@@ -365,9 +365,6 @@ skill_contents <- function(
   uri,
   file
 ) {
-  type <- skill_type(
-    file
-  )
   bytes <- skill_bytes(
     file
   )
@@ -377,7 +374,10 @@ skill_contents <- function(
         c(
           list(
             uri = uri,
-            mimeType = type
+            mimeType = skill_type(
+              file,
+              bytes
+            )
           ),
           if (
             is_text(
@@ -403,13 +403,14 @@ skill_contents <- function(
 }
 
 skill_type <- function(
-  file
+  file,
+  bytes = skill_bytes(
+    file
+  )
 ) {
   if (
     !is_text(
-      skill_bytes(
-        file
-      )
+      bytes
     )
   ) {
     return(
