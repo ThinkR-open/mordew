@@ -46,7 +46,7 @@ comes when the queue is full gets a "busy, retry later" error at once.}
 as \verb{Authorization: Bearer <token>}, or get a 401. Taken from the
 \code{MORDEW_TOKEN} environment variable by default; \code{NULL} or \code{""} serves
 without a token. Serving on another host
-than \verb{127.0.0.1}, \code{localhost} or \verb{::1} without one prints a warning.}
+than \verb{127.0.0.1}, \code{localhost} or \verb{::1} without one prints a message.}
 
 \item{completions}{Completion requests answered per second, as the MCP
 specification asks servers to limit them; the others get an error
