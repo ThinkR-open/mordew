@@ -72,7 +72,33 @@ Tag specification. Tag names are camelCase, as roxygen2's own
 tags sends no annotations, and clients apply the MCP defaults: it may
 modify and destroy, is not safe to call twice, and reaches the outside
 world. The tags only declare what is safe, so a forgotten tag makes a
-client ask for confirmation more often, never less.
+client ask for confirmation more often, never less. A tool that changes
+a run without destroying anything, safe to call twice, and whose table
+has 20 rows at most:
+
+```r
+#' Rename a run
+#'
+#' Gives a run of the log another name, and returns the runs of its day.
+#'
+#' @param date Day of the run.
+#' @param name New name of the run.
+#'
+#' @mcpTool
+#' @mcpType date type_string(format = "date")
+#' @mcpType name type_string(max_length = 80)
+#' @mcpReturns table
+#' @mcpLimit rows 20
+#' @mcpNonDestructive
+#' @mcpIdempotent
+#' @export
+rename_run <- function(date, name) {
+  data.frame(
+    date = date,
+    name = name
+  )
+}
+```
 
 A tag whose content is structured takes an R expression, never a grammar
 of its own: the roclet parses and evaluates it in a prepared environment
@@ -174,6 +200,29 @@ sends structured content that breaks its schema. A vector of one value
 is written as a JSON scalar: for a field that is an array, return
 `I(x)` or `as.list(x)`, so that one value stays an array.
 
+A tool with a structured result, and an icon:
+
+```r
+#' Totals of a year
+#'
+#' Returns the number of runs and the distance of one year.
+#'
+#' @param year Year of the runs.
+#'
+#' @mcpTool
+#' @mcpType year type_integer(min = 2015)
+#' @mcpReturns json
+#' @mcpOutput type_object(runs = type_integer(), distance_km = type_number())
+#' @mcpIcon https://runlog.example/icons/totals.png mimeType=image/png sizes=48x48
+#' @export
+year_totals <- function(year) {
+  list(
+    runs = 42L,
+    distance_km = 512.3
+  )
+}
+```
+
 ## Schema keywords
 
 `@mcpSchema list(...)` adds JSON Schema 2020-12 keywords to the root of
@@ -182,6 +231,33 @@ or `if`, `then` and `else`. The client gets them as they are; the server
 checks the arguments against what the `@mcpType` tags describe, not
 against these keywords. They cannot set `type`, `properties`, `required`
 or `additionalProperties`, which the `@mcpType` tags write.
+
+A tool whose `month` needs its `year`, and whose `year` a 2026-07-28
+client also sends in the `Mcp-Param-Year` header
+(see [The HTTP transport](http.html#requests-of-2026-07-28)):
+
+```r
+#' Runs of a period
+#'
+#' Returns the runs of a year, or of a month of a year.
+#'
+#' @param year Year of the runs.
+#' @param month Month of the runs, from 1 to 12.
+#'
+#' @mcpTool
+#' @mcpType year type_integer(min = 2015)
+#' @mcpType month type_integer(min = 1, max = 12, required = FALSE)
+#' @mcpReturns table
+#' @mcpSchema list(dependentRequired = list(month = list("year")))
+#' @mcpHeader year Year
+#' @export
+period_runs <- function(year, month = NULL) {
+  data.frame(
+    year = year,
+    month = month
+  )
+}
+```
 
 ## Errors
 

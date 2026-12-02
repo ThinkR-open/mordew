@@ -139,7 +139,37 @@ matching, and keeping sensitive values out of the suggestions. The same tag comp
 variable of a resource template, such as `@mcpComplete year
 complete_years` for `runlog://runs/{year}`. The roclet stops on an
 `@mcpComplete` that names no argument of the prompt or variable of the
-template.
+template. The prompt above with its completion, here from three
+IDs written in the function:
+
+```r
+#' Review a run
+#'
+#' Asks the model for a review of one run.
+#'
+#' @param run_id ID of the run.
+#' @mcpPrompt
+#' @mcpComplete run_id complete_run_ids
+review_run <- function(run_id) {
+  paste(
+    "Review the run",
+    run_id,
+    "of my log: pace, elevation gain and surface."
+  )
+}
+
+complete_run_ids <- function(value, context) {
+  ids <- c(
+    "2025-03-01",
+    "2025-03-08",
+    "2025-04-12"
+  )
+  ids[startsWith(
+    ids,
+    value
+  )]
+}
+```
 
 Claude Code lists each prompt as a slash command and passes its
 arguments separated by spaces, so an argument cannot hold a space there.

@@ -43,6 +43,25 @@ for input (`input_required`): a tool that asks the user does it before
 the task starts. `call_tool()` runs as a task a
 tool that requires one, or any tool with `task = TRUE`.
 
+A tool that may run as a task:
+
+```r
+#' Rebuild the statistics
+#'
+#' Computes the statistics of every year again, which takes minutes.
+#'
+#' @mcpTool
+#' @mcpReturns text
+#' @mcpTask optional
+#' @export
+rebuild_statistics <- function() {
+  Sys.sleep(
+    120
+  )
+  "Statistics rebuilt."
+}
+```
+
 ## Progress
 
 A tool, a resource, a prompt or a completion function tells the user
@@ -129,6 +148,33 @@ notification.
 `call_tool(answer = )` answers the questions of a tool in tests: a named
 list of fields, `list()` to confirm, `"decline"` or `"cancel"`.
 
+A tool that asks before it deletes, and takes its reason from the user:
+
+```r
+#' Delete a run
+#'
+#' Deletes the run of a day.
+#'
+#' @param date Day of the run.
+#' @param reason Why the run is deleted.
+#'
+#' @mcpTool
+#' @mcpType date type_string(format = "date")
+#' @mcpType reason type_string()
+#' @mcpReturns text
+#' @mcpConfirm Delete the run of {date}?
+#' @mcpElicit reason
+#' @export
+delete_run <- function(date, reason) {
+  paste0(
+    "Run of ",
+    date,
+    " deleted: ",
+    reason
+  )
+}
+```
+
 ## Asking the model of the client
 
 `@mcpSample summary Summarise run
@@ -142,6 +188,32 @@ run and the model gets an `isError` result saying why; a client that did
 not declare sampling gets such a result at once, and a 2026-07-28 one
 gets -32021. In tests, `call_tool(sample = )` answers with the text it
 is given.
+
+A tool whose note is written by the model of the client:
+
+```r
+#' Add a note to a run
+#'
+#' Adds a note to the run of a day.
+#'
+#' @param date Day of the run.
+#' @param note Note to add.
+#'
+#' @mcpTool
+#' @mcpType date type_string(format = "date")
+#' @mcpType note type_string()
+#' @mcpReturns text
+#' @mcpSample note Write one sentence that cheers a runner up.
+#' @export
+add_note <- function(date, note) {
+  paste0(
+    "Note added to the run of ",
+    date,
+    ": ",
+    note
+  )
+}
+```
 
 ## Asking the client while the function runs
 

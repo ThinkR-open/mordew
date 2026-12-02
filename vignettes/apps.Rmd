@@ -40,8 +40,10 @@ year_chart <- function() {
 }
 ```
 
-The function returns a character vector, sent as one
-`text/html;profile=mcp-app` text, one element per line. The roclet stops
+The page is a file to write, `inst/app/year-chart.html` here: the
+`runlog` example that `{mordew}` ships has none. The function returns a
+character vector, sent as one `text/html;profile=mcp-app` text, one
+element per line. The roclet stops
 on a `ui://` URI without `@mcpReturns html`, or the reverse. The page
 is the same at every call of the tool: the data comes from the result
 of the tool, which the client passes to the page. The page receives it,
@@ -71,6 +73,8 @@ kinds or more domains:
 #' @mcpResource ui://runlog/year-chart
 #' @mcpReturns html
 #' @mcpCsp resource https://cdn.jsdelivr.net
+#' @mcpPermission geolocation
+#' @mcpDomain runlog-year-chart.example.com
 #' @mcpBorder false
 ```
 
