@@ -15,6 +15,11 @@
   with `params` that are not an object, or `resources/directory/read` on
   a server without skills.
 
+* The front keeps reading the channel of the notifications of the workers
+  after a message it fails to forward, and writes the error on stderr: one
+  such message stopped progress, logs and resource updates for every
+  client until the server restarted.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

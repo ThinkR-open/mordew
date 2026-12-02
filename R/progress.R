@@ -184,9 +184,18 @@ channel_receive <- function(
       mode = "string"
     ),
     onFulfilled = function(text) {
-      forward_message(
-        front,
-        text
+      tryCatch(
+        forward_message(
+          front,
+          text
+        ),
+        error = function(error) {
+          message(
+            conditionMessage(
+              error
+            )
+          )
+        }
       )
       channel_receive(
         front

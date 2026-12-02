@@ -202,6 +202,86 @@ test_that("forward_message() does not read the file that its text names", {
   )
 })
 
+test_that("channel_receive() keeps forwarding after a text it cannot read, and logs the error", {
+  sent <- list()
+  front <- new_front()
+  front$channel <- new_channel()
+  withr::defer(
+    close(
+      front$channel$socket
+    )
+  )
+  call <- new_call(
+    front,
+    list(
+      params = list(
+        `_meta` = list(
+          progressToken = "p1"
+        )
+      )
+    ),
+    new_peer(
+      send = function(message) {
+        sent[[length(sent) + 1]] <<- message
+      }
+    )
+  )
+  call$open()
+  channel_receive(
+    front
+  )
+  worker <- nanonext::socket(
+    "push",
+    dial = front$channel$url
+  )
+  withr::defer(
+    close(
+      worker
+    )
+  )
+  nanonext::send(
+    worker,
+    "not json",
+    mode = "raw",
+    block = 500
+  )
+  nanonext::send(
+    worker,
+    paste0(
+      '{"key":"',
+      call$key,
+      '","method":"notifications/progress","params":{"progress":1}}'
+    ),
+    mode = "raw",
+    block = 500
+  )
+
+  expect_message(
+    {
+      deadline <- Sys.time() + 10
+      while (length(sent) == 0 && Sys.time() < deadline) {
+        later::run_now(
+          0.1
+        )
+      }
+    },
+    "lexical error"
+  )
+  expect_identical(
+    lapply(
+      sent,
+      `[[`,
+      "params"
+    ),
+    list(
+      list(
+        progressToken = "p1",
+        progress = 1L
+      )
+    )
+  )
+})
+
 test_that("new_call() takes a progress token that is a string or an integer", {
   token_of <- function(token) {
     new_call(
