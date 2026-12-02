@@ -253,23 +253,19 @@ discover <- function(
   list(
     result = list(
       supportedVersions = supported_versions,
-      capabilities = list(
-        tools = empty_object(),
-        resources = list(
-          subscribe = TRUE
-        ),
-        prompts = empty_object(),
-        completions = empty_object(),
-        logging = empty_object(),
-        extensions = c(
-          tasks_extension(),
-          if (length(server$skills) > 0) {
-            list(
-              "io.modelcontextprotocol/skills" = list(
-                directoryRead = TRUE
+      capabilities = c(
+        core_capabilities(),
+        list(
+          extensions = c(
+            tasks_extension(),
+            if (length(server$skills) > 0) {
+              list(
+                "io.modelcontextprotocol/skills" = list(
+                  directoryRead = TRUE
+                )
               )
-            )
-          }
+            }
+          )
         )
       ),
       instructions = server$instructions

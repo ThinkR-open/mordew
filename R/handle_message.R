@@ -33,20 +33,16 @@ handle_message <- function(
       initialize = list(
         result = list(
           protocolVersion = "2025-11-25",
-          capabilities = list(
-            tools = empty_object(),
-            resources = list(
-              subscribe = TRUE
-            ),
-            prompts = empty_object(),
-            completions = empty_object(),
-            logging = empty_object(),
-            tasks = list(
-              list = empty_object(),
-              cancel = empty_object(),
-              requests = list(
-                tools = list(
-                  call = empty_object()
+          capabilities = c(
+            core_capabilities(),
+            list(
+              tasks = list(
+                list = empty_object(),
+                cancel = empty_object(),
+                requests = list(
+                  tools = list(
+                    call = empty_object()
+                  )
                 )
               )
             )
@@ -166,10 +162,9 @@ tools_call <- function(
   elicited = NULL
 ) {
   if (
-    !is.list(params) ||
-      !is.character(params[["name"]]) ||
-      (length(params[["arguments"]]) > 0 &&
-        is.null(names(params[["arguments"]])))
+    !is_named_call(
+      params
+    )
   ) {
     return(
       rpc_error(
@@ -416,7 +411,7 @@ resource_result <- function(
   args,
   envir
 ) {
-  tryCatch(
+  with_package_errors(
     {
       value <- do.call(
         entry$fun,
@@ -463,18 +458,6 @@ resource_result <- function(
           )
         )
       )
-    },
-    mordew_url_elicitation = url_required,
-    mordew_input_required = input_needed,
-    error = function(
-      error
-    ) {
-      rpc_error(
-        -32603,
-        conditionMessage(
-          error
-        )
-      )
     }
   )
 }
@@ -485,10 +468,9 @@ prompts_get <- function(
   envir
 ) {
   if (
-    !is.list(params) ||
-      !is.character(params[["name"]]) ||
-      (length(params[["arguments"]]) > 0 &&
-        is.null(names(params[["arguments"]])))
+    !is_named_call(
+      params
+    )
   ) {
     return(
       rpc_error(
@@ -571,7 +553,7 @@ prompt_result <- function(
   arguments,
   envir
 ) {
-  tryCatch(
+  with_package_errors(
     {
       value <- do.call(
         entry$fun,
@@ -611,18 +593,6 @@ prompt_result <- function(
               )
             }
           )
-        )
-      )
-    },
-    mordew_url_elicitation = url_required,
-    mordew_input_required = input_needed,
-    error = function(
-      error
-    ) {
-      rpc_error(
-        -32603,
-        conditionMessage(
-          error
         )
       )
     }
@@ -790,16 +760,7 @@ completion_result <- function(
       )
     },
     mordew_url_elicitation = url_required,
-    error = function(
-      error
-    ) {
-      rpc_error(
-        -32603,
-        conditionMessage(
-          error
-        )
-      )
-    }
+    error = internal_failure
   )
 }
 
@@ -864,6 +825,49 @@ rpc_response <- function(
       id = id
     ),
     body
+  )
+}
+
+is_named_call <- function(
+  params
+) {
+  is.list(params) &&
+    is.character(params[["name"]]) &&
+    (length(params[["arguments"]]) == 0 ||
+      !is.null(names(params[["arguments"]])))
+}
+
+with_package_errors <- function(
+  code
+) {
+  tryCatch(
+    code,
+    mordew_url_elicitation = url_required,
+    mordew_input_required = input_needed,
+    error = internal_failure
+  )
+}
+
+internal_failure <- function(
+  error
+) {
+  rpc_error(
+    -32603,
+    conditionMessage(
+      error
+    )
+  )
+}
+
+core_capabilities <- function() {
+  list(
+    tools = empty_object(),
+    resources = list(
+      subscribe = TRUE
+    ),
+    prompts = empty_object(),
+    completions = empty_object(),
+    logging = empty_object()
   )
 }
 
