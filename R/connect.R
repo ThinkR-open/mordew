@@ -70,12 +70,22 @@ launch_server <- function(
       .libPaths()
     )
   )
-  utils::install.packages(
-    path,
-    repos = NULL,
-    type = "source",
-    lib = lib,
-    quiet = TRUE
+  tryCatch(
+    utils::install.packages(
+      path,
+      repos = NULL,
+      type = "source",
+      lib = lib,
+      quiet = TRUE
+    ),
+    warning = function(warning) {
+      stop(
+        conditionMessage(
+          warning
+        ),
+        call. = FALSE
+      )
+    }
   )
   run_mcp_server(
     package_name(

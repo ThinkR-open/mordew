@@ -197,6 +197,10 @@
   `.json`, `.csv` or `.html` file of a skill has its own type, still sent
   as text: each was `text/plain`.
 
+* On Posit Connect, `launch_server()` stops when the package next to
+  `_server.yml` does not install: the server started without it, and the
+  error that followed said nothing of the installation.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

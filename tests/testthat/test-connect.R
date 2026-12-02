@@ -119,3 +119,37 @@ test_that("launch_server() installs the package next to the settings and serves 
     )
   )
 })
+
+test_that("launch_server() stops when the package next to the settings does not install", {
+  withr::local_libpaths(
+    .libPaths()
+  )
+  path <- file.path(
+    tempfile(),
+    "runlog"
+  )
+  create_mordew(
+    path
+  )
+  writeLines(
+    "broken <- function(",
+    file.path(
+      path,
+      "R",
+      "broken.R"
+    )
+  )
+  add_connect(
+    path
+  )
+
+  expect_error(
+    launch_server(
+      file.path(
+        path,
+        "_server.yml"
+      )
+    ),
+    "had non-zero exit status"
+  )
+})
