@@ -247,6 +247,12 @@
   stopped: a call that waited for an answer of the user stayed pending
   for ever.
 
+* A request that says 2025-11-25 in
+  `_meta["io.modelcontextprotocol/protocolVersion"]` is served as a
+  2025-11-25 request: it got -32022 with 2025-11-25 among the versions
+  supported, so a client that retried as the specification says got the
+  same error again.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

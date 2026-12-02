@@ -58,13 +58,13 @@ request_version <- function(
 is_modern <- function(
   message
 ) {
+  version <- request_version(
+    message
+  )
   is.list(message) &&
     !is.null(message[["id"]]) &&
-    !is.null(
-      request_version(
-        message
-      )
-    )
+    !is.null(version) &&
+    !identical(version, "2025-11-25")
 }
 
 client_capabilities <- function(

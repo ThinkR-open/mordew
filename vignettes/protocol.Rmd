@@ -47,9 +47,10 @@ sends no list change notification.
 A request that carries
 `_meta["io.modelcontextprotocol/protocolVersion"]` follows the 2026-07-28
 revision, without `initialize` or session; any other request follows
-2025-11-25, so clients of both revisions share one server. Only
-2026-07-28 is accepted in that field, and another version gets -32022
-with the versions the server supports; a request without
+2025-11-25, so clients of both revisions share one server. A request
+that says 2025-11-25 in that field follows 2025-11-25 too, and another
+version gets -32022 with the versions the server supports; a request
+without
 `_meta["io.modelcontextprotocol/clientCapabilities"]` gets -32602.
 `server/discover` returns the two versions, the capabilities and the
 instructions. It and the lists carry `ttlMs: 3600000` and

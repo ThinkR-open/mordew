@@ -161,6 +161,16 @@ test_that("front_respond() answers -32602 to a 2026-07-28 read of a resource it 
   )
 })
 
+test_that("front_respond() serves a request that says 2025-11-25 in its _meta as a 2025-11-25 one", {
+  expect_identical(
+    front_text(
+      '{"jsonrpc":"2.0","id":1,"method":"ping","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2025-11-25"}}}',
+      new_front()
+    ),
+    '{"jsonrpc":"2.0","id":1,"result":{}}'
+  )
+})
+
 test_that("front_respond() does not know the 2025-11-25 methods that 2026-07-28 removed", {
   for (method in c(
     "initialize",
