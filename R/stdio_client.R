@@ -208,6 +208,10 @@ client_receive <- function(
       )
     )
     if (remaining <= 0) {
+      give_up(
+        client,
+        method
+      )
       stop_timeout(
         client,
         method
@@ -257,6 +261,32 @@ take_lines <- function(
     newline + 1
   )
   lines
+}
+
+give_up <- function(
+  client,
+  method
+) {
+  if (method != "initialize") {
+    try(
+      client_send(
+        client,
+        list(
+          jsonrpc = "2.0",
+          method = "notifications/cancelled",
+          params = list(
+            requestId = client$last_id,
+            reason = paste(
+              "The client waited",
+              client$timeout,
+              "seconds for the answer."
+            )
+          )
+        )
+      ),
+      silent = TRUE
+    )
+  }
 }
 
 stop_timeout <- function(
@@ -312,6 +342,12 @@ client_stop <- function(
   client$process$wait(
     client$timeout * 1000
   )
+  client$process$signal(
+    tools::SIGTERM
+  )
+  client$process$wait(
+    1000
+  )
   client$process$kill()
   invisible()
 }
@@ -345,6 +381,24 @@ server_request_reply <- function(
   client,
   method
 ) {
+  given <- switch(
+    method,
+    "elicitation/create" = client$answer,
+    "sampling/createMessage" = client$sample,
+    "roots/list" = client$roots,
+    ping = TRUE
+  )
+  if (is.null(given)) {
+    return(
+      rpc_error(
+        -32601,
+        paste0(
+          "Method not found: ",
+          method
+        )
+      )
+    )
+  }
   switch(
     method,
     "elicitation/create" = list(
@@ -377,13 +431,6 @@ server_request_reply <- function(
     ),
     ping = list(
       result = empty_object()
-    ),
-    rpc_error(
-      -32601,
-      paste0(
-        "Method not found: ",
-        method
-      )
     )
   )
 }

@@ -5,12 +5,16 @@
 #' stdio. `mcp_request()` sends it a request and returns the result;
 #' `mcp_close()` closes the session and stops the server. The server can be
 #' written in any language. The client answers the questions of the server
-#' with `answer`, `sample` and `roots`, as [call_tool()] does, and declares
-#' only the capabilities it got an answer for.
+#' with `answer`, `sample` and `roots`, as [call_tool()] does, declares
+#' only the capabilities it got an answer for, and answers -32601 to a
+#' request for another. `mcp_close()` closes the input of the server,
+#' waits `timeout` seconds for it to stop, then asks it to terminate, and
+#' kills it a second later.
 #'
 #' @param command The command that starts the server.
 #' @param args Its arguments.
-#' @param timeout Seconds to wait for each answer of the server.
+#' @param timeout Seconds to wait for each answer of the server. A request
+#'   that gets none is cancelled with `notifications/cancelled`.
 #' @inheritParams call_tool
 #' @param client A client made by `mcp_client()`.
 #' @param method The method of the request, such as `"tools/call"`.

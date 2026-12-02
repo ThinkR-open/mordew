@@ -597,3 +597,108 @@ test_that("stdio_client() stops the server when it does not answer initialize", 
     )
   )
 })
+
+test_that("client_request() tells the server that it gave up a request that got no answer in time", {
+  received <- withr::local_tempfile()
+  client <- fake_server(
+    answer_initialize,
+    "readLines(input, n = 1)",
+    sprintf(
+      "writeLines(readLines(input, n = 1), %s)",
+      deparse(
+        received
+      )
+    ),
+    "readLines(input)",
+    timeout = 1
+  )
+
+  expect_error(
+    client_request(
+      client,
+      "tools/list"
+    ),
+    "The server did not answer `tools/list` within 1 seconds."
+  )
+  client_stop(
+    client
+  )
+  expect_identical(
+    jsonlite::fromJSON(
+      readLines(
+        received
+      ),
+      simplifyVector = FALSE
+    ),
+    list(
+      jsonrpc = "2.0",
+      method = "notifications/cancelled",
+      params = list(
+        requestId = 2L,
+        reason = "The client waited 1 seconds for the answer."
+      )
+    )
+  )
+})
+
+test_that("client_request() answers -32601 to a request for what the client did not declare", {
+  refused <- function(
+    method
+  ) {
+    answered(
+      NULL,
+      paste0(
+        '{"jsonrpc":"2.0","id":"q1","method":"',
+        method,
+        '","params":{}}'
+      )
+    )$reply$error
+  }
+
+  expect_identical(
+    lapply(
+      c(
+        "elicitation/create",
+        "sampling/createMessage",
+        "roots/list"
+      ),
+      refused
+    ),
+    lapply(
+      c(
+        "elicitation/create",
+        "sampling/createMessage",
+        "roots/list"
+      ),
+      function(method) {
+        list(
+          code = -32601L,
+          message = paste0(
+            "Method not found: ",
+            method
+          )
+        )
+      }
+    )
+  )
+})
+
+test_that("client_stop() asks a server that does not stop with its input to terminate, before it kills it", {
+  skip_on_os(
+    "windows"
+  )
+  client <- fake_server(
+    answer_initialize,
+    "Sys.sleep(60)",
+    timeout = 1
+  )
+
+  client_stop(
+    client
+  )
+
+  expect_identical(
+    client$process$get_exit_status(),
+    -15L
+  )
+})

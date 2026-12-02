@@ -270,6 +270,13 @@
   first stopped with "cannot open the connection", and the last sent the
   widget without its scripts.
 
+* The stdio client of `call_tool()` and `mcp_client()` sends
+  `notifications/cancelled` for a request that got no answer in time,
+  answers -32601 to a request of the server for a capability it did not
+  declare, where it answered as if it had, and `mcp_close()` asks a
+  server that did not stop with its input to terminate before it kills
+  it.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

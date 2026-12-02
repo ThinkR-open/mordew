@@ -24,7 +24,8 @@ mcp_close(client)
 
 \item{args}{Its arguments.}
 
-\item{timeout}{Seconds to wait for each answer of the server.}
+\item{timeout}{Seconds to wait for each answer of the server. A request
+that gets none is cancelled with \code{notifications/cancelled}.}
 
 \item{answer}{What the user answers when the tool asks before it runs
 (\verb{@mcpConfirm}, \verb{@mcpElicit}), with the \code{"mordew"} client: a named list
@@ -57,6 +58,9 @@ application does, and opens an MCP 2025-11-25 session with it over
 stdio. \code{mcp_request()} sends it a request and returns the result;
 \code{mcp_close()} closes the session and stops the server. The server can be
 written in any language. The client answers the questions of the server
-with \code{answer}, \code{sample} and \code{roots}, as \code{\link[=call_tool]{call_tool()}} does, and declares
-only the capabilities it got an answer for.
+with \code{answer}, \code{sample} and \code{roots}, as \code{\link[=call_tool]{call_tool()}} does, declares
+only the capabilities it got an answer for, and answers -32601 to a
+request for another. \code{mcp_close()} closes the input of the server,
+waits \code{timeout} seconds for it to stop, then asks it to terminate, and
+kills it a second later.
 }
