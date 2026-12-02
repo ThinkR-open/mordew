@@ -105,6 +105,21 @@ page_csp <- function(
         "`: `@mcpCsp` takes connect, resource, frame or baseUri, then one domain or more."
       )
     }
+    wrong <- grep(
+      "^[a-z][a-z0-9+.-]*://[^;,'\"]+$",
+      words[-1],
+      invert = TRUE,
+      value = TRUE
+    )
+    if (length(wrong) > 0) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpCsp` takes origins, such as `https://cdn.example.com`, not `",
+        wrong[[1]],
+        "`."
+      )
+    }
     field <- paste0(
       words[[1]],
       "Domains"

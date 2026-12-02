@@ -2491,6 +2491,18 @@ test_that("a call that asks the client answers input_required with the requests 
   )
 })
 
+test_that("elicit_url() refuses a URL that carries credentials", {
+  expect_error(
+    elicit_url(
+      "https://ada:s3cret@runlog.example/connect",
+      "Connect your account.",
+      "abc"
+    ),
+    "`url` must not carry credentials.",
+    fixed = TRUE
+  )
+})
+
 test_that("elicit_url() takes an http or https URL, a message and an ID", {
   expect_error(
     elicit_url(

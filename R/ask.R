@@ -431,13 +431,13 @@ open_state <- function(
   }
   if (
     length(parts) == 2 &&
-      identical(
+      same_secret(
+        parts[[2]],
         digest::hmac(
           key,
           parts[[1]],
           "sha256"
-        ),
-        parts[[2]]
+        )
       )
   ) {
     json_message(

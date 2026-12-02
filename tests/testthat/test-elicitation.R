@@ -1171,3 +1171,45 @@ test_that("a 2026-07-28 tool that asks the model answers input_required with the
     )
   )
 })
+
+test_that("the text of the model for @mcpSample is checked against the type of its parameter", {
+  outcome <- sample_question(
+    "Write a note.",
+    type_object(
+      note = type_string(
+        max_length = 5
+      )
+    )$schema
+  )$outcome
+
+  expect_identical(
+    outcome(
+      list(
+        result = list(
+          content = list(
+            type = "text",
+            text = "Tired"
+          )
+        )
+      )
+    ),
+    list(
+      content = list(
+        note = "Tired"
+      )
+    )
+  )
+  expect_match(
+    outcome(
+      list(
+        result = list(
+          content = list(
+            type = "text",
+            text = "Much too long"
+          )
+        )
+      )
+    ),
+    "^The text of the model does not fit `note`: Field `note` must "
+  )
+})

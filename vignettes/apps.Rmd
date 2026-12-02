@@ -79,7 +79,8 @@ kinds or more domains:
 ```
 
 The server sends `_meta.ui` with the page, in `resources/list` and in
-the content of `resources/read`. The roclet stops on an unknown kind,
+the content of `resources/read`. The roclet stops on a domain that is
+not an origin, such as `*` alone, on an unknown kind,
 permission or border, and on these tags for a resource that is not a
 page. A page that embeds its scripts and styles needs no `@mcpCsp`.
 

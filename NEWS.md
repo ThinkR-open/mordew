@@ -299,6 +299,13 @@
   one, and `run_mcp_server()` that `workers` is at least 1 and its other
   numbers at least 0, where both stopped with an error of R or started.
 
+* Four checks more: the text that the model of the client writes for
+  `@mcpSample` is checked against the type of its parameter, as the
+  answer to a form is; `@mcpCsp` takes origins only, where `*` or a word
+  with a `;` went to the page; `elicit_url()` refuses a URL that carries
+  credentials, as its help asks; the signature of a `requestState` is
+  compared in constant time, as the token is.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

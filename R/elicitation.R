@@ -46,6 +46,12 @@ elicit_url <- function(
       call. = FALSE
     )
   }
+  if (grepl("^https?://[^/?#]*@", url)) {
+    stop(
+      "`url` must not carry credentials.",
+      call. = FALSE
+    )
+  }
   if (!is_string(message)) {
     stop(
       "`message` must be a string.",
@@ -198,9 +204,7 @@ sample_question <- function(
       outcome = function(answer) {
         sample_outcome(
           answer,
-          names(
-            schema$properties
-          )
+          schema
         )
       }
     ),
@@ -212,8 +216,11 @@ sample_question <- function(
 
 sample_outcome <- function(
   answer,
-  name
+  schema
 ) {
+  name <- names(
+    schema$properties
+  )
   if (!is.null(answer$error)) {
     return(
       paste0(
@@ -236,16 +243,48 @@ sample_outcome <- function(
       "The model of the client answered without text."
     )
   }
-  list(
-    content = stats::setNames(
-      list(
-        paste(
-          text,
-          collapse = "\n"
-        )
-      ),
-      name
+  content <- stats::setNames(
+    list(
+      paste(
+        text,
+        collapse = "\n"
+      )
+    ),
+    name
+  )
+  problem <- fit_problem(
+    content,
+    schema
+  )
+  if (!is.null(problem)) {
+    return(
+      paste0(
+        "The text of the model does not fit `",
+        name,
+        "`: ",
+        problem
+      )
     )
+  }
+  list(
+    content = content
+  )
+}
+
+fit_problem <- function(
+  content,
+  schema
+) {
+  tryCatch(
+    {
+      validate_arguments(
+        content,
+        schema,
+        "field"
+      )
+      NULL
+    },
+    error = conditionMessage
   )
 }
 
@@ -465,16 +504,9 @@ answer_outcome <- function(
   content <- as.list(
     answer$result$content
   )
-  problem <- tryCatch(
-    {
-      validate_arguments(
-        content,
-        schema,
-        "field"
-      )
-      NULL
-    },
-    error = conditionMessage
+  problem <- fit_problem(
+    content,
+    schema
   )
   if (!is.null(problem)) {
     return(

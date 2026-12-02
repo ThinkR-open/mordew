@@ -1266,6 +1266,31 @@ test_that("the tags of a page are checked, and only for a page", {
     "`year_chart`: `@mcpCsp` takes connect, resource, frame or baseUri, then one domain or more.",
     fixed = TRUE
   )
+  for (domain in c(
+    "*",
+    "https://cdn.jsdelivr.net;script-src",
+    "cdn.jsdelivr.net"
+  )) {
+    expect_error(
+      page(
+        paste(
+          "@mcpCsp resource",
+          domain
+        )
+      ),
+      paste0(
+        "`year_chart`: `@mcpCsp` takes origins, such as `https://cdn.example.com`, not `",
+        domain,
+        "`."
+      ),
+      fixed = TRUE
+    )
+  }
+  expect_no_error(
+    page(
+      "@mcpCsp connect https://*.runlog.example wss://live.runlog.example:8443"
+    )
+  )
   expect_error(
     page(
       "@mcpPermission camera usb"
