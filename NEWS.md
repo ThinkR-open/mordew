@@ -226,6 +226,11 @@
   stream: nothing bounded either, so a process that opened sessions, or a
   stream that listened for days, made the memory of the server grow.
 
+* An HTTP server answers 415 to a POST on `/mcp` whose `Content-Type` is
+  not `application/json`: a page served on another local port, whose
+  `Origin` is local, could send a call as a form does, without the
+  browser asking the server first.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

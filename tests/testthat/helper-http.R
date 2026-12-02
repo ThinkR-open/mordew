@@ -49,7 +49,12 @@ http_request <- function(
   list(
     method = method,
     path = path,
-    headers = headers,
+    headers = c(
+      list(
+        "content-type" = "application/json"
+      ),
+      headers
+    ),
     body = body
   )
 }

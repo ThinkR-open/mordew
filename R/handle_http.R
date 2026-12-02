@@ -561,6 +561,24 @@ reply_from_headers <- function(
       )
     )
   }
+  if (
+    request$path == "/mcp" &&
+      request$method == "POST" &&
+      !grepl(
+        "^application/json",
+        c(
+          request$headers[["content-type"]],
+          ""
+        )[[1]],
+        ignore.case = TRUE
+      )
+  ) {
+    return(
+      http_response(
+        415L
+      )
+    )
+  }
 }
 
 http_reply <- function(

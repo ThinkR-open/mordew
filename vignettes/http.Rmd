@@ -26,13 +26,16 @@ a JSON response, or an SSE stream when the server sends messages before
 its answer, a notification 202, a GET on the MCP endpoint an SSE
 stream (below), another method 405, a path other than
 `/mcp`, `/health` and `/elicitation/complete` (see [Asking the
-user](interaction.html#asking-the-user)) 404; an `Origin` other than `localhost` gets 403
-(against DNS rebinding), an `MCP-Protocol-Version` other than
-2025-11-25 and 2026-07-28 400 with -32022, and a body
-over 1 MiB 400, refused by the HTTP server of nanonext before the request
-reaches `{mordew}`. It
+user](interaction.html#asking-the-user)) 404; an `Origin` other than
+`localhost` gets 403 (against DNS rebinding); a POST on `/mcp` whose
+`Content-Type` is not `application/json` gets 415, so that a web page
+cannot send one without the browser asking the server first; an `MCP-Protocol-Version` other than 2025-11-25 and
+2026-07-28 400 with -32022, and a body over 1 MiB 400, refused by the
+HTTP server of nanonext before the request reaches `{mordew}`. It
 listens on `127.0.0.1` only by default, as the specification recommends
-for a local server.
+for a local server. A client that runs in a web page of another origin
+is not served: the server sends no CORS header, and refuses an `Origin`
+that is not local.
 
 ## Requests of 2026-07-28
 

@@ -1457,3 +1457,27 @@ test_that("handle_http() keeps at most 1024 sessions, and ends the one seen leas
     )
   )
 })
+
+test_that("handle_http() refuses a POST on /mcp whose body is not declared as JSON", {
+  request <- http_request()
+
+  for (type in list(
+    NULL,
+    "text/plain"
+  )) {
+    request$headers[["content-type"]] <- type
+    expect_identical(
+      handle_http(
+        request
+      )$status,
+      415L
+    )
+  }
+  request$headers[["content-type"]] <- "Application/JSON; charset=utf-8"
+  expect_identical(
+    handle_http(
+      request
+    )$status,
+    200L
+  )
+})

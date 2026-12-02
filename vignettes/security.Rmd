@@ -43,7 +43,7 @@ kept away.
 | Runaway calls                         | A timeout per call (60 seconds by default) and a bounded queue; at most `run_mcp_server(tool_calls = )` tool calls and `completions = ` completion requests per second for each session (10 each by default), `task_requests = ` task requests (20), and `tasks = ` tasks running at once (one less than the workers, so that a worker stays free for the calls). |
 | Terminal codes in outputs             | Every text sent to clients loses its terminal colours (ANSI escape sequences) and the control characters other than tab and line breaks. |
 | Data leakage to the model provider    | Aggregated outputs by default, `@mcpLimit rows`, and, on the client side, the option of a self-hosted model. Known limit: `@mcpLimit rows` caps one call, not a conversation: a model can split its request to get around it. |
-| Unauthorised access to an HTTP server | A shared bearer token, or a proxy that authenticates in front, with a warning when the server is open beyond the machine; for OAuth 2.1 as in the MCP authorization specification, a gateway in front of the server. |
+| Unauthorised access to an HTTP server | A shared bearer token, or a proxy that authenticates in front, with a warning when the server is open beyond the machine; an `Origin` that is not local is refused, as is a POST that is not declared as JSON; for OAuth 2.1 as in the MCP authorization specification, a gateway in front of the server. |
 | Secrets exposed to the model          | Secrets come from environment variables or config, never from tool arguments or results.                                                                                                                                                     |
 
 ## Clients we build ourselves
