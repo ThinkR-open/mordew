@@ -88,7 +88,7 @@ test_that("content_image() makes an image block from a file or a plot", {
     ),
     list(
       type = "image",
-      data = jsonlite::base64_enc(
+      data = base64(
         readBin(
           path,
           "raw",
@@ -256,5 +256,37 @@ test_that("tool_result() sends the content blocks of a content tool", {
       ),
       "content"
     )$isError
+  )
+})
+
+test_that("content_image() and content_resource() encode in base64 on one line", {
+  bytes <- as.raw(
+    rep(
+      1:250,
+      8
+    )
+  )
+  path <- withr::local_tempfile(
+    fileext = ".png"
+  )
+  writeBin(
+    bytes,
+    path
+  )
+
+  expect_no_match(
+    content_image(
+      path
+    )$data,
+    "\n",
+    fixed = TRUE
+  )
+  expect_no_match(
+    content_resource(
+      "file:///runs.bin",
+      blob = bytes
+    )$resource$blob,
+    "\n",
+    fixed = TRUE
   )
 })

@@ -144,7 +144,7 @@ content_resource <- function(
             )
           },
           blob = if (!is.null(blob)) {
-            jsonlite::base64_enc(
+            base64(
               blob
             )
           }

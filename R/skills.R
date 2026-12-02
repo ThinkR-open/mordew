@@ -360,7 +360,7 @@ skill_contents <- function(
             )
           } else {
             list(
-              blob = jsonlite::base64_enc(
+              blob = base64(
                 bytes
               )
             )

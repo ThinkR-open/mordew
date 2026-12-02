@@ -28,6 +28,11 @@
   exists: a name such as `../../outside` wrote out of the skills folder,
   and a second call put the template back over an edited `SKILL.md`.
 
+* The base64 of an image, of a sound, of the blob of a resource or of a
+  file of a skill, of a file embedded in the styles of a widget and of a
+  `requestState` is on one line: `jsonlite::base64_enc()` breaks it every
+  76 characters.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

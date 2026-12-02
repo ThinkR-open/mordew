@@ -148,7 +148,7 @@ image_content <- function(
 file_base64 <- function(
   path
 ) {
-  jsonlite::base64_enc(
+  base64(
     readBin(
       path,
       "raw",
@@ -156,6 +156,19 @@ file_base64 <- function(
         path
       )
     )
+  )
+}
+
+base64 <- function(
+  x
+) {
+  gsub(
+    "\n",
+    "",
+    jsonlite::base64_enc(
+      x
+    ),
+    fixed = TRUE
   )
 }
 

@@ -295,7 +295,7 @@ seal_inputs <- function(
       )
     }
   }
-  body <- jsonlite::base64_enc(
+  body <- base64(
     as.character(
       json_line(
         list(

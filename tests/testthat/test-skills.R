@@ -550,6 +550,53 @@ test_that("resources/directory/read does not list the folders above a skill", {
   )
 })
 
+test_that("resources/read gives a binary file of a skill in base64 on one line", {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    )
+  )
+  writeBin(
+    as.raw(
+      rep(
+        c(
+          0,
+          255
+        ),
+        100
+      )
+    ),
+    file.path(
+      dir,
+      "weekly-review",
+      "runs.bin"
+    )
+  )
+  front <- new_front(
+    c(
+      runlog_server,
+      list(
+        skills = read_skills(
+          dir
+        ),
+        skill_dir = dir
+      )
+    )
+  )
+
+  expect_no_match(
+    front_respond(
+      modern_request(
+        "resources/read",
+        '"uri":"skill://weekly-review/runs.bin",'
+      ),
+      front
+    )$result$contents[[1]]$blob,
+    "\n",
+    fixed = TRUE
+  )
+})
+
 test_that("add_skill() writes a SKILL.md that the server reads", {
   path <- file.path(
     tempfile(),

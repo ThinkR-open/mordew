@@ -17,7 +17,7 @@ reference_png <- function(
   )
   draw()
   grDevices::dev.off()
-  jsonlite::base64_enc(
+  base64(
     readBin(
       file,
       "raw",

@@ -148,7 +148,7 @@ embed_url <- function(
       file
     ),
     ";base64,",
-    jsonlite::base64_enc(
+    base64(
       readBin(
         file,
         "raw",

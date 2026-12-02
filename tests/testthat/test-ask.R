@@ -364,6 +364,39 @@ test_that("a 2026-07-28 call that asks the client goes round by round, with the 
   )
 })
 
+test_that("a 2026-07-28 requestState is on one line, however long the answers", {
+  front <- local_ask_front()
+  ask_round <- function(...) {
+    settle(
+      front_respond(
+        pick_body(
+          ...
+        ),
+        front,
+        asking_peer()
+      )
+    )$result
+  }
+
+  first <- ask_round()
+  second <- ask_round(
+    list(
+      step1 = accepted(
+        name = strrep(
+          "A",
+          100
+        )
+      )
+    ),
+    first$requestState
+  )
+
+  expect_match(
+    second$requestState,
+    "^[A-Za-z0-9+/=]+[.][0-9a-f]{64}$"
+  )
+})
+
 test_that("a 2026-07-28 call refuses a requestState the server did not give for it", {
   front <- local_ask_front()
   state <- settle(

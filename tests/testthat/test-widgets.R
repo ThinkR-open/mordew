@@ -80,6 +80,31 @@ test_that("widget_parts() embeds the scripts and the styles of a widget, with th
   )
 })
 
+test_that("embed_url() writes the data URL of a file on one line", {
+  dir <- withr::local_tempdir()
+  writeBin(
+    as.raw(
+      rep(
+        1:250,
+        8
+      )
+    ),
+    file.path(
+      dir,
+      "tile.png"
+    )
+  )
+
+  expect_no_match(
+    embed_url(
+      "url(tile.png)",
+      dir
+    ),
+    "\n",
+    fixed = TRUE
+  )
+})
+
 test_that("file_type() gives the MIME type of a file a style uses, by its extension", {
   expect_identical(
     file_type(

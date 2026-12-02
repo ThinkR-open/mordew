@@ -388,3 +388,27 @@ test_that("tool_result() strips terminal colours and control characters from tex
     "No runs today.\n\tTry tomorrow."
   )
 })
+
+test_that("base64() encodes on one line", {
+  bytes <- as.raw(
+    rep(
+      1:250,
+      8
+    )
+  )
+  encoded <- base64(
+    bytes
+  )
+
+  expect_no_match(
+    encoded,
+    "\n",
+    fixed = TRUE
+  )
+  expect_identical(
+    jsonlite::base64_dec(
+      encoded
+    ),
+    bytes
+  )
+})
