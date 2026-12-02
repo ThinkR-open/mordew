@@ -77,6 +77,34 @@ run_mcp_server <- function(
   transport <- match.arg(
     transport
   )
+  least <- c(
+    workers = 1,
+    timeout = 0,
+    queue = 0,
+    completions = 0,
+    tool_calls = 0,
+    tasks = 0,
+    task_requests = 0
+  )
+  for (name in names(least)) {
+    setting <- get(
+      name
+    )
+    if (
+      !isTRUE(
+        is.numeric(setting) && length(setting) == 1 && setting >= least[[name]]
+      )
+    ) {
+      stop(
+        "`",
+        name,
+        "` must be a number, ",
+        least[[name]],
+        " or more.",
+        call. = FALSE
+      )
+    }
+  }
   if (
     is_script(
       package

@@ -272,3 +272,61 @@ test_that("type_array() lists titled choices with anyOf, as MCP forms do", {
     )
   )
 })
+
+test_that("the types refuse bounds that are not numbers, or that cross", {
+  expect_error(
+    type_string(
+      min_length = "a"
+    ),
+    "`min_length` must be a whole number, 0 or more.",
+    fixed = TRUE
+  )
+  expect_error(
+    type_string(
+      max_length = 1.5
+    ),
+    "`max_length` must be a whole number, 0 or more.",
+    fixed = TRUE
+  )
+  expect_error(
+    type_string(
+      min_length = 3,
+      max_length = 2
+    ),
+    "`min_length` must not be above `max_length`.",
+    fixed = TRUE
+  )
+  expect_error(
+    type_array(
+      type_string(),
+      min_items = -1
+    ),
+    "`min_items` must be a whole number, 0 or more.",
+    fixed = TRUE
+  )
+  expect_error(
+    type_integer(
+      min = 5,
+      max = 1
+    ),
+    "`min` must not be above `max`.",
+    fixed = TRUE
+  )
+  expect_error(
+    type_number(
+      max = NA
+    ),
+    "`max` must be a number.",
+    fixed = TRUE
+  )
+})
+
+test_that("type_enum() refuses an empty set of values", {
+  expect_error(
+    type_enum(
+      character()
+    ),
+    "`values` must have at least one value.",
+    fixed = TRUE
+  )
+})

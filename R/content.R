@@ -183,10 +183,12 @@ content_annotations <- function(
   }
   if (
     !is.null(priority) &&
-      !(is.numeric(priority) &&
-        length(priority) == 1 &&
-        priority >= 0 &&
-        priority <= 1)
+      !isTRUE(
+        is.numeric(priority) &&
+          length(priority) == 1 &&
+          priority >= 0 &&
+          priority <= 1
+      )
   ) {
     stop(
       "The priority is a number from 0 to 1, not `",

@@ -290,3 +290,13 @@ test_that("content_image() and content_resource() encode in base64 on one line",
     fixed = TRUE
   )
 })
+
+test_that("content_annotations() refuses a priority that is not a number from 0 to 1, a missing one included", {
+  expect_error(
+    content_annotations(
+      priority = NA_real_
+    ),
+    "The priority is a number from 0 to 1, not `NA`.",
+    fixed = TRUE
+  )
+})

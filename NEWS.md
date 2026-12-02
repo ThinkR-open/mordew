@@ -292,6 +292,13 @@
   Claude Code skips a server that fails and goes on, so a case that
   expects no tool call passed without a server.
 
+* The `type_*()` functions refuse a bound that is not a number, a length
+  or a number of items that is not a whole number, a minimum above its
+  maximum, and `type_enum()` an empty set of values: each was written to
+  the schema. `content_annotations()` says that a missing priority is not
+  one, and `run_mcp_server()` that `workers` is at least 1 and its other
+  numbers at least 0, where both stopped with an error of R or started.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

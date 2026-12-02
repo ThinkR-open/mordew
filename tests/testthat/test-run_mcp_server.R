@@ -870,3 +870,22 @@ test_that("a generated package serves its tools to a client over HTTP", {
     )
   )
 })
+
+test_that("run_mcp_server() refuses a setting that is not a number, or is too small", {
+  expect_error(
+    run_mcp_server(
+      "runlog",
+      workers = 0
+    ),
+    "`workers` must be a number, 1 or more.",
+    fixed = TRUE
+  )
+  expect_error(
+    run_mcp_server(
+      "runlog",
+      timeout = "a"
+    ),
+    "`timeout` must be a number, 0 or more.",
+    fixed = TRUE
+  )
+})

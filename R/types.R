@@ -1,3 +1,39 @@
+check_bounds <- function(
+  bounds,
+  count = FALSE
+) {
+  for (name in names(bounds)) {
+    bound <- bounds[[name]]
+    if (
+      !is.null(bound) &&
+        !isTRUE(
+          is.numeric(bound) &&
+            length(bound) == 1 &&
+            (!count || (bound >= 0 && bound %% 1 == 0))
+        )
+    ) {
+      stop(
+        "`",
+        name,
+        "` must be ",
+        if (count) "a whole number, 0 or more" else "a number",
+        ".",
+        call. = FALSE
+      )
+    }
+  }
+  if (isTRUE(bounds[[1]] > bounds[[2]])) {
+    stop(
+      "`",
+      names(bounds)[[1]],
+      "` must not be above `",
+      names(bounds)[[2]],
+      "`.",
+      call. = FALSE
+    )
+  }
+}
+
 new_type <- function(
   .required,
   ...
@@ -69,6 +105,13 @@ type_string <- function(
       call. = FALSE
     )
   }
+  check_bounds(
+    list(
+      min_length = min_length,
+      max_length = max_length
+    ),
+    count = TRUE
+  )
   new_type(
     required,
     type = "string",
@@ -88,6 +131,12 @@ type_integer <- function(
   required = TRUE,
   description = NULL
 ) {
+  check_bounds(
+    list(
+      min = min,
+      max = max
+    )
+  )
   new_type(
     required,
     type = "integer",
@@ -105,6 +154,12 @@ type_number <- function(
   required = TRUE,
   description = NULL
 ) {
+  check_bounds(
+    list(
+      min = min,
+      max = max
+    )
+  )
   new_type(
     required,
     type = "number",
@@ -136,6 +191,12 @@ type_enum <- function(
   description = NULL,
   enum_names = FALSE
 ) {
+  if (length(values) == 0) {
+    stop(
+      "`values` must have at least one value.",
+      call. = FALSE
+    )
+  }
   if (!is.null(titles) && length(titles) != length(values)) {
     stop(
       "`titles` must have one title per value.",
@@ -185,6 +246,13 @@ type_array <- function(
   required = TRUE,
   description = NULL
 ) {
+  check_bounds(
+    list(
+      min_items = min_items,
+      max_items = max_items
+    ),
+    count = TRUE
+  )
   schema <- items$schema
   if (!is.null(schema$oneOf)) {
     schema <- Filter(
