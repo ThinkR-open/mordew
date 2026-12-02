@@ -180,6 +180,10 @@
   JSON objects, such as an empty line or a warning: it stopped on them
   with a parse error.
 
+* `run_dev()` with ellmer calls a tool that has a parameter named `tool`
+  or `client`: such a parameter hid the variables the call needed, and
+  the call failed.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

@@ -157,7 +157,9 @@ ellmer_tool <- function(
   names(arguments) <- names(
     properties
   )
-  call <- function() {
+  ask_server <- function(
+    arguments
+  ) {
     result <- request_tool(
       client,
       tool$name,
@@ -165,9 +167,7 @@ ellmer_tool <- function(
         Negate(
           is.null
         ),
-        as.list(
-          environment()
-        )
+        arguments
       )
     )
     if (isTRUE(result$isError)) {
@@ -180,6 +180,15 @@ ellmer_tool <- function(
     }
     tool_text(
       result
+    )
+  }
+  call <- function() {
+    parent.env(
+      environment()
+    )$ask_server(
+      as.list(
+        environment()
+      )
     )
   }
   formals(call) <- lapply(

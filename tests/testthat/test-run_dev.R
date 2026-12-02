@@ -69,6 +69,77 @@ test_that("ellmer_tools() turns the server's tools into ellmer tools", {
   )
 })
 
+test_that("ellmer_tool() sends parameters named tool and client as arguments", {
+  skip_if_not_installed(
+    "ellmer"
+  )
+  sent <- NULL
+  local_mocked_bindings(
+    request_tool = function(
+      client,
+      tool,
+      args
+    ) {
+      sent <<- list(
+        client,
+        tool,
+        args
+      )
+      list(
+        content = list(
+          list(
+            type = "text",
+            text = "Brushed."
+          )
+        )
+      )
+    }
+  )
+  brush <- ellmer_tool(
+    list(
+      name = "brush",
+      description = "Brushes the shoes of a client.",
+      inputSchema = list(
+        type = "object",
+        properties = list(
+          tool = list(
+            type = "string",
+            description = "What to brush with."
+          ),
+          client = list(
+            type = "string",
+            description = "Whose shoes."
+          )
+        ),
+        required = list(
+          "tool",
+          "client"
+        )
+      )
+    ),
+    "the session"
+  )
+
+  expect_identical(
+    brush(
+      tool = "soft brush",
+      client = "Ada"
+    ),
+    "Brushed."
+  )
+  expect_identical(
+    sent,
+    list(
+      "the session",
+      "brush",
+      list(
+        tool = "soft brush",
+        client = "Ada"
+      )
+    )
+  )
+})
+
 test_that("tool_text() tells the model about an image it cannot see", {
   expect_equal(
     tool_text(
