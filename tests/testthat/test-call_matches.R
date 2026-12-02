@@ -61,6 +61,28 @@ test_that("call_matches() accepts a number read from JSON as an integer", {
   )
 })
 
+test_that("call_matches() accepts a round number read from JSON as an integer, alone or in an array", {
+  expect_true(
+    call_matches(
+      tool_call(
+        "longest_runs",
+        distance = 1e5,
+        distances = c(
+          1e5,
+          2e5
+        )
+      ),
+      list(
+        tool = "longest_runs",
+        args = jsonlite::fromJSON(
+          '{"distance": 100000, "distances": [100000, 200000]}',
+          simplifyVector = FALSE
+        )
+      )
+    )
+  )
+})
+
 test_that("call_matches() ignores the order of the arguments", {
   expect_true(
     call_matches(

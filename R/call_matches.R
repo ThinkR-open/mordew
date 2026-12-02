@@ -59,10 +59,27 @@ arg_matches <- function(
   }
   identical(
     as.character(
-      expected
+      as_doubles(
+        expected
+      )
     ),
     as.character(
-      actual
+      as_doubles(
+        actual
+      )
     )
   )
+}
+
+as_doubles <- function(
+  x
+) {
+  rapply(
+    list(
+      x
+    ),
+    as.double,
+    classes = "integer",
+    how = "replace"
+  )[[1]]
 }

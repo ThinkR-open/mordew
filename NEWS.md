@@ -48,6 +48,10 @@
 * `expect_conformance()` stops when the suite ran no check, as when
   `npx` fails without network: it passed, with zero failed check.
 
+* An eval case accepts a round number whatever its type: `1e5` expected
+  was refused against `100000` called by the model, since the two were
+  compared as the texts `"1e+05"` and `"100000"`.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
