@@ -20,6 +20,9 @@
   such message stopped progress, logs and resource updates for every
   client until the server restarted.
 
+* `create_mordew()` refuses a `path` that is an existing file, as it
+  refuses a folder: without `overwrite = TRUE`, it deleted that file.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

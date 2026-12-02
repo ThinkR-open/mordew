@@ -34,6 +34,27 @@ test_that("create_mordew() refuses an existing path", {
   )
 })
 
+test_that("create_mordew() refuses a path that is a file, and keeps the file", {
+  path <- tempfile()
+  writeLines(
+    "precious",
+    path
+  )
+
+  expect_error(
+    create_mordew(
+      path
+    ),
+    "already exists"
+  )
+  expect_identical(
+    readLines(
+      path
+    ),
+    "precious"
+  )
+})
+
 test_that("create_mordew(overwrite = TRUE) replaces an existing path", {
   path <- tempfile()
   dir.create(

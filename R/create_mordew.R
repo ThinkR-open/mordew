@@ -28,7 +28,7 @@ create_mordew <- function(
     )
   }
   if (
-    dir.exists(
+    file.exists(
       path
     ) &&
       !overwrite
