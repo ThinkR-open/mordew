@@ -147,9 +147,8 @@ client_receive <- function(
   repeat {
     for (line in take_lines(client)) {
       response <- tryCatch(
-        jsonlite::fromJSON(
-          line,
-          simplifyVector = FALSE
+        jsonlite::parse_json(
+          line
         ),
         error = function(
           error

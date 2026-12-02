@@ -120,9 +120,8 @@ respond <- function(
   scope = NULL
 ) {
   message <- tryCatch(
-    jsonlite::fromJSON(
-      text,
-      simplifyVector = FALSE
+    jsonlite::parse_json(
+      text
     ),
     error = identity
   )

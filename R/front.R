@@ -511,9 +511,8 @@ json_message <- function(
   text
 ) {
   tryCatch(
-    jsonlite::fromJSON(
-      text,
-      simplifyVector = FALSE
+    jsonlite::parse_json(
+      text
     ),
     error = function(error) {
       NULL

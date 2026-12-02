@@ -1,3 +1,10 @@
+# mordew 0.0.0.9054
+
+* A request whose text is the path of a file or a URL gets -32700, as any
+  text that is not JSON: `jsonlite::fromJSON()` opened that file or that
+  URL. The client of `mcp_client()` and the channel of the notifications
+  of the workers parse what they receive the same way.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

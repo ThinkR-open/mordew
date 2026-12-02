@@ -147,6 +147,40 @@ test_that("client_request() returns the response carrying its id", {
   )
 })
 
+test_that("client_request() does not read the file that a line of the server names", {
+  response <- withr::local_tempfile()
+  writeLines(
+    '{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"from_file"}]}}',
+    response
+  )
+  client <- fake_server(
+    answer_initialize,
+    "readLines(input, n = 1)",
+    sprintf(
+      "reply(%s)",
+      deparse(
+        response
+      )
+    ),
+    "reply('{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"tools\":[]}}')",
+    "readLines(input)"
+  )
+
+  expect_equal(
+    client_request(
+      client,
+      "tools/list"
+    ),
+    list(
+      jsonrpc = "2.0",
+      id = 2L,
+      result = list(
+        tools = list()
+      )
+    )
+  )
+})
+
 test_that("client_request() reassembles a response sent in pieces", {
   client <- fake_server(
     answer_initialize,

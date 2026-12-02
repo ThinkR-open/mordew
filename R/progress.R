@@ -202,9 +202,8 @@ forward_message <- function(
   front,
   text
 ) {
-  sent <- jsonlite::fromJSON(
-    text,
-    simplifyVector = FALSE
+  sent <- jsonlite::parse_json(
+    text
   )
   call <- front$calls[[sent$key]]
   params <- sent$params

@@ -45,6 +45,28 @@ test_that("handle_http() answers a body that is not JSON with 400", {
   )
 })
 
+test_that("handle_http() answers a body that is the path of a file with 400", {
+  request <- withr::local_tempfile()
+  writeLines(
+    '{"jsonrpc":"2.0","id":7,"method":"ping"}',
+    request
+  )
+  response <- handle_http(
+    http_request(
+      request
+    )
+  )
+
+  expect_identical(
+    response$status,
+    400L
+  )
+  expect_identical(
+    response$body,
+    '{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}'
+  )
+})
+
 test_that("handle_http() answers 405 to another method than GET, POST and DELETE", {
   expect_identical(
     handle_http(

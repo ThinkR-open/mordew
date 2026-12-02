@@ -160,6 +160,48 @@ test_that("forward_message() sends the progress to the client of the call, with 
   )
 })
 
+test_that("forward_message() does not read the file that its text names", {
+  sent <- list()
+  front <- new_front()
+  call <- new_call(
+    front,
+    list(
+      params = list(
+        `_meta` = list(
+          progressToken = "p1"
+        )
+      )
+    ),
+    new_peer(
+      send = function(message) {
+        sent[[length(sent) + 1]] <<- message
+      }
+    )
+  )
+  call$open()
+  notification <- withr::local_tempfile()
+  writeLines(
+    paste0(
+      '{"key":"',
+      call$key,
+      '","method":"notifications/progress","params":{"progress":1}}'
+    ),
+    notification
+  )
+
+  expect_error(
+    forward_message(
+      front,
+      notification
+    ),
+    "lexical error"
+  )
+  expect_identical(
+    sent,
+    list()
+  )
+})
+
 test_that("new_call() takes a progress token that is a string or an integer", {
   token_of <- function(token) {
     new_call(
