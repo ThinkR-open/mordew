@@ -40,7 +40,7 @@ called_functions <- function(
       lapply(
         as.list(
           expr
-        )[-1],
+        ),
         called_functions
       )
     )

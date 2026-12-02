@@ -156,6 +156,10 @@
   `add_tool()` created `R/` and `tests/` in a folder that was not a
   package.
 
+* `check_tools()` finds a forbidden call inside a function that is
+  called where it is written, such as `(function(y) system(y))(x)`: it
+  only looked at the arguments of a call.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

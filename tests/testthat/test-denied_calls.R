@@ -36,6 +36,25 @@ test_that("denied_calls() finds calls nested in other calls", {
   )
 })
 
+test_that("denied_calls() finds a call inside what is called", {
+  expect_identical(
+    denied_calls(
+      function(x) {
+        (function(y) system(y))(x)
+      }
+    ),
+    "system"
+  )
+  expect_identical(
+    denied_calls(
+      function(x) {
+        eval(quote(system))(x)
+      }
+    ),
+    "eval"
+  )
+})
+
 test_that("denied_calls() finds a call with its namespace", {
   expect_identical(
     denied_calls(
