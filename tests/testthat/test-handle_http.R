@@ -660,6 +660,34 @@ test_that("handle_http() refuses a request with another token", {
   )
 })
 
+test_that("handle_http() refuses a token of the same length with another content", {
+  expect_identical(
+    handle_http(
+      http_request(
+        headers = list(
+          authorization = "Bearer s3creT"
+        )
+      ),
+      token = "s3cret"
+    )$status,
+    401L
+  )
+})
+
+test_that("handle_http() reads the Bearer scheme whatever its case", {
+  expect_identical(
+    handle_http(
+      http_request(
+        headers = list(
+          authorization = "bearer s3cret"
+        )
+      ),
+      token = "s3cret"
+    )$status,
+    200L
+  )
+})
+
 test_that("handle_http() answers a request with the token", {
   expect_identical(
     handle_http(

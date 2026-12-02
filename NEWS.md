@@ -37,6 +37,10 @@
   names, gets an `isError` result: its `structuredContent` went out as an
   array, against the `outputSchema` of the tool.
 
+* The tests refuse a token of the same length with another content, and
+  read `bearer` in lowercase: none failed when the token was only
+  compared by its length.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
