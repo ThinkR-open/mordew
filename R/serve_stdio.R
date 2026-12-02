@@ -146,7 +146,8 @@ respond <- function(
   }
   limited <- limited_response(
     message,
-    limits
+    limits,
+    scope
   )
   if (!is.null(limited)) {
     return(

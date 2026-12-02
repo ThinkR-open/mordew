@@ -27,9 +27,10 @@ its result for the time to live the client asks, at most an hour; at
 most `run_mcp_server(tasks = )` tasks run at once, one less than the
 workers by default so that a worker stays free for the calls, and the
 task that comes beyond gets an error asking to retry later. `timeout`
-does not stop a task: its time to live does. The server answers at most
-`task_requests = ` task requests per second, 20 by default. A task belongs to the HTTP session that created it, or to
-the stdio client: another session gets "Task not found", and
+does not stop a task: its time to live does. The server answers each
+session at most `task_requests = ` task requests per second, 20 by
+default. A task belongs to the HTTP session that created it, or to the
+stdio client: another session gets "Task not found", and
 `tasks/list` lists the tasks of the session, oldest first, by pages of
 100, with the ID of the last task as cursor. Without a session, a task
 is reached by its ID alone, and `tasks/list` gets -32603, since it would

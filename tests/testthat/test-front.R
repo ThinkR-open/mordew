@@ -169,6 +169,96 @@ test_that("package_front() limits completions, tool calls and task requests to t
   )
 })
 
+test_that("front_respond() limits the requests of each session on their own", {
+  pool <- new_pool(
+    "runlog",
+    1,
+    60,
+    0
+  )
+  pool$in_flight <- 1
+  front <- new_front(
+    pool = pool,
+    limits = rate_limits(
+      10,
+      1,
+      1
+    )
+  )
+  answer <- function(
+    request,
+    session
+  ) {
+    as.character(
+      json_line(
+        front_respond(
+          paste0(
+            '{"jsonrpc":"2.0","id":1,',
+            request,
+            "}"
+          ),
+          front,
+          new_peer(
+            session
+          )
+        )
+      )
+    )
+  }
+  call <- '"method":"tools/call","params":{"name":"echo"}'
+  get <- '"method":"tasks/get","params":{"taskId":"nope"}'
+  busy <- '{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"The server is busy: retry later."}],"isError":true}}'
+  too_many <- '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Too many task requests: retry later."}}'
+
+  expect_identical(
+    c(
+      answer(
+        call,
+        "a"
+      ),
+      answer(
+        call,
+        "a"
+      ),
+      answer(
+        call,
+        "b"
+      )
+    ),
+    c(
+      busy,
+      '{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"Too many tool calls: retry later."}],"isError":true}}',
+      busy
+    )
+  )
+  first <- answer(
+    get,
+    "a"
+  )
+  expect_identical(
+    c(
+      answer(
+        get,
+        "a"
+      ),
+      answer(
+        get,
+        "b"
+      )
+    ),
+    c(
+      too_many,
+      first
+    )
+  )
+  expect_false(
+    identical(
+      first,
+      too_many
+    )
+  )
+})
+
 test_that("package_front() runs the tasks of the package in its pool", {
   local_dev_package(
     local_tool_package(

@@ -215,6 +215,12 @@
   tasks held the four workers of an HTTP server and the calls of every
   client waited without an answer. A worker now stays free for the calls.
 
+* The rates of `run_mcp_server()`, `tool_calls`, `completions` and
+  `task_requests`, count the requests of each session on their own: one
+  count for the whole server let a session that called fast have the
+  calls of the others refused. The requests without a session share one
+  count.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

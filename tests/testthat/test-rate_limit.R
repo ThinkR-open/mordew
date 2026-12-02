@@ -109,6 +109,53 @@ test_that("rate limits let the tool calls through up to their rate, and refuse t
   )
 })
 
+test_that("rate limits count the requests of each session on their own", {
+  limits <- rate_limits(
+    10,
+    1,
+    20
+  )
+  call <- list(
+    jsonrpc = "2.0",
+    id = 1,
+    method = "tools/call"
+  )
+
+  expect_null(
+    limited_response(
+      call,
+      limits,
+      "a"
+    )
+  )
+  expect_true(
+    limited_response(
+      call,
+      limits,
+      "a"
+    )$result$isError
+  )
+  expect_null(
+    limited_response(
+      call,
+      limits,
+      "b"
+    )
+  )
+  expect_null(
+    limited_response(
+      call,
+      limits
+    )
+  )
+  expect_true(
+    limited_response(
+      call,
+      limits
+    )$result$isError
+  )
+})
+
 test_that("rate limits let the other requests through", {
   limits <- rate_limits(
     0,

@@ -48,12 +48,13 @@ as \verb{Authorization: Bearer <token>}, or get a 401. Taken from the
 without a token. Serving on another host
 than \verb{127.0.0.1}, \code{localhost} or \verb{::1} without one prints a message.}
 
-\item{completions}{Completion requests answered per second, as the MCP
-specification asks servers to limit them; the others get an error
-asking to retry later. \code{Inf} answers them all.}
+\item{completions}{Completion requests answered per second to each
+session, as the MCP specification asks servers to limit them; the
+others get an error asking to retry later. The requests that come
+without a session share one count. \code{Inf} answers them all.}
 
-\item{tool_calls}{Tool calls run per second, as the MCP specification
-asks servers to limit them; the others get an error result asking to
+\item{tool_calls}{Tool calls run per second for each session, counted
+as the completions are; the others get an error result asking to
 retry later. \code{Inf} runs them all.}
 
 \item{tasks}{Tasks that may run at once: a tool tagged \verb{@mcpTask} runs
@@ -65,9 +66,9 @@ calls then wait for one of them to end. A task that comes beyond gets
 an error asking to retry later.}
 
 \item{task_requests}{Task requests (\code{tasks/get}, \code{tasks/result} and
-\code{tasks/cancel}, together) answered per second, as the MCP specification
-asks servers to limit them; the others get an error asking to retry
-later. \code{Inf} answers them all.}
+\code{tasks/cancel}, together) answered per second to each session,
+counted as the completions are; the others get an error asking to
+retry later. \code{Inf} answers them all.}
 }
 \value{
 Nothing: it serves until its input closes over stdio, and

@@ -25,11 +25,12 @@
 #'   in the queue.
 #' @param queue Number of calls that may wait for a free worker. A call that
 #'   comes when the queue is full gets a "busy, retry later" error at once.
-#' @param completions Completion requests answered per second, as the MCP
-#'   specification asks servers to limit them; the others get an error
-#'   asking to retry later. `Inf` answers them all.
-#' @param tool_calls Tool calls run per second, as the MCP specification
-#'   asks servers to limit them; the others get an error result asking to
+#' @param completions Completion requests answered per second to each
+#'   session, as the MCP specification asks servers to limit them; the
+#'   others get an error asking to retry later. The requests that come
+#'   without a session share one count. `Inf` answers them all.
+#' @param tool_calls Tool calls run per second for each session, counted
+#'   as the completions are; the others get an error result asking to
 #'   retry later. `Inf` runs them all.
 #' @param tasks Tasks that may run at once: a tool tagged `@mcpTask` runs
 #'   as a task when the client asks, in a worker it holds until it ends,
@@ -39,9 +40,9 @@
 #'   calls then wait for one of them to end. A task that comes beyond gets
 #'   an error asking to retry later.
 #' @param task_requests Task requests (`tasks/get`, `tasks/result` and
-#'   `tasks/cancel`, together) answered per second, as the MCP specification
-#'   asks servers to limit them; the others get an error asking to retry
-#'   later. `Inf` answers them all.
+#'   `tasks/cancel`, together) answered per second to each session,
+#'   counted as the completions are; the others get an error asking to
+#'   retry later. `Inf` answers them all.
 #' @param token Secret that every HTTP request but `GET /health` must send
 #'   as `Authorization: Bearer <token>`, or get a 401. Taken from the
 #'   `MORDEW_TOKEN` environment variable by default; `NULL` or `""` serves

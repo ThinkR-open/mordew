@@ -38,7 +38,8 @@ new_rate_limit <- function(
 
 limited_response <- function(
   message,
-  limits
+  limits,
+  scope = NULL
 ) {
   if (!is.list(message) || !is.character(message[["method"]])) {
     return(
@@ -54,8 +55,12 @@ limited_response <- function(
   now <- as.numeric(
     Sys.time()
   )
+  session <- c(
+    scope,
+    ""
+  )[[1]]
   limit$times <- limit$times[limit$times > now - 1]
-  if (length(limit$times) >= limit$per_second) {
+  if (sum(names(limit$times) == session) >= limit$per_second) {
     return(
       failure_response(
         message,
@@ -65,7 +70,10 @@ limited_response <- function(
   }
   limit$times <- c(
     limit$times,
-    now
+    stats::setNames(
+      now,
+      session
+    )
   )
   NULL
 }

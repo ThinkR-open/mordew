@@ -280,7 +280,8 @@ dispatch <- function(
   }
   limited <- limited_response(
     message,
-    front$limits
+    front$limits,
+    peer$scope
   )
   if (!is.null(limited)) {
     return(
