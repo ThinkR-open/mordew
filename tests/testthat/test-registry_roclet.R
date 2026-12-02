@@ -95,6 +95,30 @@ test_that("a function without @mcpTool is not a tool", {
   )
 })
 
+test_that("a tool and a resource of two functions with the same name are an error", {
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Surfaces
+      #'
+      #' The surfaces a run can be on.
+      #' @mcpTool
+      #' @mcpReturns text
+      surfaces <- function() NULL
+
+      #' Surfaces
+      #'
+      #' The surfaces a run can be on.
+      #' @mcpResource runlog://surfaces
+      surfaces <- function() NULL
+      "
+    ),
+    "Two functions are named `surfaces`: a tool, a resource and a prompt each need their own function.",
+    fixed = TRUE
+  )
+})
+
 test_that("two tools with the same name are an error", {
   expect_error(
     roxygen2::roc_proc_text(

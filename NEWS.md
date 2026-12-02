@@ -84,6 +84,11 @@
   `skills/get` sent it as the scalar `"Read"`, which a client that
   compares the frontmatter with the file refuses.
 
+* The roclet stops on two functions with the same name that are a tool,
+  a resource or a prompt, as `add_tool("surfaces")` then
+  `add_resource("surfaces")` write: the last function defined answered
+  for each of them.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

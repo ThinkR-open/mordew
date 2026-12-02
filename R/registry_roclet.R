@@ -205,6 +205,7 @@ roclet_process.roclet_registry <- function(
   resources <- list()
   prompts <- list()
   server_icons <- NULL
+  functions <- character()
   for (block in blocks) {
     if (identical(block$call, "_PACKAGE")) {
       server_icons <- icons(
@@ -260,6 +261,21 @@ roclet_process.roclet_registry <- function(
         "Two prompts are named"
       )
     }
+    if (
+      roxygen2::block_has_tags(
+        block,
+        c(
+          "mcpTool",
+          "mcpResource",
+          "mcpPrompt"
+        )
+      )
+    ) {
+      functions <- add_function(
+        functions,
+        block$object$alias
+      )
+    }
   }
   check_app_pages(
     registry,
@@ -289,6 +305,23 @@ check_app_pages <- function(
       )
     }
   }
+}
+
+add_function <- function(
+  functions,
+  fun
+) {
+  if (fun %in% functions) {
+    stop(
+      "Two functions are named `",
+      fun,
+      "`: a tool, a resource and a prompt each need their own function."
+    )
+  }
+  c(
+    functions,
+    fun
+  )
 }
 
 add_entry <- function(
