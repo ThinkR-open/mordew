@@ -57,6 +57,11 @@
   `run_evals()` with an error, and the results of the runs already made
   were lost.
 
+* `ask()` checks the answer to a form of `input_form()` against the
+  form, as `@mcpElicit` does: it stops on an `action` that is not
+  `accept`, `decline` or `cancel`, and on an accepted `content` that does
+  not fit the fields. The function got whatever the client sent.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

@@ -171,6 +171,10 @@ not give for that method and that name or URI gets -32602. The key is
 `MORDEW_STATE_KEY`, or a random one per process. A 2025-11-25 client gets
 each request as `elicitation/create`, `sampling/createMessage` or
 `roots/list`, and the server runs the function again with the answers.
+`ask()` checks the answer to a form before it gives it to the function:
+an `action` other than `accept`, `decline` or `cancel`, or an accepted
+`content` that does not fit the fields of the form, ends the call with
+an `isError` result naming the field.
 `can_ask()` tells whether the client declared what a request needs; a
 request it did not declare gets -32021 for 2026-07-28 and an `isError`
 result for 2025-11-25. A completion cannot ask. A task of a 2026-07-28

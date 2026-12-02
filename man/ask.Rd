@@ -33,8 +33,10 @@ strings, numbers, integers, booleans and choices.}
 \value{
 \code{ask()}: the answers, a named list of the results the client
 sent: \code{action} and \code{content} for a form, \code{role}, \code{content} and \code{model}
-for a text of the model, \code{roots} for the roots. \code{can_ask()}: \code{TRUE} or
-\code{FALSE}. The others: a request.
+for a text of the model, \code{roots} for the roots. It stops when the
+answer to a form has no such \code{action}, or when the \code{content} of an
+accepted form does not fit the form. \code{can_ask()}: \code{TRUE} or \code{FALSE}.
+The others: a request.
 }
 \description{
 \code{ask()} takes named requests and returns the answers of the client, by

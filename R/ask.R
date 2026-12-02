@@ -25,8 +25,10 @@
 #'
 #' @return `ask()`: the answers, a named list of the results the client
 #'   sent: `action` and `content` for a form, `role`, `content` and `model`
-#'   for a text of the model, `roots` for the roots. `can_ask()`: `TRUE` or
-#'   `FALSE`. The others: a request.
+#'   for a text of the model, `roots` for the roots. It stops when the
+#'   answer to a form has no such `action`, or when the `content` of an
+#'   accepted form does not fit the form. `can_ask()`: `TRUE` or `FALSE`.
+#'   The others: a request.
 #' @export
 ask <- function(
   ...
@@ -70,7 +72,58 @@ ask <- function(
       )
     )
   }
-  answers[names(requests)]
+  answers <- answers[names(requests)]
+  for (name in names(requests)) {
+    check_answer(
+      name,
+      requests[[name]],
+      answers[[name]]
+    )
+  }
+  answers
+}
+
+check_answer <- function(
+  name,
+  request,
+  answer
+) {
+  if (request$method != "elicitation/create") {
+    return()
+  }
+  if (
+    !is.list(answer) ||
+      !isTRUE(answer[["action"]] %in% c("accept", "decline", "cancel"))
+  ) {
+    stop(
+      "The answer to `",
+      name,
+      "` is not `accept`, `decline` or `cancel`.",
+      call. = FALSE
+    )
+  }
+  if (answer[["action"]] == "accept") {
+    tryCatch(
+      validate_arguments(
+        as.list(
+          answer[["content"]]
+        ),
+        request$params$requestedSchema,
+        "field"
+      ),
+      error = function(error) {
+        stop(
+          "The answer to `",
+          name,
+          "` does not fit its form: ",
+          conditionMessage(
+            error
+          ),
+          call. = FALSE
+        )
+      }
+    )
+  }
 }
 
 #' @rdname ask

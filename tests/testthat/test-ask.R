@@ -106,6 +106,76 @@ test_that("ask() returns the answers of the client, by name", {
   )
 })
 
+test_that("ask() stops on an accepted form whose content does not fit the form", {
+  local_inputs(
+    list(
+      user_name = list(
+        action = "accept",
+        content = list(
+          name = 5
+        )
+      )
+    )
+  )
+
+  expect_error(
+    ask(
+      user_name = name_form()
+    ),
+    "The answer to `user_name` does not fit its form: Field `name` must be of type string.",
+    fixed = TRUE
+  )
+})
+
+test_that("ask() stops on the answer to a form that is not accept, decline or cancel", {
+  for (answer in list(
+    list(
+      content = list(
+        name = "Ada"
+      )
+    ),
+    list(
+      action = "maybe"
+    ),
+    "accept"
+  )) {
+    local_inputs(
+      list(
+        user_name = answer
+      )
+    )
+
+    expect_error(
+      ask(
+        user_name = name_form()
+      ),
+      "The answer to `user_name` is not `accept`, `decline` or `cancel`.",
+      fixed = TRUE
+    )
+  }
+})
+
+test_that("ask() returns a form the user declined without checking its content", {
+  local_inputs(
+    list(
+      user_name = list(
+        action = "decline"
+      )
+    )
+  )
+
+  expect_identical(
+    ask(
+      user_name = name_form()
+    ),
+    list(
+      user_name = list(
+        action = "decline"
+      )
+    )
+  )
+})
+
 test_that("ask() stops the call with the requests the client has not answered", {
   local_inputs(
     list(
