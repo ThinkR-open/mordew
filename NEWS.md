@@ -41,6 +41,10 @@
   read `bearer` in lowercase: none failed when the token was only
   compared by its length.
 
+* The tests refuse the origins that only start like a local one, such as
+  `http://localhost.evil.com`: none failed when the end of the `Origin`
+  was not checked.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

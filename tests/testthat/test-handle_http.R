@@ -137,6 +137,25 @@ test_that("handle_http() refuses a request from another origin", {
   )
 })
 
+test_that("handle_http() refuses an origin that only starts like a local one", {
+  for (origin in c(
+    "http://localhost.evil.com",
+    "http://127.0.0.1.evil.com",
+    "http://localhost:6274.evil.com"
+  )) {
+    expect_identical(
+      handle_http(
+        http_request(
+          headers = list(
+            origin = origin
+          )
+        )
+      )$status,
+      403L
+    )
+  }
+})
+
 test_that("handle_http() answers a request from a local origin", {
   expect_identical(
     handle_http(
