@@ -642,9 +642,16 @@ test_that("send_reply() replays a finished stream and closes it", {
     )
   )
 
-  expect_length(
+  expect_identical(
     again$sent,
-    2
+    paste0(
+      "id: ",
+      stream$id,
+      c(
+        '-1\ndata: "first"\n\n',
+        '-2\ndata: {"jsonrpc":"2.0","id":1,"result":{}}\n\n'
+      )
+    )
   )
   expect_true(
     again$closed

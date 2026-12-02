@@ -748,6 +748,11 @@ test_that("handle_http() replaces a worker that stops", {
     )
   }
 
+  stopped <- tool_text(
+    call_tool_over_http(
+      "whoami"
+    )
+  )
   call_tool_over_http(
     "stop_r"
   )
@@ -760,6 +765,14 @@ test_that("handle_http() replaces a worker that stops", {
       response
     ),
     "^[0-9]+$"
+  )
+  expect_false(
+    identical(
+      tool_text(
+        response
+      ),
+      stopped
+    )
   )
 })
 

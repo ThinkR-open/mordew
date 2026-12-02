@@ -318,7 +318,8 @@ test_that("tool_result() closes the PNG device when a plot fails", {
     tool_result(
       plot,
       "image"
-    )
+    ),
+    "missing_column"
   )
   expect_equal(
     grDevices::dev.list(),
