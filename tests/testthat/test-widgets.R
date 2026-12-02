@@ -188,6 +188,21 @@ test_that("widget_page() gives one HTML document that draws the widget of the to
   )
 })
 
+test_that("widget_page() sends the ui/initialize parameters of the MCP Apps schema", {
+  expect_match(
+    widget_page(),
+    paste(
+      "    params: {",
+      '      protocolVersion: "2026-01-26",',
+      '      appInfo: {name: "mordew-widget", version: "1.0.0"},',
+      '      appCapabilities: {availableDisplayModes: ["inline"]}',
+      "    }",
+      sep = "\n"
+    ),
+    fixed = TRUE
+  )
+})
+
 test_that("embed_dependency() reads the files of a dependency from its package", {
   expect_identical(
     embed_dependency(

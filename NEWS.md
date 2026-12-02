@@ -5,6 +5,10 @@
   URL. The client of `mcp_client()` and the channel of the notifications
   of the workers parse what they receive the same way.
 
+* The page of `widget_page()` names itself in `appInfo` in its
+  `ui/initialize`, as the schema of MCP Apps asks: it sent `clientInfo`
+  and `capabilities`, which a client that validates the request refuses.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
