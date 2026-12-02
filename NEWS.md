@@ -52,6 +52,11 @@
   was refused against `100000` called by the model, since the two were
   compared as the texts `"1e+05"` and `"100000"`.
 
+* A `partial()` argument of an eval case refuses a value of the model
+  that is not one string, such as an array or `null`: it stopped
+  `run_evals()` with an error, and the results of the runs already made
+  were lost.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

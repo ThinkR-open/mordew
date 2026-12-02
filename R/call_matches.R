@@ -43,9 +43,12 @@ arg_matches <- function(
     )
   ) {
     return(
-      nzchar(
+      is_string(
         actual
       ) &&
+        nzchar(
+          actual
+        ) &&
         grepl(
           tolower(
             actual

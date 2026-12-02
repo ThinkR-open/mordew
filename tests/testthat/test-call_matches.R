@@ -150,3 +150,24 @@ test_that("call_matches() rejects an empty value for a partial() argument", {
     )
   )
 })
+
+test_that("call_matches() rejects a value that is not one string for a partial() argument", {
+  for (name in list(list("a", "b"), NULL, 5)) {
+    expect_false(
+      call_matches(
+        tool_call(
+          "get_race",
+          name = partial(
+            "Trail des Monts"
+          )
+        ),
+        list(
+          tool = "get_race",
+          args = list(
+            name = name
+          )
+        )
+      )
+    )
+  }
+})
