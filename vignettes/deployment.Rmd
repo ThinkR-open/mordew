@@ -62,7 +62,8 @@ claude mcp add --transport http runlog https://connect.example.com/content/<guid
 
 Connect authenticates the clients itself, with its API keys, and strips
 the `Authorization` header before the request reaches the server: the
-server runs without a token there. Checked on Connect 2026.06.1 with a
+server runs without a token there, so a content that Connect opens to
+anyone, without a login, is served to anyone. Checked on Connect 2026.06.1 with a
 `{mordew}` package: `initialize`, `tools/list` and `tools/call` over
 `/mcp`. rsconnect 1.6.0 creates the content, then fails to upload the
 bundle with a 404; 1.12.0 deploys it. Until `{mordew}` is on CRAN,

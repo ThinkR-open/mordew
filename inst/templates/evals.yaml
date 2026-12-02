@@ -14,8 +14,6 @@ jobs:
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: 1
 
     steps:
       - uses: actions/checkout@v7
@@ -31,3 +29,6 @@ jobs:
 
       - name: Run the evals
         run: Rscript dev/evals.R
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: 1
