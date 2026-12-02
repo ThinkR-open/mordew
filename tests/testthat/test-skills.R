@@ -550,6 +550,39 @@ test_that("resources/directory/read does not list the folders above a skill", {
   )
 })
 
+test_that("resources/read gives the text of a file of a skill as UTF-8", {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    ),
+    "weekly-review/notes.md" = "Café ☕\n"
+  )
+  front <- new_front(
+    c(
+      runlog_server,
+      list(
+        skills = read_skills(
+          dir
+        ),
+        skill_dir = dir
+      )
+    )
+  )
+
+  expect_identical(
+    Encoding(
+      front_respond(
+        modern_request(
+          "resources/read",
+          '"uri":"skill://weekly-review/notes.md",'
+        ),
+        front
+      )$result$contents[[1]]$text
+    ),
+    "UTF-8"
+  )
+})
+
 test_that("resources/read gives a binary file of a skill in base64 on one line", {
   dir <- local_skills(
     "weekly-review/SKILL.md" = skill_md(

@@ -354,7 +354,7 @@ skill_contents <- function(
           ),
           if (startsWith(type, "text/")) {
             list(
-              text = rawToChar(
+              text = utf8_text(
                 bytes
               )
             )

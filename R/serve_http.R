@@ -97,10 +97,20 @@ request_of <- function(
         )
       )
     ),
-    body = rawToChar(
+    body = utf8_text(
       req$body
     )
   )
+}
+
+utf8_text <- function(
+  bytes
+) {
+  text <- rawToChar(
+    bytes
+  )
+  Encoding(text) <- "UTF-8"
+  text
 }
 
 new_stream <- function(

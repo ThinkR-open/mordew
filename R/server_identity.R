@@ -52,7 +52,8 @@ server_identity <- function(
       )[[1]][1],
       instructions = paste(
         readLines(
-          instructions[[1]]
+          instructions[[1]],
+          encoding = "UTF-8"
         ),
         collapse = "\n"
       )

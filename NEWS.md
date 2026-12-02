@@ -66,6 +66,11 @@
   when its input closes, and leaves: it stayed for as long as one was
   open.
 
+* Over HTTP, the body of a request is read as UTF-8 whatever the locale,
+  as a line is over stdio, and so are the text of a file of a skill and
+  the instructions of the server: in a C locale, `café` came back as
+  `caf<c3><a9>`.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

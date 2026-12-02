@@ -103,3 +103,40 @@ test_that("server_identity() takes the icons of the documentation of the package
     )
   )
 })
+
+test_that("server_identity() reads the instructions as UTF-8", {
+  path <- file.path(
+    tempfile(),
+    "runlog"
+  )
+  create_mordew(
+    path
+  )
+  writeLines(
+    "Répond aux questions sur un carnet de course.",
+    file.path(
+      path,
+      "inst",
+      "mordew",
+      "instructions.md"
+    ),
+    useBytes = TRUE
+  )
+  local_install(
+    path
+  )
+  withr::defer(
+    unloadNamespace(
+      "runlog"
+    )
+  )
+
+  expect_identical(
+    Encoding(
+      server_identity(
+        "runlog"
+      )$instructions
+    ),
+    "UTF-8"
+  )
+})

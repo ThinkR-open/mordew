@@ -68,6 +68,57 @@ test_that("http_handler() answers 500 to a request it cannot read, and logs the 
   )
 })
 
+test_that("http_handler() keeps UTF-8 text intact in a C locale", {
+  echo <- function(
+    text
+  ) {
+    text
+  }
+  conn <- fake_conn()
+  request <- nano_request(
+    paste0(
+      '{"jsonrpc":"2.0","id":1,"method":"tools/call",',
+      '"params":{"name":"echo","arguments":{"text":"Café ☕"}}}'
+    )
+  )
+  withr::local_locale(
+    c(
+      LC_CTYPE = "C"
+    )
+  )
+
+  http_handler(
+    new_front(
+      registry = list(
+        echo = list(
+          fun = "echo",
+          tool = list(
+            name = "echo",
+            description = "Send the text back.",
+            inputSchema = type_object(
+              text = type_string()
+            )$schema
+          ),
+          returns = "text"
+        )
+      ),
+      envir = environment()
+    ),
+    NULL
+  )(
+    conn,
+    request
+  )
+
+  expect_equal(
+    conn$sent,
+    paste0(
+      '{"jsonrpc":"2.0","id":1,"result":{"content":',
+      '[{"type":"text","text":"Café ☕"}]}}'
+    )
+  )
+})
+
 test_that("http_handler() reads the headers nanonext receives, whatever their case", {
   conn <- fake_conn()
 
