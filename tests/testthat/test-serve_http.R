@@ -319,7 +319,8 @@ test_that("new_stream() opens an event stream on its first message", {
       status = 200L,
       headers = list(
         "Content-Type" = "text/event-stream",
-        "Cache-Control" = "no-cache"
+        "Cache-Control" = "no-cache",
+        "X-Accel-Buffering" = "no"
       ),
       sent = 'data: {"jsonrpc":"2.0","method":"notifications/progress"}\n\n'
     )
@@ -589,7 +590,8 @@ test_that("send_reply() resumes a stream on a new connection after the last even
     second$headers,
     list(
       "Content-Type" = "text/event-stream",
-      "Cache-Control" = "no-cache"
+      "Cache-Control" = "no-cache",
+      "X-Accel-Buffering" = "no"
     )
   )
   expect_identical(
@@ -671,7 +673,8 @@ test_that("send_reply() keeps the stream of a GET open, and makes it the stream 
     conn$headers,
     list(
       "Content-Type" = "text/event-stream",
-      "Cache-Control" = "no-cache"
+      "Cache-Control" = "no-cache",
+      "X-Accel-Buffering" = "no"
     )
   )
   expect_identical(

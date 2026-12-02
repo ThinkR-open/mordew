@@ -106,6 +106,10 @@
   `runlog://runs/{year}`, is read as any URI of that template: it got
   -32603, the template being taken for a plain resource.
 
+* An SSE stream carries `X-Accel-Buffering: no`, as the 2026-07-28
+  revision asks, so that a proxy such as nginx does not hold its events
+  in a buffer.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

@@ -178,6 +178,10 @@ start_events <- function(
     "Cache-Control",
     "no-cache"
   )
+  conn$set_header(
+    "X-Accel-Buffering",
+    "no"
+  )
 }
 
 write_event <- function(
