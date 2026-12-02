@@ -8,6 +8,12 @@
 #'
 #' @return A list with elements `tool` and `args`.
 #'
+#' @examples
+#' tool_call(
+#'   "get_runs",
+#'   year = 2024,
+#'   type = "long"
+#' )
 #' @export
 tool_call <- function(
   tool,

@@ -51,6 +51,18 @@
 #'
 #' @return Nothing: it serves until its input closes over stdio, and
 #'   until the process stops over HTTP.
+#' @examples
+#' \dontrun{
+#' # Over stdio, as an MCP client starts the server of the package runlog:
+#' run_mcp_server(
+#'   "runlog"
+#' )
+#' # Over HTTP, on this machine:
+#' run_mcp_server(
+#'   "runlog",
+#'   transport = "http"
+#' )
+#' }
 #' @export
 run_mcp_server <- function(
   package,

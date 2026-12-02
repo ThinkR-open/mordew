@@ -19,3 +19,15 @@ Nothing: called to write the package.
 \description{
 Copies the package template into \code{path} and names the package.
 }
+\examples{
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+list.files(
+  path
+)
+}

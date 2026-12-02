@@ -11,6 +11,23 @@
 #'
 #' @return Whether each of the two files was copied, as `file.copy()`
 #'   gives it.
+#' @examples
+#' path <- file.path(
+#'   tempfile(),
+#'   "runlog"
+#' )
+#' create_mordew(
+#'   path
+#' )
+#' use_evals(
+#'   path
+#' )
+#' list.files(
+#'   file.path(
+#'     path,
+#'     "dev"
+#'   )
+#' )
 #' @export
 use_evals <- function(
   pkg = "."

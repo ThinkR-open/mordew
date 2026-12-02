@@ -9,6 +9,18 @@
 #'
 #' @return `results`, invisibly.
 #'
+#' @examples
+#' results <- data.frame(
+#'   question = "Show me my long runs in 2024.",
+#'   run = 1:2,
+#'   passed = c(
+#'     TRUE,
+#'     TRUE
+#'   )
+#' )
+#' assert_pass_rate(
+#'   results
+#' )
 #' @export
 assert_pass_rate <- function(
   results,

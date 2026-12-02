@@ -37,3 +37,13 @@ A 2026-07-28 client gets instead a result that asks for the page, under
 runs again, and calls \code{elicit_url()} again as long as the page has not
 received what it needs.
 }
+\examples{
+# In a tool: the call stops, and the client offers the page to the user.
+connect_account <- function() {
+  elicit_url(
+    "https://runlog.example/connect",
+    "Connect your running account.",
+    "connect-1"
+  )
+}
+}

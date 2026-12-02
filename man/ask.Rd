@@ -55,3 +55,28 @@ model of the client for a text, \code{input_roots()} asks for the roots of
 the client. \code{can_ask()} tells whether the client declared the capability
 a request needs: the server must not send it otherwise.
 }
+\examples{
+input_form(
+  "Which year?",
+  year = type_integer(
+    min = 2015
+  )
+)
+input_sample(
+  "Write one sentence about a long run."
+)
+input_roots()
+
+# In a tool: the call stops until the client has answered.
+year_asked <- function() {
+  answers <- ask(
+    year = input_form(
+      "Which year?",
+      year = type_integer(
+        min = 2015
+      )
+    )
+  )
+  answers$year$content$year
+}
+}

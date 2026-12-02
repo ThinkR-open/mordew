@@ -30,3 +30,10 @@ others, and stops once the call has answered. A message must hold no
 secret, no personal data and no internal detail that would help an
 attack: the server only removes control characters from its text.
 }
+\examples{
+# Outside a server, it only checks its arguments.
+log_message(
+  "Reading the runs of 2025.",
+  level = "debug"
+)
+}

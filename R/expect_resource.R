@@ -11,6 +11,14 @@
 #'
 #' @return The result of `resources/read`, invisibly.
 #'
+#' @examples
+#' \dontrun{
+#' # In the tests of a package made by create_mordew():
+#' expect_resource(
+#'   "runlog://surfaces",
+#'   "trail"
+#' )
+#' }
 #' @export
 expect_resource <- function(
   uri,

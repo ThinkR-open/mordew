@@ -75,6 +75,22 @@ new_type <- function(
 #'   object.
 #'
 #' @return A type: a list with the `schema` and whether it is `required`.
+#' @examples
+#' type_string(
+#'   max_length = 80
+#' )$schema
+#' type_object(
+#'   year = type_integer(
+#'     min = 2015
+#'   ),
+#'   type = type_enum(
+#'     c(
+#'       "long",
+#'       "interval"
+#'     ),
+#'     required = FALSE
+#'   )
+#' )$schema
 #' @name types
 NULL
 

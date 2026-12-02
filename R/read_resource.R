@@ -8,6 +8,13 @@
 #'
 #' @return The result of `resources/read`: a list with `contents`.
 #'
+#' @examples
+#' \dontrun{
+#' # In the tests of a package made by create_mordew():
+#' read_resource(
+#'   "runlog://surfaces"
+#' )
+#' }
 #' @export
 read_resource <- function(
   uri,

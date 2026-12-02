@@ -20,3 +20,25 @@ Creates \verb{inst/mordew/skills/<name>/SKILL.md} from a template: the
 instructions that tell the model how to use the tools of the server,
 which the server serves as a skill.
 }
+\examples{
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+add_skill(
+  "year-review",
+  pkg = path
+)
+list.files(
+  file.path(
+    path,
+    "inst",
+    "mordew",
+    "skills",
+    "year-review"
+  )
+)
+}

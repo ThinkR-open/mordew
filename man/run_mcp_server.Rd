@@ -85,3 +85,16 @@ transport of MCP on \code{host} and \code{port}. Over both, the front answers
 resource read, prompt get and completion to a pool of mirai workers, so
 that it keeps reading requests while tools run.
 }
+\examples{
+\dontrun{
+# Over stdio, as an MCP client starts the server of the package runlog:
+run_mcp_server(
+  "runlog"
+)
+# Over HTTP, on this machine:
+run_mcp_server(
+  "runlog",
+  transport = "http"
+)
+}
+}

@@ -16,6 +16,10 @@
 #' @return One line per function and denied call, such as
 #'   `"grep_runs() calls system()"`; none when the code is clean.
 #'
+#' @examples
+#' check_tools(
+#'   "mordew"
+#' )
 #' @export
 check_tools <- function(
   package = testthat::testing_package()

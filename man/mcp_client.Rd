@@ -64,3 +64,21 @@ request for another. \code{mcp_close()} closes the input of the server,
 waits \code{timeout} seconds for it to stop, then asks it to terminate, and
 kills it a second later.
 }
+\examples{
+\dontrun{
+client <- mcp_client(
+  "Rscript",
+  c(
+    "-e",
+    "runlog::run_mcp_server()"
+  )
+)
+mcp_request(
+  client,
+  "tools/list"
+)
+mcp_close(
+  client
+)
+}
+}

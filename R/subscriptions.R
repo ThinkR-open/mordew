@@ -11,6 +11,11 @@
 #'   subscribed to it.
 #'
 #' @return `NULL`, invisibly.
+#' @examples
+#' # Outside a server, it only checks its argument.
+#' notify_resource_updated(
+#'   "runlog://surfaces"
+#' )
 #' @export
 notify_resource_updated <- function(
   uri

@@ -21,3 +21,16 @@ package's MCP server, and says what the restriction leaves out. The server
 runs with the full path of the current \code{Rscript}, which a desktop app may
 not find on its \code{PATH}.
 }
+\examples{
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+mcp_client_config(
+  "claude_code",
+  path
+)
+}

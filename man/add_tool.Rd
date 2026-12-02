@@ -17,3 +17,22 @@ Nothing: called to write the two files.
 \description{
 Creates the tool file and its test file from templates.
 }
+\examples{
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+add_tool(
+  "longest_runs",
+  pkg = path
+)
+list.files(
+  file.path(
+    path,
+    "R"
+  )
+)
+}

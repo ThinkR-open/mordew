@@ -25,3 +25,9 @@ proxy in front authenticates the clients: without one, it warns at
 start-up. The \code{.dockerignore} keeps \code{.Renviron} and \code{.env} out of the
 image.
 }
+\examples{
+\dontrun{
+# In the folder of a package made by create_mordew(), with dockerfiler:
+add_dockerfile()
+}
+}

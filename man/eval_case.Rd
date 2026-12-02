@@ -19,3 +19,13 @@ A list with elements \code{question} and \code{answers}.
 \description{
 Describes a question to ask the model and the answers to accept.
 }
+\examples{
+eval_case(
+  "Show me my long runs in 2024.",
+  tool_call(
+    "get_runs",
+    year = 2024,
+    type = "long"
+  )
+)
+}

@@ -9,6 +9,16 @@
 #'
 #' @return The result of `prompts/get`: a list with `messages`.
 #'
+#' @examples
+#' \dontrun{
+#' # In the tests of a package made by create_mordew():
+#' get_prompt(
+#'   "review_run",
+#'   list(
+#'     run_id = "2025-03-01"
+#'   )
+#' )
+#' }
 #' @export
 get_prompt <- function(
   prompt,

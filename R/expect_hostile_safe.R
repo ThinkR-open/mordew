@@ -16,6 +16,16 @@
 #' @param timeout Seconds to wait for each answer of the server.
 #'
 #' @return The expectation, invisibly.
+#' @examples
+#' \dontrun{
+#' # In the tests of a package made by create_mordew():
+#' expect_hostile_safe(
+#'   "longest_runs",
+#'   list(
+#'     n = 3
+#'   )
+#' )
+#' }
 #' @export
 expect_hostile_safe <- function(
   tool,

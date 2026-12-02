@@ -9,6 +9,27 @@
 #' @param pkg Path to the package.
 #'
 #' @return Nothing: called to write the `SKILL.md`.
+#' @examples
+#' path <- file.path(
+#'   tempfile(),
+#'   "runlog"
+#' )
+#' create_mordew(
+#'   path
+#' )
+#' add_skill(
+#'   "year-review",
+#'   pkg = path
+#' )
+#' list.files(
+#'   file.path(
+#'     path,
+#'     "inst",
+#'     "mordew",
+#'     "skills",
+#'     "year-review"
+#'   )
+#' )
 #' @export
 add_skill <- function(
   name,

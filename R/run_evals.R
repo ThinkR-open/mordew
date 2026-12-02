@@ -17,6 +17,26 @@
 #'   `too_many_calls`, `TRUE` when the model made more calls than the longest
 #'   answer of the case.
 #'
+#' @examples
+#' \dontrun{
+#' # In the folder of a package made by create_mordew(), with Claude Code:
+#' results <- run_evals(
+#'   list(
+#'     eval_case(
+#'       "Show me my long runs in 2024.",
+#'       tool_call(
+#'         "get_runs",
+#'         year = 2024,
+#'         type = "long"
+#'       )
+#'     )
+#'   ),
+#'   runs = 5
+#' )
+#' assert_pass_rate(
+#'   results
+#' )
+#' }
 #' @export
 run_evals <- function(
   cases,

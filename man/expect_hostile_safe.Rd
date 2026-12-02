@@ -36,3 +36,14 @@ that takes only those is called once, with \code{args}. Expects an answer, succe
 the worker running it. A success can still leak data, which this does not
 check.
 }
+\examples{
+\dontrun{
+# In the tests of a package made by create_mordew():
+expect_hostile_safe(
+  "longest_runs",
+  list(
+    n = 3
+  )
+)
+}
+}

@@ -84,3 +84,20 @@ Describe the JSON schema of a value: a parameter of a tool in
 of a form in \code{\link[=input_form]{input_form()}}. Forms take strings, numbers, integers,
 booleans and choices, single or as an array.
 }
+\examples{
+type_string(
+  max_length = 80
+)$schema
+type_object(
+  year = type_integer(
+    min = 2015
+  ),
+  type = type_enum(
+    c(
+      "long",
+      "interval"
+    ),
+    required = FALSE
+  )
+)$schema
+}

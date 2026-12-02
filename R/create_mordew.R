@@ -7,6 +7,17 @@
 #' @param overwrite Whether to delete and replace an existing `path`.
 #'
 #' @return Nothing: called to write the package.
+#' @examples
+#' path <- file.path(
+#'   tempfile(),
+#'   "runlog"
+#' )
+#' create_mordew(
+#'   path
+#' )
+#' list.files(
+#'   path
+#' )
 #' @export
 create_mordew <- function(
   path,

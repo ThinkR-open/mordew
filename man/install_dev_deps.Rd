@@ -17,3 +17,8 @@ Installs the missing packages among those mordew suggests, devtools and
 rsconnect: the tooling used while developing a mordew package, and what
 its \verb{dev/} scripts call.
 }
+\examples{
+\dontrun{
+install_dev_deps()
+}
+}

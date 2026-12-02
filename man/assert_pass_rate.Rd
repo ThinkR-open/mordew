@@ -19,3 +19,16 @@ Computes the pass rate of each case of \code{\link[=run_evals]{run_evals()}} and
 them, when some fall below \code{min}. A rate per case, not overall: a case
 that always fails cannot hide among cases that pass.
 }
+\examples{
+results <- data.frame(
+  question = "Show me my long runs in 2024.",
+  run = 1:2,
+  passed = c(
+    TRUE,
+    TRUE
+  )
+)
+assert_pass_rate(
+  results
+)
+}

@@ -9,6 +9,17 @@
 #'
 #' @return The tool result, invisibly.
 #'
+#' @examples
+#' \dontrun{
+#' # In the tests of a package made by create_mordew():
+#' expect_tool_error(
+#'   "longest_runs",
+#'   list(
+#'     n = -1
+#'   ),
+#'   "at least"
+#' )
+#' }
 #' @export
 expect_tool_error <- function(
   tool,

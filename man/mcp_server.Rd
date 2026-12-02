@@ -102,3 +102,27 @@ text: \verb{@mcpType}, \verb{@mcpReturns}, \verb{@mcpTask}, \verb{@mcpConfirm}..
 same checks as the roclet apply, so a declaration that the roclet
 refuses stops with the same error.
 }
+\examples{
+mcp_server(
+  "runlog",
+  "0.1.0",
+  "Answers questions about a running log.",
+  tools = list(
+    mcp_tool(
+      "echo",
+      function(text) {
+        text
+      },
+      "Echo the text",
+      "Sends the text back.",
+      params = c(
+        text = "Text to send back."
+      ),
+      tags = c(
+        "@mcpType text type_string()",
+        "@mcpReturns text"
+      )
+    )
+  )
+)$name
+}

@@ -7,6 +7,24 @@
 #' @param pkg Path to the package.
 #'
 #' @return Nothing: called to write the two files.
+#' @examples
+#' path <- file.path(
+#'   tempfile(),
+#'   "runlog"
+#' )
+#' create_mordew(
+#'   path
+#' )
+#' add_resource(
+#'   "surfaces",
+#'   pkg = path
+#' )
+#' list.files(
+#'   file.path(
+#'     path,
+#'     "R"
+#'   )
+#' )
 #' @export
 add_resource <- function(
   name,

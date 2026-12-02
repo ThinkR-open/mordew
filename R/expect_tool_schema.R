@@ -7,6 +7,13 @@
 #' @inheritParams call_tool
 #'
 #' @return The value of `testthat::expect_snapshot()`, invisibly.
+#' @examples
+#' \dontrun{
+#' # In the tests of a package made by create_mordew():
+#' expect_tool_schema(
+#'   "longest_runs"
+#' )
+#' }
 #' @export
 expect_tool_schema <- function(
   tool,

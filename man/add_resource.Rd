@@ -18,3 +18,22 @@ Nothing: called to write the two files.
 Creates the resource file and its test file from templates. Its URI is
 \verb{<package>://<name>}.
 }
+\examples{
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+add_resource(
+  "surfaces",
+  pkg = path
+)
+list.files(
+  file.path(
+    path,
+    "R"
+  )
+)
+}

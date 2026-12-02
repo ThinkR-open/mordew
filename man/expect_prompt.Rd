@@ -24,3 +24,15 @@ Gets the prompt with \code{\link[=get_prompt]{get_prompt()}}, and expects the te
 messages, one per line, to match \code{regexp}. A prompt that cannot be got,
 an unknown name, invalid arguments or a function that fails, is an error.
 }
+\examples{
+\dontrun{
+# In the tests of a package made by create_mordew():
+expect_prompt(
+  "review_run",
+  list(
+    run_id = "2025-03-01"
+  ),
+  "Review the run"
+)
+}
+}

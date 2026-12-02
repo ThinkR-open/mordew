@@ -13,6 +13,11 @@
 #' @inheritParams call_tool
 #'
 #' @return The checks of the suite, invisibly.
+#' @examples
+#' \dontrun{
+#' # In the tests of a package made by create_mordew(), with Node.js:
+#' expect_conformance()
+#' }
 #' @export
 expect_conformance <- function(
   scenarios = c(

@@ -34,3 +34,9 @@ needs Node.js. The default scenarios need no tool of the package; the
 others call tools, resources and prompts with the names of the suite.
 Not supported on Windows yet.
 }
+\examples{
+\dontrun{
+# In the tests of a package made by create_mordew(), with Node.js:
+expect_conformance()
+}
+}

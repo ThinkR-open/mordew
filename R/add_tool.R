@@ -6,6 +6,24 @@
 #' @param pkg Path to the package.
 #'
 #' @return Nothing: called to write the two files.
+#' @examples
+#' path <- file.path(
+#'   tempfile(),
+#'   "runlog"
+#' )
+#' create_mordew(
+#'   path
+#' )
+#' add_tool(
+#'   "longest_runs",
+#'   pkg = path
+#' )
+#' list.files(
+#'   file.path(
+#'     path,
+#'     "R"
+#'   )
+#' )
 #' @export
 add_tool <- function(
   name,

@@ -9,6 +9,18 @@
 #' @param overwrite Whether to replace an existing file.
 #'
 #' @return Nothing: called to write the configuration file.
+#' @examples
+#' path <- file.path(
+#'   tempfile(),
+#'   "runlog"
+#' )
+#' create_mordew(
+#'   path
+#' )
+#' add_mcp_client_config(
+#'   path,
+#'   overwrite = TRUE
+#' )
 #' @export
 add_mcp_client_config <- function(
   pkg = ".",

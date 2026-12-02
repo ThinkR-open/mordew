@@ -38,3 +38,11 @@ The model sees the tools exactly as any MCP client sends them, and each
 tool call is shown with its arguments. Changing a tool means restarting
 \code{run_dev()}.
 }
+\examples{
+\dontrun{
+# In the folder of a package made by create_mordew(), with Claude Code:
+run_dev(
+  "claude"
+)
+}
+}

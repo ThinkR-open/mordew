@@ -19,6 +19,13 @@ the$sockets <- list()
 #'   `NULL`.
 #'
 #' @return `NULL`, invisibly.
+#' @examples
+#' # Outside a server, it only checks its arguments.
+#' report_progress(
+#'   1,
+#'   total = 3,
+#'   message = "Reading the runs of 2025."
+#' )
 #' @export
 report_progress <- function(
   progress,

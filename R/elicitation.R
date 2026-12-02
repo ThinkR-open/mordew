@@ -25,6 +25,15 @@
 #'   find the call it completes.
 #'
 #' @return Does not return: it signals an error.
+#' @examples
+#' # In a tool: the call stops, and the client offers the page to the user.
+#' connect_account <- function() {
+#'   elicit_url(
+#'     "https://runlog.example/connect",
+#'     "Connect your running account.",
+#'     "connect-1"
+#'   )
+#' }
 #' @export
 elicit_url <- function(
   url,

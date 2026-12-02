@@ -20,3 +20,11 @@ Snapshots the tool definition as \code{tools/list} sends it to clients: name,
 title, description, input schema and annotations. Any change to the tool's
 interface then shows up in review.
 }
+\examples{
+\dontrun{
+# In the tests of a package made by create_mordew():
+expect_tool_schema(
+  "longest_runs"
+)
+}
+}

@@ -20,3 +20,16 @@ the root of the package, as \verb{<package>.json}, and adds it to
 \code{.Rbuildignore} and \code{.gitignore}: it holds the path of the current
 \code{Rscript}, which differs from one machine to the next.
 }
+\examples{
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+add_mcp_client_config(
+  path,
+  overwrite = TRUE
+)
+}

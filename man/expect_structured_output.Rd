@@ -29,3 +29,14 @@ Calls the tool with \code{\link[=call_tool]{call_tool()}} and checks its \code{s
 against the output schema that \verb{@mcpOutput} declares, as the MCP
 specification asks clients to do.
 }
+\examples{
+\dontrun{
+# In the tests of a package made by create_mordew():
+expect_structured_output(
+  "year_totals",
+  list(
+    year = 2025
+  )
+)
+}
+}

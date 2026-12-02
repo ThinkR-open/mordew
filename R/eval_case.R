@@ -9,6 +9,15 @@
 #'
 #' @return A list with elements `question` and `answers`.
 #'
+#' @examples
+#' eval_case(
+#'   "Show me my long runs in 2024.",
+#'   tool_call(
+#'     "get_runs",
+#'     year = 2024,
+#'     type = "long"
+#'   )
+#' )
 #' @export
 eval_case <- function(
   question,

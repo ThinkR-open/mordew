@@ -72,3 +72,16 @@ A tool tagged \verb{@mcpReturns content} returns a list of these blocks, sent
 as they are in the \code{content} of its result: text, an image, audio, a link
 to a resource, or an embedded resource, each with optional annotations.
 }
+\examples{
+content_text(
+  "Three runs this week.",
+  annotations = content_annotations(
+    audience = "user",
+    priority = 1
+  )
+)
+content_resource_link(
+  "runlog://surfaces",
+  "surfaces"
+)
+}

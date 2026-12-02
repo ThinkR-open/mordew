@@ -64,3 +64,15 @@ over stdio, as an MCP client does. A package loaded from source, as under
 \code{pkgload::load_all()}; an installed package, as under \verb{R CMD check}, in its
 installed version.
 }
+\examples{
+\dontrun{
+# In the tests of a package made by create_mordew():
+result <- call_tool(
+  "longest_runs",
+  list(
+    n = 3
+  )
+)
+result$content[[1]]$text
+}
+}

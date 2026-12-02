@@ -16,3 +16,11 @@ partial(x)
 Marks an expected argument of an eval case: the model's value matches when
 it is part of \code{x}, ignoring case.
 }
+\examples{
+tool_call(
+  "weather",
+  city = partial(
+    "Brussels, Belgium"
+  )
+)
+}

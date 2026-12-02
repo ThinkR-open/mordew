@@ -7,6 +7,13 @@
 #'
 #' @return `x`, with class `partial`.
 #'
+#' @examples
+#' tool_call(
+#'   "weather",
+#'   city = partial(
+#'     "Brussels, Belgium"
+#'   )
+#' )
 #' @export
 partial <- function(
   x

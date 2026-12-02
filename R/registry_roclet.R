@@ -8,6 +8,13 @@
 #' `Roxygen: list(roclets = c("collate", "namespace", "rd", "mordew::registry_roclet"))`.
 #'
 #' @return A roclet, to name in the `Roxygen` field of `DESCRIPTION`.
+#' @examples
+#' # In the DESCRIPTION of a package made by create_mordew():
+#' # Roxygen: list(markdown = TRUE, roclets = c("collate", "namespace", "rd",
+#' #   "mordew::registry_roclet"))
+#' class(
+#'   registry_roclet()
+#' )
 #' @export
 registry_roclet <- function() {
   roxygen2::roclet(

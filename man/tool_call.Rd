@@ -18,3 +18,10 @@ A list with elements \code{tool} and \code{args}.
 \description{
 Describes a call the model is expected to make in an eval case.
 }
+\examples{
+tool_call(
+  "get_runs",
+  year = 2024,
+  type = "long"
+)
+}

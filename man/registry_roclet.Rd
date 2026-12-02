@@ -17,3 +17,11 @@ Turns the \verb{@mcpTool} functions of a package into its tool registry,
 Enable it in the package's \code{DESCRIPTION} with
 \code{Roxygen: list(roclets = c("collate", "namespace", "rd", "mordew::registry_roclet"))}.
 }
+\examples{
+# In the DESCRIPTION of a package made by create_mordew():
+# Roxygen: list(markdown = TRUE, roclets = c("collate", "namespace", "rd",
+#   "mordew::registry_roclet"))
+class(
+  registry_roclet()
+)
+}

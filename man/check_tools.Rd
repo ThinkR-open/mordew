@@ -26,3 +26,8 @@ function passed as a value (\code{lapply(x, eval)}), a call by name
 to run code (\code{pipe()}, \code{glue::glue()}, \code{rlang::eval_tidy()},
 \code{processx::run()}) goes unnoticed: a clean result is not a proof.
 }
+\examples{
+check_tools(
+  "mordew"
+)
+}

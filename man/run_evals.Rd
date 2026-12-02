@@ -28,3 +28,24 @@ request. When \code{ANTHROPIC_API_KEY} is set, as in CI, the session runs with
 \code{--bare}: it leaves out the developer's \code{CLAUDE.md}, memory, hooks and
 plugins, so that the results do not depend on the machine.
 }
+\examples{
+\dontrun{
+# In the folder of a package made by create_mordew(), with Claude Code:
+results <- run_evals(
+  list(
+    eval_case(
+      "Show me my long runs in 2024.",
+      tool_call(
+        "get_runs",
+        year = 2024,
+        type = "long"
+      )
+    )
+  ),
+  runs = 5
+)
+assert_pass_rate(
+  results
+)
+}
+}

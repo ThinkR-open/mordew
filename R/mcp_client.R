@@ -23,6 +23,23 @@
 #' @return `mcp_client()`: the client. `mcp_request()`: the result of the
 #'   request, a list; an error of the server stops with its message.
 #'   `mcp_close()`: `NULL`, invisibly.
+#' @examples
+#' \dontrun{
+#' client <- mcp_client(
+#'   "Rscript",
+#'   c(
+#'     "-e",
+#'     "runlog::run_mcp_server()"
+#'   )
+#' )
+#' mcp_request(
+#'   client,
+#'   "tools/list"
+#' )
+#' mcp_close(
+#'   client
+#' )
+#' }
 #' @export
 mcp_client <- function(
   command,

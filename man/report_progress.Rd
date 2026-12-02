@@ -26,3 +26,11 @@ it only checks its arguments, so the function stays callable anywhere.
 The server sends at most ten notifications per second for a call and
 drops the others, and stops once the call has answered.
 }
+\examples{
+# Outside a server, it only checks its arguments.
+report_progress(
+  1,
+  total = 3,
+  message = "Reading the runs of 2025."
+)
+}

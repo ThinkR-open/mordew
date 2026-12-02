@@ -7,6 +7,10 @@
 #' @param dev_deps Packages to install when missing.
 #'
 #' @return Nothing: called to install the packages.
+#' @examples
+#' \dontrun{
+#' install_dev_deps()
+#' }
 #' @export
 install_dev_deps <- function(
   dev_deps = dev_packages()

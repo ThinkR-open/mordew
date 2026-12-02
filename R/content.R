@@ -10,6 +10,18 @@
 #' @return A content block, or for `content_annotations()` the annotations
 #'   of one.
 #'
+#' @examples
+#' content_text(
+#'   "Three runs this week.",
+#'   annotations = content_annotations(
+#'     audience = "user",
+#'     priority = 1
+#'   )
+#' )
+#' content_resource_link(
+#'   "runlog://surfaces",
+#'   "surfaces"
+#' )
 #' @name content_blocks
 NULL
 

@@ -9,6 +9,23 @@
 #' @param pkg Path to the package.
 #'
 #' @return Nothing: called to write `_server.yml`.
+#' @examples
+#' path <- file.path(
+#'   tempfile(),
+#'   "runlog"
+#' )
+#' create_mordew(
+#'   path
+#' )
+#' add_connect(
+#'   path
+#' )
+#' readLines(
+#'   file.path(
+#'     path,
+#'     "_server.yml"
+#'   )
+#' )
 #' @export
 add_connect <- function(
   pkg = "."

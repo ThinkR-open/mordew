@@ -19,3 +19,22 @@ Creates the prompt file, the text of the prompt in
 \verb{inst/mordew/prompts/<name>.md}, which the prompt reads, and its test
 file, from templates.
 }
+\examples{
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+add_prompt(
+  "review_run",
+  pkg = path
+)
+list.files(
+  file.path(
+    path,
+    "R"
+  )
+)
+}

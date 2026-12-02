@@ -22,3 +22,12 @@ Reads the resource with \code{\link[=read_resource]{read_resource()}}, and expec
 \code{regexp}. A resource that cannot be read, an unknown URI or a function
 that fails, is an error.
 }
+\examples{
+\dontrun{
+# In the tests of a package made by create_mordew():
+expect_resource(
+  "runlog://surfaces",
+  "trail"
+)
+}
+}

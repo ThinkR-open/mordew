@@ -19,6 +19,13 @@
 #'
 #' @return The chat, or the `claude` command, invisibly.
 #'
+#' @examples
+#' \dontrun{
+#' # In the folder of a package made by create_mordew(), with Claude Code:
+#' run_dev(
+#'   "claude"
+#' )
+#' }
 #' @export
 run_dev <- function(
   client = c(

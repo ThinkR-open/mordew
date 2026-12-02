@@ -18,6 +18,12 @@
 #'   package.
 #'
 #' @return `NULL`, invisibly.
+#' @examples
+#' # Outside a server, it only checks its arguments.
+#' log_message(
+#'   "Reading the runs of 2025.",
+#'   level = "debug"
+#' )
 #' @export
 log_message <- function(
   data,

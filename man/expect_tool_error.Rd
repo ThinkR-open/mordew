@@ -22,3 +22,15 @@ The tool result, invisibly.
 Calls the tool with \code{\link[=call_tool]{call_tool()}} and expects an \code{isError} result: the error
 the model reads, not a crash of the server.
 }
+\examples{
+\dontrun{
+# In the tests of a package made by create_mordew():
+expect_tool_error(
+  "longest_runs",
+  list(
+    n = -1
+  ),
+  "at least"
+)
+}
+}

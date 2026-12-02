@@ -43,3 +43,11 @@ The result of \code{resources/read}: a list with \code{contents}.
 Starts the package's MCP server in a separate R process and reads the
 resource over stdio, as an MCP client does: \code{\link[=call_tool]{call_tool()}} for a resource.
 }
+\examples{
+\dontrun{
+# In the tests of a package made by create_mordew():
+read_resource(
+  "runlog://surfaces"
+)
+}
+}

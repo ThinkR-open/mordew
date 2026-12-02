@@ -21,3 +21,21 @@ hand. Replace the example cases of the script with questions your users
 ask, and add an \code{ANTHROPIC_API_KEY} secret to the repository for the
 workflow.
 }
+\examples{
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+use_evals(
+  path
+)
+list.files(
+  file.path(
+    path,
+    "dev"
+  )
+)
+}

@@ -13,6 +13,11 @@
 #' @param ... Passed to `dockerfiler::dock_from_desc()`.
 #'
 #' @return Nothing: called to write the `Dockerfile`.
+#' @examples
+#' \dontrun{
+#' # In the folder of a package made by create_mordew(), with dockerfiler:
+#' add_dockerfile()
+#' }
 #' @export
 add_dockerfile <- function(
   pkg = ".",

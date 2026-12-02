@@ -19,3 +19,21 @@ HTTP through \code{{mordew}}, following plumber2's \verb{_server.yml} standard:
 deploy with \code{rsconnect::deployAPI(".", contentCategory = "mcp")}.
 Connect authenticates the clients itself, with its API keys.
 }
+\examples{
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+add_connect(
+  path
+)
+readLines(
+  file.path(
+    path,
+    "_server.yml"
+  )
+)
+}

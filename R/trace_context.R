@@ -10,6 +10,9 @@
 #'
 #' @return A named list of the keys the client sent, or `NULL` outside a call
 #'   or when it sent none.
+#' @examples
+#' # Outside a call, there is none.
+#' trace_context()
 #' @export
 trace_context <- function() {
   the$trace

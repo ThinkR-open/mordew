@@ -11,6 +11,18 @@
 #'
 #' @return The configuration and its instructions, as lines of text.
 #'
+#' @examples
+#' path <- file.path(
+#'   tempfile(),
+#'   "runlog"
+#' )
+#' create_mordew(
+#'   path
+#' )
+#' mcp_client_config(
+#'   "claude_code",
+#'   path
+#' )
 #' @export
 mcp_client_config <- function(
   client = c(

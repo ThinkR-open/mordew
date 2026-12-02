@@ -35,6 +35,17 @@
 #'
 #' @return The tool result: a list with `content` and `isError`.
 #'
+#' @examples
+#' \dontrun{
+#' # In the tests of a package made by create_mordew():
+#' result <- call_tool(
+#'   "longest_runs",
+#'   list(
+#'     n = 3
+#'   )
+#' )
+#' result$content[[1]]$text
+#' }
 #' @export
 call_tool <- function(
   tool,

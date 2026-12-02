@@ -18,3 +18,7 @@ function can make it the parent of its own spans, with
 \code{otel::start_local_active_span(options = list(parent = otel::extract_http_context(mordew::trace_context())))}, or send it on to
 the services it calls, so that its work shows in the trace of the client.
 }
+\examples{
+# Outside a call, there is none.
+trace_context()
+}

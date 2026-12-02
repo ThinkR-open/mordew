@@ -46,3 +46,14 @@ The result of \code{prompts/get}: a list with \code{messages}.
 Starts the package's MCP server in a separate R process and gets the
 prompt over stdio, as an MCP client does: \code{\link[=call_tool]{call_tool()}} for a prompt.
 }
+\examples{
+\dontrun{
+# In the tests of a package made by create_mordew():
+get_prompt(
+  "review_run",
+  list(
+    run_id = "2025-03-01"
+  )
+)
+}
+}

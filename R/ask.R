@@ -29,6 +29,30 @@
 #'   answer to a form has no such `action`, or when the `content` of an
 #'   accepted form does not fit the form. `can_ask()`: `TRUE` or `FALSE`.
 #'   The others: a request.
+#' @examples
+#' input_form(
+#'   "Which year?",
+#'   year = type_integer(
+#'     min = 2015
+#'   )
+#' )
+#' input_sample(
+#'   "Write one sentence about a long run."
+#' )
+#' input_roots()
+#'
+#' # In a tool: the call stops until the client has answered.
+#' year_asked <- function() {
+#'   answers <- ask(
+#'     year = input_form(
+#'       "Which year?",
+#'       year = type_integer(
+#'         min = 2015
+#'       )
+#'     )
+#'   )
+#'   answers$year$content$year
+#' }
 #' @export
 ask <- function(
   ...
