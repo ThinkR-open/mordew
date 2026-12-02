@@ -40,5 +40,37 @@ function_file <- function(
       " already exists."
     )
   }
+  defined <- Filter(
+    function(file) {
+      any(
+        startsWith(
+          readLines(
+            file,
+            warn = FALSE
+          ),
+          paste0(
+            name,
+            " <- function"
+          )
+        )
+      )
+    },
+    list.files(
+      file.path(
+        pkg,
+        "R"
+      ),
+      full.names = TRUE
+    )
+  )
+  if (length(defined) > 0) {
+    stop(
+      "`",
+      name,
+      "` is already a function of the package, in ",
+      defined[[1]],
+      "."
+    )
+  }
   path
 }

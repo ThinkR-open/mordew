@@ -202,3 +202,43 @@ test_that("add_tool() refuses a folder that is not a package, and writes nothing
     )
   )
 })
+
+test_that("add_tool() and add_resource() refuse the name of a function the package already has", {
+  path <- file.path(
+    tempfile(),
+    "runlog"
+  )
+  create_mordew(
+    path
+  )
+  add_tool(
+    "surfaces",
+    pkg = path
+  )
+
+  expect_error(
+    add_tool(
+      "run_mcp_server",
+      pkg = path
+    ),
+    "`run_mcp_server` is already a function of the package, in ",
+    fixed = TRUE
+  )
+  expect_error(
+    add_resource(
+      "surfaces",
+      pkg = path
+    ),
+    "`surfaces` is already a function of the package, in ",
+    fixed = TRUE
+  )
+  expect_false(
+    file.exists(
+      file.path(
+        path,
+        "R",
+        "resource_surfaces.R"
+      )
+    )
+  )
+})

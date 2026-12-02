@@ -188,6 +188,10 @@
   refuses an existing workflow as it refuses an existing script: it wrote
   one of its two files without saying that the other was missing.
 
+* `add_tool()`, `add_resource()` and `add_prompt()` refuse the name of a
+  function the package already has, such as `run_mcp_server`: they wrote
+  a second function of that name.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
