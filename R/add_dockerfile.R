@@ -5,7 +5,8 @@
 #' pool, as a non-root user, on `0.0.0.0`, probed on `/health`. Give it a
 #' token, `docker run -e MORDEW_TOKEN=... -p 8080:8080 <image>`, unless a
 #' proxy in front authenticates the clients: without one, it warns at
-#' start-up.
+#' start-up. The `.dockerignore` keeps `.Renviron` and `.env` out of the
+#' image.
 #'
 #' @param pkg Path to the package.
 #' @param port Port the server listens on in the container.
@@ -77,4 +78,13 @@ add_dockerfile <- function(
     ),
     "^Dockerfile$"
   )
+  for (secrets in c(".Renviron", ".env")) {
+    add_line(
+      file.path(
+        pkg,
+        ".dockerignore"
+      ),
+      secrets
+    )
+  }
 }

@@ -210,7 +210,8 @@ Two things to know:
 - **Health check** on a dedicated endpoint (see the load balancer
   checklist).
 - **Secrets and model API keys** come from environment variables or a
-  secret store, never baked into the image.
+  secret store, never baked into the image: `add_dockerfile()` puts
+  `.Renviron` and `.env` in the `.dockerignore`.
 - **Configuration** through environment variables: `MORDEW_TOKEN`.
 - **stdout is reserved for the protocol in stdio mode.** The server
   diverts what a tool prints to stderr, but anything written to stdout

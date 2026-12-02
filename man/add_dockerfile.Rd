@@ -19,5 +19,6 @@ Writes a Dockerfile that installs the package with
 pool, as a non-root user, on \verb{0.0.0.0}, probed on \verb{/health}. Give it a
 token, \verb{docker run -e MORDEW_TOKEN=... -p 8080:8080 <image>}, unless a
 proxy in front authenticates the clients: without one, it warns at
-start-up.
+start-up. The \code{.dockerignore} keeps \code{.Renviron} and \code{.env} out of the
+image.
 }

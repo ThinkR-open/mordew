@@ -94,6 +94,10 @@
   dockerfiler older than 1.0.1 says how to install it:
   `pak::pak("ThinkR-open/dockerfiler")`.
 
+* `add_dockerfile()` adds `.Renviron` and `.env` to the `.dockerignore`:
+  the Dockerfile copies the folder of the package into the image, and a
+  key kept in one of these files stayed in a layer.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

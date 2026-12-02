@@ -48,6 +48,31 @@ test_that("add_dockerfile() keeps the Dockerfile out of the build", {
   )
 })
 
+test_that("add_dockerfile() keeps the files that hold secrets out of the image", {
+  skip_if_not_installed(
+    "dockerfiler"
+  )
+  path <- local_runlog()
+
+  add_dockerfile(
+    path,
+    sysreqs = FALSE
+  )
+
+  expect_contains(
+    readLines(
+      file.path(
+        path,
+        ".dockerignore"
+      )
+    ),
+    c(
+      ".Renviron",
+      ".env"
+    )
+  )
+})
+
 test_that("add_dockerfile() refuses a dockerfiler older than 1.0.1", {
   local_mocked_bindings(
     packageVersion = function(
