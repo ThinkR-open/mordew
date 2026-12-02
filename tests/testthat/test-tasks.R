@@ -1978,3 +1978,28 @@ test_that("a 2026-07-28 task whose tool asks what the client did not declare fai
     )
   )
 })
+
+test_that("task_payload() adds the task to the _meta that the result already has", {
+  expect_identical(
+    task_payload(
+      list(
+        id = "t1",
+        status = "completed",
+        outcome = list(
+          result = list(
+            content = list(),
+            `_meta` = list(
+              "mordew/widget" = "chart"
+            )
+          )
+        )
+      )
+    )$result[["_meta"]],
+    list(
+      "mordew/widget" = "chart",
+      "io.modelcontextprotocol/related-task" = list(
+        taskId = "t1"
+      )
+    )
+  )
+})

@@ -114,6 +114,10 @@
   its control characters: a client could write a line of its own in the
   log of the server.
 
+* `tasks/result` adds the ID of the task to the `_meta` a result already
+  has, as the one of a tool with `@mcpWidget`: the result went out with
+  the `_meta` of the widget alone.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

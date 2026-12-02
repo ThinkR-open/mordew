@@ -802,17 +802,17 @@ task_payload <- function(
       task$outcome
     )
   }
-  list(
-    result = c(
-      task$outcome$result,
-      list(
-        `_meta` = list(
-          "io.modelcontextprotocol/related-task" = list(
-            taskId = task$id
-          )
-        )
+  result <- task$outcome$result
+  result[["_meta"]] <- c(
+    result[["_meta"]],
+    list(
+      "io.modelcontextprotocol/related-task" = list(
+        taskId = task$id
       )
     )
+  )
+  list(
+    result = result
   )
 }
 
