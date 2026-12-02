@@ -322,7 +322,7 @@ test_that("validate_arguments() rejects a missing field of a nested object", {
   )
 })
 
-test_that("validate_arguments() rejects an integer beyond the R integer range", {
+test_that("validate_arguments() rejects an integer beyond the R integer range, and gives the range", {
   expect_error(
     validate_arguments(
       list(
@@ -332,7 +332,8 @@ test_that("validate_arguments() rejects an integer beyond the R integer range", 
         steps = type_integer()
       )$schema
     ),
-    "Argument `steps` must be of type integer."
+    "Argument `steps` must be an integer between -2147483647 and 2147483647.",
+    fixed = TRUE
   )
 })
 

@@ -253,6 +253,10 @@
   supported, so a client that retried as the specification says got the
   same error again.
 
+* An integer argument beyond R's integer range is refused with "must be
+  an integer between -2147483647 and 2147483647": the error said "must
+  be of type integer" of a value that is one.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

@@ -132,6 +132,18 @@ argument_problem <- function(
       type
     )
   ) {
+    if (
+      type == "integer" && has_type(value, "number") && value == round(value)
+    ) {
+      return(
+        paste(
+          "be an integer between",
+          -.Machine$integer.max,
+          "and",
+          .Machine$integer.max
+        )
+      )
+    }
     return(
       paste(
         "be of type",
