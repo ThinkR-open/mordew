@@ -85,7 +85,7 @@ test_that("extreme_values() gives the largest numbers within the bounds", {
     ),
     list(
       0,
-      .Machine$double.xmax
+      1.79769313486231e308
     )
   )
 })

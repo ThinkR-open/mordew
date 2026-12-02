@@ -1,3 +1,5 @@
+largest_number <- 1.79769313486231e308
+
 extreme_values <- function(
   schema
 ) {
@@ -33,8 +35,8 @@ extreme_values <- function(
     number = list(
       schema$minimum,
       schema$maximum,
-      .Machine$double.xmax,
-      -.Machine$double.xmax
+      largest_number,
+      -largest_number
     )
   )
   Filter(

@@ -119,7 +119,10 @@
   the `_meta` of the widget alone.
 
 * A number too large for a double, such as `1e999`, is refused as not
-  being a number: it reached the tool as `Inf`.
+  being a number: it reached the tool as `Inf`. `expect_hostile_safe()`
+  now tries the largest number a message carries, 1.79769313486231e308:
+  the largest double, written with 15 significant digits, is read back
+  as infinite.
 
 * A tool with `@mcpWidget` sends its widget only to a client that
   declared the MCP Apps extension: every client got its scripts and
