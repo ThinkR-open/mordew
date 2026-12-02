@@ -87,9 +87,31 @@ skill_uri <- function(
 ) {
   paste0(
     "skill://",
-    path,
+    uri_path(
+      path
+    ),
     "/",
-    file
+    uri_path(
+      file
+    )
+  )
+}
+
+uri_path <- function(
+  path
+) {
+  paste(
+    vapply(
+      strsplit(
+        path,
+        "/",
+        fixed = TRUE
+      )[[1]],
+      utils::URLencode,
+      "",
+      reserved = TRUE
+    ),
+    collapse = "/"
   )
 }
 
@@ -328,10 +350,12 @@ skill_file <- function(
   ) {
     file.path(
       server$skill_dir,
-      sub(
-        "^skill://",
-        "",
-        uri
+      utils::URLdecode(
+        sub(
+          "^skill://",
+          "",
+          uri
+        )
       )
     )
   }
@@ -355,7 +379,11 @@ skill_contents <- function(
             uri = uri,
             mimeType = type
           ),
-          if (startsWith(type, "text/")) {
+          if (
+            is_text(
+              bytes
+            )
+          ) {
             list(
               text = utf8_text(
                 bytes
@@ -377,25 +405,39 @@ skill_contents <- function(
 skill_type <- function(
   file
 ) {
-  bytes <- skill_bytes(
-    file
-  )
   if (
-    any(bytes == 0) ||
-      !validUTF8(
-        rawToChar(
-          bytes
-        )
+    !is_text(
+      skill_bytes(
+        file
       )
-  ) {
-    file_type(
-      file
     )
-  } else if (tools::file_ext(file) == "md") {
-    "text/markdown"
-  } else {
-    "text/plain"
+  ) {
+    return(
+      file_type(
+        file
+      )
+    )
   }
+  type <- c(
+    md = "text/markdown",
+    json = "application/json",
+    csv = "text/csv",
+    html = "text/html"
+  )[tools::file_ext(
+    file
+  )]
+  if (is.na(type)) "text/plain" else unname(type)
+}
+
+is_text <- function(
+  bytes
+) {
+  !any(bytes == 0) &&
+    validUTF8(
+      rawToChar(
+        bytes
+      )
+    )
 }
 
 skill_bytes <- function(

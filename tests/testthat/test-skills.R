@@ -417,7 +417,7 @@ test_that("resources/read gives a file of a skill as it is: text when it is UTF-
     list(
       list(
         uri = "skill://weekly-review/runs.csv",
-        mimeType = "text/plain",
+        mimeType = "text/csv",
         text = "week,km\n12,42\n"
       )
     )
@@ -490,7 +490,7 @@ test_that("resources/directory/read lists the files and the folders right inside
         list(
           uri = "skill://weekly-review/runs.csv",
           name = "runs.csv",
-          mimeType = "text/plain"
+          mimeType = "text/csv"
         ),
         list(
           uri = "skill://weekly-review/examples",
@@ -566,6 +566,89 @@ test_that("resources/directory/read does not list the folders above a skill", {
       front
     )$error$code,
     -32602
+  )
+})
+
+test_that("a file of a skill has a percent-encoded URI, read back to the same file", {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    ),
+    "weekly-review/examples/my week.md" = "Week 12: 42 km.\n"
+  )
+  skills <- read_skills(
+    dir
+  )
+  front <- new_front(
+    c(
+      runlog_server,
+      list(
+        skills = skills,
+        skill_dir = dir
+      )
+    )
+  )
+  uri <- "skill://weekly-review/examples/my%20week.md"
+
+  expect_contains(
+    vapply(
+      skills[["skill://weekly-review/SKILL.md"]]$resources,
+      `[[`,
+      "",
+      "uri"
+    ),
+    uri
+  )
+  expect_identical(
+    front_respond(
+      modern_request(
+        "resources/read",
+        paste0(
+          '"uri":"',
+          uri,
+          '",'
+        )
+      ),
+      front
+    )$result$contents[[1]]$text,
+    "Week 12: 42 km.\n"
+  )
+})
+
+test_that("resources/read gives a JSON file of a skill as application/json, in text", {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    ),
+    "weekly-review/paces.json" = '{"easy": "6:00"}\n'
+  )
+  front <- new_front(
+    c(
+      runlog_server,
+      list(
+        skills = read_skills(
+          dir
+        ),
+        skill_dir = dir
+      )
+    )
+  )
+
+  expect_identical(
+    front_respond(
+      modern_request(
+        "resources/read",
+        '"uri":"skill://weekly-review/paces.json",'
+      ),
+      front
+    )$result$contents,
+    list(
+      list(
+        uri = "skill://weekly-review/paces.json",
+        mimeType = "application/json",
+        text = '{"easy": "6:00"}\n'
+      )
+    )
   )
 })
 

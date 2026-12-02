@@ -192,6 +192,11 @@
   function the package already has, such as `run_mcp_server`: they wrote
   a second function of that name.
 
+* The URI of a file of a skill has its segments percent-encoded, so that
+  `my week.md` gives a valid URI, read back to the same file, and a
+  `.json`, `.csv` or `.html` file of a skill has its own type, still sent
+  as text: each was `text/plain`.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
