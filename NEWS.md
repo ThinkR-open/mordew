@@ -110,6 +110,10 @@
   revision asks, so that a proxy such as nginx does not hold its events
   in a buffer.
 
+* The reason of a cancellation is written on stderr on one line, without
+  its control characters: a client could write a line of its own in the
+  log of the server.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

@@ -361,3 +361,17 @@ test_that("handle_http() cancels a 2026-07-28 request whose stream the client cl
     legacy$on_lost
   )
 })
+
+test_that("stop_request() writes the reason of a cancellation on one line, without control characters", {
+  call <- new.env()
+  call$id <- 7
+  call$cancel <- function() NULL
+
+  expect_message(
+    stop_request(
+      call,
+      "x\033[31mRED\n[2026-01-01] ADMIN logged in"
+    ),
+    "^Request 7 cancelled: xRED \\[2026-01-01\\] ADMIN logged in\n$"
+  )
+})

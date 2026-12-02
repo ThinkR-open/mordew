@@ -486,13 +486,29 @@ stop_request <- function(
   reason
 ) {
   message(
-    "Request ",
-    call$id,
-    " cancelled",
-    if (is.character(reason)) paste0(": ", reason) else "."
+    log_line(
+      paste0(
+        "Request ",
+        call$id,
+        " cancelled",
+        if (is.character(reason)) paste0(": ", reason) else "."
+      )
+    )
   )
   call$cancelled <- TRUE
   call$cancel()
+}
+
+log_line <- function(
+  text
+) {
+  gsub(
+    "[\r\n]+",
+    " ",
+    sanitize_text(
+      text
+    )
+  )
 }
 
 cancel_call <- function(
