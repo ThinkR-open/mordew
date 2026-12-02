@@ -176,6 +176,36 @@ test_that("ask() returns a form the user declined without checking its content",
   )
 })
 
+test_that("ask() returns the answers to input_sample() and input_roots() as they come", {
+  answers <- list(
+    greeting = list(
+      role = "assistant",
+      content = list(
+        type = "text",
+        text = "Hello"
+      ),
+      model = "runner"
+    ),
+    folders = list(
+      roots = list()
+    )
+  )
+  local_inputs(
+    answers
+  )
+
+  expect_identical(
+    ask(
+      greeting = input_sample(
+        "Generate a greeting",
+        max_tokens = 50
+      ),
+      folders = input_roots()
+    ),
+    answers
+  )
+})
+
 test_that("ask() stops the call with the requests the client has not answered", {
   local_inputs(
     list(
