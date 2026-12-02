@@ -613,6 +613,43 @@ test_that("send_reply() resumes a stream on a new connection after the last even
   )
 })
 
+test_that("a stream of a session keeps its last 1000 events, and resumes from them", {
+  stream <- session_stream()
+  for (i in seq_len(1001)) {
+    stream$send(
+      i
+    )
+  }
+  second <- fake_conn()
+
+  send_reply(
+    second,
+    list(
+      stream = stream,
+      after = 999
+    ),
+    new_stream(
+      second
+    )
+  )
+
+  expect_length(
+    stream$events,
+    1000
+  )
+  expect_identical(
+    second$sent,
+    paste0(
+      "id: ",
+      stream$id,
+      c(
+        "-1000\ndata: 1000\n\n",
+        "-1001\ndata: 1001\n\n"
+      )
+    )
+  )
+})
+
 test_that("send_reply() replays a finished stream and closes it", {
   stream <- session_stream()
   stream$send(

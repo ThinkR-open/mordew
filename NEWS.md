@@ -221,6 +221,11 @@
   calls of the others refused. The requests without a session share one
   count.
 
+* An HTTP server keeps at most 1024 sessions, the one that comes beyond
+  ending the session seen least recently, and the last 1000 events of a
+  stream: nothing bounded either, so a process that opened sessions, or a
+  stream that listened for days, made the memory of the server grow.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

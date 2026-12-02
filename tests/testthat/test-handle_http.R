@@ -1404,3 +1404,56 @@ test_that("handle_http() ends a 2026-07-28 subscription whose stream the client 
     200L
   )
 })
+
+test_that("handle_http() keeps at most 1024 sessions, and ends the one seen least recently", {
+  front <- new_front(
+    server = list(
+      name = "runlog",
+      version = "1"
+    )
+  )
+  front$sessions <- stats::setNames(
+    lapply(
+      seq_len(
+        1024
+      ),
+      function(i) {
+        list2env(
+          list(
+            seen = Sys.time() - 2000 + i
+          )
+        )
+      }
+    ),
+    paste0(
+      "s",
+      seq_len(
+        1024
+      )
+    )
+  )
+
+  id <- open_session(
+    front
+  )
+
+  expect_length(
+    front$sessions,
+    1024
+  )
+  expect_identical(
+    c(
+      "s1",
+      "s2",
+      id
+    ) %in%
+      names(
+        front$sessions
+      ),
+    c(
+      FALSE,
+      TRUE,
+      TRUE
+    )
+  )
+})

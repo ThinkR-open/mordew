@@ -76,7 +76,9 @@ numbers its own requests. A request with a session the server does not
 know, or no longer knows, gets 404, so that the client opens a new one,
 unless it is a 2026-07-28 request, which has no session and is served;
 `DELETE` on `/mcp` ends a session, and the server forgets a session idle
-for an hour. A request without a session is still served, but can be
+for an hour. It keeps at most 1024 sessions: the one that comes beyond
+ends the session seen least recently, whose client gets that 404 and
+opens a new one. A request without a session is still served, but can be
 neither cancelled nor asked a question.
 
 ## Resuming a stream
@@ -87,8 +89,8 @@ ID names the stream and the place of the event in it. When the
 connection drops, the call goes on. The client sends a GET on `/mcp`
 with its session and the `Last-Event-ID` it got last; the server sends
 again the events that followed, then the rest of the stream on that
-connection. The server keeps a stream until five minutes after its
-answer, and a `Last-Event-ID` of a stream it does not know gets 400.
+connection. The server keeps the last 1000 events of a stream, until
+five minutes after its answer, and a `Last-Event-ID` of a stream it does not know gets 400.
 Without a session, the events carry no ID and a dropped stream is lost.
 
 ## Listening
@@ -103,8 +105,8 @@ empty event and numbers its events as the stream of a POST does, and
 resumes the same way. The server sends each message on one stream only,
 so a new GET of the session takes over from the one before. A GET
 without a session gets 405, as the specification asks of a server that
-offers no stream there. The server keeps the events of that stream
-for as long as the session lives.
+offers no stream there. The server keeps the last 1000 events of that
+stream for as long as the session lives.
 
 ## Authentication
 

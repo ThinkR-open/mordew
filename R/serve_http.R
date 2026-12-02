@@ -121,6 +121,7 @@ new_stream <- function(
   stream$open <- FALSE
   stream$closed <- FALSE
   stream$events <- character()
+  stream$count <- 0
   stream$send <- function(message) {
     if (stream$closed) {
       return()
@@ -194,16 +195,18 @@ write_event <- function(
       paste0(
         stream$id,
         "-",
-        length(
-          stream$events
-        )
+        stream$count
       )
     }
   )
   if (!is.null(stream$id)) {
-    stream$events <- c(
-      stream$events,
-      event
+    stream$count <- stream$count + 1
+    stream$events <- utils::tail(
+      c(
+        stream$events,
+        event
+      ),
+      1000
     )
   }
   deliver(
@@ -350,7 +353,13 @@ resume <- function(
   start_events(
     conn
   )
-  for (event in stream$events[seq_along(stream$events) > after + 1]) {
+  numbers <- stream$count -
+    rev(
+      seq_along(
+        stream$events
+      )
+    )
+  for (event in stream$events[numbers > after]) {
     deliver(
       stream,
       event

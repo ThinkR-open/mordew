@@ -105,6 +105,11 @@ handle_http <- function(
     id <- nanonext::random(
       16
     )
+    if (length(front$sessions) >= 1024) {
+      front$sessions[[oldest_session(
+        front
+      )]] <- NULL
+    }
     front$sessions[[id]] <- list2env(
       list(
         client = peer$client,
@@ -115,6 +120,22 @@ handle_http <- function(
     reply$headers[["MCP-Session-Id"]] <- id
   }
   reply
+}
+
+oldest_session <- function(
+  front
+) {
+  which.min(
+    vapply(
+      front$sessions,
+      function(session) {
+        as.numeric(
+          session$seen
+        )
+      },
+      numeric(1)
+    )
+  )
 }
 
 end_session <- function(
