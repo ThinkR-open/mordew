@@ -59,7 +59,9 @@ structured_problem <- function(
     return(
       paste0(
         "returned no structured content:\n",
-        result$content[[1]]$text
+        first_text(
+          result
+        )
       )
     )
   }

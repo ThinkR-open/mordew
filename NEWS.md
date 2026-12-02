@@ -160,6 +160,10 @@
   called where it is written, such as `(function(y) system(y))(x)`: it
   only looked at the arguments of a call.
 
+* `expect_resource()`, `expect_tool_error()` and
+  `expect_structured_output()` fail on a result without text, with their
+  message: they stopped with an R error.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

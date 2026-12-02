@@ -46,3 +46,26 @@ test_that("expect_tool_error() fails on an error that does not match", {
     "The error of tool `fail_always` does not match `Rain`:\nNo runs today."
   )
 })
+
+test_that("expect_tool_error() fails on a result without content", {
+  for (is_error in c(FALSE, TRUE)) {
+    local_mocked_bindings(
+      call_tool = function(
+        ...
+      ) {
+        list(
+          content = list(),
+          isError = is_error
+        )
+      }
+    )
+
+    expect_failure(
+      expect_tool_error(
+        "echo",
+        regexp = "Missing argument",
+        package = "runlog"
+      )
+    )
+  }
+})

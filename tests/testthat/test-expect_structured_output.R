@@ -116,3 +116,25 @@ test_that("expect_structured_output() checks the structured content against the 
     "Tool `totals` returned structured content that does not match its output schema: Field `runs` must be of type integer."
   )
 })
+
+test_that("expect_structured_output() fails on a result with neither content nor structured content", {
+  local_totals_package()
+  local_mocked_bindings(
+    call_tool = function(
+      ...
+    ) {
+      list(
+        content = list(),
+        isError = FALSE
+      )
+    }
+  )
+
+  expect_failure(
+    expect_structured_output(
+      "totals",
+      package = "runlog"
+    ),
+    "Tool `totals` returned no structured content"
+  )
+})

@@ -21,15 +21,19 @@ expect_tool_error <- function(
     args,
     ...
   )
-  error <- result$content[[1]]$text
+  error <- first_text(
+    result
+  )
   testthat::expect(
     result$isError &&
       (is.null(
         regexp
       ) ||
-        grepl(
-          regexp,
-          error
+        isTRUE(
+          grepl(
+            regexp,
+            error
+          )
         )),
     if (result$isError) {
       paste0(
@@ -51,4 +55,12 @@ expect_tool_error <- function(
   invisible(
     result
   )
+}
+
+first_text <- function(
+  result
+) {
+  if (length(result$content) > 0) {
+    result$content[[1]]$text
+  }
 }

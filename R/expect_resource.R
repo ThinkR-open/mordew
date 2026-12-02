@@ -44,9 +44,11 @@ expect_text <- function(
     is.null(
       regexp
     ) ||
-      grepl(
-        regexp,
-        text
+      isTRUE(
+        grepl(
+          regexp,
+          text
+        )
       ),
     paste0(
       "The text of ",
