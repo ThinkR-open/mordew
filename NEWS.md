@@ -176,6 +176,10 @@
   has neither, and the form went out with `null`, or with the string
   `"Inf"` for a number.
 
+* `run_evals()` skips the lines of the output of `claude` that are not
+  JSON objects, such as an empty line or a warning: it stopped on them
+  with a parse error.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

@@ -64,9 +64,11 @@ stream_result <- function(
 parse_stream <- function(
   lines
 ) {
-  lapply(
-    lines,
-    jsonlite::fromJSON,
-    simplifyVector = FALSE
+  Filter(
+    is.list,
+    lapply(
+      lines,
+      json_message
+    )
   )
 }
