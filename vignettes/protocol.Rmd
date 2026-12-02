@@ -143,8 +143,11 @@ of a skill, and gives -32602 for a URI that is not one.
 ## Malformed input
 
 A line that is not JSON
-gets a -32700 error, a message that is not a request object or has no
-string `method` gets -32600, and a tool call without a string `name`,
+gets a -32700 error, a message that is not a JSON-RPC 2.0 message gets
+-32600: an array, an object whose `jsonrpc` is not `"2.0"`, whose `id` is
+neither a string nor an integer, `null` included, or that has no string
+`method` without being the answer to a request of the server. A tool
+call without a string `name`,
 or whose `params` or `arguments` are not objects, gets -32602; the
 server then reads the next line. A request whose handling fails in the
 server gets -32603, "Internal error", and the R error goes to stderr;

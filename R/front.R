@@ -139,6 +139,18 @@ front_respond <- function(
   message <- json_message(
     text
   )
+  if (
+    is_object(message) &&
+      !is_rpc_message(
+        message
+      )
+  ) {
+    return(
+      invalid_request(
+        if (is_request_id(message[["id"]])) message[["id"]]
+      )
+    )
+  }
   tryCatch(
     if (
       is_modern(
@@ -166,6 +178,32 @@ front_respond <- function(
       )
     }
   )
+}
+
+is_rpc_message <- function(
+  message
+) {
+  identical(
+    message[["jsonrpc"]],
+    "2.0"
+  ) &&
+    (!"id" %in% names(message) ||
+      is_request_id(
+        message[["id"]]
+      )) &&
+    (is.character(message[["method"]]) ||
+      is_answer(
+        message
+      ))
+}
+
+is_request_id <- function(
+  id
+) {
+  is_string(
+    id
+  ) ||
+    (is.numeric(id) && length(id) == 1 && id %% 1 == 0)
 }
 
 internal_error <- function(

@@ -231,6 +231,11 @@
   `Origin` is local, could send a call as a form does, without the
   browser asking the server first.
 
+* A message that is not a JSON-RPC 2.0 one gets -32600: an object without
+  `"jsonrpc": "2.0"`, or with an `id` that is `null`, a boolean, an array,
+  an object or a decimal number, was served, and `{}` was accepted
+  without an answer.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

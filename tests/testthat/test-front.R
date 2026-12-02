@@ -51,6 +51,70 @@ test_that("front_respond() answers nothing to a notification whose handling fail
   )
 })
 
+test_that("front_respond() answers -32600 to an object that is not a JSON-RPC 2.0 message", {
+  answer <- function(text) {
+    front_text(
+      text,
+      new_front()
+    )
+  }
+  invalid <- function(id) {
+    paste0(
+      '{"jsonrpc":"2.0","id":',
+      id,
+      ',"error":{"code":-32600,"message":"Invalid Request"}}'
+    )
+  }
+
+  expect_identical(
+    vapply(
+      c(
+        "{}",
+        '{"jsonrpc":"2.0","id":null,"method":"ping"}',
+        '{"jsonrpc":"2.0","id":true,"method":"ping"}',
+        '{"jsonrpc":"2.0","id":{},"method":"ping"}',
+        '{"jsonrpc":"2.0","id":[1],"method":"ping"}',
+        '{"jsonrpc":"2.0","id":1.5,"method":"ping"}',
+        '{"jsonrpc":"2.0","result":{}}'
+      ),
+      answer,
+      "",
+      USE.NAMES = FALSE
+    ),
+    rep(
+      invalid(
+        "null"
+      ),
+      7
+    )
+  )
+  expect_identical(
+    vapply(
+      c(
+        '{"id":1,"method":"ping"}',
+        '{"jsonrpc":"1.0","id":1,"method":"ping"}',
+        '{"jsonrpc":"2.0","id":1}',
+        '{"jsonrpc":"2.0","id":1,"method":7}'
+      ),
+      answer,
+      "",
+      USE.NAMES = FALSE
+    ),
+    rep(
+      invalid(
+        "1"
+      ),
+      4
+    )
+  )
+  expect_identical(
+    answer(
+      '{"jsonrpc":"2.0","id":"a","method":"ping"}'
+    ),
+    '{"jsonrpc":"2.0","id":"a","result":{}}'
+  )
+})
+
 test_that("front_respond() hands the calls that run package code to the workers", {
   pool <- new_pool(
     "runlog",
