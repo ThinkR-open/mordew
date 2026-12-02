@@ -13,6 +13,9 @@ create_mordew(path, package_name = basename(path), overwrite = FALSE)
 
 \item{overwrite}{Whether to delete and replace an existing \code{path}.}
 }
+\value{
+Nothing: called to write the package.
+}
 \description{
 Copies the package template into \code{path} and names the package.
 }

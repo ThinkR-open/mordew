@@ -9,6 +9,9 @@ add_connect(pkg = ".")
 \arguments{
 \item{pkg}{Path to the package.}
 }
+\value{
+Nothing: called to write \verb{_server.yml}.
+}
 \description{
 Writes \verb{_server.yml} at the root of the package, with \code{engine: mordew},
 and keeps it out of the build. Posit Connect then serves the package over

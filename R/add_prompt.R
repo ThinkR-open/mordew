@@ -7,6 +7,7 @@
 #' @param name Name of the prompt.
 #' @param pkg Path to the package.
 #'
+#' @return Nothing: called to write the two files.
 #' @export
 add_prompt <- function(
   name,

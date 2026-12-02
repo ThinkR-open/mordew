@@ -11,6 +11,9 @@ add_resource(name, pkg = ".")
 
 \item{pkg}{Path to the package.}
 }
+\value{
+Nothing: called to write the two files.
+}
 \description{
 Creates the resource file and its test file from templates. Its URI is
 \verb{<package>://<name>}.

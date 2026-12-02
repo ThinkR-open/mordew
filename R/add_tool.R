@@ -5,6 +5,7 @@
 #' @param name Name of the tool.
 #' @param pkg Path to the package.
 #'
+#' @return Nothing: called to write the two files.
 #' @export
 add_tool <- function(
   name,

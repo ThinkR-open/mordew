@@ -13,6 +13,9 @@ add_dockerfile(pkg = ".", port = 8080, ...)
 
 \item{...}{Passed to \code{dockerfiler::dock_from_desc()}.}
 }
+\value{
+Nothing: called to write the \code{Dockerfile}.
+}
 \description{
 Writes a Dockerfile that installs the package with
 \code{dockerfiler::dock_from_desc()}, then serves it over HTTP with its worker

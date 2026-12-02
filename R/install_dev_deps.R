@@ -6,6 +6,7 @@
 #'
 #' @param dev_deps Packages to install when missing.
 #'
+#' @return Nothing: called to install the packages.
 #' @export
 install_dev_deps <- function(
   dev_deps = dev_packages()

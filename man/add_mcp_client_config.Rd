@@ -11,6 +11,9 @@ add_mcp_client_config(pkg = ".", overwrite = FALSE)
 
 \item{overwrite}{Whether to replace an existing file.}
 }
+\value{
+Nothing: called to write the configuration file.
+}
 \description{
 Writes the configuration file of \code{\link[=mcp_client_config]{mcp_client_config()}} for Claude Code at
 the root of the package, as \verb{<package>.json}, and adds it to

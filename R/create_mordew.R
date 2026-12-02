@@ -6,6 +6,7 @@
 #' @param package_name Name of the package.
 #' @param overwrite Whether to delete and replace an existing `path`.
 #'
+#' @return Nothing: called to write the package.
 #' @export
 create_mordew <- function(
   path,

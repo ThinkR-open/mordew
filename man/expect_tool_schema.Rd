@@ -12,6 +12,9 @@ expect_tool_schema(tool, package = testthat::testing_package())
 \item{package}{Package that serves the tool, by default the one being
 tested.}
 }
+\value{
+The value of \code{testthat::expect_snapshot()}, invisibly.
+}
 \description{
 Snapshots the tool definition as \code{tools/list} sends it to clients: name,
 title, description, input schema and annotations. Any change to the tool's

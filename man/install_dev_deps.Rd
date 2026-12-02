@@ -9,6 +9,9 @@ install_dev_deps(dev_deps = dev_packages())
 \arguments{
 \item{dev_deps}{Packages to install when missing.}
 }
+\value{
+Nothing: called to install the packages.
+}
 \description{
 Installs the missing packages among those mordew suggests, devtools and
 rsconnect: the tooling used while developing a mordew package, and what

@@ -44,6 +44,8 @@
 #'   without a token. Serving on another host
 #'   than `127.0.0.1`, `localhost` or `::1` without one prints a warning.
 #'
+#' @return Nothing: it serves until its input closes over stdio, and
+#'   until the process stops over HTTP.
 #' @export
 run_mcp_server <- function(
   package,

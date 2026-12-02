@@ -11,6 +11,9 @@ add_prompt(name, pkg = ".")
 
 \item{pkg}{Path to the package.}
 }
+\value{
+Nothing: called to write the two files.
+}
 \description{
 Creates the prompt file, the text of the prompt in
 \verb{inst/mordew/prompts/<name>.md}, which the prompt reads, and its test

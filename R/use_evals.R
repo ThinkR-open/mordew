@@ -9,6 +9,8 @@
 #'
 #' @param pkg Path to the package.
 #'
+#' @return Whether each of the two files was copied, as `file.copy()`
+#'   gives it.
 #' @export
 use_evals <- function(
   pkg = "."

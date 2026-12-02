@@ -6,6 +6,9 @@
 \usage{
 registry_roclet()
 }
+\value{
+A roclet, to name in the \code{Roxygen} field of \code{DESCRIPTION}.
+}
 \description{
 Turns the \verb{@mcpTool} functions of a package into its tool registry,
 \code{mordew_registry}, its \verb{@mcpResource} functions into

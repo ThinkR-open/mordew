@@ -8,6 +8,7 @@
 #'
 #' @param pkg Path to the package.
 #'
+#' @return Nothing: called to write `_server.yml`.
 #' @export
 add_connect <- function(
   pkg = "."

@@ -23,6 +23,9 @@ tested.}
 
 \item{timeout}{Seconds to wait for each answer of the server.}
 }
+\value{
+The expectation, invisibly.
+}
 \description{
 Calls the tool through its MCP server with \code{args}, replacing one argument
 at a time by each extreme value its schema accepts: an empty or a huge

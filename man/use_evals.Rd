@@ -9,6 +9,10 @@ use_evals(pkg = ".")
 \arguments{
 \item{pkg}{Path to the package.}
 }
+\value{
+Whether each of the two files was copied, as \code{file.copy()}
+gives it.
+}
 \description{
 Creates \code{dev/evals.R}, a script that checks, through Claude Code, that the
 model calls the right tool with the right arguments, and

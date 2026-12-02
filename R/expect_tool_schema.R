@@ -6,6 +6,7 @@
 #'
 #' @inheritParams call_tool
 #'
+#' @return The value of `testthat::expect_snapshot()`, invisibly.
 #' @export
 expect_tool_schema <- function(
   tool,

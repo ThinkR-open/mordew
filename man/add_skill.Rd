@@ -12,6 +12,9 @@ single hyphens.}
 
 \item{pkg}{Path to the package.}
 }
+\value{
+Nothing: called to write the \code{SKILL.md}.
+}
 \description{
 Creates \verb{inst/mordew/skills/<name>/SKILL.md} from a template: the
 instructions that tell the model how to use the tools of the server,

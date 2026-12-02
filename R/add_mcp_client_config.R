@@ -8,6 +8,7 @@
 #' @inheritParams mcp_client_config
 #' @param overwrite Whether to replace an existing file.
 #'
+#' @return Nothing: called to write the configuration file.
 #' @export
 add_mcp_client_config <- function(
   pkg = ".",

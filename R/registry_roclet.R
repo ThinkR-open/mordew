@@ -7,6 +7,7 @@
 #' Enable it in the package's `DESCRIPTION` with
 #' `Roxygen: list(roclets = c("collate", "namespace", "rd", "mordew::registry_roclet"))`.
 #'
+#' @return A roclet, to name in the `Roxygen` field of `DESCRIPTION`.
 #' @export
 registry_roclet <- function() {
   roxygen2::roclet(

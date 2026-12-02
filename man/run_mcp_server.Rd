@@ -65,6 +65,10 @@ the client asks, at most an hour.}
 asks servers to limit them; the others get an error asking to retry
 later. \code{Inf} answers them all.}
 }
+\value{
+Nothing: it serves until its input closes over stdio, and
+until the process stops over HTTP.
+}
 \description{
 Serves the tools, resources and prompts of an installed mordew package.
 It blocks the R process, so it is meant to be the main loop of a

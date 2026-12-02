@@ -12,6 +12,7 @@
 #' @param port Port the server listens on in the container.
 #' @param ... Passed to `dockerfiler::dock_from_desc()`.
 #'
+#' @return Nothing: called to write the `Dockerfile`.
 #' @export
 add_dockerfile <- function(
   pkg = ".",

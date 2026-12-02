@@ -13,6 +13,7 @@
 #'   tool runs.
 #' @param timeout Seconds to wait for each answer of the server.
 #'
+#' @return The expectation, invisibly.
 #' @export
 expect_hostile_safe <- function(
   tool,

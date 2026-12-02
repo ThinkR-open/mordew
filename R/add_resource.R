@@ -6,6 +6,7 @@
 #' @param name Name of the resource.
 #' @param pkg Path to the package.
 #'
+#' @return Nothing: called to write the two files.
 #' @export
 add_resource <- function(
   name,

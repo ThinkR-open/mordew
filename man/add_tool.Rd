@@ -11,6 +11,9 @@ add_tool(name, pkg = ".")
 
 \item{pkg}{Path to the package.}
 }
+\value{
+Nothing: called to write the two files.
+}
 \description{
 Creates the tool file and its test file from templates.
 }

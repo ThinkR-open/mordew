@@ -8,6 +8,7 @@
 #'   single hyphens.
 #' @param pkg Path to the package.
 #'
+#' @return Nothing: called to write the `SKILL.md`.
 #' @export
 add_skill <- function(
   name,
