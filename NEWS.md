@@ -206,6 +206,10 @@
   without a list: the first was accepted and ignored by the comparison,
   the others stopped with "$ operator is invalid for atomic vectors".
 
+* The roclet stops on two `@mcpType` for the same parameter, on a default
+  value that its own type refuses, and on a resource whose URI has no
+  scheme: the three were written to the registry.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

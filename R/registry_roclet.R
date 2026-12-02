@@ -373,6 +373,20 @@ resource_entry <- function(
     "mcpResource"
   )
   if (
+    !valid_format(
+      uri,
+      "uri"
+    )
+  ) {
+    stop(
+      "`",
+      fun,
+      "`: `",
+      uri,
+      "` is not a URI: it needs a scheme, as in `runlog://surfaces`."
+    )
+  }
+  if (
     startsWith(
       uri,
       "ui://"
@@ -1462,6 +1476,15 @@ tool_input_schema <- function(
         "` names no parameter."
       )
     }
+    if (!is.null(types[[tag$val$name]])) {
+      stop(
+        "`",
+        fun,
+        "`: parameter `",
+        tag$val$name,
+        "` has two `@mcpType`."
+      )
+    }
     types[[tag$val$name]] <- param_type(
       tag,
       block,
@@ -1489,6 +1512,28 @@ tool_input_schema <- function(
         param,
         "` needs `required = FALSE` if and only if it has a default value."
       )
+    }
+    if (
+      !no_default[[param]] &&
+        is.atomic(params[[param]]) &&
+        length(params[[param]]) == 1 &&
+        !is.na(params[[param]])
+    ) {
+      problem <- argument_problem(
+        params[[param]],
+        types[[param]]$schema
+      )
+      if (!is.null(problem)) {
+        stop(
+          "`",
+          fun,
+          "`: the default of `",
+          param,
+          "` does not fit its `@mcpType`: it must ",
+          problem,
+          "."
+        )
+      }
     }
   }
   do.call(

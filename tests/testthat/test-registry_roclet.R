@@ -645,6 +645,61 @@ test_that("an @mcpType naming no parameter is an error", {
   )
 })
 
+test_that("two @mcpType for the same parameter are an error", {
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Summarise runs
+      #'
+      #' Number of runs per year.
+      #' @param year Year.
+      #' @mcpTool
+      #' @mcpType year type_integer()
+      #' @mcpType year type_string()
+      #' @mcpReturns text
+      summarise_runs <- function(year) NULL
+      "
+    ),
+    "`summarise_runs`: parameter `year` has two `@mcpType`."
+  )
+})
+
+test_that("a default value that its type refuses is an error", {
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Summarise runs
+      #'
+      #' Number of runs per year.
+      #' @param year Year.
+      #' @mcpTool
+      #' @mcpType year type_integer(required = FALSE)
+      #' @mcpReturns text
+      summarise_runs <- function(year = 'all') NULL
+      "
+    ),
+    "`summarise_runs`: the default of `year` does not fit its `@mcpType`: it must be of type integer."
+  )
+})
+
+test_that("a resource whose URI is not one is an error", {
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Surfaces
+      #'
+      #' The surfaces a run can be on.
+      #' @mcpResource not a uri
+      surfaces <- function() NULL
+      "
+    ),
+    "`surfaces`: `not a uri` is not a URI: it needs a scheme, as in `runlog://surfaces`."
+  )
+})
+
 test_that("required = FALSE without a default value is an error", {
   expect_error(
     roxygen2::roc_proc_text(
