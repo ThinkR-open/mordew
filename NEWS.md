@@ -75,6 +75,10 @@
   the response it waits for when the two carry the same id: it answers
   the request, then gets its response.
 
+* The client of `mcp_client()` answers a `ping` of the server with an
+  empty result, and a request it does not know with -32601: both got no
+  answer.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

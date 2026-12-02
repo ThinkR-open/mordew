@@ -530,3 +530,31 @@ test_that("client_request() does not take a request of the server for its respon
     )
   )
 })
+
+test_that("client_request() answers a ping of the server, and -32601 to a request it does not know", {
+  expect_identical(
+    answered(
+      NULL,
+      '{"jsonrpc":"2.0","id":"q1","method":"ping"}'
+    )$reply,
+    list(
+      jsonrpc = "2.0",
+      id = "q1",
+      result = empty_object()
+    )
+  )
+  expect_identical(
+    answered(
+      NULL,
+      '{"jsonrpc":"2.0","id":"q1","method":"runs/refresh"}'
+    )$reply,
+    list(
+      jsonrpc = "2.0",
+      id = "q1",
+      error = list(
+        code = -32601L,
+        message = "Method not found: runs/refresh"
+      )
+    )
+  )
+})

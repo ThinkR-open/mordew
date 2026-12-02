@@ -172,40 +172,22 @@ client_receive <- function(
           response
         )
       }
-      reply <- if (is.list(response) && is_string(response$method)) {
-        switch(
-          response$method,
-          "elicitation/create" = elicitation_reply(
-            client$answer
-          ),
-          "sampling/createMessage" = list(
-            role = "assistant",
-            content = list(
-              type = "text",
-              text = client$sample
-            ),
-            model = "mordew",
-            stopReason = "endTurn"
-          ),
-          "roots/list" = list(
-            roots = lapply(
-              client$roots,
-              function(uri) {
-                list(
-                  uri = uri
-                )
-              }
-            )
-          )
-        )
-      }
-      if (!is.null(reply)) {
+      if (
+        is.list(response) &&
+          is_string(response$method) &&
+          !is.null(response[["id"]])
+      ) {
         client_send(
           client,
-          list(
-            jsonrpc = "2.0",
-            id = response$id,
-            result = reply
+          c(
+            list(
+              jsonrpc = "2.0",
+              id = response[["id"]]
+            ),
+            server_request_reply(
+              client,
+              response$method
+            )
           )
         )
       }
@@ -349,6 +331,53 @@ client_capabilities_of <- function(
     }
   )
   if (length(capabilities) == 0) empty_object() else capabilities
+}
+
+server_request_reply <- function(
+  client,
+  method
+) {
+  switch(
+    method,
+    "elicitation/create" = list(
+      result = elicitation_reply(
+        client$answer
+      )
+    ),
+    "sampling/createMessage" = list(
+      result = list(
+        role = "assistant",
+        content = list(
+          type = "text",
+          text = client$sample
+        ),
+        model = "mordew",
+        stopReason = "endTurn"
+      )
+    ),
+    "roots/list" = list(
+      result = list(
+        roots = lapply(
+          client$roots,
+          function(uri) {
+            list(
+              uri = uri
+            )
+          }
+        )
+      )
+    ),
+    ping = list(
+      result = empty_object()
+    ),
+    rpc_error(
+      -32601,
+      paste0(
+        "Method not found: ",
+        method
+      )
+    )
+  )
 }
 
 elicitation_reply <- function(
