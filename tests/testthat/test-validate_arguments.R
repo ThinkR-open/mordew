@@ -196,6 +196,39 @@ test_that("validate_arguments() rejects a value over the maximum", {
   )
 })
 
+test_that("validate_arguments() accepts the values at the bounds of their schema", {
+  expect_no_error(
+    validate_arguments(
+      list(
+        year = 2015,
+        share = 1,
+        code = "ab",
+        name = "abc",
+        count = .Machine$integer.max,
+        started = "2025-01-31t07:30:00z"
+      ),
+      type_object(
+        year = type_integer(
+          min = 2015
+        ),
+        share = type_number(
+          max = 1
+        ),
+        code = type_string(
+          min_length = 2
+        ),
+        name = type_string(
+          max_length = 3
+        ),
+        count = type_integer(),
+        started = type_string(
+          format = "date-time"
+        )
+      )$schema
+    )
+  )
+})
+
 test_that("validate_arguments() rejects a string not matching the pattern", {
   expect_error(
     validate_arguments(
