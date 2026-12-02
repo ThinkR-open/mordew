@@ -63,3 +63,67 @@ test_that("use_evals() writes a CI workflow that runs the script", {
     all = FALSE
   )
 })
+
+test_that("use_evals() creates the dev folder when the package has none", {
+  path <- tempfile()
+  create_mordew(
+    path
+  )
+  unlink(
+    file.path(
+      path,
+      "dev"
+    ),
+    recursive = TRUE
+  )
+
+  expect_identical(
+    use_evals(
+      pkg = path
+    ),
+    c(
+      TRUE,
+      TRUE
+    )
+  )
+})
+
+test_that("use_evals() refuses an existing workflow, and writes nothing", {
+  path <- tempfile()
+  create_mordew(
+    path
+  )
+  workflow <- file.path(
+    path,
+    ".github",
+    "workflows",
+    "evals.yaml"
+  )
+  dir.create(
+    dirname(
+      workflow
+    ),
+    recursive = TRUE
+  )
+  writeLines(
+    "name: mine",
+    workflow
+  )
+
+  expect_error(
+    use_evals(
+      pkg = path
+    ),
+    "evals.yaml already exists.",
+    fixed = TRUE
+  )
+  expect_false(
+    file.exists(
+      file.path(
+        path,
+        "dev",
+        "evals.R"
+      )
+    )
+  )
+})

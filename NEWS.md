@@ -184,6 +184,10 @@
   or `client`: such a parameter hid the variables the call needed, and
   the call failed.
 
+* `use_evals()` creates the `dev/` folder when the package has none, and
+  refuses an existing workflow as it refuses an existing script: it wrote
+  one of its two files without saying that the other was missing.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

@@ -15,31 +15,40 @@
 use_evals <- function(
   pkg = "."
 ) {
-  script <- file.path(
-    pkg,
-    "dev",
-    "evals.R"
-  )
-  if (
-    file.exists(
-      script
+  files <- c(
+    file.path(
+      pkg,
+      "dev",
+      "evals.R"
+    ),
+    file.path(
+      pkg,
+      ".github",
+      "workflows",
+      "evals.yaml"
     )
-  ) {
-    stop(
-      script,
-      " already exists."
+  )
+  for (file in files) {
+    if (
+      file.exists(
+        file
+      )
+    ) {
+      stop(
+        file,
+        " already exists."
+      )
+    }
+  }
+  for (file in files) {
+    dir.create(
+      dirname(
+        file
+      ),
+      recursive = TRUE,
+      showWarnings = FALSE
     )
   }
-  workflows <- file.path(
-    pkg,
-    ".github",
-    "workflows"
-  )
-  dir.create(
-    workflows,
-    recursive = TRUE,
-    showWarnings = FALSE
-  )
   file.copy(
     system.file(
       "templates",
@@ -49,12 +58,6 @@ use_evals <- function(
       ),
       package = "mordew"
     ),
-    c(
-      script,
-      file.path(
-        workflows,
-        "evals.yaml"
-      )
-    )
+    files
   )
 }
