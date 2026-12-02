@@ -89,6 +89,11 @@
   `add_resource("surfaces")` write: the last function defined answered
   for each of them.
 
+* `install_dev_deps()` installs devtools and rsconnect too, which
+  `dev/03_deploy.R` calls, and the error of `add_dockerfile()` on a
+  dockerfiler older than 1.0.1 says how to install it:
+  `pak::pak("ThinkR-open/dockerfiler")`.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

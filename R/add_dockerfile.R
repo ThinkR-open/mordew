@@ -26,7 +26,8 @@ add_dockerfile <- function(
     stop(
       "add_dockerfile() needs dockerfiler 1.0.1 or later, whose image ",
       "build fails when a package does not install, and which computes ",
-      "the system requirements of a package listed in Remotes."
+      "the system requirements of a package listed in Remotes. Install it ",
+      "with `pak::pak(\"ThinkR-open/dockerfiler\")`."
     )
   }
   dockerfile <- dockerfiler::dock_from_desc(

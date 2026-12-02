@@ -4,12 +4,13 @@
 \alias{install_dev_deps}
 \title{Install the development dependencies}
 \usage{
-install_dev_deps(dev_deps = suggested_packages())
+install_dev_deps(dev_deps = dev_packages())
 }
 \arguments{
 \item{dev_deps}{Packages to install when missing.}
 }
 \description{
-Installs the missing packages among those mordew suggests: the tooling
-used while developing a mordew package.
+Installs the missing packages among those mordew suggests, devtools and
+rsconnect: the tooling used while developing a mordew package, and what
+its \verb{dev/} scripts call.
 }

@@ -52,6 +52,9 @@ scripts list the steps of the project. `dev/01_start.R`, run once:
 mordew::install_dev_deps()
 ```
 
+It installs the packages `{mordew}` suggests, with devtools and
+rsconnect, which the next scripts call.
+
 `dev/02_dev.R`, during development:
 
 ```r
