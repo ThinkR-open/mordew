@@ -45,6 +45,9 @@
   `http://localhost.evil.com`: none failed when the end of the `Origin`
   was not checked.
 
+* `expect_conformance()` stops when the suite ran no check, as when
+  `npx` fails without network: it passed, with zero failed check.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

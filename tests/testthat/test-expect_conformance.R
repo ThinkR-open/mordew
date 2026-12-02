@@ -57,6 +57,30 @@ test_that("expect_conformance() counts the checks the server fails", {
   )
 })
 
+test_that("expect_conformance() stops when the suite runs no check", {
+  skip_on_cran()
+  skip_if_not_installed(
+    "processx"
+  )
+  skip_on_os(
+    "windows"
+  )
+  local_fake_command(
+    "npx",
+    "exit 1"
+  )
+  local_dev_package()
+
+  expect_error(
+    expect_conformance(
+      scenarios = "ping",
+      package = "runlog"
+    ),
+    "The conformance suite ran no check",
+    fixed = TRUE
+  )
+})
+
 test_that("expect_conformance() stops when the server does not start, and on Windows", {
   skip_without_suite()
   local_mordew_lib()

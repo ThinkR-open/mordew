@@ -124,6 +124,13 @@ expect_conformance <- function(
     ),
     recursive = FALSE
   )
+  if (length(checks) == 0) {
+    stop(
+      "The conformance suite ran no check: `npx` failed, or it knows none ",
+      "of the scenarios.",
+      call. = FALSE
+    )
+  }
   failed <- Filter(
     function(check) {
       identical(check$status, "FAILURE")

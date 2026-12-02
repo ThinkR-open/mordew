@@ -175,7 +175,8 @@ The helpers: `call_tool()`, `expect_tool_error()`, `read_resource()`,
 `expect_conformance()` serves the package over HTTP and runs scenarios of
 the official conformance suite against it, through `npx`: by default the
 twelve that need no tool of the suite, such as `server-initialize`,
-`tools-list` or `dns-rebinding-protection`. `mcp_client()`,
+`tools-list` or `dns-rebinding-protection`. It stops when the suite ran
+no check, as when `npx` fails without network. `mcp_client()`,
 `mcp_request()` and `mcp_close()` talk to any MCP server over stdio, as
 `call_tool()` does inside.
 
