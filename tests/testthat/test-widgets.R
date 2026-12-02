@@ -120,8 +120,22 @@ test_that("file_type() gives the MIME type of a file a style uses, by its extens
   )
 })
 
-test_that("a tool with @mcpWidget sends the widget of its result in _meta, for its page", {
+test_that("a tool with @mcpWidget sends the widget of its result in _meta, to a client that declared MCP Apps", {
   dir <- local_widget_files()
+  the$inputs <- list(
+    client = list(
+      extensions = list(
+        "io.modelcontextprotocol/ui" = list(
+          mimeTypes = list(
+            "text/html;profile=mcp-app"
+          )
+        )
+      )
+    )
+  )
+  withr::defer(
+    the$inputs <- NULL
+  )
   totals <- function() {
     "Totals of 2025"
   }
@@ -192,6 +206,12 @@ test_that("a tool with @mcpWidget sends the widget of its result in _meta, for i
     call(
       "stop"
     )$isError
+  )
+  the$inputs <- NULL
+  expect_null(
+    call(
+      "plot_totals"
+    )[["_meta"]]
   )
 })
 

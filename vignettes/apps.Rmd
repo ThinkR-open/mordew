@@ -128,7 +128,8 @@ a leaflet map, drawn from that value; the tool needs `@mcpApp`. The
 model still gets the value of the tool, converted as `@mcpReturns` says,
 and the result carries the widget in `_meta["mordew/widget"]`, which the
 client passes to the page and the specification keeps out of the
-context of the model:
+context of the model. A client that did not declare the extension gets
+the value alone:
 
 ```r
 #' @mcpTool

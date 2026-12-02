@@ -121,6 +121,10 @@
 * A number too large for a double, such as `1e999`, is refused as not
   being a number: it reached the tool as `Inf`.
 
+* A tool with `@mcpWidget` sends its widget only to a client that
+  declared the MCP Apps extension: every client got its scripts and
+  styles, about 4 MB for a plotly chart.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

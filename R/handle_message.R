@@ -244,7 +244,11 @@ tools_call <- function(
         entry$limit$rows,
         entry$tool$outputSchema
       )
-      if (!is.null(entry$widget) && !isTRUE(result$isError)) {
+      if (
+        !is.null(entry$widget) &&
+          !isTRUE(result$isError) &&
+          ui_declared(the$inputs$client)
+      ) {
         result[["_meta"]] <- list(
           "mordew/widget" = widget_parts(
             do.call(
