@@ -18,8 +18,9 @@ which talks to a `{mordew}` server through MCP like any other client.
 
 The examples use `runlog`, a toy package that answers questions about a
 (fake) running log: dates, types of run, distances and durations. It is
-built by the steps below, and a copy of it ships in `{mordew}`, under
-`system.file("runlog", package = "mordew")`.
+built by the steps below, and a copy of it is in the repository of
+`{mordew}`, under
+[`inst/runlog/`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog).
 
 ## Install
 
@@ -203,6 +204,10 @@ summarise_runs <- function(
   )
 }
 ```
+
+`get_runs()` is another tool of `runlog`, which gives the runs of a
+year, and `totals()` one of its helpers, which adds them up: both are in
+the copy of the repository.
 
 `add_tool()` also writes its test file: a test of the function to
 write, a snapshot of the schema of the tool, and extreme arguments (see
