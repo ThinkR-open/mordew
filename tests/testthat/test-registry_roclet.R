@@ -2514,3 +2514,23 @@ test_that("@mcpIcon in the documentation of the package gives the server its ico
     )
   )
 })
+
+test_that("an @mcpType expression that fails names its function and its parameter", {
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Year summary
+      #'
+      #' Returns the totals of one year.
+      #' @param year Year of the runs.
+      #' @mcpTool
+      #' @mcpType year type_integer(min = 5, max = 1)
+      #' @mcpReturns text
+      summarise_runs <- function(year) NULL
+      "
+    ),
+    "`summarise_runs`: `@mcpType year`: `min` must not be above `max`.",
+    fixed = TRUE
+  )
+})

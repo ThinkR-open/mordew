@@ -1556,11 +1556,26 @@ param_type <- function(
   block,
   fun
 ) {
-  type <- eval(
-    str2lang(
-      tag$val$description
+  type <- tryCatch(
+    eval(
+      str2lang(
+        tag$val$description
+      ),
+      topenv()
     ),
-    topenv()
+    error = function(error) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpType ",
+        tag$val$name,
+        "`: ",
+        conditionMessage(
+          error
+        ),
+        call. = FALSE
+      )
+    }
   )
   if (
     !identical(

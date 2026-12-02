@@ -316,6 +316,9 @@
   argument whose value held `{other}` had it replaced by the value of
   `other`. `@mcpVisibility app app` gives `app` once.
 
+* An `@mcpType` expression that fails stops with its function and its
+  parameter before the message of R.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
