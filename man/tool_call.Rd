@@ -9,8 +9,8 @@ tool_call(tool, ...)
 \arguments{
 \item{tool}{Name of the tool.}
 
-\item{...}{Arguments of the call, named. Wrap a value in \code{\link[=partial]{partial()}} to
-accept part of it.}
+\item{...}{Arguments of the call, named: the model must pass exactly
+these. Wrap a value in \code{\link[=partial]{partial()}} to accept part of it.}
 }
 \value{
 A list with elements \code{tool} and \code{args}.

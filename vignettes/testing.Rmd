@@ -134,8 +134,11 @@ mordew::assert_pass_rate(
 to the package's server, in its development version, and checks every call
 the model makes: each argument on its own terms (`partial()` accepts part
 of a name), any of the answers of the case, all the calls of an answer, and
-no call for a case without an answer. It flags a run that takes more calls
-than the longest answer. `assert_pass_rate()` stops when a case passes in
+no call for a case without an answer. A call matches a `tool_call()` when
+it has its tool and exactly its arguments: an argument the model adds,
+even an optional one, makes it another call. Neither the order of the
+calls nor the calls made besides those of the answer are compared. It
+flags a run that takes more calls than the longest answer. `assert_pass_rate()` stops when a case passes in
 less than 80% of its runs: a rate per case, so that a case that always
 fails cannot hide among the others. When `ANTHROPIC_API_KEY` is set, as
 in the CI workflow, the session runs with `--bare`, which leaves out the

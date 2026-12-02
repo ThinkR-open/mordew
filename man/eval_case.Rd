@@ -10,8 +10,8 @@ eval_case(question, ...)
 \item{question}{Question to ask the model.}
 
 \item{...}{Answers to accept, each a \code{\link[=tool_call]{tool_call()}}, or a list of
-\code{\link[=tool_call]{tool_call()}} when the answer takes several calls. With no answer, the
-model must call no tool.}
+\code{\link[=tool_call]{tool_call()}} when the answer takes several calls, in any order and
+among others. With no answer, the model must call no tool.}
 }
 \value{
 A list with elements \code{question} and \code{answers}.

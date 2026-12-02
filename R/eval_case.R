@@ -4,8 +4,8 @@
 #'
 #' @param question Question to ask the model.
 #' @param ... Answers to accept, each a [tool_call()], or a list of
-#'   [tool_call()] when the answer takes several calls. With no answer, the
-#'   model must call no tool.
+#'   [tool_call()] when the answer takes several calls, in any order and
+#'   among others. With no answer, the model must call no tool.
 #'
 #' @return A list with elements `question` and `answers`.
 #'
