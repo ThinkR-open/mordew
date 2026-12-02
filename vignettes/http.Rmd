@@ -109,7 +109,9 @@ for as long as the session lives.
 With a token, every request but `GET /health` must send
 `Authorization: Bearer <token>`, or gets a 401 with
 `WWW-Authenticate: Bearer`; the token is compared in constant time. It
-comes from the `MORDEW_TOKEN` environment variable by default. The token
+comes from the `MORDEW_TOKEN` environment variable by default, which
+the server takes out of its environment before it starts its workers:
+a tool cannot read it. The token
 is optional: a proxy or a gateway in front may authenticate the clients
 instead, or the network may be private. Serving on another host than
 `127.0.0.1`, `localhost` or `::1` without one prints a warning at

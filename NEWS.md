@@ -128,6 +128,10 @@
   declared the MCP Apps extension: every client got its scripts and
   styles, about 4 MB for a plotly chart.
 
+* The workers no longer have `MORDEW_TOKEN` in their environment:
+  `run_mcp_server()` takes it out before it starts them, and puts it back
+  when it ends.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

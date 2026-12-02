@@ -243,6 +243,54 @@ test_that("run_mcp_server() takes the token from MORDEW_TOKEN", {
   )
 })
 
+test_that("run_mcp_server() starts its workers without MORDEW_TOKEN, and puts it back when it ends", {
+  local_http_mocks(
+    function(
+      host,
+      port,
+      front,
+      token
+    ) {
+      token
+    }
+  )
+  seen <- "not started"
+  local_mocked_bindings(
+    start_workers = function(
+      workers,
+      package
+    ) {
+      seen <<- Sys.getenv(
+        "MORDEW_TOKEN",
+        NA
+      )
+    }
+  )
+  withr::local_envvar(
+    MORDEW_TOKEN = "s3cret"
+  )
+
+  expect_identical(
+    run_mcp_server(
+      "mordew",
+      transport = "http"
+    ),
+    "s3cret"
+  )
+  expect_identical(
+    c(
+      seen,
+      Sys.getenv(
+        "MORDEW_TOKEN"
+      )
+    ),
+    c(
+      NA,
+      "s3cret"
+    )
+  )
+})
+
 test_that("run_mcp_server() serves without a token when token is NULL", {
   local_http_mocks(
     function(

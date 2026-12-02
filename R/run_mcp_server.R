@@ -101,6 +101,23 @@ run_mcp_server <- function(
       )
     }
   }
+  force(
+    token
+  )
+  kept <- Sys.getenv(
+    "MORDEW_TOKEN",
+    NA
+  )
+  Sys.unsetenv(
+    "MORDEW_TOKEN"
+  )
+  on.exit(
+    if (!is.na(kept)) {
+      Sys.setenv(
+        MORDEW_TOKEN = kept
+      )
+    }
+  )
   start_workers(
     workers,
     package
@@ -108,7 +125,8 @@ run_mcp_server <- function(
   on.exit(
     mirai::daemons(
       0
-    )
+    ),
+    add = TRUE
   )
   front <- package_front(
     package,
