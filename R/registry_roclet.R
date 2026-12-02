@@ -40,6 +40,21 @@ roxy_tag_parse.roxy_tag_mcpApp <- roxy_tag_parse.roxy_tag_mcpResource
 roxy_tag_parse.roxy_tag_mcpVisibility <- roxy_tag_parse.roxy_tag_mcpResource
 
 #' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpCsp <- roxy_tag_parse.roxy_tag_mcpResource
+
+#' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpPermission <- roxy_tag_parse.roxy_tag_mcpResource
+
+#' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpDomain <- roxy_tag_parse.roxy_tag_mcpResource
+
+#' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpBorder <- roxy_tag_parse.roxy_tag_mcpResource
+
+#' @exportS3Method roxygen2::roxy_tag_parse
+roxy_tag_parse.roxy_tag_mcpWidget <- roxy_tag_parse.roxy_tag_mcpResource
+
+#' @exportS3Method roxygen2::roxy_tag_parse
 roxy_tag_parse.roxy_tag_mcpReturns <- function(
   x
 ) {
@@ -378,6 +393,11 @@ resource_entry <- function(
   resource$icons <- icons(
     block,
     fun
+  )
+  resource[["_meta"]] <- page_meta(
+    block,
+    fun,
+    uri
   )
   entry <- list(
     fun = fun,
@@ -747,6 +767,11 @@ tool_entry <- function(
     returns
   )
   entry$elicit <- elicit
+  entry$widget <- tool_widget(
+    block,
+    fun,
+    tool
+  )
   entry
 }
 

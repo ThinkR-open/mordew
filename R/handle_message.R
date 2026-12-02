@@ -1,6 +1,6 @@
 handle_message <- function(
   message,
-  server,
+  server = NULL,
   registry,
   envir,
   resources,
@@ -95,7 +95,8 @@ handle_message <- function(
       "resources/read" = resources_read(
         message[["params"]],
         resources,
-        envir
+        envir,
+        server
       ),
       "prompts/list" = list_result(
         message[["params"]],
@@ -115,6 +116,23 @@ handle_message <- function(
         resources,
         prompts,
         envir
+      ),
+      "skills/list" = list_result(
+        message[["params"]],
+        "skills",
+        unname(
+          as.list(
+            server$skills
+          )
+        )
+      ),
+      "skills/get" = skills_get(
+        message[["params"]],
+        server$skills
+      ),
+      "resources/directory/read" = skill_directory(
+        message[["params"]],
+        server
       ),
       "tools/call" = tools_call(
         message[["params"]],
@@ -206,26 +224,41 @@ tools_call <- function(
         arguments,
         entry$tool$inputSchema
       )
-      list(
-        result = tool_result(
-          do.call(
-            entry$fun,
-            c(
-              as_r_value(
-                arguments,
-                entry$tool$inputSchema
-              ),
-              as_r_value(
-                elicited,
-                entry$elicit$requestedSchema
-              )
-            ),
-            envir = envir
+      value <- do.call(
+        entry$fun,
+        c(
+          as_r_value(
+            arguments,
+            entry$tool$inputSchema
           ),
-          entry$returns,
-          entry$limit$rows,
-          entry$tool$outputSchema
+          as_r_value(
+            elicited,
+            entry$elicit$requestedSchema
+          )
+        ),
+        envir = envir
+      )
+      result <- tool_result(
+        value,
+        entry$returns,
+        entry$limit$rows,
+        entry$tool$outputSchema
+      )
+      if (!is.null(entry$widget) && !isTRUE(result$isError)) {
+        result[["_meta"]] <- list(
+          "mordew/widget" = widget_parts(
+            do.call(
+              entry$widget,
+              list(
+                value
+              ),
+              envir = envir
+            )
+          )
         )
+      }
+      list(
+        result = result
       )
     },
     mordew_url_elicitation = url_required,
@@ -246,7 +279,8 @@ tools_call <- function(
 resources_read <- function(
   params,
   resources,
-  envir
+  envir,
+  server
 ) {
   if (
     !is.list(params) ||
@@ -256,6 +290,18 @@ resources_read <- function(
       rpc_error(
         -32602,
         "Invalid params"
+      )
+    )
+  }
+  file <- skill_file(
+    params[["uri"]],
+    server
+  )
+  if (!is.null(file)) {
+    return(
+      skill_contents(
+        params[["uri"]],
+        file
       )
     )
   }
@@ -405,6 +451,9 @@ resource_result <- function(
                 )
               } else {
                 content["text"]
+              },
+              if (!is.null(entry$resource[["_meta"]])) {
+                entry$resource["_meta"]
               }
             )
           )

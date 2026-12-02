@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Widget</title>
+</head>
+<body>
+<div id="mordew-widget"></div>
+<script>
+(function() {
+  var loaded = {};
+
+  function send(message) {
+    message.jsonrpc = "2.0";
+    window.parent.postMessage(message, "*");
+  }
+
+  function add(tag, text) {
+    var element = document.createElement(tag);
+    element.textContent = text;
+    document.head.appendChild(element);
+  }
+
+  function load(dependency) {
+    if (loaded[dependency.name]) {
+      return;
+    }
+    loaded[dependency.name] = true;
+    dependency.styles.forEach(function(css) {
+      add("style", css);
+    });
+    dependency.scripts.forEach(function(js) {
+      add("script", js);
+    });
+  }
+
+  function draw(result) {
+    var widget = result._meta && result._meta["mordew/widget"];
+    if (!widget) {
+      return;
+    }
+    widget.dependencies.forEach(load);
+    document.getElementById("mordew-widget").innerHTML = widget.html;
+    if (window.HTMLWidgets) {
+      window.HTMLWidgets.staticRender();
+    }
+  }
+
+  function answer(request) {
+    if (request.method === "ping" || request.method === "ui/resource-teardown") {
+      send({id: request.id, result: {}});
+    } else {
+      send({id: request.id, error: {code: -32601, message: "Method not found"}});
+    }
+  }
+
+  function start() {
+    send({method: "ui/notifications/initialized"});
+    new ResizeObserver(function() {
+      var size = document.documentElement.getBoundingClientRect();
+      send({
+        method: "ui/notifications/size-changed",
+        params: {width: Math.ceil(size.width), height: Math.ceil(size.height)}
+      });
+    }).observe(document.documentElement);
+  }
+
+  window.addEventListener("message", function(event) {
+    var message = event.data;
+    if (event.source !== window.parent || !message || message.jsonrpc !== "2.0") {
+      return;
+    }
+    if (message.id === "mordew-initialize" && "result" in message) {
+      start();
+    } else if (message.method === "ui/notifications/tool-result") {
+      draw(message.params);
+    } else if (message.method && "id" in message) {
+      answer(message);
+    }
+  });
+
+  send({
+    id: "mordew-initialize",
+    method: "ui/initialize",
+    params: {
+      protocolVersion: "2026-01-26",
+      capabilities: {},
+      clientInfo: {name: "mordew-widget", version: "1.0.0"},
+      appCapabilities: {availableDisplayModes: ["inline"]}
+    }
+  });
+})();
+</script>
+</body>
+</html>

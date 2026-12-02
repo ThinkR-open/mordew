@@ -1,0 +1,212 @@
+local_widget_files <- function(
+  env = parent.frame()
+) {
+  dir <- withr::local_tempdir(
+    .local_envir = env
+  )
+  writeLines(
+    "window.runchart = 1;",
+    file.path(
+      dir,
+      "runchart.js"
+    )
+  )
+  writeLines(
+    c(
+      ".chart { background: url(\"dot.png\"); }",
+      ".logo { background: url(https://runlog.example/logo.png); }"
+    ),
+    file.path(
+      dir,
+      "runchart.css"
+    )
+  )
+  writeBin(
+    as.raw(
+      c(
+        0x89,
+        0x50,
+        0x4e,
+        0x47
+      )
+    ),
+    file.path(
+      dir,
+      "dot.png"
+    )
+  )
+  dir
+}
+
+test_that("widget_parts() embeds the scripts and the styles of a widget, with the files they use", {
+  dir <- local_widget_files()
+  chart <- htmltools::attachDependencies(
+    htmltools::div(
+      id = "chart"
+    ),
+    htmltools::htmlDependency(
+      "runchart",
+      "1.0.0",
+      src = c(
+        file = dir
+      ),
+      script = "runchart.js",
+      stylesheet = "runchart.css"
+    )
+  )
+
+  expect_identical(
+    widget_parts(
+      chart
+    ),
+    list(
+      dependencies = list(
+        list(
+          name = "runchart",
+          version = "1.0.0",
+          scripts = list(
+            "window.runchart = 1;"
+          ),
+          styles = list(
+            paste0(
+              ".chart { background: url(\"data:image/png;base64,iVBORw==\"); }\n",
+              ".logo { background: url(https://runlog.example/logo.png); }"
+            )
+          )
+        )
+      ),
+      html = "<div id=\"chart\"></div>"
+    )
+  )
+})
+
+test_that("file_type() gives the MIME type of a file a style uses, by its extension", {
+  expect_identical(
+    file_type(
+      "fonts/icons.WOFF2"
+    ),
+    "font/woff2"
+  )
+  expect_identical(
+    file_type(
+      "cursor.cur"
+    ),
+    "application/octet-stream"
+  )
+})
+
+test_that("a tool with @mcpWidget sends the widget of its result in _meta, for its page", {
+  dir <- local_widget_files()
+  totals <- function() {
+    "Totals of 2025"
+  }
+  plot_totals <- function(value) {
+    htmltools::attachDependencies(
+      htmltools::div(
+        value
+      ),
+      htmltools::htmlDependency(
+        "runchart",
+        "1.0.0",
+        src = c(
+          file = dir
+        ),
+        script = "runchart.js"
+      )
+    )
+  }
+  call <- function(widget) {
+    handle_message(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        method = "tools/call",
+        params = list(
+          name = "totals"
+        )
+      ),
+      registry = list(
+        totals = list(
+          fun = "totals",
+          tool = list(
+            name = "totals",
+            inputSchema = list(
+              type = "object",
+              properties = empty_object()
+            )
+          ),
+          returns = "text",
+          widget = widget
+        )
+      ),
+      envir = environment()
+    )$result
+  }
+
+  expect_identical(
+    call(
+      "plot_totals"
+    ),
+    list(
+      content = list(
+        list(
+          type = "text",
+          text = "Totals of 2025"
+        )
+      ),
+      `_meta` = list(
+        "mordew/widget" = widget_parts(
+          plot_totals(
+            "Totals of 2025"
+          )
+        )
+      )
+    )
+  )
+  expect_true(
+    call(
+      "stop"
+    )$isError
+  )
+})
+
+test_that("widget_page() gives one HTML document that draws the widget of the tool result", {
+  page <- widget_page()
+
+  expect_length(
+    page,
+    1
+  )
+  expect_match(
+    page,
+    "^<!DOCTYPE html>"
+  )
+  expect_match(
+    page,
+    "mordew/widget",
+    fixed = TRUE
+  )
+})
+
+test_that("embed_dependency() reads the files of a dependency from its package", {
+  expect_identical(
+    embed_dependency(
+      htmltools::htmlDependency(
+        "htmltools-fill",
+        "0.5.8",
+        src = "fill",
+        package = "htmltools",
+        stylesheet = "fill.css"
+      )
+    )$styles,
+    list(
+      read_text(
+        system.file(
+          "fill",
+          "fill.css",
+          package = "htmltools"
+        )
+      )
+    )
+  )
+})

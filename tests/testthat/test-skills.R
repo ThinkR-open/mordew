@@ -1,0 +1,643 @@
+write_skill_file <- function(
+  dir,
+  path,
+  text
+) {
+  file <- file.path(
+    dir,
+    path
+  )
+  dir.create(
+    dirname(
+      file
+    ),
+    recursive = TRUE,
+    showWarnings = FALSE
+  )
+  writeBin(
+    charToRaw(
+      text
+    ),
+    file
+  )
+}
+
+skill_md <- function(
+  name,
+  description = "Review the runs of a week."
+) {
+  paste0(
+    "---\nname: ",
+    name,
+    "\ndescription: ",
+    description,
+    "\nlicense: MIT\n---\n\nCall summarise_runs on the week.\n"
+  )
+}
+
+local_skills <- function(
+  ...,
+  env = parent.frame()
+) {
+  dir <- withr::local_tempdir(
+    .local_envir = env
+  )
+  files <- list(
+    ...
+  )
+  for (path in names(files)) {
+    write_skill_file(
+      dir,
+      path,
+      files[[path]]
+    )
+  }
+  dir
+}
+
+test_that("read_skills() gives the entry of each skill: its frontmatter and every file with its digest and size", {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    ),
+    "weekly-review/examples/week.md" = "Week 12: 42 km.\n"
+  )
+
+  expect_identical(
+    read_skills(
+      dir
+    ),
+    list(
+      "skill://weekly-review/SKILL.md" = list(
+        uri = "skill://weekly-review/SKILL.md",
+        frontmatter = list(
+          name = "weekly-review",
+          description = "Review the runs of a week.",
+          license = "MIT"
+        ),
+        resources = list(
+          list(
+            uri = "skill://weekly-review/SKILL.md",
+            digest = "sha256:ff24a7fa4e081c38fda2353081c6e469436bb3628e2da403a541b4c17162051e",
+            size = 115
+          ),
+          list(
+            uri = "skill://weekly-review/examples/week.md",
+            digest = "sha256:c7cd33b9185b72e62e032a8d77f45aa426bcf2f23c8e7b529b4d463c335be87b",
+            size = 16
+          )
+        )
+      )
+    )
+  )
+})
+
+test_that("read_skills() keeps the folders above a skill as the prefix of its URI, and lists a nested skill on its own too", {
+  dir <- local_skills(
+    "runlog/weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    ),
+    "runlog/weekly-review/pace/SKILL.md" = skill_md(
+      "pace"
+    )
+  )
+  skills <- read_skills(
+    dir
+  )
+
+  expect_named(
+    skills,
+    c(
+      "skill://runlog/weekly-review/SKILL.md",
+      "skill://runlog/weekly-review/pace/SKILL.md"
+    ),
+    ignore.order = TRUE
+  )
+  expect_identical(
+    vapply(
+      skills[["skill://runlog/weekly-review/SKILL.md"]]$resources,
+      `[[`,
+      "",
+      "uri"
+    ),
+    c(
+      "skill://runlog/weekly-review/SKILL.md",
+      "skill://runlog/weekly-review/pace/SKILL.md"
+    )
+  )
+})
+
+test_that("read_skills() stops on a skill without frontmatter, name or description", {
+  expect_error(
+    read_skills(
+      local_skills(
+        "weekly-review/SKILL.md" = "Call summarise_runs.\n"
+      )
+    ),
+    "`skill://weekly-review`: SKILL.md must begin with YAML frontmatter between two `---` lines.",
+    fixed = TRUE
+  )
+  for (name in c("week", "Weekly-review", "weekly--review", "-weekly")) {
+    expect_error(
+      read_skills(
+        local_skills(
+          "weekly-review/SKILL.md" = skill_md(
+            name
+          )
+        )
+      ),
+      "`skill://weekly-review`: the `name` of a skill is the name of its folder, made of 1 to 64 lowercase letters, digits and single hyphens.",
+      fixed = TRUE
+    )
+  }
+  expect_error(
+    read_skills(
+      local_skills(
+        "weekly-review/SKILL.md" = "---\nname: weekly-review\n---\n"
+      )
+    ),
+    "`skill://weekly-review`: the `description` of a skill is a text of 1 to 1024 characters.",
+    fixed = TRUE
+  )
+})
+
+test_that("read_skills() stops on a skill over the limits of the extension: 512 files or 16 MiB", {
+  many <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    )
+  )
+  file.create(
+    file.path(
+      many,
+      "weekly-review",
+      paste0(
+        "week-",
+        1:512,
+        ".md"
+      )
+    )
+  )
+  large <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    ),
+    "weekly-review/runs.csv" = strrep(
+      "x",
+      16 * 1024^2
+    )
+  )
+
+  for (dir in c(many, large)) {
+    expect_error(
+      read_skills(
+        dir
+      ),
+      "`skill://weekly-review`: a skill holds at most 512 files and 16 MiB.",
+      fixed = TRUE
+    )
+  }
+})
+
+test_that("server_identity() reads the skills of inst/mordew/skills/", {
+  path <- local_dev_package()
+  dir <- file.path(
+    path,
+    "inst",
+    "mordew",
+    "skills"
+  )
+  write_skill_file(
+    dir,
+    "weekly-review/SKILL.md",
+    skill_md(
+      "weekly-review"
+    )
+  )
+  identity <- server_identity(
+    "runlog"
+  )
+
+  expect_identical(
+    identity[c(
+      "skills",
+      "skill_dir"
+    )],
+    list(
+      skills = read_skills(
+        dir
+      ),
+      skill_dir = normalizePath(
+        dir
+      )
+    )
+  )
+})
+
+skills_front <- function(
+  env = parent.frame()
+) {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    ),
+    "weekly-review/runs.csv" = "week,km\n12,42\n",
+    "weekly-review/examples/week.md" = "Week 12: 42 km.\n",
+    env = env
+  )
+  writeBin(
+    as.raw(
+      c(
+        0x89,
+        0x50,
+        0x4e,
+        0x47,
+        0x00
+      )
+    ),
+    file.path(
+      dir,
+      "weekly-review",
+      "chart.png"
+    )
+  )
+  new_front(
+    c(
+      runlog_server,
+      list(
+        skills = read_skills(
+          dir
+        ),
+        skill_dir = dir
+      )
+    )
+  )
+}
+
+test_that("server/discover declares the skills extension when the server has skills, and keeps them out of its identity", {
+  front <- skills_front()
+  result <- front_respond(
+    modern_request(
+      "server/discover"
+    ),
+    front
+  )$result
+
+  expect_identical(
+    result$capabilities$extensions,
+    list(
+      "io.modelcontextprotocol/tasks" = empty_object(),
+      "io.modelcontextprotocol/skills" = list(
+        directoryRead = TRUE
+      )
+    )
+  )
+  expect_identical(
+    names(
+      result[["_meta"]][["io.modelcontextprotocol/serverInfo"]]
+    ),
+    c(
+      "name",
+      "version"
+    )
+  )
+})
+
+test_that("skills/list gives the entry of every skill, and skills/get the entry of one, both for an hour for everyone", {
+  front <- skills_front()
+  skill <- front$server$skills[["skill://weekly-review/SKILL.md"]]
+
+  expect_identical(
+    front_respond(
+      modern_request(
+        "skills/list"
+      ),
+      front
+    )$result[c(
+      "skills",
+      "ttlMs",
+      "cacheScope",
+      "resultType"
+    )],
+    list(
+      skills = list(
+        skill
+      ),
+      ttlMs = 3600000L,
+      cacheScope = "public",
+      resultType = "complete"
+    )
+  )
+  expect_identical(
+    front_respond(
+      modern_request(
+        "skills/get",
+        '"uri":"skill://weekly-review/SKILL.md",'
+      ),
+      front
+    )$result[c(
+      "skill",
+      "ttlMs",
+      "cacheScope"
+    )],
+    list(
+      skill = skill,
+      ttlMs = 3600000L,
+      cacheScope = "public"
+    )
+  )
+})
+
+test_that("skills/get answers -32602 to a URI that is not a skill of the server", {
+  front <- skills_front()
+
+  for (params in c('"uri":"skill://monthly-review/SKILL.md",', "")) {
+    expect_identical(
+      front_text(
+        modern_request(
+          "skills/get",
+          params
+        ),
+        front
+      ),
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"The server serves no skill at this URI."}}'
+    )
+  }
+})
+
+test_that("resources/read gives a file of a skill as it is: text when it is UTF-8 text, base64 otherwise", {
+  front <- skills_front()
+
+  expect_identical(
+    front_respond(
+      modern_request(
+        "resources/read",
+        '"uri":"skill://weekly-review/SKILL.md",'
+      ),
+      front
+    )$result$contents,
+    list(
+      list(
+        uri = "skill://weekly-review/SKILL.md",
+        mimeType = "text/markdown",
+        text = skill_md(
+          "weekly-review"
+        )
+      )
+    )
+  )
+  expect_identical(
+    front_respond(
+      modern_request(
+        "resources/read",
+        '"uri":"skill://weekly-review/runs.csv",'
+      ),
+      front
+    )$result$contents,
+    list(
+      list(
+        uri = "skill://weekly-review/runs.csv",
+        mimeType = "text/plain",
+        text = "week,km\n12,42\n"
+      )
+    )
+  )
+  expect_identical(
+    front_respond(
+      modern_request(
+        "resources/read",
+        '"uri":"skill://weekly-review/chart.png",'
+      ),
+      front
+    )$result$contents,
+    list(
+      list(
+        uri = "skill://weekly-review/chart.png",
+        mimeType = "image/png",
+        blob = "iVBORwA="
+      )
+    )
+  )
+  expect_identical(
+    front_respond(
+      modern_request(
+        "resources/read",
+        '"uri":"skill://weekly-review/../weekly-review/SKILL.md",'
+      ),
+      front
+    )$error$code,
+    -32602
+  )
+})
+
+test_that("resources/directory/read lists the files and the folders right inside a folder of a skill", {
+  front <- skills_front()
+  read_dir <- function(uri) {
+    front_respond(
+      modern_request(
+        "resources/directory/read",
+        paste0(
+          '"uri":"',
+          uri,
+          '",'
+        )
+      ),
+      front
+    )$result
+  }
+
+  expect_identical(
+    read_dir(
+      "skill://weekly-review"
+    )[c(
+      "resources",
+      "ttlMs",
+      "cacheScope",
+      "resultType"
+    )],
+    list(
+      resources = list(
+        list(
+          uri = "skill://weekly-review/SKILL.md",
+          name = "SKILL.md",
+          mimeType = "text/markdown"
+        ),
+        list(
+          uri = "skill://weekly-review/chart.png",
+          name = "chart.png",
+          mimeType = "image/png"
+        ),
+        list(
+          uri = "skill://weekly-review/runs.csv",
+          name = "runs.csv",
+          mimeType = "text/plain"
+        ),
+        list(
+          uri = "skill://weekly-review/examples",
+          name = "examples",
+          mimeType = "inode/directory"
+        )
+      ),
+      ttlMs = 3600000L,
+      cacheScope = "public",
+      resultType = "complete"
+    )
+  )
+  expect_identical(
+    read_dir(
+      "skill://weekly-review/examples"
+    )$resources,
+    list(
+      list(
+        uri = "skill://weekly-review/examples/week.md",
+        name = "week.md",
+        mimeType = "text/markdown"
+      )
+    )
+  )
+})
+
+test_that("resources/directory/read answers -32602 to a URI that is not a folder of a skill", {
+  front <- skills_front()
+
+  for (params in c(
+    '"uri":"skill://weekly-review/SKILL.md",',
+    '"uri":"skill://monthly-review",',
+    '"uri":"skill://weekly-review/..",',
+    ""
+  )) {
+    expect_identical(
+      front_text(
+        modern_request(
+          "resources/directory/read",
+          params
+        ),
+        front
+      ),
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"The server serves no directory at this URI."}}'
+    )
+  }
+})
+
+test_that("resources/directory/read does not list the folders above a skill", {
+  dir <- local_skills(
+    "runlog/weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    )
+  )
+  front <- new_front(
+    c(
+      runlog_server,
+      list(
+        skills = read_skills(
+          dir
+        ),
+        skill_dir = dir
+      )
+    )
+  )
+
+  expect_identical(
+    front_respond(
+      modern_request(
+        "resources/directory/read",
+        '"uri":"skill://runlog",'
+      ),
+      front
+    )$error$code,
+    -32602
+  )
+})
+
+test_that("add_skill() writes a SKILL.md that the server reads", {
+  path <- file.path(
+    tempfile(),
+    "runlog"
+  )
+  create_mordew(
+    path
+  )
+
+  add_skill(
+    "weekly-review",
+    pkg = path
+  )
+
+  expect_identical(
+    read_skills(
+      file.path(
+        path,
+        "inst",
+        "mordew",
+        "skills"
+      )
+    )[["skill://weekly-review/SKILL.md"]]$frontmatter,
+    list(
+      name = "weekly-review",
+      description = "What the skill does, and when the model should use it."
+    )
+  )
+})
+
+test_that("create_mordew() adds a skill in the dev script", {
+  path <- tempfile()
+
+  create_mordew(
+    path
+  )
+
+  expect_identical(
+    Find(
+      function(call) {
+        identical(
+          call[[1]],
+          quote(
+            mordew::add_skill
+          )
+        )
+      },
+      as.list(
+        parse(
+          file.path(
+            path,
+            "dev",
+            "02_dev.R"
+          )
+        )
+      )
+    ),
+    quote(
+      mordew::add_skill(
+        name = "name-of-skill"
+      )
+    )
+  )
+})
+
+test_that("mcp_server() serves the skills of a folder", {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    )
+  )
+
+  expect_identical(
+    mcp_server(
+      "runlog",
+      "0.1.0",
+      "Answers about runs.",
+      skills = dir
+    )$server[c(
+      "skills",
+      "skill_dir"
+    )],
+    list(
+      skills = read_skills(
+        dir
+      ),
+      skill_dir = normalizePath(
+        dir
+      )
+    )
+  )
+})

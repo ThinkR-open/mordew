@@ -38,7 +38,7 @@ conventions and the path to production.
 `{mordew}` **is**:
 
 - an opinionated framework where one MCP server is one R package
-- scaffolding: `create_mordew()`, `add_tool()`, `add_resource()`, `add_prompt()`, `use_evals()`, `dev/` scripts
+- scaffolding: `create_mordew()`, `add_tool()`, `add_resource()`, `add_prompt()`, `add_skill()`, `use_evals()`, `dev/` scripts
 - the MCP specification, revisions 2025-11-25 and 2026-07-28 (see [MCP specification coverage](protocol.html))
 - a roxygen roclet that turns documentation into a registry of tools, resources and prompts
 - a testing toolkit covering three levels: unit, contract, behaviour, plus security

@@ -12,6 +12,10 @@ mordew::add_prompt(
   name = "name_of_prompt"
 )
 
+mordew::add_skill(
+  name = "name-of-skill"
+)
+
 mordew::add_mcp_client_config()
 
 mordew::use_evals()

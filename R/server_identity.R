@@ -12,22 +12,10 @@ server_identity <- function(
       )$server
     )
   }
-  instructions <- file.path(
-    find.package(
-      package
-    ),
-    c(
-      "mordew",
-      file.path(
-        "inst",
-        "mordew"
-      )
-    ),
+  instructions <- mordew_path(
+    package,
     "instructions.md"
   )
-  instructions <- instructions[file.exists(
-    instructions
-  )]
   if (length(instructions) == 0) {
     stop(
       "`",
@@ -73,7 +61,39 @@ server_identity <- function(
   identity$icons <- asNamespace(
     package
   )$mordew_icons
+  skill_dir <- mordew_path(
+    package,
+    "skills"
+  )
+  if (length(skill_dir) > 0) {
+    identity$skills <- read_skills(
+      skill_dir[[1]]
+    )
+    identity$skill_dir <- skill_dir[[1]]
+  }
   identity
+}
+
+mordew_path <- function(
+  package,
+  file
+) {
+  paths <- file.path(
+    find.package(
+      package
+    ),
+    c(
+      "mordew",
+      file.path(
+        "inst",
+        "mordew"
+      )
+    ),
+    file
+  )
+  paths[file.exists(
+    paths
+  )]
 }
 
 server_info <- function(
@@ -81,6 +101,10 @@ server_info <- function(
 ) {
   server[setdiff(
     names(server),
-    "instructions"
+    c(
+      "instructions",
+      "skills",
+      "skill_dir"
+    )
   )]
 }

@@ -1,8 +1,8 @@
 ---
-title: "Resources and prompts"
+title: "Resources, prompts and skills"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Resources and prompts}
+  %\VignetteIndexEntry{Resources, prompts and skills}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -145,3 +145,63 @@ Claude Code lists each prompt as a slash command and passes its
 arguments separated by spaces, so an argument cannot hold a space there.
 Its documentation mentions neither completion nor resource templates
 (checked on 2026-11-28).
+
+## Skills
+
+A skill is a set of instructions for the model on how to use the tools
+of the server, such as which tools to call in which order: a folder with
+a `SKILL.md` file, and any other file that it uses. The server serves
+the skills of the folders of `inst/mordew/skills/`, following the
+`io.modelcontextprotocol/skills` extension. `add_skill("year-review")`
+creates `inst/mordew/skills/year-review/SKILL.md`; the other files of
+the skill go next to it:
+
+```
+inst/mordew/skills/
+└── year-review/
+    ├── SKILL.md
+    └── examples/
+        └── 2024.md
+```
+
+`SKILL.md` begins with YAML frontmatter between two `---` lines, which
+gives at least the `name` of the skill and its `description`, then the
+instructions:
+
+```markdown
+---
+name: year-review
+description: Review one year of the training log, compared with the year before. Use it when the user asks how a year went.
+---
+
+1. Call summarise_runs on the year, then on the year before.
+2. Call summarise_runs_by_month on the year, to find its biggest and
+   smallest months.
+```
+
+The `name` is the name of the folder, 1 to 64 lowercase letters, digits
+and single hyphens, and the `description` a text of 1 to 1024
+characters. The other fields of the frontmatter are sent as they are. The
+server reads the skills when it starts, and stops on a skill without
+frontmatter, with a wrong `name` or `description`, or with more than 512
+files or 16 MiB.
+
+Each file of a skill is a resource whose URI follows its path in the
+folder: `skill://year-review/SKILL.md` and
+`skill://year-review/examples/2024.md`. The folders above a skill stay
+in its URI, so `inst/mordew/skills/runlog/year-review/` gives
+`skill://runlog/year-review/SKILL.md`. A skill inside another one is a
+skill of its own, and its files are files of the other one too.
+
+A client of the 2026-07-28 revision finds the skills with `skills/list`,
+which gives the entry of each skill: the URI of its `SKILL.md`, its
+frontmatter, and each of its files with its size and a SHA-256 digest of
+its bytes, so the client can check what it reads. `skills/get` gives the
+entry of one skill from the URI of its `SKILL.md`. The client then reads
+the files with `resources/read`: a text file comes as it is,
+`text/markdown` for a `.md` file and `text/plain` otherwise, and any
+other file as base64. Skills do not show in `resources/list`. The client
+can also list a folder of a skill, such as `skill://year-review` or
+`skill://year-review/examples`, with `resources/directory/read`: it gets
+the files and the folders right inside it, a folder with the type
+`inode/directory`. The folders above a skill are not listed.

@@ -22,6 +22,9 @@
 #'   without the tag: the URI, then `mimeType=`, `sizes=` and `theme=`. A
 #'   package takes them from the `@mcpIcon` tags of the roxygen block that
 #'   documents `"_PACKAGE"`.
+#' @param skills The folder of the skills of the server, relative to the
+#'   script: one folder with a `SKILL.md` per skill. A package serves those
+#'   of `inst/mordew/skills/`.
 #' @param fun The function that runs the tool, reads the resource or gets the
 #'   prompt.
 #' @param title,description The title and the description: of the server,
@@ -46,7 +49,8 @@ mcp_server <- function(
   title = NULL,
   description = NULL,
   website_url = NULL,
-  icons = character()
+  icons = character(),
+  skills = NULL
 ) {
   gather <- function(entries, key, duplicate) {
     gathered <- list()
@@ -103,7 +107,17 @@ mcp_server <- function(
               name
             )
           },
-          instructions = instructions
+          instructions = instructions,
+          skills = if (!is.null(skills)) {
+            read_skills(
+              skills
+            )
+          },
+          skill_dir = if (!is.null(skills)) {
+            normalizePath(
+              skills
+            )
+          }
         )
       ),
       registry = registry,

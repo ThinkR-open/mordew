@@ -28,6 +28,9 @@ cache_hints <- list(
   "prompts/list" = static_hints,
   "resources/list" = static_hints,
   "resources/templates/list" = static_hints,
+  "skills/list" = static_hints,
+  "skills/get" = static_hints,
+  "resources/directory/read" = static_hints,
   "resources/read" = list(
     ttlMs = 0L,
     cacheScope = "private"
@@ -258,7 +261,16 @@ discover <- function(
         prompts = empty_object(),
         completions = empty_object(),
         logging = empty_object(),
-        extensions = tasks_extension()
+        extensions = c(
+          tasks_extension(),
+          if (length(server$skills) > 0) {
+            list(
+              "io.modelcontextprotocol/skills" = list(
+                directoryRead = TRUE
+              )
+            )
+          }
+        )
       ),
       instructions = server$instructions
     )

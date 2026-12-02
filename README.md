@@ -66,7 +66,7 @@ runlog::run_mcp_server()
 
 ## What `{mordew}` gives
 
-- scaffolding: `create_mordew()`, `add_tool()`, `add_resource()`, `add_prompt()`, `use_evals()`, `dev/` scripts
+- scaffolding: `create_mordew()`, `add_tool()`, `add_resource()`, `add_prompt()`, `add_skill()`, `use_evals()`, `dev/` scripts
 - a roxygen roclet that turns documentation into a registry of tools, resources and prompts
 - the MCP specification, revisions 2025-11-25 and 2026-07-28, over stdio and HTTP, with a worker pool and limits
 - a testing toolkit covering three levels: unit, contract, behaviour, plus security
@@ -77,7 +77,7 @@ runlog::run_mcp_server()
 
 - [Get started](https://thinkr-open.github.io/mordew/articles/mordew.html): create a package, add a tool, try it, serve it
 - [Writing tools](https://thinkr-open.github.io/mordew/articles/tools.html): tags, types and return conventions
-- [Resources and prompts](https://thinkr-open.github.io/mordew/articles/resources-prompts.html)
+- [Resources, prompts and skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.html)
 - [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.html): pages that the client shows with the result of a tool
 - [Tasks, progress, logs and questions](https://thinkr-open.github.io/mordew/articles/interaction.html)
 - [Servers in a script, and the client](https://thinkr-open.github.io/mordew/articles/script-servers.html)
@@ -129,12 +129,6 @@ tried by others.
 - [ ] Launch the session of `run_dev(client = "claude")` when the R console is itself a terminal, as in VS Code with vscode-R. To test first: `system("claude")` from the console, and `isatty(stdin())` to tell it from Positron, whose console is not a terminal
 - [ ] Extreme values for arrays and objects in `expect_hostile_safe()`
 - [ ] A way to allow a reviewed call in `check_tools()`, such as `system2()` with fixed arguments, once a real tool needs one
-
-### Phase 5: extensions
-
-- [ ] MCP Apps: the `_meta.ui` of a page (Content Security Policy, permissions, domain, border), htmlwidgets rendered inline as self-contained HTML
-- [ ] Skills over MCP: skills shipped in `inst/mordew/skills/`
-- [ ] Change notifications through `subscriptions/listen`, if dynamic registries need them
 
 ### Phase 6: documentation and launch
 

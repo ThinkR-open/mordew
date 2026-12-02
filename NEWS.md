@@ -1,3 +1,31 @@
+# mordew 0.0.0.9052
+
+* The tags of the page of an MCP App fill its `_meta.ui`, sent in
+  `resources/list` and `resources/read`: `@mcpCsp` for the domains it may
+  reach, `@mcpPermission` for camera, microphone, geolocation and
+  clipboard, `@mcpDomain` and `@mcpBorder`.
+
+* `@mcpWidget <function>` draws the value of a tool as an htmlwidget,
+  sent in `_meta["mordew/widget"]` of its result with its scripts and
+  styles embedded, for the page of its MCP App.
+
+* `widget_page()` gives the page that draws the widget of
+  `@mcpWidget`: it talks to the client with the protocol of the
+  extension, adds the scripts and styles of the widget, draws it and
+  sends its size.
+
+* The skills of `inst/mordew/skills/` are served to 2026-07-28 clients
+  with the `io.modelcontextprotocol/skills` extension: `skills/list` and
+  `skills/get` give the frontmatter of each skill and the digest and
+  size of its files, read with `resources/read` at their `skill://`
+  URI. The server stops at start on a skill whose frontmatter is
+  missing or wrong, or over 512 files or 16 MiB.
+  `resources/directory/read` lists a folder of a skill.
+
+* `add_skill()` creates the `SKILL.md` of a skill, and `dev/02_dev.R`
+  calls it. `mcp_server(skills = )` serves the skills of a folder next to
+  a script.
+
 # mordew 0.0.0.9051
 
 * `@mcpApp <ui://uri>` links a tool to the page of its MCP App, in

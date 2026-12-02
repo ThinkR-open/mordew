@@ -1,0 +1,401 @@
+read_skills <- function(
+  dir
+) {
+  skills <- lapply(
+    dirname(
+      list.files(
+        dir,
+        pattern = "^SKILL\\.md$",
+        recursive = TRUE
+      )
+    ),
+    skill_entry,
+    dir = dir
+  )
+  names(skills) <- vapply(
+    skills,
+    `[[`,
+    "",
+    "uri"
+  )
+  skills
+}
+
+skill_entry <- function(
+  path,
+  dir
+) {
+  root <- file.path(
+    dir,
+    path
+  )
+  files <- list.files(
+    root,
+    recursive = TRUE
+  )
+  sizes <- file.size(
+    file.path(
+      root,
+      files
+    )
+  )
+  if (length(files) > 512 || sum(sizes) > 16 * 1024^2) {
+    stop_skill(
+      path,
+      "a skill holds at most 512 files and 16 MiB."
+    )
+  }
+  list(
+    uri = skill_uri(
+      path,
+      "SKILL.md"
+    ),
+    frontmatter = skill_frontmatter(
+      path,
+      root
+    ),
+    resources = Map(
+      function(file, size) {
+        list(
+          uri = skill_uri(
+            path,
+            file
+          ),
+          digest = paste0(
+            "sha256:",
+            digest::digest(
+              file = file.path(
+                root,
+                file
+              ),
+              algo = "sha256"
+            )
+          ),
+          size = size
+        )
+      },
+      files,
+      sizes,
+      USE.NAMES = FALSE
+    )
+  )
+}
+
+skill_uri <- function(
+  path,
+  file
+) {
+  paste0(
+    "skill://",
+    path,
+    "/",
+    file
+  )
+}
+
+skill_frontmatter <- function(
+  path,
+  root
+) {
+  lines <- readLines(
+    file.path(
+      root,
+      "SKILL.md"
+    ),
+    warn = FALSE,
+    encoding = "UTF-8"
+  )
+  fences <- which(
+    lines == "---"
+  )
+  if (length(fences) < 2 || fences[1] != 1) {
+    stop_skill(
+      path,
+      "SKILL.md must begin with YAML frontmatter between two `---` lines."
+    )
+  }
+  frontmatter <- yaml::yaml.load(
+    paste(
+      lines[seq_len(fences[2] - 2) + 1],
+      collapse = "\n"
+    )
+  )
+  name <- frontmatter$name
+  if (
+    !identical(name, basename(path)) ||
+      !grepl("^[a-z0-9]+(-[a-z0-9]+)*$", name) ||
+      nchar(name) > 64
+  ) {
+    stop_skill(
+      path,
+      "the `name` of a skill is the name of its folder, made of 1 to 64 lowercase letters, digits and single hyphens."
+    )
+  }
+  description <- frontmatter$description
+  if (
+    !is.character(description) ||
+      length(description) != 1 ||
+      !nchar(description) %in% 1:1024
+  ) {
+    stop_skill(
+      path,
+      "the `description` of a skill is a text of 1 to 1024 characters."
+    )
+  }
+  frontmatter
+}
+
+stop_skill <- function(
+  path,
+  message
+) {
+  stop(
+    "`skill://",
+    path,
+    "`: ",
+    message,
+    call. = FALSE
+  )
+}
+
+skills_get <- function(
+  params,
+  skills
+) {
+  skill <- if (is.character(params[["uri"]])) skills[[params[["uri"]]]]
+  if (is.null(skill)) {
+    return(
+      rpc_error(
+        -32602,
+        "The server serves no skill at this URI."
+      )
+    )
+  }
+  list(
+    result = list(
+      skill = skill
+    )
+  )
+}
+
+skill_directory <- function(
+  params,
+  server
+) {
+  files <- skill_uris(
+    server
+  )
+  dirs <- skill_dirs(
+    server
+  )
+  uri <- params[["uri"]]
+  if (!is.character(uri) || !uri %in% dirs) {
+    return(
+      rpc_error(
+        -32602,
+        "The server serves no directory at this URI."
+      )
+    )
+  }
+  list_result(
+    params,
+    "resources",
+    c(
+      lapply(
+        files[dirname(files) == uri],
+        function(file) {
+          list(
+            uri = file,
+            name = basename(
+              file
+            ),
+            mimeType = skill_type(
+              skill_file(
+                file,
+                server
+              )
+            )
+          )
+        }
+      ),
+      lapply(
+        dirs[dirname(dirs) == uri],
+        function(dir) {
+          list(
+            uri = dir,
+            name = basename(
+              dir
+            ),
+            mimeType = "inode/directory"
+          )
+        }
+      )
+    )
+  )
+}
+
+skill_uris <- function(
+  server
+) {
+  unique(
+    unlist(
+      lapply(
+        server$skills,
+        function(skill) {
+          vapply(
+            skill$resources,
+            `[[`,
+            "",
+            "uri"
+          )
+        }
+      )
+    )
+  )
+}
+
+skill_dirs <- function(
+  server
+) {
+  roots <- dirname(
+    names(
+      server$skills
+    )
+  )
+  dirs <- unique(
+    unlist(
+      lapply(
+        strsplit(
+          skill_uris(
+            server
+          ),
+          "/"
+        ),
+        function(parts) {
+          vapply(
+            seq_len(
+              length(parts) - 1
+            ),
+            function(i) {
+              paste(
+                parts[seq_len(i)],
+                collapse = "/"
+              )
+            },
+            ""
+          )
+        }
+      )
+    )
+  )
+  dirs[vapply(
+    dirs,
+    function(dir) {
+      any(
+        dir == roots |
+          startsWith(
+            dir,
+            paste0(
+              roots,
+              "/"
+            )
+          )
+      )
+    },
+    logical(1)
+  )]
+}
+
+skill_file <- function(
+  uri,
+  server
+) {
+  if (
+    uri %in%
+      skill_uris(
+        server
+      )
+  ) {
+    file.path(
+      server$skill_dir,
+      sub(
+        "^skill://",
+        "",
+        uri
+      )
+    )
+  }
+}
+
+skill_contents <- function(
+  uri,
+  file
+) {
+  type <- skill_type(
+    file
+  )
+  bytes <- skill_bytes(
+    file
+  )
+  list(
+    result = list(
+      contents = list(
+        c(
+          list(
+            uri = uri,
+            mimeType = type
+          ),
+          if (startsWith(type, "text/")) {
+            list(
+              text = rawToChar(
+                bytes
+              )
+            )
+          } else {
+            list(
+              blob = jsonlite::base64_enc(
+                bytes
+              )
+            )
+          }
+        )
+      )
+    )
+  )
+}
+
+skill_type <- function(
+  file
+) {
+  bytes <- skill_bytes(
+    file
+  )
+  if (
+    any(bytes == 0) ||
+      !validUTF8(
+        rawToChar(
+          bytes
+        )
+      )
+  ) {
+    file_type(
+      file
+    )
+  } else if (tools::file_ext(file) == "md") {
+    "text/markdown"
+  } else {
+    "text/plain"
+  }
+}
+
+skill_bytes <- function(
+  file
+) {
+  readBin(
+    file,
+    "raw",
+    file.size(
+      file
+    )
+  )
+}

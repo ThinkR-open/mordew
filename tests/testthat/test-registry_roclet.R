@@ -1097,6 +1097,165 @@ test_that("@mcpVisibility says who may call a tool: the model, the page of an MC
   )
 })
 
+test_that("the tags of a page fill its _meta.ui: domains, permissions, domain and border", {
+  expect_identical(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Year chart
+      #'
+      #' A chart of the totals of a year.
+      #' @mcpResource ui://runlog/year-chart
+      #' @mcpReturns html
+      #' @mcpCsp connect https://api.runlog.example
+      #' @mcpCsp resource https://cdn.jsdelivr.net https://fonts.example
+      #' @mcpCsp frame https://maps.example
+      #' @mcpCsp baseUri https://runlog.example
+      #' @mcpPermission clipboardWrite geolocation
+      #' @mcpDomain runlog.example
+      #' @mcpBorder false
+      year_chart <- function() NULL
+      "
+    )$resources[["ui://runlog/year-chart"]]$resource[["_meta"]],
+    list(
+      ui = list(
+        csp = list(
+          connectDomains = list(
+            "https://api.runlog.example"
+          ),
+          resourceDomains = list(
+            "https://cdn.jsdelivr.net",
+            "https://fonts.example"
+          ),
+          frameDomains = list(
+            "https://maps.example"
+          ),
+          baseUriDomains = list(
+            "https://runlog.example"
+          )
+        ),
+        permissions = list(
+          clipboardWrite = empty_object(),
+          geolocation = empty_object()
+        ),
+        domain = "runlog.example",
+        prefersBorder = FALSE
+      )
+    )
+  )
+})
+
+test_that("the tags of a page are checked, and only for a page", {
+  page <- function(
+    tag,
+    uri = "ui://runlog/year-chart",
+    returns = "html"
+  ) {
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      paste0(
+        "
+        #' Year chart
+        #'
+        #' A chart of the totals of a year.
+        #' @mcpResource ",
+        uri,
+        "
+        #' @mcpReturns ",
+        returns,
+        "
+        #' ",
+        tag,
+        "
+        year_chart <- function() NULL
+        "
+      )
+    )
+  }
+
+  expect_error(
+    page(
+      "@mcpCsp script https://cdn.jsdelivr.net"
+    ),
+    "`year_chart`: `@mcpCsp` takes connect, resource, frame or baseUri, then one domain or more.",
+    fixed = TRUE
+  )
+  expect_error(
+    page(
+      "@mcpCsp connect"
+    ),
+    "`year_chart`: `@mcpCsp` takes connect, resource, frame or baseUri, then one domain or more.",
+    fixed = TRUE
+  )
+  expect_error(
+    page(
+      "@mcpPermission camera usb"
+    ),
+    "`year_chart`: `@mcpPermission` takes camera, microphone, geolocation or clipboardWrite.",
+    fixed = TRUE
+  )
+  expect_error(
+    page(
+      "@mcpBorder no"
+    ),
+    "`year_chart`: `@mcpBorder` takes true or false.",
+    fixed = TRUE
+  )
+  expect_error(
+    page(
+      "@mcpDomain runlog.example",
+      "runlog://year-chart",
+      "text"
+    ),
+    "`year_chart`: `@mcpCsp`, `@mcpPermission`, `@mcpDomain` and `@mcpBorder` are for the page of an MCP App, with a `ui://` URI.",
+    fixed = TRUE
+  )
+})
+
+test_that("@mcpWidget names the function that draws the result of a tool for its page", {
+  widget_tool <- function(
+    app
+  ) {
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      paste0(
+        "
+        #' Year chart
+        #'
+        #' A chart of the totals of a year.
+        #' @mcpResource ui://runlog/widget
+        #' @mcpReturns html
+        widget_page <- function() NULL
+
+        #' Year summary
+        #'
+        #' Returns the totals of one year.
+        #' @mcpTool
+        #' @mcpReturns table
+        #' @mcpWidget plot_totals",
+        app,
+        "
+        summarise_runs <- function() NULL
+        "
+      )
+    )
+  }
+
+  expect_identical(
+    widget_tool(
+      "\n#' @mcpApp ui://runlog/widget"
+    )$tools$summarise_runs$widget,
+    "plot_totals"
+  )
+  expect_error(
+    widget_tool(
+      ""
+    ),
+    "`summarise_runs`: `@mcpWidget` needs `@mcpApp`, the page that shows the widget.",
+    fixed = TRUE
+  )
+})
+
 test_that("a ui:// URI and @mcpReturns html go together", {
   page_error <- "`year_chart`: a `ui://` URI and `@mcpReturns html` go together, for the page of an MCP App."
   expect_error(

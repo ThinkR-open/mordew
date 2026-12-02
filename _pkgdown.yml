@@ -43,6 +43,7 @@ reference:
       - add_tool
       - add_resource
       - add_prompt
+      - add_skill
       - add_mcp_client_config
       - install_dev_deps
       - registry_roclet
@@ -52,6 +53,9 @@ reference:
   - title: Return values
     contents:
       - content_blocks
+  - title: MCP Apps
+    contents:
+      - widget_page
   - title: While a function runs
     contents:
       - report_progress

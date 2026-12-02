@@ -69,6 +69,10 @@ mordew::add_prompt(
   name = "name_of_prompt"
 )
 
+mordew::add_skill(
+  name = "name-of-skill"
+)
+
 mordew::add_mcp_client_config()
 
 mordew::use_evals()
@@ -107,7 +111,7 @@ question about these runs, and for nothing else.
 ## Anatomy of a package
 
 What `create_mordew()`, `add_tool()`, `add_resource()`, `add_prompt()`,
-`use_evals()`, `add_dockerfile()` and `add_connect()` generate:
+`add_skill()`, `use_evals()`, `add_dockerfile()` and `add_connect()` generate:
 
 ```
 runlog/
@@ -122,8 +126,11 @@ runlog/
 ├── inst/
 │   └── mordew/
 │       ├── instructions.md      # server instructions sent to clients
-│       └── prompts/
-│           └── review_run.md    # text of a prompt
+│       ├── prompts/
+│       │   └── review_run.md    # text of a prompt
+│       └── skills/
+│           └── year-review/
+│               └── SKILL.md     # a skill: how to use the tools
 ├── tests/
 │   ├── testthat.R
 │   └── testthat/
@@ -277,7 +284,7 @@ how several users share one server.
 ## Where to go next
 
 - [Writing tools](tools.html): tags, types and return conventions
-- [Resources and prompts](resources-prompts.html)
+- [Resources, prompts and skills](resources-prompts.html)
 - [MCP Apps](apps.html): pages that the client shows with the result of a tool
 - [Tasks, progress, logs and questions](interaction.html)
 - [Servers in a script, and the client](script-servers.html)

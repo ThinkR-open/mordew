@@ -16,6 +16,10 @@ for (tool in c(
     pkg = "inst/runlog"
   )
 }
+add_skill(
+  "year-review",
+  pkg = "inst/runlog"
+)
 file.copy(
   list.files(
     "dev/runlog",

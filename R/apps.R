@@ -31,3 +31,171 @@ visible_tools <- function(
     registry
   )
 }
+
+page_meta <- function(
+  block,
+  fun,
+  uri
+) {
+  ui <- Filter(
+    Negate(
+      is.null
+    ),
+    list(
+      csp = page_csp(
+        block,
+        fun
+      ),
+      permissions = page_permissions(
+        block,
+        fun
+      ),
+      domain = roxygen2::block_get_tag_value(
+        block,
+        "mcpDomain"
+      ),
+      prefersBorder = page_border(
+        block,
+        fun
+      )
+    )
+  )
+  if (length(ui) == 0) {
+    return(
+      NULL
+    )
+  }
+  if (
+    !startsWith(
+      uri,
+      "ui://"
+    )
+  ) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpCsp`, `@mcpPermission`, `@mcpDomain` and `@mcpBorder` are for the page of an MCP App, with a `ui://` URI."
+    )
+  }
+  list(
+    ui = ui
+  )
+}
+
+page_csp <- function(
+  block,
+  fun
+) {
+  csp <- NULL
+  for (tag in roxygen2::block_get_tags(
+    block,
+    "mcpCsp"
+  )) {
+    words <- strsplit(
+      tag$val,
+      "[[:space:]]+"
+    )[[1]]
+    if (
+      length(words) < 2 ||
+        !words[[1]] %in% c("connect", "resource", "frame", "baseUri")
+    ) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpCsp` takes connect, resource, frame or baseUri, then one domain or more."
+      )
+    }
+    field <- paste0(
+      words[[1]],
+      "Domains"
+    )
+    csp[[field]] <- c(
+      csp[[field]],
+      as.list(
+        words[-1]
+      )
+    )
+  }
+  csp
+}
+
+page_permissions <- function(
+  block,
+  fun
+) {
+  permissions <- roxygen2::block_get_tag_value(
+    block,
+    "mcpPermission"
+  )
+  if (is.null(permissions)) {
+    return(
+      NULL
+    )
+  }
+  asked <- strsplit(
+    permissions,
+    "[[:space:]]+"
+  )[[1]]
+  if (
+    !all(
+      asked %in% c("camera", "microphone", "geolocation", "clipboardWrite")
+    )
+  ) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpPermission` takes camera, microphone, geolocation or clipboardWrite."
+    )
+  }
+  stats::setNames(
+    rep(
+      list(
+        empty_object()
+      ),
+      length(asked)
+    ),
+    asked
+  )
+}
+
+page_border <- function(
+  block,
+  fun
+) {
+  border <- roxygen2::block_get_tag_value(
+    block,
+    "mcpBorder"
+  )
+  if (is.null(border)) {
+    return(
+      NULL
+    )
+  }
+  if (!border %in% c("true", "false")) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpBorder` takes true or false."
+    )
+  }
+  border == "true"
+}
+
+tool_widget <- function(
+  block,
+  fun,
+  tool
+) {
+  widget <- roxygen2::block_get_tag_value(
+    block,
+    "mcpWidget"
+  )
+  if (!is.null(widget) && is.null(tool[["_meta"]]$ui$resourceUri)) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpWidget` needs `@mcpApp`, the page that shows the widget."
+    )
+  }
+  widget
+}

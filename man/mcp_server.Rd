@@ -17,7 +17,8 @@ mcp_server(
   title = NULL,
   description = NULL,
   website_url = NULL,
-  icons = character()
+  icons = character(),
+  skills = NULL
 )
 
 mcp_tool(
@@ -72,6 +73,10 @@ package takes the first \code{URL} of its DESCRIPTION.}
 without the tag: the URI, then \verb{mimeType=}, \verb{sizes=} and \verb{theme=}. A
 package takes them from the \verb{@mcpIcon} tags of the roxygen block that
 documents \code{"_PACKAGE"}.}
+
+\item{skills}{The folder of the skills of the server, relative to the
+script: one folder with a \code{SKILL.md} per skill. A package serves those
+of \verb{inst/mordew/skills/}.}
 
 \item{fun}{The function that runs the tool, reads the resource or gets the
 prompt.}

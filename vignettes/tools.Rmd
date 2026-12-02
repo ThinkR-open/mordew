@@ -51,6 +51,7 @@ Tag specification. Tag names are camelCase, as roxygen2's own
 | `@mcpConfirm <message>`           | Before the tool runs, the server asks the user `<message>`, where `{param}` stands for an argument of the model; the tool runs only if the user accepts (see [Asking the user](interaction.html#asking-the-user)).  |
 | `@mcpElicit <param>`              | The user, not the model, gives the parameter: it leaves the schema the model sees and goes in the form of `@mcpConfirm`, which it needs. One tag per parameter.        |
 | `@mcpApp <ui://uri>`              | The page of an MCP App that the client shows with the result of the tool, a resource of the server (see [MCP Apps](apps.html)). |
+| `@mcpWidget <function>`           | A function that draws the value of the tool as an htmlwidget, sent to the page of `@mcpApp` (see [MCP Apps](apps.html#widgets)). |
 | `@mcpVisibility <model\|app>`     | Who may call the tool: the model, the page of an MCP App, or both, the default (see [MCP Apps](apps.html#who-may-call-a-tool)). |
 | `@mcpSample <param> <message>`    | Before the tool runs, the server asks the model of the client for the text of `<param>`, a string that leaves the schema the model sees (see [Asking the model of the client](interaction.html#asking-the-model-of-the-client)). |
 | `@mcpSchema <expression>`         | JSON Schema 2020-12 keywords added to the root of the input schema, such as `$defs`, `allOf` or `if` (see [Schema keywords](tools.html#schema-keywords)). |
