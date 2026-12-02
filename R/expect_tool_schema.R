@@ -27,10 +27,24 @@ expect_tool_schema <- function(
   )
 }
 
+stop_without_package <- function(
+  package
+) {
+  if (!nzchar(package)) {
+    stop(
+      "`package` is empty: outside the tests of a package, give the name of the package to serve.",
+      call. = FALSE
+    )
+  }
+}
+
 tool_definition <- function(
   tool,
   package
 ) {
+  stop_without_package(
+    package
+  )
   definition <- asNamespace(
     package
   )$mordew_registry[[tool]]$tool

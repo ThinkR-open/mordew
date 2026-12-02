@@ -20,6 +20,9 @@
 check_tools <- function(
   package = testthat::testing_package()
 ) {
+  stop_without_package(
+    package
+  )
   namespace <- asNamespace(
     package
   )

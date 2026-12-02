@@ -26,6 +26,9 @@ server_args <- function(
   path,
   options = ""
 ) {
+  stop_without_package(
+    package
+  )
   c(
     "--no-init-file",
     "-e",

@@ -400,3 +400,51 @@ test_that("call_tool() answers the questions of a tool as the user would", {
     )
   )
 })
+
+test_that("the test helpers ask for the package when they are not run in the tests of one", {
+  withr::local_envvar(
+    TESTTHAT_PKG = ""
+  )
+
+  for (helper in list(
+    function() {
+      call_tool(
+        "echo"
+      )
+    },
+    function() {
+      read_resource(
+        "runlog://surfaces"
+      )
+    },
+    function() {
+      get_prompt(
+        "review_run"
+      )
+    },
+    function() {
+      expect_tool_schema(
+        "echo"
+      )
+    },
+    function() {
+      expect_structured_output(
+        "echo"
+      )
+    },
+    function() {
+      expect_hostile_safe(
+        "echo"
+      )
+    },
+    function() {
+      check_tools()
+    }
+  )) {
+    expect_error(
+      helper(),
+      "`package` is empty: outside the tests of a package, give the name of the package to serve.",
+      fixed = TRUE
+    )
+  }
+})

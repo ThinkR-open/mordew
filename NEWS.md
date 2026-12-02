@@ -282,6 +282,11 @@
   enumerations, arrays or objects, it had no value to try, called nothing
   and passed.
 
+* `call_tool()`, `read_resource()`, `get_prompt()`, `check_tools()` and
+  the `expect_*()` say to give `package` when they run outside the tests
+  of a package and get none: they stopped with "attempt to use
+  zero-length variable name".
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
