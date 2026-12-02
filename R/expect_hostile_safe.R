@@ -1,8 +1,10 @@
 #' Expect a tool to answer extreme arguments
 #'
-#' Calls the tool through its MCP server with `args`, replacing one argument
-#' at a time by each extreme value its schema accepts: an empty or a huge
-#' string, the bounds or the largest numbers. Expects an answer, success or
+#' Calls the tool through its MCP server with `args`, then replacing one
+#' argument at a time by each extreme value its schema accepts: an empty or
+#' a huge string, the bounds or the largest numbers. A boolean, an
+#' enumeration, an array or an object has no extreme value yet: a tool
+#' that takes only those is called once, with `args`. Expects an answer, success or
 #' `isError`, to every call: not a server that hangs, nor a tool that stops
 #' the worker running it. A success can still leak data, which this does not
 #' check.
@@ -87,19 +89,29 @@ hostile_failure <- function(
   args,
   properties
 ) {
+  error <- call_failure(
+    client,
+    tool,
+    args
+  )
+  if (!is.null(error)) {
+    return(
+      paste0(
+        "Tool `",
+        tool,
+        "` failed with its arguments as given:\n",
+        error
+      )
+    )
+  }
   for (name in names(properties)) {
     for (value in extreme_values(properties[[name]])) {
       call <- args
       call[[name]] <- value
-      error <- tryCatch(
-        worker_stop(
-          request_tool(
-            client,
-            tool,
-            call
-          )
-        ),
-        error = conditionMessage
+      error <- call_failure(
+        client,
+        tool,
+        call
       )
       if (!is.null(error)) {
         return(
@@ -119,6 +131,23 @@ hostile_failure <- function(
       }
     }
   }
+}
+
+call_failure <- function(
+  client,
+  tool,
+  args
+) {
+  tryCatch(
+    worker_stop(
+      request_tool(
+        client,
+        tool,
+        args
+      )
+    ),
+    error = conditionMessage
+  )
 }
 
 worker_stop <- function(

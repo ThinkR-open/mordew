@@ -277,6 +277,11 @@
   server that did not stop with its input to terminate before it kills
   it.
 
+* `expect_hostile_safe()` first calls the tool with its arguments as
+  given: for a tool without a parameter, or with only booleans,
+  enumerations, arrays or objects, it had no value to try, called nothing
+  and passed.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

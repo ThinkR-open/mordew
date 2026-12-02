@@ -152,7 +152,7 @@ it, billed per token, even when the shell has none.
 values outside the schema never reach it: validation rejects them first,
 for every tool. What the schema accepts does reach it, so
 `expect_hostile_safe()`, which `add_tool()` writes in the tests of each
-tool, starts from valid arguments and replaces one at a time by each
+tool, calls it with valid arguments, then replaces one at a time by each
 extreme value its schema accepts: an empty or a 100,000-character string,
 the bounds of a number, or the largest numbers a message carries when it
 has none. Every

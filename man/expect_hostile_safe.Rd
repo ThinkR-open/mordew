@@ -27,9 +27,11 @@ tested.}
 The expectation, invisibly.
 }
 \description{
-Calls the tool through its MCP server with \code{args}, replacing one argument
-at a time by each extreme value its schema accepts: an empty or a huge
-string, the bounds or the largest numbers. Expects an answer, success or
+Calls the tool through its MCP server with \code{args}, then replacing one
+argument at a time by each extreme value its schema accepts: an empty or
+a huge string, the bounds or the largest numbers. A boolean, an
+enumeration, an array or an object has no extreme value yet: a tool
+that takes only those is called once, with \code{args}. Expects an answer, success or
 \code{isError}, to every call: not a server that hangs, nor a tool that stops
 the worker running it. A success can still leak data, which this does not
 check.

@@ -102,6 +102,36 @@ test_that("expect_hostile_safe() fails on a tool that stops its worker", {
   )
 })
 
+test_that("expect_hostile_safe() calls a tool that takes nothing extreme, with its arguments as given", {
+  skip_if_not_installed(
+    "processx"
+  )
+  local_dev_package(
+    local_tool_package(
+      tools = c(
+        "#' Stop",
+        "#'",
+        "#' Stops the worker.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpReturns text",
+        "crash <- function() {",
+        "  quit(save = \"no\", status = 1)",
+        "}"
+      )
+    )
+  )
+
+  expect_failure(
+    expect_hostile_safe(
+      "crash",
+      package = "runlog"
+    ),
+    "Tool `crash` failed with its arguments as given:\nThe worker running the tool stopped",
+    fixed = TRUE
+  )
+})
+
 test_that("expect_hostile_safe() fails on arguments the schema rejects", {
   skip_if_not_installed(
     "processx"
