@@ -78,6 +78,47 @@ test_that("input_form(), input_sample() and input_roots() build the requests of 
   )
 })
 
+test_that("input_form() takes the types of an MCP form only", {
+  for (field in list(
+    type_object(
+      street = type_string()
+    ),
+    type_array(
+      type_string()
+    )
+  )) {
+    expect_error(
+      input_form(
+        "Where do you run?",
+        place = field
+      ),
+      "`place` is not a string, a number, an integer, a boolean or choices, the only types MCP forms take.",
+      fixed = TRUE
+    )
+  }
+  expect_no_error(
+    input_form(
+      "Where do you run?",
+      surface = type_enum(
+        c(
+          "road",
+          "trail"
+        )
+      ),
+      surfaces = type_array(
+        type_enum(
+          c(
+            "road",
+            "trail"
+          )
+        )
+      ),
+      laps = type_integer(),
+      indoors = type_boolean()
+    )
+  )
+})
+
 test_that("ask() returns the answers of the client, by name", {
   local_inputs(
     list(

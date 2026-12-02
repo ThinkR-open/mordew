@@ -1039,10 +1039,10 @@ check_form_field <- function(
       "` names no parameter."
     )
   }
-  choices <- identical(property$type, "array") &&
-    !is.null(c(property$items$enum, property$items$anyOf))
   if (
-    !property$type %in% c("string", "number", "integer", "boolean") && !choices
+    !is_form_type(
+      property
+    )
   ) {
     stop(
       "`",
@@ -1052,6 +1052,14 @@ check_form_field <- function(
       "` needs a string, number, integer, boolean or choices type, the only ones MCP forms take."
     )
   }
+}
+
+is_form_type <- function(
+  property
+) {
+  choices <- identical(property$type, "array") &&
+    !is.null(c(property$items$enum, property$items$anyOf))
+  property$type %in% c("string", "number", "integer", "boolean") || choices
 }
 
 model_schema <- function(

@@ -135,6 +135,21 @@ input_form <- function(
   fields <- list(
     ...
   )
+  for (name in names(fields)) {
+    if (
+      !is_form_type(
+        fields[[name]]$schema
+      )
+    ) {
+      stop(
+        "`",
+        name,
+        "` is not a string, a number, an integer, a boolean or choices, the ",
+        "only types MCP forms take.",
+        call. = FALSE
+      )
+    }
+  }
   new_input(
     "elicitation/create",
     list(

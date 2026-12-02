@@ -168,6 +168,10 @@
   a server that did not answer in time stayed, until R collected the
   client.
 
+* `input_form()` stops on a field that is not a string, a number, an
+  integer, a boolean or choices, the only types an MCP form takes, as
+  `@mcpElicit` does: it sent a nested object in the form.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
