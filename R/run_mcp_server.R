@@ -32,8 +32,12 @@
 #'   asks servers to limit them; the others get an error result asking to
 #'   retry later. `Inf` runs them all.
 #' @param tasks Tasks that may run at once: a tool tagged `@mcpTask` runs
-#'   as a task when the client asks, in a worker, kept for the time to live
-#'   the client asks, at most an hour.
+#'   as a task when the client asks, in a worker it holds until it ends,
+#'   kept for the time to live the client asks, at most an hour. By default
+#'   one less than `workers`, and at least 1, so that a worker stays free
+#'   for the calls: with more, the tasks may hold every worker, and the
+#'   calls then wait for one of them to end. A task that comes beyond gets
+#'   an error asking to retry later.
 #' @param task_requests Task requests (`tasks/get`, `tasks/result` and
 #'   `tasks/cancel`, together) answered per second, as the MCP specification
 #'   asks servers to limit them; the others get an error asking to retry
@@ -63,7 +67,10 @@ run_mcp_server <- function(
   ),
   completions = 10,
   tool_calls = 10,
-  tasks = 8,
+  tasks = max(
+    1,
+    workers - 1
+  ),
   task_requests = 20
 ) {
   transport <- match.arg(

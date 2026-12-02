@@ -131,7 +131,7 @@ test_that("run_mcp_server() serves the tools of an installed package", {
       front$pool$queue
     ),
     c(
-      8,
+      1,
       1,
       60,
       8
@@ -211,7 +211,7 @@ test_that("run_mcp_server() serves the tools over HTTP on a local port by defaul
         queue = 8,
         completions = 10,
         tool_calls = 10,
-        tasks = 8,
+        tasks = 3,
         task_requests = 20
       ),
       token = NULL
