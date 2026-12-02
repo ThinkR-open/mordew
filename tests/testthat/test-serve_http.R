@@ -741,6 +741,113 @@ test_that("send_reply() keeps the stream of a GET open, and makes it the stream 
   )
 })
 
+test_that("send_reply() closes the stream of the GET before, when a session sends a new one", {
+  session <- new.env()
+  first <- fake_conn()
+  before <- new_stream(
+    first
+  )
+  send_reply(
+    first,
+    list(
+      listen = session
+    ),
+    before
+  )
+  second <- fake_conn()
+  stream <- new_stream(
+    second
+  )
+
+  send_reply(
+    second,
+    list(
+      listen = session
+    ),
+    stream
+  )
+  session$notify(
+    "update"
+  )
+
+  expect_true(
+    first$closed
+  )
+  expect_true(
+    before$closed
+  )
+  expect_length(
+    first$sent,
+    1
+  )
+  expect_named(
+    session$streams,
+    stream$id
+  )
+  expect_identical(
+    second$sent[[2]],
+    paste0(
+      "id: ",
+      stream$id,
+      '-1\ndata: "update"\n\n'
+    )
+  )
+})
+
+test_that("keep_alive() writes comments on the stream of a GET until it closes, and its session is seen while they go through", {
+  ticks <- list()
+  local_mocked_bindings(
+    later = function(func, delay) {
+      ticks[[length(ticks) + 1]] <<- func
+    },
+    .package = "later"
+  )
+  long_ago <- Sys.time() - 1000
+  session <- new.env()
+  session$seen <- long_ago
+  conn <- fake_conn()
+  stream <- new_stream(
+    conn
+  )
+  send_reply(
+    conn,
+    list(
+      listen = session
+    ),
+    stream
+  )
+
+  ticks[[1]]()
+  seen <- session$seen
+  session$seen <- long_ago
+  conn$send <- function(data) {
+    stop(
+      "`conn` is not a valid connection"
+    )
+  }
+  ticks[[2]]()
+  unseen <- session$seen
+  stream$closed <- TRUE
+  ticks[[3]]()
+
+  expect_identical(
+    conn$sent[[2]],
+    ":\n\n"
+  )
+  expect_gt(
+    seen,
+    long_ago
+  )
+  expect_identical(
+    unseen,
+    long_ago
+  )
+  expect_length(
+    ticks,
+    3
+  )
+})
+
 test_that("deliver() runs the on_lost hook of a stream once, when its client has left", {
   conn <- fake_conn()
   conn$send <- function(data) {

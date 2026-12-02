@@ -225,14 +225,13 @@ deliver <- function(
     ),
     error = identity
   )
+  failed <- inherits(sent, "error") || nanonext::is_error_value(sent)
   lost <- stream$on_lost
-  if (
-    !is.null(lost) &&
-      (inherits(sent, "error") || nanonext::is_error_value(sent))
-  ) {
+  if (failed && !is.null(lost)) {
     stream$on_lost <- NULL
     lost()
   }
+  !failed
 }
 
 keep_alive <- function(
@@ -241,13 +240,16 @@ keep_alive <- function(
 ) {
   later::later(
     function() {
-      if (stream$closed || is.null(stream$on_lost)) {
+      listening <- identical(
+        stream$session$listening,
+        stream
+      )
+      if (stream$closed || (is.null(stream$on_lost) && !listening)) {
         return()
       }
-      deliver(
-        stream,
-        ":\n\n"
-      )
+      if (deliver(stream, ":\n\n") && listening) {
+        stream$session$seen <- Sys.time()
+      }
       keep_alive(
         stream,
         every
@@ -336,11 +338,26 @@ listen <- function(
   stream,
   session
 ) {
+  close_listening(
+    session
+  )
   stream$session <- session
+  session$listening <- stream
   session$notify <- stream$send
   open_stream(
     stream
   )
+}
+
+close_listening <- function(
+  session
+) {
+  stream <- session$listening
+  if (!is.null(stream)) {
+    stream$closed <- TRUE
+    stream$conn$close()
+    session$streams[[stream$id]] <- NULL
+  }
 }
 
 resume <- function(

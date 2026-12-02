@@ -236,6 +236,17 @@
   an object or a decimal number, was served, and `{}` was accepted
   without an answer.
 
+* The stream of a GET of a 2025-11-25 session gets a comment every 15
+  seconds, as the streams of 2026-07-28 do, and a session is not idle
+  while they go through: a session that only listened was forgotten after
+  an hour, and a proxy could close its silent stream. A new GET of the
+  session closes the stream of the one before, which stayed open.
+
+* A session that ends, by `DELETE`, after an hour idle or as the least
+  recently seen of 1024, has its listening stream closed and its calls
+  stopped: a call that waited for an answer of the user stayed pending
+  for ever.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

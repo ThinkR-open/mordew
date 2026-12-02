@@ -1481,3 +1481,99 @@ test_that("handle_http() refuses a POST on /mcp whose body is not declared as JS
     200L
   )
 })
+
+test_that("handle_http() closes the stream of a session that ends, and stops its calls", {
+  front <- new_front(
+    server = list(
+      name = "runlog",
+      version = "1"
+    )
+  )
+  ended <- function(
+    end
+  ) {
+    id <- open_session(
+      front
+    )
+    conn <- fake_conn()
+    stream <- new_stream(
+      conn
+    )
+    listen(
+      stream,
+      front$sessions[[id]]
+    )
+    stopped <- 0
+    front$calls <- list(
+      mine = list2env(
+        list(
+          scope = id,
+          id = 1,
+          cancel = function() {
+            stopped <<- stopped + 1
+          }
+        )
+      ),
+      task = list2env(
+        list(
+          scope = id,
+          task = "t1"
+        )
+      ),
+      other = list2env(
+        list(
+          scope = "another session"
+        )
+      )
+    )
+    expect_message(
+      end(
+        id
+      ),
+      "Request 1 cancelled: its session ended",
+      fixed = TRUE
+    )
+    list(
+      closed = conn$closed && stream$closed,
+      stopped = stopped,
+      kept = !is.null(
+        front$sessions[[id]]
+      )
+    )
+  }
+  gone <- list(
+    closed = TRUE,
+    stopped = 1,
+    kept = FALSE
+  )
+
+  expect_identical(
+    ended(
+      function(id) {
+        handle_http(
+          http_request(
+            "",
+            method = "DELETE",
+            headers = list(
+              "mcp-session-id" = id
+            )
+          ),
+          front
+        )
+      }
+    ),
+    gone
+  )
+  expect_identical(
+    ended(
+      function(id) {
+        front$sessions[[id]]$seen <- Sys.time() - 3601
+        handle_http(
+          http_request(),
+          front
+        )
+      }
+    ),
+    gone
+  )
+})

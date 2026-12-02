@@ -106,9 +106,12 @@ handle_http <- function(
       16
     )
     if (length(front$sessions) >= 1024) {
-      front$sessions[[oldest_session(
-        front
-      )]] <- NULL
+      forget_sessions(
+        front,
+        oldest_session(
+          front
+        )
+      )
     }
     front$sessions[[id]] <- list2env(
       list(
@@ -125,15 +128,17 @@ handle_http <- function(
 oldest_session <- function(
   front
 ) {
-  which.min(
-    vapply(
-      front$sessions,
-      function(session) {
-        as.numeric(
-          session$seen
-        )
-      },
-      numeric(1)
+  names(
+    which.min(
+      vapply(
+        front$sessions,
+        function(session) {
+          as.numeric(
+            session$seen
+          )
+        },
+        numeric(1)
+      )
     )
   )
 }
@@ -149,7 +154,10 @@ end_session <- function(
       )
     )
   }
-  front$sessions[[id]] <- NULL
+  forget_sessions(
+    front,
+    id
+  )
   http_response(
     200L
   )
@@ -170,7 +178,32 @@ purge_sessions <- function(
     },
     logical(1)
   )
-  front$sessions <- front$sessions[!idle]
+  forget_sessions(
+    front,
+    names(
+      front$sessions
+    )[idle]
+  )
+}
+
+forget_sessions <- function(
+  front,
+  ids
+) {
+  for (id in ids) {
+    close_listening(
+      front$sessions[[id]]
+    )
+    for (call in front$calls) {
+      if (identical(call$scope, id) && is.null(call$task)) {
+        stop_request(
+          call,
+          "its session ended"
+        )
+      }
+    }
+  }
+  front$sessions[ids] <- NULL
 }
 
 listen_or_resume <- function(
