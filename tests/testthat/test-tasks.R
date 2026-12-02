@@ -1341,7 +1341,7 @@ test_that("2026-07-28 tasks/cancel stops a working task, and tasks/cancel and ta
   )$result$taskId
   acknowledged <- paste0(
     '{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete",',
-    server_info,
+    identity_meta,
     "}}"
   )
   answer <- function(method) {

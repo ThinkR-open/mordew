@@ -31,21 +31,9 @@ mordew_lib <- function() {
     dir.create(
       lib
     )
-    installed <- tryCatch(
-      utils::packageVersion(
-        "mordew",
-        lib.loc = .libPaths()
-      ),
-      error = function(error) {
-        NULL
-      }
-    )
     if (
-      !identical(
-        installed,
-        utils::packageVersion(
-          "mordew"
-        )
+      pkgload::is_dev_package(
+        "mordew"
       )
     ) {
       install_source(

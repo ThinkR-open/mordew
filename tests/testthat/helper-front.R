@@ -36,7 +36,7 @@ runlog_server <- list(
   instructions = "Answers about runs."
 )
 
-server_info <- '"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"runlog","version":"0.1.0"}}'
+identity_meta <- '"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"runlog","version":"0.1.0"}}'
 
 tasks_meta <- '"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{"extensions":{"io.modelcontextprotocol/tasks":{}}}'
 

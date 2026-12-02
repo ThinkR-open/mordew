@@ -14,7 +14,7 @@ test_that("front_respond() answers server/discover with the versions, the capabi
       '"extensions":{"io.modelcontextprotocol/tasks":{}}},',
       '"instructions":"Answers about runs.","ttlMs":3600000,"cacheScope":"public",',
       '"resultType":"complete",',
-      server_info,
+      identity_meta,
       "}}"
     )
   )
@@ -34,7 +34,7 @@ test_that("front_respond() marks a 2026-07-28 result complete with the identity 
     ),
     paste0(
       '{"jsonrpc":"2.0","id":1,"result":{"tools":[],"ttlMs":3600000,"cacheScope":"public","resultType":"complete",',
-      server_info,
+      identity_meta,
       "}}"
     )
   )
@@ -300,7 +300,7 @@ test_that("front_respond() asks a 2026-07-28 client for the web page a read need
       '{"jsonrpc":"2.0","id":1,"result":{"resultType":"input_required",',
       '"inputRequests":{"runlog-key":{"method":"elicitation/create","params":',
       '{"mode":"url","message":"Give runlog your API key.","url":"https://runlog.example/key"}}},',
-      server_info,
+      identity_meta,
       "}}"
     )
   )

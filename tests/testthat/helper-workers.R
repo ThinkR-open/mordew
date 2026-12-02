@@ -10,15 +10,15 @@ local_workers <- function(
     ),
     .local_envir = env
   )
-  start_workers(
-    workers,
-    package
-  )
   withr::defer(
     mirai::daemons(
       0
     ),
     envir = env
+  )
+  start_workers(
+    workers,
+    package
   )
 }
 
