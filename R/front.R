@@ -521,6 +521,7 @@ cancel_call <- function(
     function(call) {
       !is.null(id) &&
         !is.null(peer$scope) &&
+        is.null(call$task) &&
         identical(call$scope, peer$scope) &&
         identical(call$id, id)
     },

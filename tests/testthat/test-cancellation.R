@@ -375,3 +375,34 @@ test_that("stop_request() writes the reason of a cancellation on one line, witho
     "^Request 7 cancelled: xRED \\[2026-01-01\\] ADMIN logged in\n$"
   )
 })
+
+test_that("a cancellation leaves a call that runs as a task alone", {
+  front <- new_front()
+  peer <- new_peer(
+    "s1"
+  )
+  call <- new_call(
+    front,
+    list(
+      id = 5,
+      params = list()
+    ),
+    peer
+  )
+  call$task <- "t1"
+  call$open()
+
+  expect_silent(
+    cancel_call(
+      front,
+      peer,
+      list(
+        requestId = 5
+      )
+    )
+  )
+  expect_length(
+    front$calls,
+    1
+  )
+})

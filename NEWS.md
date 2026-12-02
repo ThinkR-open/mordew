@@ -136,6 +136,10 @@
   specification asks of a server that offers no stream there: it got
   400.
 
+* `notifications/cancelled` leaves a call that runs as a task alone: it
+  failed with "attempt to apply non-function", such a call being stopped
+  with `tasks/cancel`.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
