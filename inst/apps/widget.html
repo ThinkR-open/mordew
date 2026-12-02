@@ -72,6 +72,8 @@
     }
     if (message.id === "mordew-initialize" && "result" in message) {
       start();
+    } else if (message.id === "mordew-initialize") {
+      console.error("The client refused ui/initialize", message.error);
     } else if (message.method === "ui/notifications/tool-result") {
       draw(message.params);
     } else if (message.method && "id" in message) {

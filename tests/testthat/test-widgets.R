@@ -248,6 +248,18 @@ test_that("widget_page() sends the ui/initialize parameters of the MCP Apps sche
   )
 })
 
+test_that("widget_page() writes the error of a refused ui/initialize in the console", {
+  expect_match(
+    widget_page(),
+    paste(
+      '    } else if (message.id === "mordew-initialize") {',
+      '      console.error("The client refused ui/initialize", message.error);',
+      sep = "\n"
+    ),
+    fixed = TRUE
+  )
+})
+
 test_that("embed_dependency() reads the files of a dependency from its package", {
   expect_identical(
     embed_dependency(

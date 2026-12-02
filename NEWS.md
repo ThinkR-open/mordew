@@ -144,6 +144,9 @@
   not know is served, the header being ignored as that revision asks: it
   got 404.
 
+* The page of `widget_page()` writes the error in its console when the
+  client refuses its `ui/initialize`: it stayed blank without a word.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
