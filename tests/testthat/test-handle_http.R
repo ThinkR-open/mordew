@@ -204,6 +204,30 @@ test_that("handle_http() refuses another protocol version, with the versions it 
   )
 })
 
+test_that("handle_http() serves a 2026-07-28 request that carries a session it does not know", {
+  expect_identical(
+    handle_http(
+      http_request(
+        modern_request(
+          "tools/list"
+        ),
+        headers = c(
+          modern_headers(
+            "tools/list"
+          ),
+          list(
+            "mcp-session-id" = "deadbeef"
+          )
+        )
+      ),
+      new_front(
+        runlog_server
+      )
+    )$status,
+    200L
+  )
+})
+
 test_that("handle_http() serves a 2026-07-28 request without a session", {
   reply <- handle_http(
     http_request(

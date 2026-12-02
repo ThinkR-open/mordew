@@ -73,7 +73,8 @@ header, a random 128-bit ID that the client sends back with every
 request. The session keeps what the client declared it can do, and lets
 the server tell whose request a message is about, since each client
 numbers its own requests. A request with a session the server does not
-know, or no longer knows, gets 404, so that the client opens a new one;
+know, or no longer knows, gets 404, so that the client opens a new one,
+unless it is a 2026-07-28 request, which has no session and is served;
 `DELETE` on `/mcp` ends a session, and the server forgets a session idle
 for an hour. A request without a session is still served, but can be
 neither cancelled nor asked a question.

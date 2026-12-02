@@ -47,6 +47,9 @@ handle_http <- function(
   }
   id <- request$headers[["mcp-session-id"]]
   session <- if (!is.null(id)) front$sessions[[id]]
+  if (is.null(session) && is_modern(message)) {
+    id <- NULL
+  }
   if (!is.null(id) && is.null(session)) {
     return(
       http_response(

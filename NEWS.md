@@ -140,6 +140,10 @@
   failed with "attempt to apply non-function", such a call being stopped
   with `tasks/cancel`.
 
+* A 2026-07-28 request that carries an `Mcp-Session-Id` the server does
+  not know is served, the header being ignored as that revision asks: it
+  got 404.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward
