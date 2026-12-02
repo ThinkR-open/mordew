@@ -33,6 +33,10 @@
   `requestState` is on one line: `jsonlite::base64_enc()` breaks it every
   76 characters.
 
+* A tool with `@mcpOutput` that returns an empty list, or a list without
+  names, gets an `isError` result: its `structuredContent` went out as an
+  array, against the `outputSchema` of the tool.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

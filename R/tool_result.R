@@ -52,14 +52,18 @@ tool_result <- function(
     content[[1]]$text,
     simplifyVector = FALSE
   )
-  invalid <- tryCatch(
-    validate_arguments(
-      structured,
-      output,
-      "field"
-    ),
-    error = conditionMessage
-  )
+  invalid <- if (is.null(names(structured))) {
+    "The result must be an object."
+  } else {
+    tryCatch(
+      validate_arguments(
+        structured,
+        output,
+        "field"
+      ),
+      error = conditionMessage
+    )
+  }
   if (is.character(invalid)) {
     return(
       error_result(

@@ -389,6 +389,33 @@ test_that("tool_result() strips terminal colours and control characters from tex
   )
 })
 
+test_that("tool_result() answers a result that is not an object with an error result", {
+  surface_schema <- type_object(
+    surface = type_string(
+      required = FALSE
+    )
+  )$schema
+
+  for (value in list(list(), list(1, 2))) {
+    expect_identical(
+      tool_result(
+        value,
+        "json",
+        output = surface_schema
+      ),
+      list(
+        content = list(
+          list(
+            type = "text",
+            text = "The tool returned a result that does not match its output schema: The result must be an object."
+          )
+        ),
+        isError = TRUE
+      )
+    )
+  }
+})
+
 test_that("base64() encodes on one line", {
   bytes <- as.raw(
     rep(
