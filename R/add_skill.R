@@ -13,16 +13,39 @@ add_skill <- function(
   name,
   pkg = "."
 ) {
+  if (
+    !is_skill_name(
+      name
+    )
+  ) {
+    stop(
+      "`",
+      name,
+      "` is not the name of a skill: 1 to 64 lowercase letters, digits and ",
+      "single hyphens."
+    )
+  }
+  path <- file.path(
+    pkg,
+    "inst",
+    "mordew",
+    "skills",
+    name,
+    "SKILL.md"
+  )
+  if (
+    file.exists(
+      path
+    )
+  ) {
+    stop(
+      path,
+      " already exists."
+    )
+  }
   fill_names(
     "skill.md",
-    file.path(
-      pkg,
-      "inst",
-      "mordew",
-      "skills",
-      name,
-      "SKILL.md"
-    ),
+    path,
     "mordewskill",
     name,
     package_name(

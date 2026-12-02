@@ -23,6 +23,11 @@
 * `create_mordew()` refuses a `path` that is an existing file, as it
   refuses a folder: without `overwrite = TRUE`, it deleted that file.
 
+* `add_skill()` refuses a name that is not the name of a skill, 1 to 64
+  lowercase letters, digits and single hyphens, and a skill that already
+  exists: a name such as `../../outside` wrote out of the skills folder,
+  and a second call put the template back over an edited `SKILL.md`.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

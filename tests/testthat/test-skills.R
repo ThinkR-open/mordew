@@ -580,6 +580,61 @@ test_that("add_skill() writes a SKILL.md that the server reads", {
   )
 })
 
+test_that("add_skill() refuses a name that is not the name of a skill, and writes nothing", {
+  path <- file.path(
+    tempfile(),
+    "runlog"
+  )
+  create_mordew(
+    path
+  )
+  files <- list.files(
+    path,
+    recursive = TRUE
+  )
+
+  for (name in c("Bad_Skill", "", "../../outside")) {
+    expect_error(
+      add_skill(
+        name,
+        pkg = path
+      ),
+      "is not the name of a skill",
+      fixed = TRUE
+    )
+  }
+  expect_identical(
+    list.files(
+      path,
+      recursive = TRUE
+    ),
+    files
+  )
+})
+
+test_that("add_skill() refuses a skill that already exists", {
+  path <- file.path(
+    tempfile(),
+    "runlog"
+  )
+  create_mordew(
+    path
+  )
+  add_skill(
+    "weekly-review",
+    pkg = path
+  )
+
+  expect_error(
+    add_skill(
+      "weekly-review",
+      pkg = path
+    ),
+    "SKILL.md already exists",
+    fixed = TRUE
+  )
+})
+
 test_that("create_mordew() adds a skill in the dev script", {
   path <- tempfile()
 

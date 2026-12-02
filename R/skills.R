@@ -123,8 +123,7 @@ skill_frontmatter <- function(
   name <- frontmatter$name
   if (
     !identical(name, basename(path)) ||
-      !grepl("^[a-z0-9]+(-[a-z0-9]+)*$", name) ||
-      nchar(name) > 64
+      !is_skill_name(name)
   ) {
     stop_skill(
       path,
@@ -143,6 +142,14 @@ skill_frontmatter <- function(
     )
   }
   frontmatter
+}
+
+is_skill_name <- function(
+  name
+) {
+  is_string(name) &&
+    grepl("^[a-z0-9]+(-[a-z0-9]+)*$", name) &&
+    nchar(name) <= 64
 }
 
 stop_skill <- function(
