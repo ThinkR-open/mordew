@@ -3,12 +3,6 @@ url: https://thinkr-open.github.io/mordew/
 template:
   bootstrap: 5
   package: golemversetemplate
-  includes:
-    in_header: |
-      <script type="module">
-        import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-        mermaid.initialize({ startOnLoad: true });
-      </script>
 
 articles:
   - title: Build a server
