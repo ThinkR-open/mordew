@@ -150,4 +150,4 @@ server then reads the next line. A request whose handling fails in the
 server gets -32603, "Internal error", and the R error goes to stderr;
 over HTTP, a request the server cannot read gets 500. Messages are read
 and written as UTF-8 whatever the locale, as the specification
-requires, and numbers are written without rounding.
+requires, and numbers are written with 15 significant digits.
