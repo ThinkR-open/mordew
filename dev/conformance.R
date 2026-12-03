@@ -71,7 +71,7 @@ repeat {
     break
   }
 }
-system2(
+status <- system2(
   "npx",
   c(
     "-y",
@@ -89,3 +89,6 @@ system2(
   )
 )
 server$kill()
+quit(
+  status = status
+)

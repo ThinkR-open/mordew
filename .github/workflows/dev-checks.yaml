@@ -1,0 +1,53 @@
+# What R-CMD-check.yaml does not run: the example package, the tests of
+# the walkthrough, the whole conformance suite and the tests as CRAN runs
+# them.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+name: dev-checks.yaml
+
+permissions: read-all
+
+jobs:
+  dev-checks:
+    runs-on: ubuntu-latest
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+
+      - name: Example package
+        run: |
+          Rscript --no-init-file dev/example.R
+          git status --porcelain inst/runlog
+          test -z "$(git status --porcelain inst/runlog)"
+
+      - name: Tests of the walkthrough
+        run: testthat::test_file("dev/tests/test-walkthrough.R", stop_on_failure = TRUE)
+        shell: Rscript {0}
+
+      - name: Conformance suite, 2025-11-25
+        run: Rscript --no-init-file dev/conformance.R
+
+      - name: Conformance suite, 2026-07-28
+        run: Rscript --no-init-file dev/conformance.R --requirements 2026-07-28
+
+      - name: Tests as CRAN runs them
+        run: rcmdcheck::rcmdcheck(args = "--no-manual", error_on = "warning", env = c(NOT_CRAN = "false"))
+        shell: Rscript {0}
