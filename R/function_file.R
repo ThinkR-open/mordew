@@ -1,10 +1,10 @@
 function_file <- function(
   name,
-  pkg,
+  mordew_wd,
   kind
 ) {
   package_name(
-    pkg
+    mordew_wd
   )
   if (
     make.names(
@@ -21,7 +21,7 @@ function_file <- function(
     )
   }
   path <- file.path(
-    pkg,
+    mordew_wd,
     "R",
     paste0(
       kind,
@@ -57,7 +57,7 @@ function_file <- function(
     },
     list.files(
       file.path(
-        pkg,
+        mordew_wd,
         "R"
       ),
       full.names = TRUE

@@ -93,10 +93,10 @@ run_dev <- function(
 }
 
 run_claude <- function(
-  pkg
+  mordew_wd
 ) {
   package <- package_name(
-    pkg
+    mordew_wd
   )
   config <- tempfile(
     paste0(
@@ -106,7 +106,7 @@ run_claude <- function(
     fileext = ".json"
   )
   write_dev_config(
-    pkg,
+    mordew_wd,
     config
   )
   command <- command_line(

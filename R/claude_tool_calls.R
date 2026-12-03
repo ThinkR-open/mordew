@@ -1,9 +1,9 @@
 claude_tool_calls <- function(
   question,
-  pkg = "."
+  mordew_wd = "."
 ) {
   package <- package_name(
-    pkg
+    mordew_wd
   )
   session <- tempfile()
   dir.create(
@@ -16,7 +16,7 @@ claude_tool_calls <- function(
     )
   )
   write_dev_config(
-    pkg,
+    mordew_wd,
     file.path(
       session,
       paste0(

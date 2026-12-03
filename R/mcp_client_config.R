@@ -193,11 +193,11 @@ server_config <- function(
 }
 
 write_dev_config <- function(
-  pkg,
+  mordew_wd,
   file
 ) {
   package <- package_name(
-    pkg
+    mordew_wd
   )
   writeLines(
     server_config(
@@ -205,7 +205,7 @@ write_dev_config <- function(
       server_args(
         package,
         normalizePath(
-          pkg
+          mordew_wd
         )
       )
     ),
@@ -214,10 +214,10 @@ write_dev_config <- function(
 }
 
 package_name <- function(
-  pkg
+  mordew_wd
 ) {
   description <- file.path(
-    pkg,
+    mordew_wd,
     "DESCRIPTION"
   )
   if (
@@ -227,7 +227,7 @@ package_name <- function(
   ) {
     stop(
       "`",
-      pkg,
+      mordew_wd,
       "` is not a package: it has no DESCRIPTION.",
       call. = FALSE
     )

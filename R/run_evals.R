@@ -61,7 +61,7 @@ run_evals <- function(
         runs
       ),
       MoreArgs = list(
-        pkg = mordew_wd
+        mordew_wd = mordew_wd
       )
     )
   )
@@ -70,11 +70,11 @@ run_evals <- function(
 eval_run <- function(
   case,
   run,
-  pkg
+  mordew_wd
 ) {
   calls <- claude_tool_calls(
     case$question,
-    pkg
+    mordew_wd
   )
   data.frame(
     question = case$question,
