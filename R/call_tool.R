@@ -12,7 +12,8 @@
 #' @param package Package that serves the tool, by default the one being
 #'   tested.
 #' @param timeout Seconds to wait for each answer of the server, with the
-#'   `"mordew"` client.
+#'   `"mordew"` client: longer by default than the 60 seconds a server lets
+#'   a call run, so that a call too long gets the error of the server.
 #' @param client MCP client that calls the tool: `"mordew"`, its own, or
 #'   `"inspector"`, the MCP Inspector run through `npx`, which needs Node.js. A
 #'   client written by others checks that the server is understood beyond
@@ -52,7 +53,7 @@ call_tool <- function(
   args = list(),
   transport = "stdio",
   package = testthat::testing_package(),
-  timeout = 30,
+  timeout = 90,
   client = c(
     "mordew",
     "inspector"

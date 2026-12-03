@@ -8,7 +8,7 @@ get_prompt(
   prompt,
   args = list(),
   package = testthat::testing_package(),
-  timeout = 30,
+  timeout = 90,
   answer = NULL,
   sample = NULL,
   roots = NULL
@@ -23,7 +23,8 @@ get_prompt(
 tested.}
 
 \item{timeout}{Seconds to wait for each answer of the server, with the
-\code{"mordew"} client.}
+\code{"mordew"} client: longer by default than the 60 seconds a server lets
+a call run, so that a call too long gets the error of the server.}
 
 \item{answer}{What the user answers when the tool asks before it runs
 (\verb{@mcpConfirm}, \verb{@mcpElicit}), with the \code{"mordew"} client: a named list

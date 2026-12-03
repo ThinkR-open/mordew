@@ -3,7 +3,7 @@ start_server <- function(
   path = find.package(
     package
   ),
-  timeout = 30,
+  timeout = 90,
   answer = NULL,
   sample = NULL,
   roots = NULL

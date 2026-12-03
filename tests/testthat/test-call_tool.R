@@ -448,3 +448,33 @@ test_that("the test helpers ask for the package when they are not run in the tes
     )
   }
 })
+
+test_that("the clients wait longer by default than the server lets a call run", {
+  waits <- vapply(
+    list(
+      call_tool,
+      read_resource,
+      get_prompt,
+      mcp_client,
+      expect_hostile_safe,
+      run_dev,
+      start_server,
+      stdio_client
+    ),
+    function(fun) {
+      formals(
+        fun
+      )$timeout
+    },
+    numeric(1)
+  )
+
+  expect_true(
+    all(
+      waits >
+        formals(
+          run_mcp_server
+        )$timeout
+    )
+  )
+})

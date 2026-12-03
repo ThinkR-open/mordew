@@ -9,7 +9,7 @@
 mcp_client(
   command,
   args = character(),
-  timeout = 30,
+  timeout = 90,
   answer = NULL,
   sample = NULL,
   roots = NULL

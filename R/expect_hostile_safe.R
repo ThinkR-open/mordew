@@ -31,7 +31,7 @@ expect_hostile_safe <- function(
   tool,
   args = list(),
   package = testthat::testing_package(),
-  timeout = 30
+  timeout = 90
 ) {
   tool_definition(
     tool,

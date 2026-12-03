@@ -9,7 +9,7 @@ call_tool(
   args = list(),
   transport = "stdio",
   package = testthat::testing_package(),
-  timeout = 30,
+  timeout = 90,
   client = c("mordew", "inspector"),
   task = FALSE,
   answer = NULL,
@@ -28,7 +28,8 @@ call_tool(
 tested.}
 
 \item{timeout}{Seconds to wait for each answer of the server, with the
-\code{"mordew"} client.}
+\code{"mordew"} client: longer by default than the 60 seconds a server lets
+a call run, so that a call too long gets the error of the server.}
 
 \item{client}{MCP client that calls the tool: \code{"mordew"}, its own, or
 \code{"inspector"}, the MCP Inspector run through \code{npx}, which needs Node.js. A

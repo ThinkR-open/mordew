@@ -24,7 +24,7 @@ get_prompt <- function(
   prompt,
   args = list(),
   package = testthat::testing_package(),
-  timeout = 30,
+  timeout = 90,
   answer = NULL,
   sample = NULL,
   roots = NULL

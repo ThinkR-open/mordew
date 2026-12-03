@@ -38,7 +38,7 @@ run_dev <- function(
     "browser"
   ),
   mordew_wd = get_mordew_wd(),
-  timeout = 30
+  timeout = 90
 ) {
   client <- match.arg(
     client
