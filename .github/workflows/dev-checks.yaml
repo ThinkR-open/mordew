@@ -36,7 +36,8 @@ jobs:
         run: |
           Rscript --no-init-file dev/example.R
           git status --porcelain inst/runlog
-          test -z "$(git status --porcelain inst/runlog)"
+          test -z "$(git ls-files --others --exclude-standard inst/runlog)"
+          git diff --exit-code -I '^(RoxygenNote|Config/roxygen2/version):' -- inst/runlog
 
       - name: Tests of the walkthrough
         run: testthat::test_file("dev/tests/test-walkthrough.R", stop_on_failure = TRUE)

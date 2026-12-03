@@ -21,6 +21,9 @@ test_that("expect_tool_schema() refuses an unknown tool", {
 
 test_that("expect_tool_schema() fails once the definition is no longer the one of its snapshot", {
   skip_on_cran()
+  withr::local_envvar(
+    CI = "false"
+  )
   snapper <- local_snapshotter(
     withr::local_tempdir()
   )
