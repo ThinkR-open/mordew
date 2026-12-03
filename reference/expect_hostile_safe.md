@@ -16,7 +16,7 @@ expect_hostile_safe(
   tool,
   args = list(),
   package = testthat::testing_package(),
-  timeout = 30
+  timeout = 90
 )
 ```
 

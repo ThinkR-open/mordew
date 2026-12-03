@@ -14,7 +14,7 @@ call_tool(
   args = list(),
   transport = "stdio",
   package = testthat::testing_package(),
-  timeout = 30,
+  timeout = 90,
   client = c("mordew", "inspector"),
   task = FALSE,
   answer = NULL,
@@ -44,7 +44,8 @@ call_tool(
 - timeout:
 
   Seconds to wait for each answer of the server, with the `"mordew"`
-  client.
+  client: longer by default than the 60 seconds a server lets a call
+  run, so that a call too long gets the error of the server.
 
 - client:
 

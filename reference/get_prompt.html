@@ -9,7 +9,7 @@ prompt over stdio, as an MCP client does: call_tool() for a prompt."></head><bod
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9055</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@ prompt over stdio, as an MCP client does: <code><a href="call_tool.html">call_to
 <span>  <span class="va">prompt</span>,</span>
 <span>  args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  package <span class="op">=</span> <span class="fu">testthat</span><span class="fu">::</span><span class="fu"><a href="https://testthat.r-lib.org/reference/is_testing.html" class="external-link">testing_package</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  timeout <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>  timeout <span class="op">=</span> <span class="fl">90</span>,</span>
 <span>  answer <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sample <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  roots <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -96,7 +96,8 @@ tested.</p></dd>
 
 <dt id="arg-timeout">timeout<a class="anchor" aria-label="anchor" href="#arg-timeout"></a></dt>
 <dd><p>Seconds to wait for each answer of the server, with the
-<code>"mordew"</code> client.</p></dd>
+<code>"mordew"</code> client: longer by default than the 60 seconds a server lets
+a call run, so that a call too long gets the error of the server.</p></dd>
 
 
 <dt id="arg-answer">answer<a class="anchor" aria-label="anchor" href="#arg-answer"></a></dt>

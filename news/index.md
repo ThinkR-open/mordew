@@ -1,5 +1,19 @@
 # Changelog
 
+## mordew 0.0.0.9055
+
+- The clients of
+  [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md),
+  [`read_resource()`](https://thinkr-open.github.io/mordew/reference/read_resource.md),
+  [`get_prompt()`](https://thinkr-open.github.io/mordew/reference/get_prompt.md),
+  [`mcp_client()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md),
+  [`expect_hostile_safe()`](https://thinkr-open.github.io/mordew/reference/expect_hostile_safe.md)
+  and
+  [`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md)
+  wait 90 seconds for an answer by default, where they waited 30: the
+  server lets a call run 60 seconds, so a call of 45 seconds failed on
+  the side of the client.
+
 ## mordew 0.0.0.9054
 
 - A request whose text is the path of a file or a URL gets -32700, as

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9055</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,6 +56,10 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9055" id="mordew-0009055">mordew 0.0.0.9055<a class="anchor" aria-label="anchor" href="#mordew-0009055"></a></h2>
+<ul><li>The clients of <code><a href="../reference/call_tool.html">call_tool()</a></code>, <code><a href="../reference/read_resource.html">read_resource()</a></code>, <code><a href="../reference/get_prompt.html">get_prompt()</a></code>, <code><a href="../reference/mcp_client.html">mcp_client()</a></code>, <code><a href="../reference/expect_hostile_safe.html">expect_hostile_safe()</a></code> and <code><a href="../reference/run_dev.html">run_dev()</a></code> wait 90 seconds for an answer by default, where they waited 30: the server lets a call run 60 seconds, so a call of 45 seconds failed on the side of the client.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9054" id="mordew-0009054">mordew 0.0.0.9054<a class="anchor" aria-label="anchor" href="#mordew-0009054"></a></h2>
 <ul><li><p>A request whose text is the path of a file or a URL gets -32700, as any text that is not JSON: <code><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">jsonlite::fromJSON()</a></code> opened that file or that URL. The client of <code><a href="../reference/mcp_client.html">mcp_client()</a></code> and the channel of the notifications of the workers parse what they receive the same way.</p></li>

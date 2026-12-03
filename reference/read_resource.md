@@ -11,7 +11,7 @@ for a resource.
 read_resource(
   uri,
   package = testthat::testing_package(),
-  timeout = 30,
+  timeout = 90,
   answer = NULL,
   sample = NULL,
   roots = NULL
@@ -31,7 +31,8 @@ read_resource(
 - timeout:
 
   Seconds to wait for each answer of the server, with the `"mordew"`
-  client.
+  client: longer by default than the 60 seconds a server lets a call
+  run, so that a call too long gets the error of the server.
 
 - answer:
 

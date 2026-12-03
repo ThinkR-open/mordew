@@ -16,7 +16,7 @@ run_dev(
   chat,
   ui = c("console", "browser"),
   mordew_wd = get_mordew_wd(),
-  timeout = 30
+  timeout = 90
 )
 ```
 
