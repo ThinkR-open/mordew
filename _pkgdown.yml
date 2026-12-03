@@ -9,6 +9,7 @@ articles:
     navbar: Build a server
     contents:
       - tools
+      - descriptions
       - resources-prompts
       - apps
       - interaction

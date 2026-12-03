@@ -1,3 +1,9 @@
+# mordew 0.0.0.9056
+
+* A vignette, "Writing tool descriptions": where the title, the
+  description, the `@param` tags and the instructions of the server go,
+  what the tools of `runlog` write in them, and how evals measure them.
+
 # mordew 0.0.0.9055
 
 * The clients of `call_tool()`, `read_resource()`, `get_prompt()`,

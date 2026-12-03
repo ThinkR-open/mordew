@@ -77,6 +77,7 @@ runlog::run_mcp_server()
 
 - [Get started](https://thinkr-open.github.io/mordew/articles/mordew.html): create a package, add a tool, try it, serve it
 - [Writing tools](https://thinkr-open.github.io/mordew/articles/tools.html): tags, types and return conventions
+- [Writing tool descriptions](https://thinkr-open.github.io/mordew/articles/descriptions.html): the text the model reads to pick a tool, and how to measure it
 - [Resources, prompts and skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.html)
 - [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.html): pages that the client shows with the result of a tool
 - [Tasks, progress, logs and questions](https://thinkr-open.github.io/mordew/articles/interaction.html)
@@ -132,7 +133,6 @@ tried by others.
 
 ### Phase 6: documentation and launch
 
-- [ ] A vignette on writing tool descriptions
 - [ ] `runlog`, a demo package built with `{mordew}` on a fake running log (distance, elevation gain, pace, surface), in its own repository
 - [ ] Hex sticker
 - [ ] Blog post and conference talk
