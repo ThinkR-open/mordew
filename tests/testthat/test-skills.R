@@ -652,6 +652,43 @@ test_that("resources/read gives a JSON file of a skill as application/json, in t
   )
 })
 
+test_that("resources/read gives a text file of a skill with another extension as text/plain", {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    ),
+    "weekly-review/notes.txt" = "Easy week.\n"
+  )
+  front <- new_front(
+    c(
+      runlog_server,
+      list(
+        skills = read_skills(
+          dir
+        ),
+        skill_dir = dir
+      )
+    )
+  )
+
+  expect_identical(
+    front_respond(
+      modern_request(
+        "resources/read",
+        '"uri":"skill://weekly-review/notes.txt",'
+      ),
+      front
+    )$result$contents,
+    list(
+      list(
+        uri = "skill://weekly-review/notes.txt",
+        mimeType = "text/plain",
+        text = "Easy week.\n"
+      )
+    )
+  )
+})
+
 test_that("resources/read gives the text of a file of a skill as UTF-8", {
   dir <- local_skills(
     "weekly-review/SKILL.md" = skill_md(
