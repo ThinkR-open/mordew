@@ -90,6 +90,16 @@ package_front <- function(
   entries <- served(
     package
   )
+  if (
+    !is_script(package) &&
+      length(c(entries$registry, entries$resources, entries$prompts)) == 0
+  ) {
+    message(
+      "`",
+      package,
+      "` serves no tool, resource or prompt: run `devtools::document()` to write its registry."
+    )
+  }
   server <- server_identity(
     package
   )

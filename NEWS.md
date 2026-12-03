@@ -319,6 +319,10 @@
 * An `@mcpType` expression that fails stops with its function and its
   parameter before the message of R.
 
+* A server whose package has no tool, resource or prompt says so when it
+  starts, and to run `devtools::document()`: a package never documented
+  served nothing without a word.
+
 # mordew 0.0.0.9053
 
 * The test of the skills of a package compares their folder with forward

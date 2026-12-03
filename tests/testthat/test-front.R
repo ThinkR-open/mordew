@@ -443,3 +443,26 @@ test_that("new_peer() drops what it sends, unless told where to send it", {
     )
   )
 })
+
+test_that("package_front() says so when the package serves nothing", {
+  local_dev_package(
+    local_tool_package(
+      tools = "runs <- function() NULL"
+    )
+  )
+
+  expect_message(
+    package_front(
+      "runlog",
+      1,
+      60,
+      8,
+      10,
+      10,
+      1,
+      20
+    ),
+    "`runlog` serves no tool, resource or prompt: run `devtools::document()` to write its registry.",
+    fixed = TRUE
+  )
+})
