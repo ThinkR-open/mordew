@@ -1,3 +1,10 @@
+# mordew 0.0.0.9055
+
+* The clients of `call_tool()`, `read_resource()`, `get_prompt()`,
+  `mcp_client()`, `expect_hostile_safe()` and `run_dev()` wait 90 seconds
+  for an answer by default, where they waited 30: the server lets a call
+  run 60 seconds, so a call of 45 seconds failed on the side of the client.
+
 # mordew 0.0.0.9054
 
 * A request whose text is the path of a file or a URL gets -32700, as any
@@ -328,11 +335,6 @@
   `golem_wd`, and default to `get_mordew_wd()`: the `mordew.wd` option,
   or the working directory. `pkg` was close to `package`, the name of an
   installed package that `call_tool()` and `run_mcp_server()` take.
-
-* The clients of `call_tool()`, `read_resource()`, `get_prompt()`,
-  `mcp_client()`, `expect_hostile_safe()` and `run_dev()` wait 90 seconds
-  for an answer by default, where they waited 30: the server lets a call
-  run 60 seconds, so a call of 45 seconds failed on the side of the client.
 
 # mordew 0.0.0.9053
 
