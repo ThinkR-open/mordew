@@ -9,14 +9,16 @@ current `Rscript`, which differs from one machine to the next.
 ## Usage
 
 ``` r
-add_mcp_client_config(pkg = ".", overwrite = FALSE)
+add_mcp_client_config(mordew_wd = get_mordew_wd(), overwrite = FALSE)
 ```
 
 ## Arguments
 
-- pkg:
+- mordew_wd:
 
-  Path to the package.
+  Path to the package,
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  by default.
 
 - overwrite:
 

@@ -10,14 +10,16 @@ workflow.
 ## Usage
 
 ``` r
-use_evals(pkg = ".")
+use_evals(mordew_wd = get_mordew_wd())
 ```
 
 ## Arguments
 
-- pkg:
+- mordew_wd:
 
-  Path to the package.
+  Path to the package,
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  by default.
 
 ## Value
 

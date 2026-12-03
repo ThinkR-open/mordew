@@ -8,7 +8,10 @@ app may not find on its `PATH`.
 ## Usage
 
 ``` r
-mcp_client_config(client = c("claude_code", "claude_desktop"), pkg = ".")
+mcp_client_config(
+  client = c("claude_code", "claude_desktop"),
+  mordew_wd = get_mordew_wd()
+)
 ```
 
 ## Arguments
@@ -18,9 +21,11 @@ mcp_client_config(client = c("claude_code", "claude_desktop"), pkg = ".")
   `"claude_code"` for a Claude Code session restricted to the server,
   `"claude_desktop"` for Claude Desktop.
 
-- pkg:
+- mordew_wd:
 
-  Path to the package.
+  Path to the package,
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  by default.
 
 ## Value
 

@@ -14,6 +14,8 @@
   : Add a skill
 - [`add_mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/add_mcp_client_config.md)
   : Add the Claude Code configuration file
+- [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  : The folder of the package being developed
 - [`install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md)
   : Install the development dependencies
 - [`registry_roclet()`](https://thinkr-open.github.io/mordew/reference/registry_roclet.md)

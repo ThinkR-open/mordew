@@ -390,6 +390,17 @@
   starts, and to run `devtools::document()`: a package never documented
   served nothing without a word.
 
+- The functions that write or read the package being developed take its
+  folder as `mordew_wd`, where they took `pkg`, as golem does with
+  `golem_wd`, and default to
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md):
+  the `mordew.wd` option, or the working directory. `pkg` was close to
+  `package`, the name of an installed package that
+  [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
+  and
+  [`run_mcp_server()`](https://thinkr-open.github.io/mordew/reference/run_mcp_server.md)
+  take.
+
 ## mordew 0.0.0.9053
 
 - The test of the skills of a package compares their folder with forward

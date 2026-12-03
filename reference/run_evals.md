@@ -10,7 +10,7 @@ and plugins, so that the results do not depend on the machine.
 ## Usage
 
 ``` r
-run_evals(cases, runs = 1, pkg = ".")
+run_evals(cases, runs = 1, mordew_wd = get_mordew_wd())
 ```
 
 ## Arguments
@@ -25,9 +25,11 @@ run_evals(cases, runs = 1, pkg = ".")
   Number of times to ask each case: the model does not always answer the
   same way.
 
-- pkg:
+- mordew_wd:
 
-  Path to the package.
+  Path to the package,
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  by default.
 
 ## Value
 

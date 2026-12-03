@@ -15,7 +15,7 @@ run_dev(
   client = c("ellmer", "claude"),
   chat,
   ui = c("console", "browser"),
-  pkg = ".",
+  mordew_wd = get_mordew_wd(),
   timeout = 30
 )
 ```
@@ -40,9 +40,11 @@ run_dev(
   `"browser"` for
   [`ellmer::live_browser()`](https://ellmer.tidyverse.org/reference/live_console.html).
 
-- pkg:
+- mordew_wd:
 
-  Path to the package.
+  Path to the package,
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  by default.
 
 - timeout:
 

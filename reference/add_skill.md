@@ -7,7 +7,7 @@ which the server serves as a skill.
 ## Usage
 
 ``` r
-add_skill(name, pkg = ".")
+add_skill(name, mordew_wd = get_mordew_wd())
 ```
 
 ## Arguments
@@ -17,9 +17,11 @@ add_skill(name, pkg = ".")
   Name of the skill: 1 to 64 lowercase letters, digits and single
   hyphens.
 
-- pkg:
+- mordew_wd:
 
-  Path to the package.
+  Path to the package,
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  by default.
 
 ## Value
 
@@ -37,7 +39,7 @@ create_mordew(
 )
 add_skill(
   "year-review",
-  pkg = path
+  mordew_wd = path
 )
 list.files(
   file.path(

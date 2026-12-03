@@ -7,7 +7,7 @@ file, from templates.
 ## Usage
 
 ``` r
-add_prompt(name, pkg = ".")
+add_prompt(name, mordew_wd = get_mordew_wd())
 ```
 
 ## Arguments
@@ -16,9 +16,11 @@ add_prompt(name, pkg = ".")
 
   Name of the prompt.
 
-- pkg:
+- mordew_wd:
 
-  Path to the package.
+  Path to the package,
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  by default.
 
 ## Value
 
@@ -36,7 +38,7 @@ create_mordew(
 )
 add_prompt(
   "review_run",
-  pkg = path
+  mordew_wd = path
 )
 list.files(
   file.path(

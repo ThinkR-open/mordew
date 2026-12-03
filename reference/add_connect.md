@@ -10,14 +10,16 @@ authenticates the clients itself, with its API keys.
 ## Usage
 
 ``` r
-add_connect(pkg = ".")
+add_connect(mordew_wd = get_mordew_wd())
 ```
 
 ## Arguments
 
-- pkg:
+- mordew_wd:
 
-  Path to the package.
+  Path to the package,
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  by default.
 
 ## Value
 

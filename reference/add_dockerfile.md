@@ -11,14 +11,16 @@ front authenticates the clients: without one, it warns at start-up. The
 ## Usage
 
 ``` r
-add_dockerfile(pkg = ".", port = 8080, ...)
+add_dockerfile(mordew_wd = get_mordew_wd(), port = 8080, ...)
 ```
 
 ## Arguments
 
-- pkg:
+- mordew_wd:
 
-  Path to the package.
+  Path to the package,
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  by default.
 
 - port:
 
