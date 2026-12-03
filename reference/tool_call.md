@@ -16,10 +16,32 @@ tool_call(tool, ...)
 
 - ...:
 
-  Arguments of the call, named. Wrap a value in
+  Arguments of the call, named: the model must pass exactly these. Wrap
+  a value in
   [`partial()`](https://thinkr-open.github.io/mordew/reference/partial.md)
   to accept part of it.
 
 ## Value
 
 A list with elements `tool` and `args`.
+
+## Examples
+
+``` r
+tool_call(
+  "get_runs",
+  year = 2024,
+  type = "long"
+)
+#> $tool
+#> [1] "get_runs"
+#> 
+#> $args
+#> $args$year
+#> [1] 2024
+#> 
+#> $args$type
+#> [1] "long"
+#> 
+#> 
+```

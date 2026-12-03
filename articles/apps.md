@@ -9,7 +9,9 @@ page: it reads the result of the tool, as for any tool, and a client
 that does not show pages gets only that result.
 [mordew](https://github.com/ThinkR-open/mordew) follows the
 `io.modelcontextprotocol/ui` extension, in its stable revision
-2026-01-26.
+2026-01-26: [its
+specification](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)
+says what a page sends and receives.
 
 ## The page
 
@@ -35,7 +37,9 @@ year_chart <- function() {
 }
 ```
 
-The function returns a character vector, sent as one
+The page is a file to write, `inst/app/year-chart.html` here: the
+`runlog` example that [mordew](https://github.com/ThinkR-open/mordew)
+ships has none. The function returns a character vector, sent as one
 `text/html;profile=mcp-app` text, one element per line. The roclet stops
 on a `ui://` URI without `@mcpReturns html`, or the reverse. The page is
 the same at every call of the tool: the data comes from the result of
@@ -68,13 +72,16 @@ kinds or more domains:
 #' @mcpResource ui://runlog/year-chart
 #' @mcpReturns html
 #' @mcpCsp resource https://cdn.jsdelivr.net
+#' @mcpPermission geolocation
+#' @mcpDomain runlog-year-chart.example.com
 #' @mcpBorder false
 ```
 
 The server sends `_meta.ui` with the page, in `resources/list` and in
-the content of `resources/read`. The roclet stops on an unknown kind,
-permission or border, and on these tags for a resource that is not a
-page. A page that embeds its scripts and styles needs no `@mcpCsp`.
+the content of `resources/read`. The roclet stops on a domain that is
+not an origin, such as `*` alone, on an unknown kind, permission or
+border, and on these tags for a resource that is not a page. A page that
+embeds its scripts and styles needs no `@mcpCsp`.
 
 ## The tool
 
@@ -127,7 +134,8 @@ leaflet map, drawn from that value; the tool needs `@mcpApp`. The model
 still gets the value of the tool, converted as `@mcpReturns` says, and
 the result carries the widget in `_meta["mordew/widget"]`, which the
 client passes to the page and the specification keeps out of the context
-of the model:
+of the model. A client that did not declare the extension gets the value
+alone:
 
 ``` r
 
@@ -142,8 +150,9 @@ dependencies in `dependencies`, each with its `name`, its `version`, its
 `scripts` and its `styles` as text: the files that the styles use, such
 as images and fonts, become `data:` URIs, so that the page loads nothing
 from outside. A plotly chart carries about 3.7 MB of scripts, a leaflet
-map about 450 KB. A widget function that fails gives an `isError`
-result.
+map about 450 KB. A dependency that names a URL in place of local files
+is refused, since nothing of it could be sent. A widget function that
+fails gives an `isError` result.
 
 [`widget_page()`](https://thinkr-open.github.io/mordew/reference/widget_page.md)
 gives the page that draws it, the same for every widget:

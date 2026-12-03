@@ -18,3 +18,11 @@ trace_context()
 
 A named list of the keys the client sent, or `NULL` outside a call or
 when it sent none.
+
+## Examples
+
+``` r
+# Outside a call, there is none.
+trace_context()
+#> NULL
+```

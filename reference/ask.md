@@ -48,8 +48,10 @@ can_ask(request)
 
 `ask()`: the answers, a named list of the results the client sent:
 `action` and `content` for a form, `role`, `content` and `model` for a
-text of the model, `roots` for the roots. `can_ask()`: `TRUE` or
-`FALSE`. The others: a request.
+text of the model, `roots` for the roots. It stops when the answer to a
+form has no such `action`, or when the `content` of an accepted form
+does not fit the form. `can_ask()`: `TRUE` or `FALSE`. The others: a
+request.
 
 ## Details
 
@@ -57,3 +59,97 @@ text of the model, `roots` for the roots. `can_ask()`: `TRUE` or
 model of the client for a text, `input_roots()` asks for the roots of
 the client. `can_ask()` tells whether the client declared the capability
 a request needs: the server must not send it otherwise.
+
+## Examples
+
+``` r
+input_form(
+  "Which year?",
+  year = type_integer(
+    min = 2015
+  )
+)
+#> $method
+#> [1] "elicitation/create"
+#> 
+#> $params
+#> $params$mode
+#> [1] "form"
+#> 
+#> $params$message
+#> [1] "Which year?"
+#> 
+#> $params$requestedSchema
+#> $params$requestedSchema$type
+#> [1] "object"
+#> 
+#> $params$requestedSchema$properties
+#> $params$requestedSchema$properties$year
+#> $params$requestedSchema$properties$year$type
+#> [1] "integer"
+#> 
+#> $params$requestedSchema$properties$year$minimum
+#> [1] 2015
+#> 
+#> 
+#> 
+#> $params$requestedSchema$required
+#> $params$requestedSchema$required[[1]]
+#> [1] "year"
+#> 
+#> 
+#> 
+#> 
+#> attr(,"class")
+#> [1] "mordew_input"
+input_sample(
+  "Write one sentence about a long run."
+)
+#> $method
+#> [1] "sampling/createMessage"
+#> 
+#> $params
+#> $params$messages
+#> $params$messages[[1]]
+#> $params$messages[[1]]$role
+#> [1] "user"
+#> 
+#> $params$messages[[1]]$content
+#> $params$messages[[1]]$content$type
+#> [1] "text"
+#> 
+#> $params$messages[[1]]$content$text
+#> [1] "Write one sentence about a long run."
+#> 
+#> 
+#> 
+#> 
+#> $params$maxTokens
+#> [1] 1000
+#> 
+#> 
+#> attr(,"class")
+#> [1] "mordew_input"
+input_roots()
+#> $method
+#> [1] "roots/list"
+#> 
+#> $params
+#> named list()
+#> 
+#> attr(,"class")
+#> [1] "mordew_input"
+
+# In a tool: the call stops until the client has answered.
+year_asked <- function() {
+  answers <- ask(
+    year = input_form(
+      "Which year?",
+      year = type_integer(
+        min = 2015
+      )
+    )
+  )
+  answers$year$content$year
+}
+```

@@ -11,7 +11,10 @@ and
 [`mcp_prompt()`](https://thinkr-open.github.io/mordew/reference/mcp_server.md).
 Each takes a name, the function, a title, a description, the
 descriptions of the arguments, and the same roxygen tags a package uses,
-written as text, so the same checks apply:
+written as text, so the same checks apply. The script reads these tags
+with roxygen2 each time it starts: roxygen2 must be installed where the
+server runs, which [mordew](https://github.com/ThinkR-open/mordew) alone
+does not do.
 
 ``` r
 

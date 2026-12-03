@@ -31,3 +31,14 @@ report_progress(progress, total = NULL, message = NULL)
 ## Value
 
 `NULL`, invisibly.
+
+## Examples
+
+``` r
+# Outside a server, it only checks its arguments.
+report_progress(
+  1,
+  total = 3,
+  message = "Reading the runs of 2025."
+)
+```

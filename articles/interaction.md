@@ -17,22 +17,45 @@ behind it. The client follows it with `tasks/get`, gets its result with
 `tasks/result`, which waits for the end of the task, and stops it with
 `tasks/cancel`. A task keeps its result for the time to live the client
 asks, at most an hour; at most `run_mcp_server(tasks = )` tasks run at
-once, 8 by default, and the server answers at most `task_requests =`
-task requests per second, 20 by default. A task belongs to the HTTP
-session that created it, or to the stdio client: another session gets
-“Task not found”, and `tasks/list` lists the tasks of the session,
-oldest first, by pages of 100, with the ID of the last task as cursor.
-Without a session, a task is reached by its ID alone, and `tasks/list`
-gets -32603, since it would show the tasks of every client without a
-session. When the worker of a task ends, or stops after `tasks/cancel`,
-the server sends the session that created it
-`notifications/tasks/status`, with the task as `tasks/get` shows it: a
-line over stdio, an event of the stream of the GET over HTTP (see
+once, one less than the workers by default so that a worker stays free
+for the calls, and the task that comes beyond gets an error asking to
+retry later. `timeout` does not stop a task: its time to live does. The
+server answers each session at most `task_requests =` task requests per
+second, 20 by default. A task belongs to the HTTP session that created
+it, or to the stdio client: another session gets “Task not found”, and
+`tasks/list` lists the tasks of the session, oldest first, by pages of
+100, with the ID of the last task as cursor. Without a session, a task
+is reached by its ID alone, and `tasks/list` gets -32603, since it would
+show the tasks of every client without a session. When the worker of a
+task ends, or stops after `tasks/cancel`, the server sends the session
+that created it `notifications/tasks/status`, with the task as
+`tasks/get` shows it: a line over stdio, an event of the stream of the
+GET over HTTP (see
 [Listening](https://thinkr-open.github.io/mordew/articles/http.html#listening)).
 A 2025-11-25 task never asks for input (`input_required`): a tool that
 asks the user does it before the task starts.
 [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
 runs as a task a tool that requires one, or any tool with `task = TRUE`.
+
+A tool that may run as a task:
+
+``` r
+
+#' Rebuild the statistics
+#'
+#' Computes the statistics of every year again, which takes minutes.
+#'
+#' @mcpTool
+#' @mcpReturns text
+#' @mcpTask optional
+#' @export
+rebuild_statistics <- function() {
+  Sys.sleep(
+    120
+  )
+  "Statistics rebuilt."
+}
+```
 
 ## Progress
 
@@ -127,6 +150,34 @@ the server has no port for that POST, and sends no such notification.
 list of fields, [`list()`](https://rdrr.io/r/base/list.html) to confirm,
 `"decline"` or `"cancel"`.
 
+A tool that asks before it deletes, and takes its reason from the user:
+
+``` r
+
+#' Delete a run
+#'
+#' Deletes the run of a day.
+#'
+#' @param date Day of the run.
+#' @param reason Why the run is deleted.
+#'
+#' @mcpTool
+#' @mcpType date type_string(format = "date")
+#' @mcpType reason type_string()
+#' @mcpReturns text
+#' @mcpConfirm Delete the run of {date}?
+#' @mcpElicit reason
+#' @export
+delete_run <- function(date, reason) {
+  paste0(
+    "Run of ",
+    date,
+    " deleted: ",
+    reason
+  )
+}
+```
+
 ## Asking the model of the client
 
 `@mcpSample summary Summarise run {run_id} in one sentence.` makes the
@@ -139,6 +190,33 @@ answers without text, the tool does not run and the model gets an
 `isError` result saying why; a client that did not declare sampling gets
 such a result at once, and a 2026-07-28 one gets -32021. In tests,
 `call_tool(sample = )` answers with the text it is given.
+
+A tool whose note is written by the model of the client:
+
+``` r
+
+#' Add a note to a run
+#'
+#' Adds a note to the run of a day.
+#'
+#' @param date Day of the run.
+#' @param note Note to add.
+#'
+#' @mcpTool
+#' @mcpType date type_string(format = "date")
+#' @mcpType note type_string()
+#' @mcpReturns text
+#' @mcpSample note Write one sentence that cheers a runner up.
+#' @export
+add_note <- function(date, note) {
+  paste0(
+    "Note added to the run of ",
+    date,
+    ": ",
+    note
+  )
+}
+```
 
 ## Asking the client while the function runs
 
@@ -173,12 +251,22 @@ start once it has them, so the code before
 [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md) runs
 once per round and must not change anything. A 2026-07-28 client gets
 them in an `input_required` result, with the answers so far in
-`requestState`, signed with HMAC-SHA256: a retry with a `requestState`
-the server did not give for that method and that name or URI gets
--32602. The key is `MORDEW_STATE_KEY`, or a random one per process. A
-2025-11-25 client gets each request as `elicitation/create`,
-`sampling/createMessage` or `roots/list`, and the server runs the
-function again with the answers.
+`requestState`, signed with HMAC-SHA256 together with the method, the
+name or URI, a digest of the arguments and an expiry an hour later: a
+retry with a `requestState` the server did not give for that call, or
+that has expired, gets -32602. The key is `MORDEW_STATE_KEY`, or a
+random one per process. A 2025-11-25 client gets each request as
+`elicitation/create`, `sampling/createMessage` or `roots/list`, and the
+server runs the function again with the answers.
+[`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md) checks
+the answer to a form before it gives it to the function: an `action`
+other than `accept`, `decline` or `cancel`, or an accepted `content`
+that does not fit the fields of the form, ends the call with an
+`isError` result naming the field.
+[`input_form()`](https://thinkr-open.github.io/mordew/reference/ask.md)
+takes the types of an MCP form only: strings, numbers, integers,
+booleans and choices. A `pattern` goes in the form, where a client may
+ignore it: the server applies it to the answer.
 [`can_ask()`](https://thinkr-open.github.io/mordew/reference/ask.md)
 tells whether the client declared what a request needs; a request it did
 not declare gets -32021 for 2026-07-28 and an `isError` result for

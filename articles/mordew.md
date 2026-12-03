@@ -2,9 +2,9 @@
 
 [mordew](https://github.com/ThinkR-open/mordew) does for MCP servers
 what golem does for Shiny apps: **an MCP server is an R package**. Each
-tool is an exported R function, documented with roxygen and tested with
-testthat. [mordew](https://github.com/ThinkR-open/mordew) scaffolds the
-package, turns the roxygen documentation into an MCP tool registry,
+tool is an R function of the package, documented with roxygen and tested
+with testthat. [mordew](https://github.com/ThinkR-open/mordew) scaffolds
+the package, turns the roxygen documentation into an MCP tool registry,
 serves that registry to any MCP client (Claude Code, Claude Desktop,
 Codex, Copilot…), and provides the testing, security and deployment
 conventions needed to run all this in production.
@@ -15,9 +15,9 @@ any other client.
 
 The examples use `runlog`, a toy package that answers questions about a
 (fake) running log: dates, types of run, distances and durations. It is
-built by the steps below, and a copy of it ships in
+built by the steps below, and a copy of it is in the repository of
 [mordew](https://github.com/ThinkR-open/mordew), under
-`system.file("runlog", package = "mordew")`.
+[`inst/runlog/`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog).
 
 ## Install
 
@@ -43,12 +43,14 @@ mordew::create_mordew(
 )
 ```
 
-Its `DESCRIPTION` adds
+Its `DESCRIPTION` holds placeholders to fill before the first
+`devtools::check()`: the title, the author, the description and the
+license. It adds
 [`mordew::registry_roclet`](https://thinkr-open.github.io/mordew/reference/registry_roclet.md)
-to the roclets of roxygen, so that `devtools::document()` writes the
-registry of the tools, resources and prompts in `R/mordew_registry.R`.
-The `dev/` scripts list the steps of the project. `dev/01_start.R`, run
-once:
+to the roclets of roxygen, its extensions, so that
+`devtools::document()` writes the registry of the tools, resources and
+prompts in `R/mordew_registry.R`. The `dev/` scripts list the steps of
+the project. `dev/01_start.R`, run once:
 
 ``` r
 
@@ -56,6 +58,11 @@ once:
 
 mordew::install_dev_deps()
 ```
+
+It installs the packages [mordew](https://github.com/ThinkR-open/mordew)
+suggests, with devtools and rsconnect, which the next scripts call. The
+rest of this article runs in the folder of the package: open `runlog/`
+as a project, or move there with `setwd("runlog")`.
 
 `dev/02_dev.R`, during development:
 
@@ -215,6 +222,10 @@ summarise_runs <- function(
   )
 }
 ```
+
+`get_runs()` is another tool of `runlog`, which gives the runs of a
+year, and `totals()` one of its helpers, which adds them up: both are in
+the copy of the repository.
 
 [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
 also writes its test file: a test of the function to write, a snapshot

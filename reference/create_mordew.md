@@ -21,3 +21,24 @@ create_mordew(path, package_name = basename(path), overwrite = FALSE)
 - overwrite:
 
   Whether to delete and replace an existing `path`.
+
+## Value
+
+Nothing: called to write the package.
+
+## Examples
+
+``` r
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+list.files(
+  path
+)
+#> [1] "DESCRIPTION" "NAMESPACE"   "R"           "dev"         "inst"       
+#> [6] "tests"      
+```

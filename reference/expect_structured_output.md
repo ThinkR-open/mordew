@@ -38,3 +38,17 @@ expect_structured_output(
 ## Value
 
 The tool result, invisibly.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# In the tests of a package made by create_mordew():
+expect_structured_output(
+  "year_totals",
+  list(
+    year = 2025
+  )
+)
+} # }
+```

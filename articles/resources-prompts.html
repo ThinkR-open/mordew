@@ -13,10 +13,6 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Resources, prompts and skills">
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -26,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -252,7 +248,35 @@ tag completes a variable of a resource template, such as
 <code>@mcpComplete year complete_years</code> for
 <code>runlog://runs/{year}</code>. The roclet stops on an
 <code>@mcpComplete</code> that names no argument of the prompt or
-variable of the template.</p>
+variable of the template. The prompt above with its completion, here
+from three IDs written in the function:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' Review a run</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' Asks the model for a review of one run.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @param run_id ID of the run.</span></span>
+<span><span class="co">#' @mcpPrompt</span></span>
+<span><span class="co">#' @mcpComplete run_id complete_run_ids</span></span>
+<span><span class="va">review_run</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">run_id</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span></span>
+<span>    <span class="st">"Review the run"</span>,</span>
+<span>    <span class="va">run_id</span>,</span>
+<span>    <span class="st">"of my log: pace, elevation gain and surface."</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">complete_run_ids</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">value</span>, <span class="va">context</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"2025-03-01"</span>,</span>
+<span>    <span class="st">"2025-03-08"</span>,</span>
+<span>    <span class="st">"2025-04-12"</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="va">ids</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span></span>
+<span>    <span class="va">ids</span>,</span>
+<span>    <span class="va">value</span></span>
+<span>  <span class="op">)</span><span class="op">]</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 <p>Claude Code lists each prompt as a slash command and passes its
 arguments separated by spaces, so an argument cannot hold a space there.
 Its documentation mentions neither completion nor resource templates
@@ -278,14 +302,14 @@ the skill go next to it:</p>
 <p><code>SKILL.md</code> begins with YAML frontmatter between two
 <code>---</code> lines, which gives at least the <code>name</code> of
 the skill and its <code>description</code>, then the instructions:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="an">name:</span><span class="co"> year-review</span></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="an">description:</span><span class="co"> Review one year of the training log, compared with the year before. Use it when the user asks how a year went.</span></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="ss">1. </span>Call summarise_runs on the year, then on the year before.</span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="ss">2. </span>Call summarise_runs_by_month on the year, to find its biggest and</span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>   smallest months.</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="an">name:</span><span class="co"> year-review</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="an">description:</span><span class="co"> Review one year of the training log, compared with the year before. Use it when the user asks how a year went.</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="ss">1. </span>Call summarise_runs on the year, then on the year before.</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="ss">2. </span>Call summarise_runs_by_month on the year, to find its biggest and</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>   smallest months.</span></code></pre></div>
 <p>The <code>name</code> is the name of the folder, 1 to 64 lowercase
 letters, digits and single hyphens, and the <code>description</code> a
 text of 1 to 1024 characters. The other fields of the frontmatter are
@@ -307,10 +331,14 @@ with its size and a SHA-256 digest of its bytes, so the client can check
 what it reads. <code>skills/get</code> gives the entry of one skill from
 the URI of its <code>SKILL.md</code>. The client then reads the files
 with <code>resources/read</code>: a text file comes as it is,
-<code>text/markdown</code> for a <code>.md</code> file and
-<code>text/plain</code> otherwise, and any other file as base64. Skills
-do not show in <code>resources/list</code>. The client can also list a
-folder of a skill, such as <code>skill://year-review</code> or
+<code>text/markdown</code> for a <code>.md</code> file,
+<code>application/json</code>, <code>text/csv</code> and
+<code>text/html</code> for these extensions and <code>text/plain</code>
+otherwise, and any other file as base64. The segments of a URI are
+percent-encoded, so <code>my week.md</code> is read at
+<code>my%20week.md</code>. Skills do not show in
+<code>resources/list</code>. The client can also list a folder of a
+skill, such as <code>skill://year-review</code> or
 <code>skill://year-review/examples</code>, with
 <code>resources/directory/read</code>: it gets the files and the folders
 right inside it, a folder with the type <code>inode/directory</code>.

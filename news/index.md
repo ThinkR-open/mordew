@@ -1,5 +1,395 @@
 # Changelog
 
+## mordew 0.0.0.9054
+
+- A request whose text is the path of a file or a URL gets -32700, as
+  any text that is not JSON:
+  [`jsonlite::fromJSON()`](https://rdrr.io/pkg/jsonlite/man/fromJSON.html)
+  opened that file or that URL. The client of
+  [`mcp_client()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
+  and the channel of the notifications of the workers parse what they
+  receive the same way.
+
+- The page of
+  [`widget_page()`](https://thinkr-open.github.io/mordew/reference/widget_page.md)
+  names itself in `appInfo` in its `ui/initialize`, as the schema of MCP
+  Apps asks: it sent `clientInfo` and `capabilities`, which a client
+  that validates the request refuses.
+
+- A request whose handling fails in the front gets -32603, “Internal
+  error”, and the R error goes to stderr; over HTTP, a request the
+  server cannot read gets 500. Such a request got no response:
+  `skills/get` with `params` that are not an object, or
+  `resources/directory/read` on a server without skills.
+
+- The front keeps reading the channel of the notifications of the
+  workers after a message it fails to forward, and writes the error on
+  stderr: one such message stopped progress, logs and resource updates
+  for every client until the server restarted.
+
+- [`create_mordew()`](https://thinkr-open.github.io/mordew/reference/create_mordew.md)
+  refuses a `path` that is an existing file, as it refuses a folder:
+  without `overwrite = TRUE`, it deleted that file.
+
+- [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md)
+  refuses a name that is not the name of a skill, 1 to 64 lowercase
+  letters, digits and single hyphens, and a skill that already exists: a
+  name such as `../../outside` wrote out of the skills folder, and a
+  second call put the template back over an edited `SKILL.md`.
+
+- The base64 of an image, of a sound, of the blob of a resource or of a
+  file of a skill, of a file embedded in the styles of a widget and of a
+  `requestState` is on one line:
+  [`jsonlite::base64_enc()`](https://rdrr.io/pkg/jsonlite/man/base64.html)
+  breaks it every 76 characters.
+
+- A tool with `@mcpOutput` that returns an empty list, or a list without
+  names, gets an `isError` result: its `structuredContent` went out as
+  an array, against the `outputSchema` of the tool.
+
+- The tests refuse a token of the same length with another content, and
+  read `bearer` in lowercase: none failed when the token was only
+  compared by its length.
+
+- The tests refuse the origins that only start like a local one, such as
+  `http://localhost.evil.com`: none failed when the end of the `Origin`
+  was not checked.
+
+- [`expect_conformance()`](https://thinkr-open.github.io/mordew/reference/expect_conformance.md)
+  stops when the suite ran no check, as when `npx` fails without
+  network: it passed, with zero failed check.
+
+- An eval case accepts a round number whatever its type: `1e5` expected
+  was refused against `100000` called by the model, since the two were
+  compared as the texts `"1e+05"` and `"100000"`.
+
+- A
+  [`partial()`](https://thinkr-open.github.io/mordew/reference/partial.md)
+  argument of an eval case refuses a value of the model that is not one
+  string, such as an array or `null`: it stopped
+  [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
+  with an error, and the results of the runs already made were lost.
+
+- [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md)
+  checks the answer to a form of
+  [`input_form()`](https://thinkr-open.github.io/mordew/reference/ask.md)
+  against the form, as `@mcpElicit` does: it stops on an `action` that
+  is not `accept`, `decline` or `cancel`, and on an accepted `content`
+  that does not fit the fields. The function got whatever the client
+  sent.
+
+- Over stdio, the server ends the `subscriptions/listen` that are open
+  when its input closes, and leaves: it stayed for as long as one was
+  open.
+
+- Over HTTP, the body of a request is read as UTF-8 whatever the locale,
+  as a line is over stdio, and so are the text of a file of a skill and
+  the instructions of the server: in a C locale, `café` came back as
+  `caf<c3><a9>`.
+
+- The client of
+  [`mcp_client()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
+  does not take a request of the server for the response it waits for
+  when the two carry the same id: it answers the request, then gets its
+  response.
+
+- The client of
+  [`mcp_client()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
+  answers a `ping` of the server with an empty result, and a request it
+  does not know with -32601: both got no answer.
+
+- A list of one item in the frontmatter of a `SKILL.md`, such as
+  `allowed-tools: [Read]`, is served as a list: `skills/list` and
+  `skills/get` sent it as the scalar `"Read"`, which a client that
+  compares the frontmatter with the file refuses.
+
+- The roclet stops on two functions with the same name that are a tool,
+  a resource or a prompt, as `add_tool("surfaces")` then
+  `add_resource("surfaces")` write: the last function defined answered
+  for each of them.
+
+- [`install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md)
+  installs devtools and rsconnect too, which `dev/03_deploy.R` calls,
+  and the error of
+  [`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
+  on a dockerfiler older than 1.0.1 says how to install it:
+  `pak::pak("ThinkR-open/dockerfiler")`.
+
+- [`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
+  adds `.Renviron` and `.env` to the `.dockerignore`: the Dockerfile
+  copies the folder of the package into the image, and a key kept in one
+  of these files stayed in a layer.
+
+- A request whose `params` are not an object gets the -32602 of its
+  method: the worker failed on it before the method checked it, and the
+  client got “The worker running the tool stopped”, with the R error.
+
+- `resources/read` of the text of a template itself, such as
+  `runlog://runs/{year}`, is read as any URI of that template: it got
+  -32603, the template being taken for a plain resource.
+
+- An SSE stream carries `X-Accel-Buffering: no`, as the 2026-07-28
+  revision asks, so that a proxy such as nginx does not hold its events
+  in a buffer.
+
+- The reason of a cancellation is written on stderr on one line, without
+  its control characters: a client could write a line of its own in the
+  log of the server.
+
+- `tasks/result` adds the ID of the task to the `_meta` a result already
+  has, as the one of a tool with `@mcpWidget`: the result went out with
+  the `_meta` of the widget alone.
+
+- A number too large for a double, such as `1e999`, is refused as not
+  being a number: it reached the tool as `Inf`.
+  [`expect_hostile_safe()`](https://thinkr-open.github.io/mordew/reference/expect_hostile_safe.md)
+  now tries the largest number a message carries, 1.79769313486231e308:
+  the largest double, written with 15 significant digits, is read back
+  as infinite.
+
+- A tool with `@mcpWidget` sends its widget only to a client that
+  declared the MCP Apps extension: every client got its scripts and
+  styles, about 4 MB for a plotly chart.
+
+- The workers no longer have `MORDEW_TOKEN` in their environment:
+  [`run_mcp_server()`](https://thinkr-open.github.io/mordew/reference/run_mcp_server.md)
+  takes it out before it starts them, and puts it back when it ends.
+
+- `GET /mcp` without a session gets 405 with `Allow: POST`, as the
+  specification asks of a server that offers no stream there: it got
+
+  400. 
+
+- `notifications/cancelled` leaves a call that runs as a task alone: it
+  failed with “attempt to apply non-function”, such a call being stopped
+  with `tasks/cancel`.
+
+- A 2026-07-28 request that carries an `Mcp-Session-Id` the server does
+  not know is served, the header being ignored as that revision asks: it
+  got 404.
+
+- The page of
+  [`widget_page()`](https://thinkr-open.github.io/mordew/reference/widget_page.md)
+  writes the error in its console when the client refuses its
+  `ui/initialize`: it stayed blank without a word.
+
+- [`assert_pass_rate()`](https://thinkr-open.github.io/mordew/reference/assert_pass_rate.md)
+  stops on a `min` that is not between 0 and 1, and on results without a
+  run: `min = 80` gave “a pass rate of 8000%”, and no result passed in
+  silence.
+
+- [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md),
+  [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md),
+  [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md)
+  and
+  [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md)
+  stop on a `pkg` without `DESCRIPTION`, before they write anything:
+  [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
+  created `R/` and `tests/` in a folder that was not a package.
+
+- [`check_tools()`](https://thinkr-open.github.io/mordew/reference/check_tools.md)
+  finds a forbidden call inside a function that is called where it is
+  written, such as `(function(y) system(y))(x)`: it only looked at the
+  arguments of a call.
+
+- [`expect_resource()`](https://thinkr-open.github.io/mordew/reference/expect_resource.md),
+  [`expect_tool_error()`](https://thinkr-open.github.io/mordew/reference/expect_tool_error.md)
+  and
+  [`expect_structured_output()`](https://thinkr-open.github.io/mordew/reference/expect_structured_output.md)
+  fail on a result without text, with their message: they stopped with
+  an R error.
+
+- The client of
+  [`mcp_client()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
+  stops the server when `initialize` fails: a server that did not answer
+  in time stayed, until R collected the client.
+
+- [`input_form()`](https://thinkr-open.github.io/mordew/reference/ask.md)
+  stops on a field that is not a string, a number, an integer, a boolean
+  or choices, the only types an MCP form takes, as `@mcpElicit` does: it
+  sent a nested object in the form.
+
+- `@mcpElicit` keeps a default of `NA` or `Inf` out of the form: JSON
+  has neither, and the form went out with `null`, or with the string
+  `"Inf"` for a number.
+
+- [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
+  skips the lines of the output of `claude` that are not JSON objects,
+  such as an empty line or a warning: it stopped on them with a parse
+  error.
+
+- [`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md)
+  with ellmer calls a tool that has a parameter named `tool` or
+  `client`: such a parameter hid the variables the call needed, and the
+  call failed.
+
+- [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md)
+  creates the `dev/` folder when the package has none, and refuses an
+  existing workflow as it refuses an existing script: it wrote one of
+  its two files without saying that the other was missing.
+
+- [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md),
+  [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md)
+  and
+  [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md)
+  refuse the name of a function the package already has, such as
+  `run_mcp_server`: they wrote a second function of that name.
+
+- The URI of a file of a skill has its segments percent-encoded, so that
+  `my week.md` gives a valid URI, read back to the same file, and a
+  `.json`, `.csv` or `.html` file of a skill has its own type, still
+  sent as text: each was `text/plain`.
+
+- On Posit Connect, `launch_server()` stops when the package next to
+  `_server.yml` does not install: the server started without it, and the
+  error that followed said nothing of the installation.
+
+- [`tool_call()`](https://thinkr-open.github.io/mordew/reference/tool_call.md)
+  stops on an argument without a name,
+  [`eval_case()`](https://thinkr-open.github.io/mordew/reference/eval_case.md)
+  on an answer that is not a
+  [`tool_call()`](https://thinkr-open.github.io/mordew/reference/tool_call.md),
+  and
+  [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
+  on a case given without a list: the first was accepted and ignored by
+  the comparison, the others stopped with “\$ operator is invalid for
+  atomic vectors”.
+
+- The roclet stops on two `@mcpType` for the same parameter, on a
+  default value that its own type refuses, and on a resource whose URI
+  has no scheme: the three were written to the registry.
+
+- `run_mcp_server(tasks = )` is one less than `workers` by default, and
+  at least 1, where it was 8: a task holds its worker until it ends, so
+  four tasks held the four workers of an HTTP server and the calls of
+  every client waited without an answer. A worker now stays free for the
+  calls.
+
+- The rates of
+  [`run_mcp_server()`](https://thinkr-open.github.io/mordew/reference/run_mcp_server.md),
+  `tool_calls`, `completions` and `task_requests`, count the requests of
+  each session on their own: one count for the whole server let a
+  session that called fast have the calls of the others refused. The
+  requests without a session share one count.
+
+- An HTTP server keeps at most 1024 sessions, the one that comes beyond
+  ending the session seen least recently, and the last 1000 events of a
+  stream: nothing bounded either, so a process that opened sessions, or
+  a stream that listened for days, made the memory of the server grow.
+
+- An HTTP server answers 415 to a POST on `/mcp` whose `Content-Type` is
+  not `application/json`: a page served on another local port, whose
+  `Origin` is local, could send a call as a form does, without the
+  browser asking the server first.
+
+- A message that is not a JSON-RPC 2.0 one gets -32600: an object
+  without `"jsonrpc": "2.0"`, or with an `id` that is `null`, a boolean,
+  an array, an object or a decimal number, was served, and
+  [`{}`](https://rdrr.io/r/base/Paren.html) was accepted without an
+  answer.
+
+- The stream of a GET of a 2025-11-25 session gets a comment every 15
+  seconds, as the streams of 2026-07-28 do, and a session is not idle
+  while they go through: a session that only listened was forgotten
+  after an hour, and a proxy could close its silent stream. A new GET of
+  the session closes the stream of the one before, which stayed open.
+
+- A session that ends, by `DELETE`, after an hour idle or as the least
+  recently seen of 1024, has its listening stream closed and its calls
+  stopped: a call that waited for an answer of the user stayed pending
+  for ever.
+
+- A request that says 2025-11-25 in
+  `_meta["io.modelcontextprotocol/protocolVersion"]` is served as a
+  2025-11-25 request: it got -32022 with 2025-11-25 among the versions
+  supported, so a client that retried as the specification says got the
+  same error again.
+
+- An integer argument beyond R’s integer range is refused with “must be
+  an integer between -2147483647 and 2147483647”: the error said “must
+  be of type integer” of a value that is one.
+
+- The `requestState` of a 2026-07-28 `input_required` result is signed
+  with a digest of the arguments of the call and an expiry an hour
+  later, as the specification recommends: a state given for one call was
+  accepted with other arguments of the same tool, for as long as the key
+  lived.
+
+- `@mcpWidget` reads the scripts and stylesheets of a dependency that
+  gives them with their attributes, as
+  `list(src = "chart.js", defer = NA)`, leaves in a style the
+  [`url()`](https://rdrr.io/r/base/connections.html) of a file that is
+  not there, and says of a dependency without local files that it has
+  none: the two first stopped with “cannot open the connection”, and the
+  last sent the widget without its scripts.
+
+- The stdio client of
+  [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
+  and
+  [`mcp_client()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
+  sends `notifications/cancelled` for a request that got no answer in
+  time, answers -32601 to a request of the server for a capability it
+  did not declare, where it answered as if it had, and
+  [`mcp_close()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
+  asks a server that did not stop with its input to terminate before it
+  kills it.
+
+- [`expect_hostile_safe()`](https://thinkr-open.github.io/mordew/reference/expect_hostile_safe.md)
+  first calls the tool with its arguments as given: for a tool without a
+  parameter, or with only booleans, enumerations, arrays or objects, it
+  had no value to try, called nothing and passed.
+
+- [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md),
+  [`read_resource()`](https://thinkr-open.github.io/mordew/reference/read_resource.md),
+  [`get_prompt()`](https://thinkr-open.github.io/mordew/reference/get_prompt.md),
+  [`check_tools()`](https://thinkr-open.github.io/mordew/reference/check_tools.md)
+  and the `expect_*()` say to give `package` when they run outside the
+  tests of a package and get none: they stopped with “attempt to use
+  zero-length variable name”.
+
+- [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
+  stops when the Claude Code session did not load the MCP server of the
+  package, with the status the session gives for it: Claude Code skips a
+  server that fails and goes on, so a case that expects no tool call
+  passed without a server.
+
+- The `type_*()` functions refuse a bound that is not a number, a length
+  or a number of items that is not a whole number, a minimum above its
+  maximum, and
+  [`type_enum()`](https://thinkr-open.github.io/mordew/reference/types.md)
+  an empty set of values: each was written to the schema.
+  [`content_annotations()`](https://thinkr-open.github.io/mordew/reference/content_blocks.md)
+  says that a missing priority is not one, and
+  [`run_mcp_server()`](https://thinkr-open.github.io/mordew/reference/run_mcp_server.md)
+  that `workers` is at least 1 and its other numbers at least 0, where
+  both stopped with an error of R or started.
+
+- Four checks more: the text that the model of the client writes for
+  `@mcpSample` is checked against the type of its parameter, as the
+  answer to a form is; `@mcpCsp` takes origins only, where `*` or a word
+  with a `;` went to the page;
+  [`elicit_url()`](https://thinkr-open.github.io/mordew/reference/elicit_url.md)
+  refuses a URL that carries credentials, as its help asks; the
+  signature of a `requestState` is compared in constant time, as the
+  token is.
+
+- An `Mcp-Param-*` header that mirrors a number is compared as a number,
+  as 2026-07-28 asks: `12.0` was refused for the argument 12. A
+  2026-07-28 request whose client capabilities are an array is refused
+  as one without them, and an empty line over stdio is skipped, where it
+  got a parse error.
+
+- A confirmation message of `@mcpConfirm` is filled in one pass: an
+  argument whose value held `{other}` had it replaced by the value of
+  `other`. `@mcpVisibility app app` gives `app` once.
+
+- An `@mcpType` expression that fails stops with its function and its
+  parameter before the message of R.
+
+- A server whose package has no tool, resource or prompt says so when it
+  starts, and to run `devtools::document()`: a package never documented
+  served nothing without a word.
+
 ## mordew 0.0.0.9053
 
 - The test of the skills of a package compares their folder with forward

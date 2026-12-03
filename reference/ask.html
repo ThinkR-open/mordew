@@ -15,10 +15,7 @@ gets them in an input_required result, with the answers so far in a
 signed requestState, and calls again; for a 2025-11-25 client, the
 server sends each request to the client, waits for the answers, then runs
 the function again. The code before ask() therefore runs once per
-round: it must not change anything."><script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script></head><body>
+round: it must not change anything."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -26,7 +23,7 @@ round: it must not change anything."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -128,8 +125,10 @@ strings, numbers, integers, booleans and choices.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>ask()</code>: the answers, a named list of the results the client
 sent: <code>action</code> and <code>content</code> for a form, <code>role</code>, <code>content</code> and <code>model</code>
-for a text of the model, <code>roots</code> for the roots. <code>can_ask()</code>: <code>TRUE</code> or
-<code>FALSE</code>. The others: a request.</p>
+for a text of the model, <code>roots</code> for the roots. It stops when the
+answer to a form has no such <code>action</code>, or when the <code>content</code> of an
+accepted form does not fit the form. <code>can_ask()</code>: <code>TRUE</code> or <code>FALSE</code>.
+The others: a request.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -139,6 +138,99 @@ the client. <code>can_ask()</code> tells whether the client declared the capabil
 a request needs: the server must not send it otherwise.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">input_form</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"Which year?"</span>,</span></span>
+<span class="r-in"><span>  year <span class="op">=</span> <span class="fu"><a href="types.html">type_integer</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    min <span class="op">=</span> <span class="fl">2015</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "elicitation/create"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$mode</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "form"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$message</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Which year?"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$requestedSchema</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$requestedSchema$type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "object"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$requestedSchema$properties</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$requestedSchema$properties$year</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$requestedSchema$properties$year$type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "integer"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$requestedSchema$properties$year$minimum</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$requestedSchema$required</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$requestedSchema$required[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "year"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "mordew_input"</span>
+<span class="r-in"><span><span class="fu">input_sample</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"Write one sentence about a long run."</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "sampling/createMessage"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$messages</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$messages[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$messages[[1]]$role</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "user"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$messages[[1]]$content</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$messages[[1]]$content$type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "text"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$messages[[1]]$content$text</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Write one sentence about a long run."</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params$maxTokens</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "mordew_input"</span>
+<span class="r-in"><span><span class="fu">input_roots</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "roots/list"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $params</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> named list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "mordew_input"</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># In a tool: the call stops until the client has answered.</span></span></span>
+<span class="r-in"><span><span class="va">year_asked</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu">ask</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    year <span class="op">=</span> <span class="fu">input_form</span><span class="op">(</span></span></span>
+<span class="r-in"><span>      <span class="st">"Which year?"</span>,</span></span>
+<span class="r-in"><span>      year <span class="op">=</span> <span class="fu"><a href="types.html">type_integer</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>        min <span class="op">=</span> <span class="fl">2015</span></span></span>
+<span class="r-in"><span>      <span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">answers</span><span class="op">$</span><span class="va">year</span><span class="op">$</span><span class="va">content</span><span class="op">$</span><span class="va">year</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

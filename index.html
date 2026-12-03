@@ -15,10 +15,6 @@
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Build, Test and Ship MCP Servers as R Packages">
 <meta name="description" content="An opinionated framework for building Model Context Protocol (MCP) servers as R packages. Each tool is a documented and tested R function. The package provides scaffolding, a tool registry generated from roxygen2 documentation, testing helpers and deployment helpers.">
 <meta property="og:description" content="An opinionated framework for building Model Context Protocol (MCP) servers as R packages. Each tool is a documented and tested R function. The package provides scaffolding, a tool registry generated from roxygen2 documentation, testing helpers and deployment helpers.">
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,7 +97,7 @@
 <div class="section level2">
 <h2 id="the-idea-in-one-paragraph">The idea in one paragraph<a class="anchor" aria-label="anchor" href="#the-idea-in-one-paragraph"></a>
 </h2>
-<p><a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> does for MCP servers what golem does for Shiny apps: <strong>an MCP server is an R package</strong>. Each tool is an exported R function, documented with roxygen and tested with testthat. <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> scaffolds the package, turns the roxygen documentation into an MCP tool registry, serves that registry to any MCP client (Claude Code, Claude Desktop, Codex, Copilot…), and provides the testing, security and deployment conventions needed to run all this in production. <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> does not ship a chat: a chat is a separate product, which talks to a <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> server through MCP like any other client.</p>
+<p><a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> does for MCP servers what golem does for Shiny apps: <strong>an MCP server is an R package</strong>. Each tool is an R function of the package, documented with roxygen and tested with testthat. <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> scaffolds the package, turns the roxygen documentation into an MCP tool registry, serves that registry to any MCP client (Claude Code, Claude Desktop, Codex, Copilot…), and provides the testing, security and deployment conventions needed to run all this in production. <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> does not ship a chat: a chat is a separate product, which talks to a <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> server through MCP like any other client.</p>
 <p>The examples use <code>runlog</code>, a toy package that answers questions about a (fake) running log: dates, types of run, distances and durations.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># create the package, with its dev/ scripts</span></span>
@@ -135,7 +131,7 @@
 </h2>
 <ul>
 <li>scaffolding: <code><a href="reference/create_mordew.html">create_mordew()</a></code>, <code><a href="reference/add_tool.html">add_tool()</a></code>, <code><a href="reference/add_resource.html">add_resource()</a></code>, <code><a href="reference/add_prompt.html">add_prompt()</a></code>, <code><a href="reference/add_skill.html">add_skill()</a></code>, <code><a href="reference/use_evals.html">use_evals()</a></code>, <code>dev/</code> scripts</li>
-<li>a roxygen roclet that turns documentation into a registry of tools, resources and prompts</li>
+<li>a roclet, an extension of roxygen that runs with <code>devtools::document()</code>, which turns documentation into a registry of tools, resources and prompts</li>
 <li>the MCP specification, revisions 2025-11-25 and 2026-07-28, over stdio and HTTP, with a worker pool and limits</li>
 <li>a testing toolkit covering three levels: unit, contract, behaviour, plus security</li>
 <li>an SDK API: servers written in a script, and a stdio client</li>
@@ -169,11 +165,11 @@
 <div class="section level2">
 <h2 id="roadmap-and-task-list">Roadmap and task list<a class="anchor" aria-label="anchor" href="#roadmap-and-task-list"></a>
 </h2>
-<p>Phases 0 to 4 are built: the proof of concept (tools over stdio and HTTP, the testing toolkit, deployment to Docker and Posit Connect), then the coverage of the specification and the SDK API. What is left to publish the proof of concept comes first; what follows is a direction, not a commitment. The aim is to make <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> an MCP SDK as well as a framework.</p>
+<p>Phases 0 to 5 are built: the proof of concept (tools over stdio and HTTP, the testing toolkit, deployment to Docker and Posit Connect), then the coverage of the specification and the SDK API, then MCP Apps and skills. What is left to publish the proof of concept comes first; what follows is a direction, not a commitment. The aim is to make <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> an MCP SDK as well as a framework.</p>
 <div class="section level3">
 <h3 id="publish-the-proof-of-concept">Publish the proof of concept<a class="anchor" aria-label="anchor" href="#publish-the-proof-of-concept"></a>
 </h3>
-<p>Checks rather than code: each needs the repository public or a real instance.</p>
+<p>Checks rather than code: each needs a real instance.</p>
 <ul class="task-list">
 <li><label><input type="checkbox">Run the evals workflow on a real CI job: the <code>claude</code> CLI on the runner, and a missing <code>ANTHROPIC_API_KEY</code> secret, are untested</label></li>
 </ul>
@@ -195,7 +191,7 @@
 <li><label><input type="checkbox">A timeout per tool (<code>@mcpLimit seconds</code>), stopping a worker that ignores the interrupt at its timeout (compiled code), and resource limits</label></li>
 <li><label><input type="checkbox">Rows per session on top of rows per call: <code>@mcpLimit rows</code> caps one call, and a model can split its request to get around it</label></li>
 <li><label><input type="checkbox">Tasks: a task store shared by replicas, handle checks, and <code>expect_task()</code></label></li>
-<li><label><input type="checkbox">Deployment guide for replicas behind a load balancer (architecture A), with nginx and Kubernetes examples</label></li>
+<li><label><input type="checkbox">Deployment guide for replicas behind a load balancer (<a href="https://thinkr-open.github.io/mordew/articles/deployment.html">architecture A</a>), with nginx and Kubernetes examples</label></li>
 <li><label><input type="checkbox">Load tests: concurrent users, slow tools, timeouts, queue saturation</label></li>
 <li><label><input type="checkbox">Check that tools keep no in-memory state (a contract test)</label></li>
 <li><label><input type="checkbox">Generated <code>docker-compose.yml</code>: MCP server and reverse proxy</label></li>

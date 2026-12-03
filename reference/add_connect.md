@@ -18,3 +18,29 @@ add_connect(pkg = ".")
 - pkg:
 
   Path to the package.
+
+## Value
+
+Nothing: called to write `_server.yml`.
+
+## Examples
+
+``` r
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+add_connect(
+  path
+)
+readLines(
+  file.path(
+    path,
+    "_server.yml"
+  )
+)
+#> [1] "engine: mordew"
+```

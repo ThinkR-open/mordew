@@ -13,10 +13,6 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Deployment">
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -26,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -187,13 +183,14 @@ Connect gives, with its worker pool:</p>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="at">--header</span> <span class="st">"Authorization: Key &lt;Connect API key&gt;"</span></span></code></pre></div>
 <p>Connect authenticates the clients itself, with its API keys, and
 strips the <code>Authorization</code> header before the request reaches
-the server: the server runs without a token there. Checked on Connect
-2026.06.1 with a <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> package: <code>initialize</code>,
-<code>tools/list</code> and <code>tools/call</code> over
-<code>/mcp</code>. rsconnect 1.6.0 creates the content, then fails to
-upload the bundle with a 404; 1.12.0 deploys it. Until
-<a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> is on CRAN, Connect installs it from GitHub, which
-takes the <code>Remotes: ThinkR-open/mordew</code> that
+the server: the server runs without a token there, so a content that
+Connect opens to anyone, without a login, is served to anyone. Checked
+on Connect 2026.06.1 with a <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> package:
+<code>initialize</code>, <code>tools/list</code> and
+<code>tools/call</code> over <code>/mcp</code>. rsconnect 1.6.0 creates
+the content, then fails to upload the bundle with a 404; 1.12.0 deploys
+it. Until <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> is on CRAN, Connect installs it from
+GitHub, which takes the <code>Remotes: ThinkR-open/mordew</code> that
 <code><a href="../reference/create_mordew.html">create_mordew()</a></code> writes in the package’s
 <code>DESCRIPTION</code>, and <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> installed from
 GitHub (<code>pak::pak("ThinkR-open/mordew")</code>) where you deploy:
@@ -328,10 +325,12 @@ dockerfiler:</p>
 <ul>
 <li>
 <strong><code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> needs dockerfiler 1.0.1 or
-later.</strong> It computes the system requirements with pak,
-<a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> from <code>Remotes</code> included, and runs every
-install with <code>options(warn = 2)</code>, so a failed install fails
-the build.</li>
+later</strong>, installed with
+<code>pak::pak("ThinkR-open/dockerfiler")</code> while CRAN has 1.0.0.
+It computes the system requirements with pak, <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> from
+<code>Remotes</code> included, and runs every install with
+<code>options(warn = 2)</code>, so a failed install fails the
+build.</li>
 <li>
 <strong>The package’s <code>Suggests</code> are installed
 too</strong>, though a server does not need them: <code>pkgload</code>
@@ -353,7 +352,9 @@ temporary directories writable.</li>
 balancer checklist).</li>
 <li>
 <strong>Secrets and model API keys</strong> come from environment
-variables or a secret store, never baked into the image.</li>
+variables or a secret store, never baked into the image:
+<code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> puts <code>.Renviron</code> and
+<code>.env</code> in the <code>.dockerignore</code>.</li>
 <li>
 <strong>Configuration</strong> through environment variables:
 <code>MORDEW_TOKEN</code>.</li>
@@ -373,6 +374,10 @@ to the worker pool.</li>
 <strong>Restricted network egress</strong>, as described in the
 security model.</li>
 </ul>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true });
+</script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

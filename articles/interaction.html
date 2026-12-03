@@ -13,10 +13,6 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Tasks, progress, logs and questions">
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -26,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,8 +105,11 @@ the queue rather than behind it. The client follows it with
 which waits for the end of the task, and stops it with
 <code>tasks/cancel</code>. A task keeps its result for the time to live
 the client asks, at most an hour; at most
-<code>run_mcp_server(tasks = )</code> tasks run at once, 8 by default,
-and the server answers at most <code>task_requests =</code> task
+<code>run_mcp_server(tasks = )</code> tasks run at once, one less than
+the workers by default so that a worker stays free for the calls, and
+the task that comes beyond gets an error asking to retry later.
+<code>timeout</code> does not stop a task: its time to live does. The
+server answers each session at most <code>task_requests =</code> task
 requests per second, 20 by default. A task belongs to the HTTP session
 that created it, or to the stdio client: another session gets “Task not
 found”, and <code>tasks/list</code> lists the tasks of the session,
@@ -125,6 +124,22 @@ stream of the GET over HTTP (see <a href="http.html#listening">Listening</a>). A
 for input (<code>input_required</code>): a tool that asks the user does
 it before the task starts. <code><a href="../reference/call_tool.html">call_tool()</a></code> runs as a task a
 tool that requires one, or any tool with <code>task = TRUE</code>.</p>
+<p>A tool that may run as a task:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' Rebuild the statistics</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' Computes the statistics of every year again, which takes minutes.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @mcpTool</span></span>
+<span><span class="co">#' @mcpReturns text</span></span>
+<span><span class="co">#' @mcpTask optional</span></span>
+<span><span class="co">#' @export</span></span>
+<span><span class="va">rebuild_statistics</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span></span>
+<span>    <span class="fl">120</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="st">"Statistics rebuilt."</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="progress">Progress<a class="anchor" aria-label="anchor" href="#progress"></a>
@@ -223,6 +238,31 @@ ID. Over stdio, the server has no port for that POST, and sends no such
 notification. <code>call_tool(answer = )</code> answers the questions of
 a tool in tests: a named list of fields, <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> to confirm,
 <code>"decline"</code> or <code>"cancel"</code>.</p>
+<p>A tool that asks before it deletes, and takes its reason from the
+user:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' Delete a run</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' Deletes the run of a day.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @param date Day of the run.</span></span>
+<span><span class="co">#' @param reason Why the run is deleted.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @mcpTool</span></span>
+<span><span class="co">#' @mcpType date type_string(format = "date")</span></span>
+<span><span class="co">#' @mcpType reason type_string()</span></span>
+<span><span class="co">#' @mcpReturns text</span></span>
+<span><span class="co">#' @mcpConfirm Delete the run of {date}?</span></span>
+<span><span class="co">#' @mcpElicit reason</span></span>
+<span><span class="co">#' @export</span></span>
+<span><span class="va">delete_run</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">date</span>, <span class="va">reason</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
+<span>    <span class="st">"Run of "</span>,</span>
+<span>    <span class="va">date</span>,</span>
+<span>    <span class="st">" deleted: "</span>,</span>
+<span>    <span class="va">reason</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="asking-the-model-of-the-client">Asking the model of the client<a class="anchor" aria-label="anchor" href="#asking-the-model-of-the-client"></a>
@@ -238,6 +278,29 @@ the model gets an <code>isError</code> result saying why; a client that
 did not declare sampling gets such a result at once, and a 2026-07-28
 one gets -32021. In tests, <code>call_tool(sample = )</code> answers
 with the text it is given.</p>
+<p>A tool whose note is written by the model of the client:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' Add a note to a run</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' Adds a note to the run of a day.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @param date Day of the run.</span></span>
+<span><span class="co">#' @param note Note to add.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @mcpTool</span></span>
+<span><span class="co">#' @mcpType date type_string(format = "date")</span></span>
+<span><span class="co">#' @mcpType note type_string()</span></span>
+<span><span class="co">#' @mcpReturns text</span></span>
+<span><span class="co">#' @mcpSample note Write one sentence that cheers a runner up.</span></span>
+<span><span class="co">#' @export</span></span>
+<span><span class="va">add_note</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">date</span>, <span class="va">note</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
+<span>    <span class="st">"Note added to the run of "</span>,</span>
+<span>    <span class="va">date</span>,</span>
+<span>    <span class="st">": "</span>,</span>
+<span>    <span class="va">note</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="asking-the-client-while-the-function-runs">Asking the client while the function runs<a class="anchor" aria-label="anchor" href="#asking-the-client-while-the-function-runs"></a>
@@ -249,7 +312,7 @@ exported <code>type_*()</code> functions), <code><a href="../reference/ask.html"
 (a text from the model of the client) and <code><a href="../reference/ask.html">input_roots()</a></code>
 (the roots of the client), and returns the answers of the client by
 name:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pick_shoes</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">run_id</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/ask.html">ask</a></span><span class="op">(</span></span>
 <span>    shoes <span class="op">=</span> <span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/ask.html">input_form</a></span><span class="op">(</span></span>
@@ -264,16 +327,26 @@ client the requests not answered yet, and runs the function again from
 the start once it has them, so the code before <code><a href="../reference/ask.html">ask()</a></code> runs
 once per round and must not change anything. A 2026-07-28 client gets
 them in an <code>input_required</code> result, with the answers so far
-in <code>requestState</code>, signed with HMAC-SHA256: a retry with a
-<code>requestState</code> the server did not give for that method and
-that name or URI gets -32602. The key is <code>MORDEW_STATE_KEY</code>,
-or a random one per process. A 2025-11-25 client gets each request as
-<code>elicitation/create</code>, <code>sampling/createMessage</code> or
-<code>roots/list</code>, and the server runs the function again with the
-answers. <code><a href="../reference/ask.html">can_ask()</a></code> tells whether the client declared what a
-request needs; a request it did not declare gets -32021 for 2026-07-28
-and an <code>isError</code> result for 2025-11-25. A completion cannot
-ask. A task of a 2026-07-28 client that asks waits in
+in <code>requestState</code>, signed with HMAC-SHA256 together with the
+method, the name or URI, a digest of the arguments and an expiry an hour
+later: a retry with a <code>requestState</code> the server did not give
+for that call, or that has expired, gets -32602. The key is
+<code>MORDEW_STATE_KEY</code>, or a random one per process. A 2025-11-25
+client gets each request as <code>elicitation/create</code>,
+<code>sampling/createMessage</code> or <code>roots/list</code>, and the
+server runs the function again with the answers. <code><a href="../reference/ask.html">ask()</a></code>
+checks the answer to a form before it gives it to the function: an
+<code>action</code> other than <code>accept</code>, <code>decline</code>
+or <code>cancel</code>, or an accepted <code>content</code> that does
+not fit the fields of the form, ends the call with an
+<code>isError</code> result naming the field. <code><a href="../reference/ask.html">input_form()</a></code>
+takes the types of an MCP form only: strings, numbers, integers,
+booleans and choices. A <code>pattern</code> goes in the form, where a
+client may ignore it: the server applies it to the answer.
+<code><a href="../reference/ask.html">can_ask()</a></code> tells whether the client declared what a request
+needs; a request it did not declare gets -32021 for 2026-07-28 and an
+<code>isError</code> result for 2025-11-25. A completion cannot ask. A
+task of a 2026-07-28 client that asks waits in
 <code>input_required</code>, its requests in the
 <code>inputRequests</code> of <code>tasks/get</code>, until
 <code>tasks/update</code> has answered them all, then runs the tool

@@ -51,3 +51,14 @@ run_dev(
 ## Value
 
 The chat, or the `claude` command, invisibly.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# In the folder of a package made by create_mordew(), with Claude Code:
+run_dev(
+  "claude"
+)
+} # }
+```

@@ -13,10 +13,6 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Writing tools">
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -26,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,8 +87,13 @@
 
     
     
-<p>A tool is a regular exported function. Its roxygen block is both the
-R documentation and the MCP definition.</p>
+<p>A tool is a regular function of the package. Its roxygen block is
+both the R documentation and the MCP definition. <code>@mcpTool</code>
+is what makes it a tool: <code><a href="../reference/add_tool.html">add_tool()</a></code> also writes
+<code>@export</code>, so that the function is part of the R interface of
+the package, and the server serves it either way. A tag that roxygen
+does not know, such as a misspelled <code>@mcpTol</code>, only gets the
+warning of roxygen: read it, the function is then not served.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' Year summary</span></span>
 <span><span class="co">#'</span></span>
@@ -192,8 +193,8 @@ entities.</td>
 <td><code>@mcpLimit rows &lt;n&gt;</code></td>
 <td>Maximum number of rows a <code>table</code> returns, and an error on
 any other kind; the default is 50.
-<code>run_mcp_server(timeout = )</code> caps the duration of every
-call.</td>
+<code>run_mcp_server(timeout = )</code> caps the duration of every call
+that does not run as a task.</td>
 </tr>
 <tr class="even">
 <td><code>@mcpConfirm &lt;message&gt;</code></td>
@@ -243,6 +244,45 @@ such as <code>$defs</code>, <code>allOf</code> or <code>if</code> (see
 <td>Mirrors the parameter into an <code>Mcp-Param-&lt;Name&gt;</code>
 HTTP header for 2026-07-28 clients (see <a href="http.html#requests-of-2026-07-28">The HTTP transport</a>).</td>
 </tr>
+<tr class="even">
+<td><code>@mcpResource &lt;uri&gt;</code></td>
+<td>Exposes the function as a resource, or as a resource template when
+the URI has a <code>{param}</code> (see <a href="resources-prompts.html#resources">Resources, prompts and
+skills</a>).</td>
+</tr>
+<tr class="odd">
+<td><code>@mcpPrompt</code></td>
+<td>Exposes the function as a prompt, which the user picks in the client
+(see <a href="resources-prompts.html#prompts">Resources, prompts and
+skills</a>).</td>
+</tr>
+<tr class="even">
+<td><code>@mcpComplete &lt;param&gt; &lt;function&gt;</code></td>
+<td>Links an argument to a function of the package that suggests its
+values, through <code>completion/complete</code> (see <a href="resources-prompts.html#prompts">Resources, prompts and
+skills</a>).</td>
+</tr>
+<tr class="odd">
+<td><code>@mcpCsp &lt;kind&gt; &lt;domain&gt;...</code></td>
+<td>On the page of an MCP App: the domains it may reach, by kind,
+<code>connect</code>, <code>resource</code>, <code>frame</code> or
+<code>baseUri</code> (see <a href="apps.html">MCP Apps</a>).</td>
+</tr>
+<tr class="even">
+<td><code>@mcpPermission &lt;permission&gt;...</code></td>
+<td>On the page of an MCP App: <code>camera</code>,
+<code>microphone</code>, <code>geolocation</code> and
+<code>clipboardWrite</code>, which the client may grant (see <a href="apps.html">MCP Apps</a>).</td>
+</tr>
+<tr class="odd">
+<td><code>@mcpDomain &lt;domain&gt;</code></td>
+<td>On the page of an MCP App: a dedicated origin for the page (see <a href="apps.html">MCP Apps</a>).</td>
+</tr>
+<tr class="even">
+<td><code>@mcpBorder &lt;true\|false&gt;</code></td>
+<td>On the page of an MCP App: whether the client draws a border around
+it (see <a href="apps.html">MCP Apps</a>).</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Annotations err on the side of caution.</strong> A tool
@@ -250,7 +290,30 @@ without annotation tags sends no annotations, and clients apply the MCP
 defaults: it may modify and destroy, is not safe to call twice, and
 reaches the outside world. The tags only declare what is safe, so a
 forgotten tag makes a client ask for confirmation more often, never
-less.</p>
+less. A tool that changes a run without destroying anything, safe to
+call twice, and whose table has 20 rows at most:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' Rename a run</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' Gives a run of the log another name, and returns the runs of its day.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @param date Day of the run.</span></span>
+<span><span class="co">#' @param name New name of the run.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @mcpTool</span></span>
+<span><span class="co">#' @mcpType date type_string(format = "date")</span></span>
+<span><span class="co">#' @mcpType name type_string(max_length = 80)</span></span>
+<span><span class="co">#' @mcpReturns table</span></span>
+<span><span class="co">#' @mcpLimit rows 20</span></span>
+<span><span class="co">#' @mcpNonDestructive</span></span>
+<span><span class="co">#' @mcpIdempotent</span></span>
+<span><span class="co">#' @export</span></span>
+<span><span class="va">rename_run</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">date</span>, <span class="va">name</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    date <span class="op">=</span> <span class="va">date</span>,</span>
+<span>    name <span class="op">=</span> <span class="va">name</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 <p>A tag whose content is structured takes an R expression, never a
 grammar of its own: the roclet parses and evaluates it in a prepared
 environment where <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a>’s type constructors are
@@ -321,7 +384,13 @@ and <code>maxItems</code>; titled choices as <code>anyOf</code>
 </table>
 <p>Every constructor also takes <code>required = TRUE</code> and
 <code>description = NULL</code> (<code>.required</code> and
-<code>.description</code> for <code><a href="../reference/types.html">type_object()</a></code>, as in ellmer).
+<code>.description</code> for <code><a href="../reference/types.html">type_object()</a></code>, as in
+ellmer).</p>
+<p>The server checks a <code>pattern</code> with the Perl-compatible
+expressions of R, where <code>$</code> also matches before a line break
+that ends the text: <code>^[a-z]+$</code> accepts <code>"abc\n"</code>.
+Write <code>^[a-z]+$(?!\n)</code> to refuse it: a client, which reads
+the pattern as JSON Schema does, reads that one the same way.
 <code>required = FALSE</code> matches a parameter that has a default
 value in the function’s signature, and only that: the roclet fails on
 any mismatch. A parameter’s description comes from its
@@ -339,8 +408,11 @@ the same R type: an <code>integer</code> becomes an R integer, a
 <code>number</code> a double, an array of scalars a vector of their type
 (an empty array included, as <code>character(0)</code> for strings), an
 object a named list, and an array of objects or arrays a list. An
-integer beyond R’s integer range is rejected rather than turned into
-<code>NA</code>.</p>
+integer beyond R’s integer range, -2147483647 to 2147483647, is rejected
+with an error that gives this range, rather than turned into
+<code>NA</code>. The published schema does not carry the range: give
+<code>min</code> and <code>max</code> to <code><a href="../reference/types.html">type_integer()</a></code> to
+publish bounds.</p>
 <p>Single-word tags (<code>@mcpReturns table</code>,
 <code>@mcpReadOnly</code>) stay words: one word from a closed set is not
 a language.</p>
@@ -419,8 +491,32 @@ change. A resource cannot return <code>content</code>.</p>
 <code>outputSchema</code>, and each result goes out as
 <code>structuredContent</code> and, for the clients that do not read it,
 as the same JSON in a text block. A result that does not match the
-schema comes back as an <code>isError</code> result naming the field:
-the server never sends structured content that breaks its schema.</p>
+schema comes back as an <code>isError</code> result naming the field,
+and so does a result that is not an object, such as an empty list or a
+list without names: the server never sends structured content that
+breaks its schema. A vector of one value is written as a JSON scalar:
+for a field that is an array, return <code>I(x)</code> or
+<code>as.list(x)</code>, so that one value stays an array.</p>
+<p>A tool with a structured result, and an icon:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' Totals of a year</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' Returns the number of runs and the distance of one year.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @param year Year of the runs.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @mcpTool</span></span>
+<span><span class="co">#' @mcpType year type_integer(min = 2015)</span></span>
+<span><span class="co">#' @mcpReturns json</span></span>
+<span><span class="co">#' @mcpOutput type_object(runs = type_integer(), distance_km = type_number())</span></span>
+<span><span class="co">#' @mcpIcon https://runlog.example/icons/totals.png mimeType=image/png sizes=48x48</span></span>
+<span><span class="co">#' @export</span></span>
+<span><span class="va">year_totals</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    runs <span class="op">=</span> <span class="fl">42L</span>,</span>
+<span>    distance_km <span class="op">=</span> <span class="fl">512.3</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="schema-keywords">Schema keywords<a class="anchor" aria-label="anchor" href="#schema-keywords"></a>
@@ -434,6 +530,30 @@ gets them as they are; the server checks the arguments against what the
 cannot set <code>type</code>, <code>properties</code>,
 <code>required</code> or <code>additionalProperties</code>, which the
 <code>@mcpType</code> tags write.</p>
+<p>A tool whose <code>month</code> needs its <code>year</code>, and
+whose <code>year</code> a 2026-07-28 client also sends in the
+<code>Mcp-Param-Year</code> header (see <a href="http.html#requests-of-2026-07-28">The HTTP transport</a>):</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' Runs of a period</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' Returns the runs of a year, or of a month of a year.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @param year Year of the runs.</span></span>
+<span><span class="co">#' @param month Month of the runs, from 1 to 12.</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @mcpTool</span></span>
+<span><span class="co">#' @mcpType year type_integer(min = 2015)</span></span>
+<span><span class="co">#' @mcpType month type_integer(min = 1, max = 12, required = FALSE)</span></span>
+<span><span class="co">#' @mcpReturns table</span></span>
+<span><span class="co">#' @mcpSchema list(dependentRequired = list(month = list("year")))</span></span>
+<span><span class="co">#' @mcpHeader year Year</span></span>
+<span><span class="co">#' @export</span></span>
+<span><span class="va">period_runs</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">year</span>, <span class="va">month</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    year <span class="op">=</span> <span class="va">year</span>,</span>
+<span>    month <span class="op">=</span> <span class="va">month</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="errors">Errors<a class="anchor" aria-label="anchor" href="#errors"></a>

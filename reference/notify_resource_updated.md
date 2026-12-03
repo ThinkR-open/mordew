@@ -22,3 +22,12 @@ notify_resource_updated(uri)
 ## Value
 
 `NULL`, invisibly.
+
+## Examples
+
+``` r
+# Outside a server, it only checks its argument.
+notify_resource_updated(
+  "runlog://surfaces"
+)
+```

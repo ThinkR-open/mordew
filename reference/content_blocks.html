@@ -3,10 +3,7 @@
 as they are in the content of its result: text, an image, audio, a link
 to a resource, or an embedded resource, each with optional annotations."><meta property="og:description" content="A tool tagged @mcpReturns content returns a list of these blocks, sent
 as they are in the content of its result: text, an image, audio, a link
-to a resource, or an embedded resource, each with optional annotations."><script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script></head><body>
+to a resource, or an embedded resource, each with optional annotations."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -14,7 +11,7 @@ to a resource, or an embedded resource, each with optional annotations."><script
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -159,6 +156,50 @@ string.</p></dd>
 of one.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">content_text</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"Three runs this week."</span>,</span></span>
+<span class="r-in"><span>  annotations <span class="op">=</span> <span class="fu">content_annotations</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    audience <span class="op">=</span> <span class="st">"user"</span>,</span></span>
+<span class="r-in"><span>    priority <span class="op">=</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "text"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $text</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Three runs this week."</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $annotations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $annotations$audience</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $annotations$audience[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "user"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $annotations$priority</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "mordew_content"</span>
+<span class="r-in"><span><span class="fu">content_resource_link</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"runlog://surfaces"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"surfaces"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "resource_link"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $uri</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "runlog://surfaces"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $name</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "surfaces"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "mordew_content"</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

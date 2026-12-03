@@ -61,3 +61,14 @@ read_resource(
 ## Value
 
 The result of `resources/read`: a list with `contents`.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# In the tests of a package made by create_mordew():
+read_resource(
+  "runlog://surfaces"
+)
+} # }
+```

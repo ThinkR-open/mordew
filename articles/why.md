@@ -292,10 +292,13 @@ Connect](https://thinkr-open.github.io/mordew/articles/deployment.html#posit-con
 
 - **One package.** Runtime `Imports` stay minimal — what
   [`run_mcp_server()`](https://thinkr-open.github.io/mordew/reference/run_mcp_server.md)
-  executes: jsonlite for the protocol, and mirai, nanonext, promises and
-  later for the front and its workers. The development and testing
-  tooling (testthat, pkgload, processx, dockerfiler…) lives in
-  `Suggests`, installed on a development machine with
+  executes for a package: jsonlite for the protocol, mirai, nanonext,
+  promises and later for the front and its workers, digest for the
+  signed state and the digests of the skills, and yaml for their
+  frontmatter. A server written as a script also needs roxygen2 where it
+  runs. The development and testing tooling (testthat, pkgload,
+  processx, dockerfiler…) lives in `Suggests`, installed on a
+  development machine with
   [`mordew::install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md),
   the golem pattern.
 

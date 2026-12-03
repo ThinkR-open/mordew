@@ -35,3 +35,13 @@ log_message(data, level = "info", logger = NULL)
 ## Value
 
 `NULL`, invisibly.
+
+## Examples
+
+``` r
+# Outside a server, it only checks its arguments.
+log_message(
+  "Reading the runs of 2025.",
+  level = "debug"
+)
+```

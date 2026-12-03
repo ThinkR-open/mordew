@@ -121,3 +121,31 @@ mcp_prompt(
 
 `mcp_server()`: a server, for the end of the script. The others: an
 entry of the registry.
+
+## Examples
+
+``` r
+mcp_server(
+  "runlog",
+  "0.1.0",
+  "Answers questions about a running log.",
+  tools = list(
+    mcp_tool(
+      "echo",
+      function(text) {
+        text
+      },
+      "Echo the text",
+      "Sends the text back.",
+      params = c(
+        text = "Text to send back."
+      ),
+      tags = c(
+        "@mcpType text type_string()",
+        "@mcpReturns text"
+      )
+    )
+  )
+)$name
+#> NULL
+```

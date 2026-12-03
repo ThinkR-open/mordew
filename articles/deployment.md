@@ -59,13 +59,15 @@ claude mcp add --transport http runlog https://connect.example.com/content/<guid
 
 Connect authenticates the clients itself, with its API keys, and strips
 the `Authorization` header before the request reaches the server: the
-server runs without a token there. Checked on Connect 2026.06.1 with a
-[mordew](https://github.com/ThinkR-open/mordew) package: `initialize`,
-`tools/list` and `tools/call` over `/mcp`. rsconnect 1.6.0 creates the
-content, then fails to upload the bundle with a 404; 1.12.0 deploys it.
-Until [mordew](https://github.com/ThinkR-open/mordew) is on CRAN,
-Connect installs it from GitHub, which takes the
-`Remotes: ThinkR-open/mordew` that
+server runs without a token there, so a content that Connect opens to
+anyone, without a login, is served to anyone. Checked on Connect
+2026.06.1 with a [mordew](https://github.com/ThinkR-open/mordew)
+package: `initialize`, `tools/list` and `tools/call` over `/mcp`.
+rsconnect 1.6.0 creates the content, then fails to upload the bundle
+with a 404; 1.12.0 deploys it. Until
+[mordew](https://github.com/ThinkR-open/mordew) is on CRAN, Connect
+installs it from GitHub, which takes the `Remotes: ThinkR-open/mordew`
+that
 [`create_mordew()`](https://thinkr-open.github.io/mordew/reference/create_mordew.md)
 writes in the package’s `DESCRIPTION`, and
 [mordew](https://github.com/ThinkR-open/mordew) installed from GitHub
@@ -202,10 +204,12 @@ docker run -e MORDEW_TOKEN=... -p 8080:8080 runlog
 Two things to know:
 
 - **[`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
-  needs dockerfiler 1.0.1 or later.** It computes the system
-  requirements with pak, [mordew](https://github.com/ThinkR-open/mordew)
-  from `Remotes` included, and runs every install with
-  `options(warn = 2)`, so a failed install fails the build.
+  needs dockerfiler 1.0.1 or later**, installed with
+  `pak::pak("ThinkR-open/dockerfiler")` while CRAN has 1.0.0. It
+  computes the system requirements with pak,
+  [mordew](https://github.com/ThinkR-open/mordew) from `Remotes`
+  included, and runs every install with `options(warn = 2)`, so a failed
+  install fails the build.
 - **The package’s `Suggests` are installed too**, though a server does
   not need them: `pkgload` pulls `fs`, which needs `libuv1-dev`.
 
@@ -218,7 +222,9 @@ Two things to know:
 - **Health check** on a dedicated endpoint (see the load balancer
   checklist).
 - **Secrets and model API keys** come from environment variables or a
-  secret store, never baked into the image.
+  secret store, never baked into the image:
+  [`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
+  puts `.Renviron` and `.env` in the `.dockerignore`.
 - **Configuration** through environment variables: `MORDEW_TOKEN`.
 - **stdout is reserved for the protocol in stdio mode.** The server
   diverts what a tool prints to stderr, but anything written to stdout

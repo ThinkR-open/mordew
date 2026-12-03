@@ -5,10 +5,7 @@ argument of the model could become code: eval(), parse(), source(),
 system() and similar."><meta property="og:description" content="Reads, without running it, the code of every function of the package,
 tools and the helpers they call, and reports the calls through which an
 argument of the model could become code: eval(), parse(), source(),
-system() and similar."><script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script></head><body>
+system() and similar."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -16,7 +13,7 @@ system() and similar."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,6 +97,18 @@ to run code (<code><a href="https://rdrr.io/r/base/connections.html" class="exte
 <code><a href="http://processx.r-lib.org/reference/run.html" class="external-link">processx::run()</a></code>) goes unnoticed: a clean result is not a proof.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">check_tools</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"mordew"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "code_entry() calls eval()"          "code_entry() calls parse()"        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3] "output_schema() calls eval()"       "output_schema() calls str2lang()"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "param_type() calls eval()"          "param_type() calls str2lang()"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [7] "schema_keywords() calls eval()"     "schema_keywords() calls str2lang()"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [9] "served() calls source()"           </span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

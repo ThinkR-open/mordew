@@ -145,12 +145,17 @@ mordew::assert_pass_rate(
 
 [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
 asks each question through a Claude Code session restricted to the
-package’s server, in its development version, and checks every call the
-model makes: each argument on its own terms
+package’s server, in its development version, stops when the session did
+not load that server, and checks every call the model makes: each
+argument on its own terms
 ([`partial()`](https://thinkr-open.github.io/mordew/reference/partial.md)
 accepts part of a name), any of the answers of the case, all the calls
-of an answer, and no call for a case without an answer. It flags a run
-that takes more calls than the longest answer.
+of an answer, and no call for a case without an answer. A call matches a
+[`tool_call()`](https://thinkr-open.github.io/mordew/reference/tool_call.md)
+when it has its tool and exactly its arguments: an argument the model
+adds, even an optional one, makes it another call. Neither the order of
+the calls nor the calls made besides those of the answer are compared.
+It flags a run that takes more calls than the longest answer.
 [`assert_pass_rate()`](https://thinkr-open.github.io/mordew/reference/assert_pass_rate.md)
 stops when a case passes in less than 80% of its runs: a rate per case,
 so that a case that always fails cannot hide among the others. When
@@ -168,14 +173,15 @@ for every tool. What the schema accepts does reach it, so
 [`expect_hostile_safe()`](https://thinkr-open.github.io/mordew/reference/expect_hostile_safe.md),
 which
 [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
-writes in the tests of each tool, starts from valid arguments and
+writes in the tests of each tool, calls it with valid arguments, then
 replaces one at a time by each extreme value its schema accepts: an
 empty or a 100,000-character string, the bounds of a number, or the
-largest numbers when it has none. Every call must get an answer, success
-or `isError`: a server that hangs, or a tool that stops the worker
-running it, fails the test. A success can still leak data, which no
-generic test can judge: paths outside the allowed scope are kept out by
-a `pattern` on the argument and by OS-level isolation in production.
+largest numbers a message carries when it has none. Every call must get
+an answer, success or `isError`: a server that hangs, or a tool that
+stops the worker running it, fails the test. A success can still leak
+data, which no generic test can judge: paths outside the allowed scope
+are kept out by a `pattern` on the argument and by OS-level isolation in
+production.
 [`check_tools()`](https://thinkr-open.github.io/mordew/reference/check_tools.md),
 which the package template runs in a test, reads the code of every
 function of the package and flags the calls through which an argument
@@ -215,7 +221,8 @@ The helpers:
 serves the package over HTTP and runs scenarios of the official
 conformance suite against it, through `npx`: by default the twelve that
 need no tool of the suite, such as `server-initialize`, `tools-list` or
-`dns-rebinding-protection`.
+`dns-rebinding-protection`. It stops when the suite ran no check, as
+when `npx` fails without network.
 [`mcp_client()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md),
 [`mcp_request()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
 and

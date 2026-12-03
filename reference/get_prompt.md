@@ -66,3 +66,17 @@ get_prompt(
 ## Value
 
 The result of `prompts/get`: a list with `messages`.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# In the tests of a package made by create_mordew():
+get_prompt(
+  "review_run",
+  list(
+    run_id = "2025-03-01"
+  )
+)
+} # }
+```

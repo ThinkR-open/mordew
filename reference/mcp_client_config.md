@@ -25,3 +25,35 @@ mcp_client_config(client = c("claude_code", "claude_desktop"), pkg = ".")
 ## Value
 
 The configuration and its instructions, as lines of text.
+
+## Examples
+
+``` r
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+mcp_client_config(
+  "claude_code",
+  path
+)
+#> Save as runlog.json:
+#> {
+#>   "mcpServers": {
+#>     "runlog": {
+#>       "command": "/opt/R/4.6.2/lib/R/bin/Rscript",
+#>       "args": ["--no-init-file", "-e", "runlog::run_mcp_server()"]
+#>     }
+#>   }
+#> }
+#> 
+#> Start a Claude Code session restricted to the server:
+#> claude --tools "" --strict-mcp-config --mcp-config runlog.json --no-chrome --disallowedTools mcp__ide --allowedTools "mcp__runlog__*" --permission-mode dontAsk --disable-slash-commands
+#> 
+#> The session has no skills, no other MCP servers and no built-in tools apart from EndConversation, which only ends the conversation. Claude Code refuses --strict-mcp-config when an organisation deploys a managed-mcp.json.
+#> 
+#> --disable-slash-commands also removes /mcp: to see the server's status, run the command without it.
+```

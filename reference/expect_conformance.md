@@ -42,3 +42,12 @@ expect_conformance(
 ## Value
 
 The checks of the suite, invisibly.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# In the tests of a package made by create_mordew(), with Node.js:
+expect_conformance()
+} # }
+```

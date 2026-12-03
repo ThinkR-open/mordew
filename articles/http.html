@@ -13,10 +13,6 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="The HTTP transport">
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -26,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,11 +102,17 @@ before its answer, a notification 202, a GET on the MCP endpoint an SSE
 stream (below), another method 405, a path other than <code>/mcp</code>,
 <code>/health</code> and <code>/elicitation/complete</code> (see <a href="interaction.html#asking-the-user">Asking the user</a>) 404; an
 <code>Origin</code> other than <code>localhost</code> gets 403 (against
-DNS rebinding), an <code>MCP-Protocol-Version</code> other than
-2025-11-25 and 2026-07-28 400 with -32022, and a body over 1 MiB 400,
-refused by the HTTP server of nanonext before the request reaches
+DNS rebinding); a POST on <code>/mcp</code> whose
+<code>Content-Type</code> is not <code>application/json</code> gets 415,
+so that a web page cannot send one without the browser asking the server
+first; an <code>MCP-Protocol-Version</code> other than 2025-11-25 and
+2026-07-28 400 with -32022, and a body over 1 MiB 400, refused by the
+HTTP server of nanonext before the request reaches
 <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a>. It listens on <code>127.0.0.1</code> only by
-default, as the specification recommends for a local server.</p>
+default, as the specification recommends for a local server. A client
+that runs in a web page of another origin is not served: the server
+sends no CORS header, and refuses an <code>Origin</code> that is not
+local.</p>
 <div class="section level2">
 <h2 id="requests-of-2026-07-28">Requests of 2026-07-28<a class="anchor" aria-label="anchor" href="#requests-of-2026-07-28"></a>
 </h2>
@@ -131,8 +133,9 @@ that runs the body see the same request.
 <code>region</code> of a tool with <code>x-mcp-header</code>: a
 2026-07-28 client over HTTP mirrors its value into an
 <code>Mcp-Param-Region</code> header, so that a proxy can route on it,
-and a call whose header does not match the argument gets 400 and -32020.
-The parameter must be a string, an integer or a boolean that the model
+and a call whose header does not match the argument gets 400 and -32020;
+an integer is compared as a number, so <code>12.0</code> matches 12. The
+parameter must be a string, an integer or a boolean that the model
 gives, and the header names of a tool must be unique whatever their
 case. A header value that comes as <code>=?base64?…?=</code> must be
 strict Base64, padded and in its alphabet. A 2026-07-28 request the
@@ -158,10 +161,15 @@ sends back with every request. The session keeps what the client
 declared it can do, and lets the server tell whose request a message is
 about, since each client numbers its own requests. A request with a
 session the server does not know, or no longer knows, gets 404, so that
-the client opens a new one; <code>DELETE</code> on <code>/mcp</code>
-ends a session, and the server forgets a session idle for an hour. A
-request without a session is still served, but can be neither cancelled
-nor asked a question.</p>
+the client opens a new one, unless it is a 2026-07-28 request, which has
+no session and is served; <code>DELETE</code> on <code>/mcp</code> ends
+a session, and the server forgets a session idle for an hour. It keeps
+at most 1024 sessions: the one that comes beyond ends the session seen
+least recently, whose client gets that 404 and opens a new one. A
+session that ends has its listening stream closed and its calls stopped,
+among them those that wait for an answer of the user. A request without
+a session is still served, but can be neither cancelled nor asked a
+question.</p>
 </div>
 <div class="section level2">
 <h2 id="resuming-a-stream">Resuming a stream<a class="anchor" aria-label="anchor" href="#resuming-a-stream"></a>
@@ -172,10 +180,10 @@ stream and the place of the event in it. When the connection drops, the
 call goes on. The client sends a GET on <code>/mcp</code> with its
 session and the <code>Last-Event-ID</code> it got last; the server sends
 again the events that followed, then the rest of the stream on that
-connection. The server keeps a stream until five minutes after its
-answer, and a <code>Last-Event-ID</code> of a stream it does not know
-gets 400. Without a session, the events carry no ID and a dropped stream
-is lost.</p>
+connection. The server keeps the last 1000 events of a stream, until
+five minutes after its answer, and a <code>Last-Event-ID</code> of a
+stream it does not know gets 400. Without a session, the events carry no
+ID and a dropped stream is lost.</p>
 </div>
 <div class="section level2">
 <h2 id="listening">Listening<a class="anchor" aria-label="anchor" href="#listening"></a>
@@ -188,8 +196,12 @@ URL elicitation, and the progress, the logs and the status of its tasks.
 It opens with the same empty event and numbers its events as the stream
 of a POST does, and resumes the same way. The server sends each message
 on one stream only, so a new GET of the session takes over from the one
-before. A GET without a session gets 400. The server keeps the events of
-that stream for as long as the session lives.</p>
+before, which the server closes. A GET without a session gets 405, as
+the specification asks of a server that offers no stream there. The
+server keeps the last 1000 events of that stream for as long as the
+session lives, and writes a comment on it every 15 seconds, so that a
+proxy does not close it: while the comments go through, the session is
+not idle.</p>
 </div>
 <div class="section level2">
 <h2 id="authentication">Authentication<a class="anchor" aria-label="anchor" href="#authentication"></a>
@@ -198,11 +210,15 @@ that stream for as long as the session lives.</p>
 <code>Authorization: Bearer &lt;token&gt;</code>, or gets a 401 with
 <code>WWW-Authenticate: Bearer</code>; the token is compared in constant
 time. It comes from the <code>MORDEW_TOKEN</code> environment variable
-by default. The token is optional: a proxy or a gateway in front may
-authenticate the clients instead, or the network may be private. Serving
-on another host than <code>127.0.0.1</code>, <code>localhost</code> or
-<code>::1</code> without one prints a warning at start-up, so that an
-open server does not go unnoticed.</p>
+by default, which the server takes out of its environment before it
+starts its workers: a tool cannot read it. The server speaks plain HTTP:
+beyond the machine, the token crosses the network in clear unless a
+proxy in front adds TLS, and a token typed in a command shows in the
+list of the processes. The token is optional: a proxy or a gateway in
+front may authenticate the clients instead, or the network may be
+private. Serving on another host than <code>127.0.0.1</code>,
+<code>localhost</code> or <code>::1</code> without one prints a message
+at start-up, so that an open server does not go unnoticed.</p>
 <p>The 403, 404, 401, 405 and 400 above are settled on the headers,
 before the request reaches the front; the HTTP server has read the body
 by then, at most 1 MiB.</p>

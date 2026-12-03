@@ -4,15 +4,14 @@ dockerfiler::dock_from_desc(), then serves it over HTTP with its worker
 pool, as a non-root user, on 0.0.0.0, probed on /health. Give it a
 token, docker run -e MORDEW_TOKEN=... -p 8080:8080 &amp;lt;image&amp;gt;, unless a
 proxy in front authenticates the clients: without one, it warns at
-start-up."><meta property="og:description" content="Writes a Dockerfile that installs the package with
+start-up. The .dockerignore keeps .Renviron and .env out of the
+image."><meta property="og:description" content="Writes a Dockerfile that installs the package with
 dockerfiler::dock_from_desc(), then serves it over HTTP with its worker
 pool, as a non-root user, on 0.0.0.0, probed on /health. Give it a
 token, docker run -e MORDEW_TOKEN=... -p 8080:8080 &amp;lt;image&amp;gt;, unless a
 proxy in front authenticates the clients: without one, it warns at
-start-up."><script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script></head><body>
+start-up. The .dockerignore keeps .Renviron and .env out of the
+image."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -20,7 +19,7 @@ start-up."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +75,8 @@ start-up."><script type="module">
 pool, as a non-root user, on <code>0.0.0.0</code>, probed on <code>/health</code>. Give it a
 token, <code>docker run -e MORDEW_TOKEN=... -p 8080:8080 &lt;image&gt;</code>, unless a
 proxy in front authenticates the clients: without one, it warns at
-start-up.</p>
+start-up. The <code>.dockerignore</code> keeps <code>.Renviron</code> and <code>.env</code> out of the
+image.</p>
     </div>
 
     <div class="section level2">
@@ -100,7 +100,19 @@ start-up.</p>
 <dd><p>Passed to <code><a href="https://github.com/ThinkR-open/dockerfiler/reference/dockerfiles.html" class="external-link">dockerfiler::dock_from_desc()</a></code>.</p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>Nothing: called to write the <code>Dockerfile</code>.</p>
+    </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># In the folder of a package made by create_mordew(), with dockerfiler:</span></span></span>
+<span class="r-in"><span><span class="fu">add_dockerfile</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

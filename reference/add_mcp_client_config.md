@@ -21,3 +21,23 @@ add_mcp_client_config(pkg = ".", overwrite = FALSE)
 - overwrite:
 
   Whether to replace an existing file.
+
+## Value
+
+Nothing: called to write the configuration file.
+
+## Examples
+
+``` r
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+add_mcp_client_config(
+  path,
+  overwrite = TRUE
+)
+```

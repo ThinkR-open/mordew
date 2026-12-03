@@ -20,3 +20,33 @@ add_skill(name, pkg = ".")
 - pkg:
 
   Path to the package.
+
+## Value
+
+Nothing: called to write the `SKILL.md`.
+
+## Examples
+
+``` r
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+add_skill(
+  "year-review",
+  pkg = path
+)
+list.files(
+  file.path(
+    path,
+    "inst",
+    "mordew",
+    "skills",
+    "year-review"
+  )
+)
+#> [1] "SKILL.md"
+```

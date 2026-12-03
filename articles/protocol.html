@@ -13,10 +13,6 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="MCP specification coverage">
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -26,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -249,8 +245,9 @@ registries at build time, so the server declares no
 <code>_meta["io.modelcontextprotocol/protocolVersion"]</code> follows
 the 2026-07-28 revision, without <code>initialize</code> or session; any
 other request follows 2025-11-25, so clients of both revisions share one
-server. Only 2026-07-28 is accepted in that field, and another version
-gets -32022 with the versions the server supports; a request without
+server. A request that says 2025-11-25 in that field follows 2025-11-25
+too, and another version gets -32022 with the versions the server
+supports; a request without
 <code>_meta["io.modelcontextprotocol/clientCapabilities"]</code> gets
 -32602. <code>server/discover</code> returns the two versions, the
 capabilities and the instructions. It and the lists carry
@@ -275,8 +272,10 @@ asks the user sends it no <code>elicitation/create</code>: it answers
 and runs once the client sends the same call again with the answer in
 <code>params.inputResponses</code>, checked as for 2025-11-25. The retry
 carries the name and the arguments again, so the server keeps nothing
-between the two rounds and sends no <code>requestState</code>; the
-answer is not tied to the arguments of the first round.
+between the two rounds: the result carries a signed
+<code>requestState</code> that names the method, the tool and a digest
+of its arguments, and expires after an hour. It is not tied to a
+principal: the server has none, its token being shared.
 <code><a href="../reference/elicit_url.html">elicit_url()</a></code> gives a 2026-07-28 <code>tools/call</code>,
 <code>prompts/get</code> or <code>resources/read</code> an
 <code>input_required</code> result with the page, under its ID, instead
@@ -335,9 +334,10 @@ status. Each message carries the ID of the request in
 <code>_meta["io.modelcontextprotocol/subscriptionId"]</code>, so one
 client can hold several subscriptions. The request gets no answer while
 it lasts: over stdio the client ends it with
-<code>notifications/cancelled</code>, and over HTTP its POST gets an SSE
-stream that stays open until the client closes it. The server sends no
-closing answer.</p>
+<code>notifications/cancelled</code>, or by closing the input of the
+server, which then leaves; over HTTP its POST gets an SSE stream that
+stays open until the client closes it. The server sends no closing
+answer.</p>
 <p>A server with skills in <code>inst/mordew/skills/</code> declares the
 <code>io.modelcontextprotocol/skills</code> extension in
 <code>server/discover</code>, which 2025-11-25 cannot do, as it has no
@@ -356,13 +356,20 @@ gives -32602 for a URI that is not one.</p>
 <div class="section level2">
 <h2 id="malformed-input">Malformed input<a class="anchor" aria-label="anchor" href="#malformed-input"></a>
 </h2>
-<p>A line that is not JSON gets a -32700 error, a message that is not a
-request object or has no string <code>method</code> gets -32600, and a
-tool call without a string <code>name</code>, or whose
+<p>Over stdio, an empty line is skipped. A line that is not JSON gets a
+-32700 error, a message that is not a JSON-RPC 2.0 message gets -32600:
+an array, an object whose <code>jsonrpc</code> is not
+<code>"2.0"</code>, whose <code>id</code> is neither a string nor an
+integer, <code>null</code> included, or that has no string
+<code>method</code> without being the answer to a request of the server.
+A tool call without a string <code>name</code>, or whose
 <code>params</code> or <code>arguments</code> are not objects, gets
--32602; the server then reads the next line. Messages are read and
-written as UTF-8 whatever the locale, as the specification requires, and
-numbers are written without rounding.</p>
+-32602; the server then reads the next line. A request whose handling
+fails in the server gets -32603, “Internal error”, and the R error goes
+to stderr; over HTTP, a request the server cannot read gets 500.
+Messages are read and written as UTF-8 whatever the locale, as the
+specification requires, and numbers are written with 15 significant
+digits.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

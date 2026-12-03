@@ -24,7 +24,7 @@ run_mcp_server(
   token = Sys.getenv("MORDEW_TOKEN"),
   completions = 10,
   tool_calls = 10,
-  tasks = 8,
+  tasks = max(1, workers - 1),
   task_requests = 20
 )
 ```
@@ -73,29 +73,55 @@ run_mcp_server(
   `Authorization: Bearer <token>`, or get a 401. Taken from the
   `MORDEW_TOKEN` environment variable by default; `NULL` or `""` serves
   without a token. Serving on another host than `127.0.0.1`, `localhost`
-  or `::1` without one prints a warning.
+  or `::1` without one prints a message.
 
 - completions:
 
-  Completion requests answered per second, as the MCP specification asks
-  servers to limit them; the others get an error asking to retry later.
-  `Inf` answers them all.
+  Completion requests answered per second to each session, as the MCP
+  specification asks servers to limit them; the others get an error
+  asking to retry later. The requests that come without a session share
+  one count. `Inf` answers them all.
 
 - tool_calls:
 
-  Tool calls run per second, as the MCP specification asks servers to
-  limit them; the others get an error result asking to retry later.
-  `Inf` runs them all.
+  Tool calls run per second for each session, counted as the completions
+  are; the others get an error result asking to retry later. `Inf` runs
+  them all.
 
 - tasks:
 
   Tasks that may run at once: a tool tagged `@mcpTask` runs as a task
-  when the client asks, in a worker, kept for the time to live the
-  client asks, at most an hour.
+  when the client asks, in a worker it holds until it ends, kept for the
+  time to live the client asks, at most an hour. By default one less
+  than `workers`, and at least 1, so that a worker stays free for the
+  calls: with more, the tasks may hold every worker, and the calls then
+  wait for one of them to end. A task that comes beyond gets an error
+  asking to retry later.
 
 - task_requests:
 
   Task requests (`tasks/get`, `tasks/result` and `tasks/cancel`,
-  together) answered per second, as the MCP specification asks servers
-  to limit them; the others get an error asking to retry later. `Inf`
+  together) answered per second to each session, counted as the
+  completions are; the others get an error asking to retry later. `Inf`
   answers them all.
+
+## Value
+
+Nothing: it serves until its input closes over stdio, and until the
+process stops over HTTP.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# Over stdio, as an MCP client starts the server of the package runlog:
+run_mcp_server(
+  "runlog"
+)
+# Over HTTP, on this machine:
+run_mcp_server(
+  "runlog",
+  transport = "http"
+)
+} # }
+```

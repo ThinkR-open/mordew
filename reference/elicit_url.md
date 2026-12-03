@@ -43,3 +43,16 @@ elicit_url(url, message, id)
 ## Value
 
 Does not return: it signals an error.
+
+## Examples
+
+``` r
+# In a tool: the call stops, and the client offers the page to the user.
+connect_account <- function() {
+  elicit_url(
+    "https://runlog.example/connect",
+    "Connect your running account.",
+    "connect-1"
+  )
+}
+```

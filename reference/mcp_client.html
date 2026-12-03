@@ -4,17 +4,20 @@ application does, and opens an MCP 2025-11-25 session with it over
 stdio. mcp_request() sends it a request and returns the result;
 mcp_close() closes the session and stops the server. The server can be
 written in any language. The client answers the questions of the server
-with answer, sample and roots, as call_tool() does, and declares
-only the capabilities it got an answer for."><meta property="og:description" content="mcp_client() starts an MCP server as a child process, as a client
+with answer, sample and roots, as call_tool() does, declares
+only the capabilities it got an answer for, and answers -32601 to a
+request for another. mcp_close() closes the input of the server,
+waits timeout seconds for it to stop, then asks it to terminate, and
+kills it a second later."><meta property="og:description" content="mcp_client() starts an MCP server as a child process, as a client
 application does, and opens an MCP 2025-11-25 session with it over
 stdio. mcp_request() sends it a request and returns the result;
 mcp_close() closes the session and stops the server. The server can be
 written in any language. The client answers the questions of the server
-with answer, sample and roots, as call_tool() does, and declares
-only the capabilities it got an answer for."><script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script></head><body>
+with answer, sample and roots, as call_tool() does, declares
+only the capabilities it got an answer for, and answers -32601 to a
+request for another. mcp_close() closes the input of the server,
+waits timeout seconds for it to stop, then asks it to terminate, and
+kills it a second later."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -22,7 +25,7 @@ only the capabilities it got an answer for."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,8 +81,11 @@ application does, and opens an MCP 2025-11-25 session with it over
 stdio. <code>mcp_request()</code> sends it a request and returns the result;
 <code>mcp_close()</code> closes the session and stops the server. The server can be
 written in any language. The client answers the questions of the server
-with <code>answer</code>, <code>sample</code> and <code>roots</code>, as <code><a href="call_tool.html">call_tool()</a></code> does, and declares
-only the capabilities it got an answer for.</p>
+with <code>answer</code>, <code>sample</code> and <code>roots</code>, as <code><a href="call_tool.html">call_tool()</a></code> does, declares
+only the capabilities it got an answer for, and answers -32601 to a
+request for another. <code>mcp_close()</code> closes the input of the server,
+waits <code>timeout</code> seconds for it to stop, then asks it to terminate, and
+kills it a second later.</p>
     </div>
 
     <div class="section level2">
@@ -111,7 +117,8 @@ only the capabilities it got an answer for.</p>
 
 
 <dt id="arg-timeout">timeout<a class="anchor" aria-label="anchor" href="#arg-timeout"></a></dt>
-<dd><p>Seconds to wait for each answer of the server.</p></dd>
+<dd><p>Seconds to wait for each answer of the server. A request
+that gets none is cancelled with <code>notifications/cancelled</code>.</p></dd>
 
 
 <dt id="arg-answer">answer<a class="anchor" aria-label="anchor" href="#arg-answer"></a></dt>
@@ -153,6 +160,26 @@ request, a list; an error of the server stops with its message.
 <code>mcp_close()</code>: <code>NULL</code>, invisibly.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="va">client</span> <span class="op">&lt;-</span> <span class="fu">mcp_client</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"Rscript"</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"-e"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"runlog::run_mcp_server()"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">mcp_request</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">client</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"tools/list"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">mcp_close</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">client</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

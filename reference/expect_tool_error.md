@@ -33,3 +33,18 @@ expect_tool_error(tool, args = list(), regexp = NULL, ...)
 ## Value
 
 The tool result, invisibly.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# In the tests of a package made by create_mordew():
+expect_tool_error(
+  "longest_runs",
+  list(
+    n = -1
+  ),
+  "at least"
+)
+} # }
+```

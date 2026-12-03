@@ -5,7 +5,8 @@ Writes a Dockerfile that installs the package with
 then serves it over HTTP with its worker pool, as a non-root user, on
 `0.0.0.0`, probed on `/health`. Give it a token,
 `docker run -e MORDEW_TOKEN=... -p 8080:8080 <image>`, unless a proxy in
-front authenticates the clients: without one, it warns at start-up.
+front authenticates the clients: without one, it warns at start-up. The
+`.dockerignore` keeps `.Renviron` and `.env` out of the image.
 
 ## Usage
 
@@ -27,3 +28,16 @@ add_dockerfile(pkg = ".", port = 8080, ...)
 
   Passed to
   [`dockerfiler::dock_from_desc()`](https://github.com/ThinkR-open/dockerfiler/reference/dockerfiles.html).
+
+## Value
+
+Nothing: called to write the `Dockerfile`.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# In the folder of a package made by create_mordew(), with dockerfiler:
+add_dockerfile()
+} # }
+```

@@ -41,19 +41,19 @@ sends no list change notification.
 A request that carries
 `_meta["io.modelcontextprotocol/protocolVersion"]` follows the
 2026-07-28 revision, without `initialize` or session; any other request
-follows 2025-11-25, so clients of both revisions share one server. Only
-2026-07-28 is accepted in that field, and another version gets -32022
-with the versions the server supports; a request without
-`_meta["io.modelcontextprotocol/clientCapabilities"]` gets -32602.
-`server/discover` returns the two versions, the capabilities and the
-instructions. It and the lists carry `ttlMs: 3600000` and
-`cacheScope: "public"`: they do not change while the server runs and are
-the same for every caller, so a client or a proxy may keep them an hour.
-A resource read carries `ttlMs: 0` and `cacheScope: "private"`: the
-function of the package computes it at each read, and it may hold data
-of the caller. Every 2026-07-28 result carries `resultType: "complete"`
-and the name and version of the server in
-`_meta["io.modelcontextprotocol/serverInfo"]`. `tools/list` keeps the
+follows 2025-11-25, so clients of both revisions share one server. A
+request that says 2025-11-25 in that field follows 2025-11-25 too, and
+another version gets -32022 with the versions the server supports; a
+request without `_meta["io.modelcontextprotocol/clientCapabilities"]`
+gets -32602. `server/discover` returns the two versions, the
+capabilities and the instructions. It and the lists carry
+`ttlMs: 3600000` and `cacheScope: "public"`: they do not change while
+the server runs and are the same for every caller, so a client or a
+proxy may keep them an hour. A resource read carries `ttlMs: 0` and
+`cacheScope: "private"`: the function of the package computes it at each
+read, and it may hold data of the caller. Every 2026-07-28 result
+carries `resultType: "complete"` and the name and version of the server
+in `_meta["io.modelcontextprotocol/serverInfo"]`. `tools/list` keeps the
 order of the registry, the same at every request. A resource not found
 gets -32602 instead of -32002, and `initialize`, `ping`,
 `logging/setLevel`, `resources/subscribe`, `resources/unsubscribe`,
@@ -65,8 +65,10 @@ asks the user sends it no `elicitation/create`: it answers
 under the key `mordew-question`, and runs once the client sends the same
 call again with the answer in `params.inputResponses`, checked as for
 2025-11-25. The retry carries the name and the arguments again, so the
-server keeps nothing between the two rounds and sends no `requestState`;
-the answer is not tied to the arguments of the first round.
+server keeps nothing between the two rounds: the result carries a signed
+`requestState` that names the method, the tool and a digest of its
+arguments, and expires after an hour. It is not tied to a principal: the
+server has none, its token being shared.
 [`elicit_url()`](https://thinkr-open.github.io/mordew/reference/elicit_url.md)
 gives a 2026-07-28 `tools/call`, `prompts/get` or `resources/read` an
 `input_required` result with the page, under its ID, instead of -32042:
@@ -119,9 +121,10 @@ it, each time one of those tasks changes status. Each message carries
 the ID of the request in
 `_meta["io.modelcontextprotocol/subscriptionId"]`, so one client can
 hold several subscriptions. The request gets no answer while it lasts:
-over stdio the client ends it with `notifications/cancelled`, and over
-HTTP its POST gets an SSE stream that stays open until the client closes
-it. The server sends no closing answer.
+over stdio the client ends it with `notifications/cancelled`, or by
+closing the input of the server, which then leaves; over HTTP its POST
+gets an SSE stream that stays open until the client closes it. The
+server sends no closing answer.
 
 A server with skills in `inst/mordew/skills/` declares the
 `io.modelcontextprotocol/skills` extension in `server/discover`, which
@@ -137,9 +140,15 @@ of a skill, and gives -32602 for a URI that is not one.
 
 ## Malformed input
 
-A line that is not JSON gets a -32700 error, a message that is not a
-request object or has no string `method` gets -32600, and a tool call
-without a string `name`, or whose `params` or `arguments` are not
-objects, gets -32602; the server then reads the next line. Messages are
-read and written as UTF-8 whatever the locale, as the specification
-requires, and numbers are written without rounding.
+Over stdio, an empty line is skipped. A line that is not JSON gets a
+-32700 error, a message that is not a JSON-RPC 2.0 message gets -32600:
+an array, an object whose `jsonrpc` is not `"2.0"`, whose `id` is
+neither a string nor an integer, `null` included, or that has no string
+`method` without being the answer to a request of the server. A tool
+call without a string `name`, or whose `params` or `arguments` are not
+objects, gets -32602; the server then reads the next line. A request
+whose handling fails in the server gets -32603, “Internal error”, and
+the R error goes to stderr; over HTTP, a request the server cannot read
+gets 500. Messages are read and written as UTF-8 whatever the locale, as
+the specification requires, and numbers are written with 15 significant
+digits.

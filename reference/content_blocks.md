@@ -88,3 +88,48 @@ content_annotations(audience = NULL, priority = NULL, last_modified = NULL)
 ## Value
 
 A content block, or for `content_annotations()` the annotations of one.
+
+## Examples
+
+``` r
+content_text(
+  "Three runs this week.",
+  annotations = content_annotations(
+    audience = "user",
+    priority = 1
+  )
+)
+#> $type
+#> [1] "text"
+#> 
+#> $text
+#> [1] "Three runs this week."
+#> 
+#> $annotations
+#> $annotations$audience
+#> $annotations$audience[[1]]
+#> [1] "user"
+#> 
+#> 
+#> $annotations$priority
+#> [1] 1
+#> 
+#> 
+#> attr(,"class")
+#> [1] "mordew_content"
+content_resource_link(
+  "runlog://surfaces",
+  "surfaces"
+)
+#> $type
+#> [1] "resource_link"
+#> 
+#> $uri
+#> [1] "runlog://surfaces"
+#> 
+#> $name
+#> [1] "surfaces"
+#> 
+#> attr(,"class")
+#> [1] "mordew_content"
+```

@@ -19,3 +19,20 @@ expect_tool_schema(tool, package = testthat::testing_package())
 - package:
 
   Package that serves the tool, by default the one being tested.
+
+## Value
+
+The value of
+[`testthat::expect_snapshot()`](https://testthat.r-lib.org/reference/expect_snapshot.html),
+invisibly.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# In the tests of a package made by create_mordew():
+expect_tool_schema(
+  "longest_runs"
+)
+} # }
+```

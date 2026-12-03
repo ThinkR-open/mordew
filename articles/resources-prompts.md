@@ -140,7 +140,38 @@ matching, and keeping sensitive values out of the suggestions. The same
 tag completes a variable of a resource template, such as
 `@mcpComplete year complete_years` for `runlog://runs/{year}`. The
 roclet stops on an `@mcpComplete` that names no argument of the prompt
-or variable of the template.
+or variable of the template. The prompt above with its completion, here
+from three IDs written in the function:
+
+``` r
+
+#' Review a run
+#'
+#' Asks the model for a review of one run.
+#'
+#' @param run_id ID of the run.
+#' @mcpPrompt
+#' @mcpComplete run_id complete_run_ids
+review_run <- function(run_id) {
+  paste(
+    "Review the run",
+    run_id,
+    "of my log: pace, elevation gain and surface."
+  )
+}
+
+complete_run_ids <- function(value, context) {
+  ids <- c(
+    "2025-03-01",
+    "2025-03-08",
+    "2025-04-12"
+  )
+  ids[startsWith(
+    ids,
+    value
+  )]
+}
+```
 
 Claude Code lists each prompt as a slash command and passes its
 arguments separated by spaces, so an argument cannot hold a space there.
@@ -198,9 +229,12 @@ frontmatter, and each of its files with its size and a SHA-256 digest of
 its bytes, so the client can check what it reads. `skills/get` gives the
 entry of one skill from the URI of its `SKILL.md`. The client then reads
 the files with `resources/read`: a text file comes as it is,
-`text/markdown` for a `.md` file and `text/plain` otherwise, and any
-other file as base64. Skills do not show in `resources/list`. The client
-can also list a folder of a skill, such as `skill://year-review` or
-`skill://year-review/examples`, with `resources/directory/read`: it gets
-the files and the folders right inside it, a folder with the type
-`inode/directory`. The folders above a skill are not listed.
+`text/markdown` for a `.md` file, `application/json`, `text/csv` and
+`text/html` for these extensions and `text/plain` otherwise, and any
+other file as base64. The segments of a URI are percent-encoded, so
+`my week.md` is read at `my%20week.md`. Skills do not show in
+`resources/list`. The client can also list a folder of a skill, such as
+`skill://year-review` or `skill://year-review/examples`, with
+`resources/directory/read`: it gets the files and the folders right
+inside it, a folder with the type `inode/directory`. The folders above a
+skill are not listed.

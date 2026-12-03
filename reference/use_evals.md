@@ -18,3 +18,31 @@ use_evals(pkg = ".")
 - pkg:
 
   Path to the package.
+
+## Value
+
+Whether each of the two files was copied, as
+[`file.copy()`](https://rdrr.io/r/base/files.html) gives it.
+
+## Examples
+
+``` r
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+use_evals(
+  path
+)
+#> [1] TRUE TRUE
+list.files(
+  file.path(
+    path,
+    "dev"
+  )
+)
+#> [1] "01_start.R"  "02_dev.R"    "03_deploy.R" "evals.R"    
+```

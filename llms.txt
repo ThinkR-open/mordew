@@ -23,9 +23,9 @@ pak::pak(
 
 [mordew](https://github.com/ThinkR-open/mordew) does for MCP servers
 what golem does for Shiny apps: **an MCP server is an R package**. Each
-tool is an exported R function, documented with roxygen and tested with
-testthat. [mordew](https://github.com/ThinkR-open/mordew) scaffolds the
-package, turns the roxygen documentation into an MCP tool registry,
+tool is an R function of the package, documented with roxygen and tested
+with testthat. [mordew](https://github.com/ThinkR-open/mordew) scaffolds
+the package, turns the roxygen documentation into an MCP tool registry,
 serves that registry to any MCP client (Claude Code, Claude Desktop,
 Codex, Copilot…), and provides the testing, security and deployment
 conventions needed to run all this in production.
@@ -76,8 +76,9 @@ runlog::run_mcp_server()
   [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
   [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md),
   `dev/` scripts
-- a roxygen roclet that turns documentation into a registry of tools,
-  resources and prompts
+- a roclet, an extension of roxygen that runs with
+  `devtools::document()`, which turns documentation into a registry of
+  tools, resources and prompts
 - the MCP specification, revisions 2025-11-25 and 2026-07-28, over stdio
   and HTTP, with a worker pool and limits
 - a testing toolkit covering three levels: unit, contract, behaviour,
@@ -117,18 +118,17 @@ runlog::run_mcp_server()
 
 ## Roadmap and task list
 
-Phases 0 to 4 are built: the proof of concept (tools over stdio and
+Phases 0 to 5 are built: the proof of concept (tools over stdio and
 HTTP, the testing toolkit, deployment to Docker and Posit Connect), then
-the coverage of the specification and the SDK API. What is left to
-publish the proof of concept comes first; what follows is a direction,
-not a commitment. The aim is to make
+the coverage of the specification and the SDK API, then MCP Apps and
+skills. What is left to publish the proof of concept comes first; what
+follows is a direction, not a commitment. The aim is to make
 [mordew](https://github.com/ThinkR-open/mordew) an MCP SDK as well as a
 framework.
 
 ### Publish the proof of concept
 
-Checks rather than code: each needs the repository public or a real
-instance.
+Checks rather than code: each needs a real instance.
 
 Run the evals workflow on a real CI job: the `claude` CLI on the runner,
 and a missing `ANTHROPIC_API_KEY` secret, are untested
@@ -158,8 +158,9 @@ call, and a model can split its request to get around it
 Tasks: a task store shared by replicas, handle checks, and
 `expect_task()`
 
-Deployment guide for replicas behind a load balancer (architecture A),
-with nginx and Kubernetes examples
+Deployment guide for replicas behind a load balancer ([architecture
+A](https://thinkr-open.github.io/mordew/articles/deployment.html)), with
+nginx and Kubernetes examples
 
 Load tests: concurrent users, slow tools, timeouts, queue saturation
 

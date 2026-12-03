@@ -29,3 +29,15 @@ expect_resource(uri, regexp = NULL, ...)
 ## Value
 
 The result of `resources/read`, invisibly.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# In the tests of a package made by create_mordew():
+expect_resource(
+  "runlog://surfaces",
+  "trail"
+)
+} # }
+```

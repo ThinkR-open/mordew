@@ -9,10 +9,7 @@ OpenTelemetry trace context its client sent in the _meta of the request:
 traceparent, tracestate and baggage, in the W3C formats. The
 function can make it the parent of its own spans, with
 otel::start_local_active_span(options = list(parent = otel::extract_http_context(mordew::trace_context()))), or send it on to
-the services it calls, so that its work shows in the trace of the client."><script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script></head><body>
+the services it calls, so that its work shows in the trace of the client."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -20,7 +17,7 @@ the services it calls, so that its work shows in the trace of the client."><scri
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +87,13 @@ the services it calls, so that its work shows in the trace of the client.</p>
 or when it sent none.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Outside a call, there is none.</span></span></span>
+<span class="r-in"><span><span class="fu">trace_context</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

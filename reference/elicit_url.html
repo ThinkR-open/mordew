@@ -31,10 +31,7 @@ notifications/elicitation/complete, and can call again by itself.
 A 2026-07-28 client gets instead a result that asks for the page, under
 id, and calls again once the user is done or declined: the function
 runs again, and calls elicit_url() again as long as the page has not
-received what it needs."><script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script></head><body>
+received what it needs."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -42,7 +39,7 @@ received what it needs."><script type="module">
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -140,6 +137,18 @@ find the call it completes.</p></dd>
     <p>Does not return: it signals an error.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># In a tool: the call stops, and the client offers the page to the user.</span></span></span>
+<span class="r-in"><span><span class="va">connect_account</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu">elicit_url</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"https://runlog.example/connect"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"Connect your running account."</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"connect-1"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

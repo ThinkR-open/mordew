@@ -11,3 +11,19 @@ package's `DESCRIPTION` with
 ``` r
 registry_roclet()
 ```
+
+## Value
+
+A roclet, to name in the `Roxygen` field of `DESCRIPTION`.
+
+## Examples
+
+``` r
+# In the DESCRIPTION of a package made by create_mordew():
+# Roxygen: list(markdown = TRUE, roclets = c("collate", "namespace", "rd",
+#   "mordew::registry_roclet"))
+class(
+  registry_roclet()
+)
+#> [1] "roclet_registry" "roclet"         
+```

@@ -9,10 +9,7 @@ mordew_registry, its @mcpResource functions into
 mordew_resources, and its @mcpPrompt functions into
 mordew_prompts.
 Enable it in the package's DESCRIPTION with
-Roxygen: list(roclets = c(&quot;collate&quot;, &quot;namespace&quot;, &quot;rd&quot;, &quot;mordew::registry_roclet&quot;))."><script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true });
-</script></head><body>
+Roxygen: list(roclets = c(&quot;collate&quot;, &quot;namespace&quot;, &quot;rd&quot;, &quot;mordew::registry_roclet&quot;))."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -20,7 +17,7 @@ Roxygen: list(roclets = c(&quot;collate&quot;, &quot;namespace&quot;, &quot;rd&q
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,8 +81,24 @@ Enable it in the package's <code>DESCRIPTION</code> with
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">registry_roclet</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
     </div>
 
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>A roclet, to name in the <code>Roxygen</code> field of <code>DESCRIPTION</code>.</p>
+    </div>
 
-  </main></div>
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># In the DESCRIPTION of a package made by create_mordew():</span></span></span>
+<span class="r-in"><span><span class="co"># Roxygen: list(markdown = TRUE, roclets = c("collate", "namespace", "rd",</span></span></span>
+<span class="r-in"><span><span class="co">#   "mordew::registry_roclet"))</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu">registry_roclet</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "roclet_registry" "roclet"         </span>
+</code></pre></div>
+    </div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

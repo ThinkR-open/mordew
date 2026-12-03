@@ -35,3 +35,16 @@ to run code ([`pipe()`](https://rdrr.io/r/base/connections.html),
 [`rlang::eval_tidy()`](https://rlang.r-lib.org/reference/eval_tidy.html),
 [`processx::run()`](http://processx.r-lib.org/reference/run.md)) goes
 unnoticed: a clean result is not a proof.
+
+## Examples
+
+``` r
+check_tools(
+  "mordew"
+)
+#> [1] "code_entry() calls eval()"          "code_entry() calls parse()"        
+#> [3] "output_schema() calls eval()"       "output_schema() calls str2lang()"  
+#> [5] "param_type() calls eval()"          "param_type() calls str2lang()"     
+#> [7] "schema_keywords() calls eval()"     "schema_keywords() calls str2lang()"
+#> [9] "served() calls source()"           
+```

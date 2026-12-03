@@ -7,7 +7,10 @@ stdio. `mcp_request()` sends it a request and returns the result;
 written in any language. The client answers the questions of the server
 with `answer`, `sample` and `roots`, as
 [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
-does, and declares only the capabilities it got an answer for.
+does, declares only the capabilities it got an answer for, and answers
+-32601 to a request for another. `mcp_close()` closes the input of the
+server, waits `timeout` seconds for it to stop, then asks it to
+terminate, and kills it a second later.
 
 ## Usage
 
@@ -38,7 +41,8 @@ mcp_close(client)
 
 - timeout:
 
-  Seconds to wait for each answer of the server.
+  Seconds to wait for each answer of the server. A request that gets
+  none is cancelled with `notifications/cancelled`.
 
 - answer:
 
@@ -82,3 +86,24 @@ mcp_close(client)
 `mcp_client()`: the client. `mcp_request()`: the result of the request,
 a list; an error of the server stops with its message. `mcp_close()`:
 `NULL`, invisibly.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+client <- mcp_client(
+  "Rscript",
+  c(
+    "-e",
+    "runlog::run_mcp_server()"
+  )
+)
+mcp_request(
+  client,
+  "tools/list"
+)
+mcp_close(
+  client
+)
+} # }
+```

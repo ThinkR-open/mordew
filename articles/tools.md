@@ -1,7 +1,13 @@
 # Writing tools
 
-A tool is a regular exported function. Its roxygen block is both the R
-documentation and the MCP definition.
+A tool is a regular function of the package. Its roxygen block is both
+the R documentation and the MCP definition. `@mcpTool` is what makes it
+a tool:
+[`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
+also writes `@export`, so that the function is part of the R interface
+of the package, and the server serves it either way. A tag that roxygen
+does not know, such as a misspelled `@mcpTol`, only gets the warning of
+roxygen: read it, the function is then not served.
 
 ``` r
 
@@ -41,7 +47,7 @@ Tag specification. Tag names are camelCase, as roxygen2’s own
 | `@mcpNonDestructive` | `destructiveHint: false`. Redundant next to `@mcpReadOnly`, which already implies it. |
 | `@mcpIdempotent` | `idempotentHint: true`: a second call with the same arguments has no further effect. Redundant next to `@mcpReadOnly`, which already implies it. |
 | `@mcpClosedWorld` | `openWorldHint: false`: the tool does not reach external entities. |
-| `@mcpLimit rows <n>` | Maximum number of rows a `table` returns, and an error on any other kind; the default is 50. `run_mcp_server(timeout = )` caps the duration of every call. |
+| `@mcpLimit rows <n>` | Maximum number of rows a `table` returns, and an error on any other kind; the default is 50. `run_mcp_server(timeout = )` caps the duration of every call that does not run as a task. |
 | `@mcpConfirm <message>` | Before the tool runs, the server asks the user `<message>`, where `{param}` stands for an argument of the model; the tool runs only if the user accepts (see [Asking the user](https://thinkr-open.github.io/mordew/articles/interaction.html#asking-the-user)). |
 | `@mcpElicit <param>` | The user, not the model, gives the parameter: it leaves the schema the model sees and goes in the form of `@mcpConfirm`, which it needs. One tag per parameter. |
 | `@mcpApp <ui://uri>` | The page of an MCP App that the client shows with the result of the tool, a resource of the server (see [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.md)). |
@@ -50,12 +56,46 @@ Tag specification. Tag names are camelCase, as roxygen2’s own
 | `@mcpSample <param> <message>` | Before the tool runs, the server asks the model of the client for the text of `<param>`, a string that leaves the schema the model sees (see [Asking the model of the client](https://thinkr-open.github.io/mordew/articles/interaction.html#asking-the-model-of-the-client)). |
 | `@mcpSchema <expression>` | JSON Schema 2020-12 keywords added to the root of the input schema, such as `$defs`, `allOf` or `if` (see [Schema keywords](https://thinkr-open.github.io/mordew/articles/tools.html#schema-keywords)). |
 | `@mcpHeader <param> <Name>` | Mirrors the parameter into an `Mcp-Param-<Name>` HTTP header for 2026-07-28 clients (see [The HTTP transport](https://thinkr-open.github.io/mordew/articles/http.html#requests-of-2026-07-28)). |
+| `@mcpResource <uri>` | Exposes the function as a resource, or as a resource template when the URI has a `{param}` (see [Resources, prompts and skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.html#resources)). |
+| `@mcpPrompt` | Exposes the function as a prompt, which the user picks in the client (see [Resources, prompts and skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.html#prompts)). |
+| `@mcpComplete <param> <function>` | Links an argument to a function of the package that suggests its values, through `completion/complete` (see [Resources, prompts and skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.html#prompts)). |
+| `@mcpCsp <kind> <domain>...` | On the page of an MCP App: the domains it may reach, by kind, `connect`, `resource`, `frame` or `baseUri` (see [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.md)). |
+| `@mcpPermission <permission>...` | On the page of an MCP App: `camera`, `microphone`, `geolocation` and `clipboardWrite`, which the client may grant (see [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.md)). |
+| `@mcpDomain <domain>` | On the page of an MCP App: a dedicated origin for the page (see [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.md)). |
+| `@mcpBorder <true\|false>` | On the page of an MCP App: whether the client draws a border around it (see [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.md)). |
 
 **Annotations err on the side of caution.** A tool without annotation
 tags sends no annotations, and clients apply the MCP defaults: it may
 modify and destroy, is not safe to call twice, and reaches the outside
 world. The tags only declare what is safe, so a forgotten tag makes a
-client ask for confirmation more often, never less.
+client ask for confirmation more often, never less. A tool that changes
+a run without destroying anything, safe to call twice, and whose table
+has 20 rows at most:
+
+``` r
+
+#' Rename a run
+#'
+#' Gives a run of the log another name, and returns the runs of its day.
+#'
+#' @param date Day of the run.
+#' @param name New name of the run.
+#'
+#' @mcpTool
+#' @mcpType date type_string(format = "date")
+#' @mcpType name type_string(max_length = 80)
+#' @mcpReturns table
+#' @mcpLimit rows 20
+#' @mcpNonDestructive
+#' @mcpIdempotent
+#' @export
+rename_run <- function(date, name) {
+  data.frame(
+    date = date,
+    name = name
+  )
+}
+```
 
 A tag whose content is structured takes an R expression, never a grammar
 of its own: the roclet parses and evaluates it in a prepared environment
@@ -85,7 +125,13 @@ only); they can be proposed to ellmer.
 Every constructor also takes `required = TRUE` and `description = NULL`
 (`.required` and `.description` for
 [`type_object()`](https://thinkr-open.github.io/mordew/reference/types.md),
-as in ellmer). `required = FALSE` matches a parameter that has a default
+as in ellmer).
+
+The server checks a `pattern` with the Perl-compatible expressions of R,
+where `$` also matches before a line break that ends the text:
+`^[a-z]+$` accepts `"abc\n"`. Write `^[a-z]+$(?!\n)` to refuse it: a
+client, which reads the pattern as JSON Schema does, reads that one the
+same way. `required = FALSE` matches a parameter that has a default
 value in the function’s signature, and only that: the roclet fails on
 any mismatch. A parameter’s description comes from its `@param`, which
 the roclet requires; `description` only describes nested types (array
@@ -102,8 +148,12 @@ them before calling the function, so a type always reaches the tool as
 the same R type: an `integer` becomes an R integer, a `number` a double,
 an array of scalars a vector of their type (an empty array included, as
 `character(0)` for strings), an object a named list, and an array of
-objects or arrays a list. An integer beyond R’s integer range is
-rejected rather than turned into `NA`.
+objects or arrays a list. An integer beyond R’s integer range,
+-2147483647 to 2147483647, is rejected with an error that gives this
+range, rather than turned into `NA`. The published schema does not carry
+the range: give `min` and `max` to
+[`type_integer()`](https://thinkr-open.github.io/mordew/reference/types.md)
+to publish bounds.
 
 Single-word tags (`@mcpReturns table`, `@mcpReadOnly`) stay words: one
 word from a closed set is not a language.
@@ -152,8 +202,35 @@ declares the structure of its result: `tools/list` sends it as the
 tool’s `outputSchema`, and each result goes out as `structuredContent`
 and, for the clients that do not read it, as the same JSON in a text
 block. A result that does not match the schema comes back as an
-`isError` result naming the field: the server never sends structured
-content that breaks its schema.
+`isError` result naming the field, and so does a result that is not an
+object, such as an empty list or a list without names: the server never
+sends structured content that breaks its schema. A vector of one value
+is written as a JSON scalar: for a field that is an array, return `I(x)`
+or `as.list(x)`, so that one value stays an array.
+
+A tool with a structured result, and an icon:
+
+``` r
+
+#' Totals of a year
+#'
+#' Returns the number of runs and the distance of one year.
+#'
+#' @param year Year of the runs.
+#'
+#' @mcpTool
+#' @mcpType year type_integer(min = 2015)
+#' @mcpReturns json
+#' @mcpOutput type_object(runs = type_integer(), distance_km = type_number())
+#' @mcpIcon https://runlog.example/icons/totals.png mimeType=image/png sizes=48x48
+#' @export
+year_totals <- function(year) {
+  list(
+    runs = 42L,
+    distance_km = 512.3
+  )
+}
+```
 
 ## Schema keywords
 
@@ -164,6 +241,34 @@ the server checks the arguments against what the `@mcpType` tags
 describe, not against these keywords. They cannot set `type`,
 `properties`, `required` or `additionalProperties`, which the `@mcpType`
 tags write.
+
+A tool whose `month` needs its `year`, and whose `year` a 2026-07-28
+client also sends in the `Mcp-Param-Year` header (see [The HTTP
+transport](https://thinkr-open.github.io/mordew/articles/http.html#requests-of-2026-07-28)):
+
+``` r
+
+#' Runs of a period
+#'
+#' Returns the runs of a year, or of a month of a year.
+#'
+#' @param year Year of the runs.
+#' @param month Month of the runs, from 1 to 12.
+#'
+#' @mcpTool
+#' @mcpType year type_integer(min = 2015)
+#' @mcpType month type_integer(min = 1, max = 12, required = FALSE)
+#' @mcpReturns table
+#' @mcpSchema list(dependentRequired = list(month = list("year")))
+#' @mcpHeader year Year
+#' @export
+period_runs <- function(year, month = NULL) {
+  data.frame(
+    year = year,
+    month = month
+  )
+}
+```
 
 ## Errors
 

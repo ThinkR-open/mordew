@@ -19,3 +19,30 @@ add_prompt(name, pkg = ".")
 - pkg:
 
   Path to the package.
+
+## Value
+
+Nothing: called to write the two files.
+
+## Examples
+
+``` r
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path
+)
+add_prompt(
+  "review_run",
+  pkg = path
+)
+list.files(
+  file.path(
+    path,
+    "R"
+  )
+)
+#> [1] "prompt_review_run.R" "run.R"              
+```

@@ -18,3 +18,24 @@ partial(x)
 ## Value
 
 `x`, with class `partial`.
+
+## Examples
+
+``` r
+tool_call(
+  "weather",
+  city = partial(
+    "Brussels, Belgium"
+  )
+)
+#> $tool
+#> [1] "weather"
+#> 
+#> $args
+#> $args$city
+#> [1] "Brussels, Belgium"
+#> attr(,"class")
+#> [1] "partial"
+#> 
+#> 
+```

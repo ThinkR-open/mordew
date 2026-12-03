@@ -88,3 +88,18 @@ call_tool(
 ## Value
 
 The tool result: a list with `content` and `isError`.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# In the tests of a package made by create_mordew():
+result <- call_tool(
+  "longest_runs",
+  list(
+    n = 3
+  )
+)
+result$content[[1]]$text
+} # }
+```

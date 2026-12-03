@@ -34,3 +34,18 @@ expect_prompt(prompt, args = list(), regexp = NULL, ...)
 ## Value
 
 The result of `prompts/get`, invisibly.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# In the tests of a package made by create_mordew():
+expect_prompt(
+  "review_run",
+  list(
+    run_id = "2025-03-01"
+  ),
+  "Review the run"
+)
+} # }
+```

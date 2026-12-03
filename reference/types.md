@@ -102,3 +102,63 @@ type_object(..., .required = TRUE, .description = NULL)
 ## Value
 
 A type: a list with the `schema` and whether it is `required`.
+
+## Examples
+
+``` r
+type_string(
+  max_length = 80
+)$schema
+#> $type
+#> [1] "string"
+#> 
+#> $maxLength
+#> [1] 80
+#> 
+type_object(
+  year = type_integer(
+    min = 2015
+  ),
+  type = type_enum(
+    c(
+      "long",
+      "interval"
+    ),
+    required = FALSE
+  )
+)$schema
+#> $type
+#> [1] "object"
+#> 
+#> $properties
+#> $properties$year
+#> $properties$year$type
+#> [1] "integer"
+#> 
+#> $properties$year$minimum
+#> [1] 2015
+#> 
+#> 
+#> $properties$type
+#> $properties$type$type
+#> [1] "string"
+#> 
+#> $properties$type$enum
+#> $properties$type$enum[[1]]
+#> [1] "long"
+#> 
+#> $properties$type$enum[[2]]
+#> [1] "interval"
+#> 
+#> 
+#> 
+#> 
+#> $required
+#> $required[[1]]
+#> [1] "year"
+#> 
+#> 
+#> $additionalProperties
+#> [1] FALSE
+#> 
+```
