@@ -23,14 +23,14 @@
 #' )
 #' @export
 add_mcp_client_config <- function(
-  pkg = ".",
+  mordew_wd = get_mordew_wd(),
   overwrite = FALSE
 ) {
   package <- package_name(
-    pkg
+    mordew_wd
   )
   file <- file.path(
-    pkg,
+    mordew_wd,
     paste0(
       package,
       ".json"
@@ -55,7 +55,7 @@ add_mcp_client_config <- function(
   )
   add_line(
     file.path(
-      pkg,
+      mordew_wd,
       ".Rbuildignore"
     ),
     paste0(
@@ -73,7 +73,7 @@ add_mcp_client_config <- function(
   )
   add_line(
     file.path(
-      pkg,
+      mordew_wd,
       ".gitignore"
     ),
     paste0(

@@ -4,10 +4,10 @@
 \alias{use_evals}
 \title{Set up the evals}
 \usage{
-use_evals(pkg = ".")
+use_evals(mordew_wd = get_mordew_wd())
 }
 \arguments{
-\item{pkg}{Path to the package.}
+\item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }
 \value{
 Whether each of the two files was copied, as \code{file.copy()}

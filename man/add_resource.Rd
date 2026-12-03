@@ -4,12 +4,12 @@
 \alias{add_resource}
 \title{Add a resource}
 \usage{
-add_resource(name, pkg = ".")
+add_resource(name, mordew_wd = get_mordew_wd())
 }
 \arguments{
 \item{name}{Name of the resource.}
 
-\item{pkg}{Path to the package.}
+\item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }
 \value{
 Nothing: called to write the two files.
@@ -28,7 +28,7 @@ create_mordew(
 )
 add_resource(
   "surfaces",
-  pkg = path
+  mordew_wd = path
 )
 list.files(
   file.path(

@@ -6,7 +6,7 @@
 #' deploy with `rsconnect::deployAPI(".", contentCategory = "mcp")`.
 #' Connect authenticates the clients itself, with its API keys.
 #'
-#' @param pkg Path to the package.
+#' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
 #' @return Nothing: called to write `_server.yml`.
 #' @examples
@@ -28,18 +28,18 @@
 #' )
 #' @export
 add_connect <- function(
-  pkg = "."
+  mordew_wd = get_mordew_wd()
 ) {
   writeLines(
     "engine: mordew",
     file.path(
-      pkg,
+      mordew_wd,
       "_server.yml"
     )
   )
   add_line(
     file.path(
-      pkg,
+      mordew_wd,
       ".Rbuildignore"
     ),
     "^_server\\.yml$"

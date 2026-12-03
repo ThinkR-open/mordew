@@ -4,10 +4,10 @@
 \alias{add_dockerfile}
 \title{Add a Dockerfile}
 \usage{
-add_dockerfile(pkg = ".", port = 8080, ...)
+add_dockerfile(mordew_wd = get_mordew_wd(), port = 8080, ...)
 }
 \arguments{
-\item{pkg}{Path to the package.}
+\item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 
 \item{port}{Port the server listens on in the container.}
 

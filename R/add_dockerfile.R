@@ -8,7 +8,7 @@
 #' start-up. The `.dockerignore` keeps `.Renviron` and `.env` out of the
 #' image.
 #'
-#' @param pkg Path to the package.
+#' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #' @param port Port the server listens on in the container.
 #' @param ... Passed to `dockerfiler::dock_from_desc()`.
 #'
@@ -20,7 +20,7 @@
 #' }
 #' @export
 add_dockerfile <- function(
-  pkg = ".",
+  mordew_wd = get_mordew_wd(),
   port = 8080,
   ...
 ) {
@@ -39,7 +39,7 @@ add_dockerfile <- function(
   }
   dockerfile <- dockerfiler::dock_from_desc(
     file.path(
-      pkg,
+      mordew_wd,
       "DESCRIPTION"
     ),
     ...
@@ -64,7 +64,7 @@ add_dockerfile <- function(
     paste0(
       "[\"Rscript\", \"-e\", \"mordew::run_mcp_server('",
       package_name(
-        pkg
+        mordew_wd
       ),
       "', transport = 'http', host = '0.0.0.0', port = ",
       port,
@@ -73,13 +73,13 @@ add_dockerfile <- function(
   )
   dockerfile$write(
     file.path(
-      pkg,
+      mordew_wd,
       "Dockerfile"
     )
   )
   add_line(
     file.path(
-      pkg,
+      mordew_wd,
       ".Rbuildignore"
     ),
     "^Dockerfile$"
@@ -87,7 +87,7 @@ add_dockerfile <- function(
   for (secrets in c(".Renviron", ".env")) {
     add_line(
       file.path(
-        pkg,
+        mordew_wd,
         ".dockerignore"
       ),
       secrets

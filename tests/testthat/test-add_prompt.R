@@ -6,7 +6,7 @@ test_that("add_prompt() creates a file defining the prompt", {
 
   add_prompt(
     "review_run",
-    pkg = path
+    mordew_wd = path
   )
 
   env <- new.env()
@@ -35,7 +35,7 @@ test_that("add_prompt() adds a prompt that the roclet registers", {
   )
   add_prompt(
     "review_run",
-    pkg = path
+    mordew_wd = path
   )
   suppressMessages(
     roxygen2::roxygenise(
@@ -69,7 +69,7 @@ test_that("add_prompt() writes the text of the prompt, which the prompt reads", 
   )
   add_prompt(
     "review_run",
-    pkg = path
+    mordew_wd = path
   )
   local_dev_package(
     path
@@ -99,7 +99,7 @@ test_that("add_prompt() gets the prompt through an MCP client in its tests", {
 
   add_prompt(
     "review_run",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_match(
@@ -125,13 +125,13 @@ test_that("add_prompt() refuses an existing prompt", {
   )
   add_prompt(
     "review_run",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_error(
     add_prompt(
       "review_run",
-      pkg = path
+      mordew_wd = path
     ),
     "already exists"
   )

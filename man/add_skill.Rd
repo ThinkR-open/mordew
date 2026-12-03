@@ -4,13 +4,13 @@
 \alias{add_skill}
 \title{Add a skill}
 \usage{
-add_skill(name, pkg = ".")
+add_skill(name, mordew_wd = get_mordew_wd())
 }
 \arguments{
 \item{name}{Name of the skill: 1 to 64 lowercase letters, digits and
 single hyphens.}
 
-\item{pkg}{Path to the package.}
+\item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }
 \value{
 Nothing: called to write the \code{SKILL.md}.
@@ -30,7 +30,7 @@ create_mordew(
 )
 add_skill(
   "year-review",
-  pkg = path
+  mordew_wd = path
 )
 list.files(
   file.path(

@@ -186,7 +186,7 @@ test_that("run_dev() chats with the development version of the package", {
 
   run_dev(
     chat = chat,
-    pkg = path
+    mordew_wd = path
   )
 
   expect_equal(
@@ -221,7 +221,7 @@ test_that("run_dev() can open ellmer's browser UI", {
   run_dev(
     chat = chat,
     ui = "browser",
-    pkg = local_tool_package()
+    mordew_wd = local_tool_package()
   )
 
   expect_equal(
@@ -236,7 +236,7 @@ test_that("run_dev() gives the command of a Claude Code session on the developme
   expect_message(
     command <- run_dev(
       client = "claude",
-      pkg = path
+      mordew_wd = path
     ),
     "claude --tools"
   )

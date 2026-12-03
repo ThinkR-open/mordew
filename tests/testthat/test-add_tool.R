@@ -6,7 +6,7 @@ test_that("add_tool() creates a file defining the tool", {
 
   add_tool(
     "summarise_runs",
-    pkg = path
+    mordew_wd = path
   )
 
   env <- new.env()
@@ -33,7 +33,7 @@ test_that("add_tool() creates the test file of the tool", {
 
   add_tool(
     "summarise_runs",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_match(
@@ -58,7 +58,7 @@ test_that("add_tool() snapshots the schema of the tool in its tests", {
 
   add_tool(
     "summarise_runs",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_match(
@@ -85,7 +85,7 @@ test_that("add_tool() tests the tool against extreme arguments", {
 
   add_tool(
     "summarise_runs",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_match(
@@ -111,13 +111,13 @@ test_that("add_tool() refuses an existing tool", {
   )
   add_tool(
     "summarise_runs",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_error(
     add_tool(
       "summarise_runs",
-      pkg = path
+      mordew_wd = path
     ),
     "already exists"
   )
@@ -133,7 +133,7 @@ test_that("add_tool() adds a tool the registry roclet registers", {
   )
   add_tool(
     "summarise_runs",
-    pkg = path
+    mordew_wd = path
   )
   suppressMessages(
     roxygen2::roxygenise(
@@ -169,7 +169,7 @@ test_that("add_tool() refuses a name that is not syntactic before writing", {
   expect_error(
     add_tool(
       "my-tool",
-      pkg = path
+      mordew_wd = path
     ),
     "`my-tool` is not a syntactic name",
     fixed = TRUE
@@ -191,7 +191,7 @@ test_that("add_tool() refuses a folder that is not a package, and writes nothing
   expect_error(
     add_tool(
       "summarise_runs",
-      pkg = path
+      mordew_wd = path
     ),
     "is not a package: it has no DESCRIPTION.",
     fixed = TRUE
@@ -213,13 +213,13 @@ test_that("add_tool() and add_resource() refuse the name of a function the packa
   )
   add_tool(
     "surfaces",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_error(
     add_tool(
       "run_mcp_server",
-      pkg = path
+      mordew_wd = path
     ),
     "`run_mcp_server` is already a function of the package, in ",
     fixed = TRUE
@@ -227,7 +227,7 @@ test_that("add_tool() and add_resource() refuse the name of a function the packa
   expect_error(
     add_resource(
       "surfaces",
-      pkg = path
+      mordew_wd = path
     ),
     "`surfaces` is already a function of the package, in ",
     fixed = TRUE

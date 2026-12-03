@@ -4,13 +4,16 @@
 \alias{mcp_client_config}
 \title{Configure an MCP client for the package}
 \usage{
-mcp_client_config(client = c("claude_code", "claude_desktop"), pkg = ".")
+mcp_client_config(
+  client = c("claude_code", "claude_desktop"),
+  mordew_wd = get_mordew_wd()
+)
 }
 \arguments{
 \item{client}{\code{"claude_code"} for a Claude Code session restricted to the
 server, \code{"claude_desktop"} for Claude Desktop.}
 
-\item{pkg}{Path to the package.}
+\item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }
 \value{
 The configuration and its instructions, as lines of text.

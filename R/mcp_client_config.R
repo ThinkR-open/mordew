@@ -7,7 +7,7 @@
 #'
 #' @param client `"claude_code"` for a Claude Code session restricted to the
 #'   server, `"claude_desktop"` for Claude Desktop.
-#' @param pkg Path to the package.
+#' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
 #' @return The configuration and its instructions, as lines of text.
 #'
@@ -29,13 +29,13 @@ mcp_client_config <- function(
     "claude_code",
     "claude_desktop"
   ),
-  pkg = "."
+  mordew_wd = get_mordew_wd()
 ) {
   client <- match.arg(
     client
   )
   package <- package_name(
-    pkg
+    mordew_wd
   )
   json <- server_config(
     package

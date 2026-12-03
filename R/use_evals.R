@@ -7,7 +7,7 @@
 #' ask, and add an `ANTHROPIC_API_KEY` secret to the repository for the
 #' workflow.
 #'
-#' @param pkg Path to the package.
+#' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
 #' @return Whether each of the two files was copied, as `file.copy()`
 #'   gives it.
@@ -30,16 +30,16 @@
 #' )
 #' @export
 use_evals <- function(
-  pkg = "."
+  mordew_wd = get_mordew_wd()
 ) {
   files <- c(
     file.path(
-      pkg,
+      mordew_wd,
       "dev",
       "evals.R"
     ),
     file.path(
-      pkg,
+      mordew_wd,
       ".github",
       "workflows",
       "evals.yaml"

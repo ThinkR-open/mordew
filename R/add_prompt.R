@@ -5,7 +5,7 @@
 #' file, from templates.
 #'
 #' @param name Name of the prompt.
-#' @param pkg Path to the package.
+#' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
 #' @return Nothing: called to write the two files.
 #' @examples
@@ -18,7 +18,7 @@
 #' )
 #' add_prompt(
 #'   "review_run",
-#'   pkg = path
+#'   mordew_wd = path
 #' )
 #' list.files(
 #'   file.path(
@@ -29,15 +29,15 @@
 #' @export
 add_prompt <- function(
   name,
-  pkg = "."
+  mordew_wd = get_mordew_wd()
 ) {
   prompt <- function_file(
     name,
-    pkg,
+    mordew_wd,
     "prompt"
   )
   package <- package_name(
-    pkg
+    mordew_wd
   )
   fill_names(
     "prompt.R",
@@ -49,7 +49,7 @@ add_prompt <- function(
   fill_names(
     "prompt.md",
     file.path(
-      pkg,
+      mordew_wd,
       "inst",
       "mordew",
       "prompts",
@@ -65,7 +65,7 @@ add_prompt <- function(
   fill_names(
     "test-prompt.R",
     file.path(
-      pkg,
+      mordew_wd,
       "tests",
       "testthat",
       paste0(

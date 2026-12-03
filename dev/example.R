@@ -13,12 +13,12 @@ for (tool in c(
 )) {
   add_tool(
     tool,
-    pkg = "inst/runlog"
+    mordew_wd = "inst/runlog"
   )
 }
 add_skill(
   "year-review",
-  pkg = "inst/runlog"
+  mordew_wd = "inst/runlog"
 )
 file.copy(
   list.files(

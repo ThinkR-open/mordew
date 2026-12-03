@@ -3,7 +3,7 @@ test_that("mcp_client_config() writes the Claude Desktop configuration", {
     unclass(
       mcp_client_config(
         "claude_desktop",
-        pkg = local_runlog()
+        mordew_wd = local_runlog()
       )
     ),
     c(
@@ -23,7 +23,7 @@ test_that("mcp_client_config() writes a Claude Code session restricted to the se
     unclass(
       mcp_client_config(
         "claude_code",
-        pkg = local_runlog()
+        mordew_wd = local_runlog()
       )
     ),
     c(
@@ -58,7 +58,7 @@ test_that("mcp_client_config() prints the configuration as text", {
     print(
       mcp_client_config(
         "claude_desktop",
-        pkg = local_runlog()
+        mordew_wd = local_runlog()
       )
     ),
     "Add to claude_desktop_config.json:\n{",
@@ -86,7 +86,7 @@ test_that("mcp_client_config() allows the tools of a package with a dot in its n
   expect_match(
     mcp_client_config(
       "claude_code",
-      pkg = path
+      mordew_wd = path
     )[[5]],
     '--allowedTools "mcp__run_log__*"',
     fixed = TRUE

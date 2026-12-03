@@ -39,6 +39,7 @@ reference:
       - add_prompt
       - add_skill
       - add_mcp_client_config
+      - get_mordew_wd
       - install_dev_deps
       - registry_roclet
   - title: Types of parameters and form fields

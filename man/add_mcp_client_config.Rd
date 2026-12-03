@@ -4,10 +4,10 @@
 \alias{add_mcp_client_config}
 \title{Add the Claude Code configuration file}
 \usage{
-add_mcp_client_config(pkg = ".", overwrite = FALSE)
+add_mcp_client_config(mordew_wd = get_mordew_wd(), overwrite = FALSE)
 }
 \arguments{
-\item{pkg}{Path to the package.}
+\item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 
 \item{overwrite}{Whether to replace an existing file.}
 }

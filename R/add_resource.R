@@ -4,7 +4,7 @@
 #' `<package>://<name>`.
 #'
 #' @param name Name of the resource.
-#' @param pkg Path to the package.
+#' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
 #' @return Nothing: called to write the two files.
 #' @examples
@@ -17,7 +17,7 @@
 #' )
 #' add_resource(
 #'   "surfaces",
-#'   pkg = path
+#'   mordew_wd = path
 #' )
 #' list.files(
 #'   file.path(
@@ -28,15 +28,15 @@
 #' @export
 add_resource <- function(
   name,
-  pkg = "."
+  mordew_wd = get_mordew_wd()
 ) {
   resource <- function_file(
     name,
-    pkg,
+    mordew_wd,
     "resource"
   )
   package <- package_name(
-    pkg
+    mordew_wd
   )
   fill_names(
     "resource.R",
@@ -48,7 +48,7 @@ add_resource <- function(
   fill_names(
     "test-resource.R",
     file.path(
-      pkg,
+      mordew_wd,
       "tests",
       "testthat",
       paste0(

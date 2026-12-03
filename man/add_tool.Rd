@@ -4,12 +4,12 @@
 \alias{add_tool}
 \title{Add a tool}
 \usage{
-add_tool(name, pkg = ".")
+add_tool(name, mordew_wd = get_mordew_wd())
 }
 \arguments{
 \item{name}{Name of the tool.}
 
-\item{pkg}{Path to the package.}
+\item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }
 \value{
 Nothing: called to write the two files.
@@ -27,7 +27,7 @@ create_mordew(
 )
 add_tool(
   "longest_runs",
-  pkg = path
+  mordew_wd = path
 )
 list.files(
   file.path(

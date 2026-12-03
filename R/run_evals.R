@@ -10,7 +10,7 @@
 #' @param cases A list of [eval_case()].
 #' @param runs Number of times to ask each case: the model does not always
 #'   answer the same way.
-#' @param pkg Path to the package.
+#' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
 #' @return A data frame with one row per run of a case: `question`, `run`,
 #'   `passed`, the tool `calls` of the model, their number `n_calls`, and
@@ -41,7 +41,7 @@
 run_evals <- function(
   cases,
   runs = 1,
-  pkg = "."
+  mordew_wd = get_mordew_wd()
 ) {
   if (!is.null(cases$question)) {
     stop(
@@ -61,7 +61,7 @@ run_evals <- function(
         runs
       ),
       MoreArgs = list(
-        pkg = pkg
+        pkg = mordew_wd
       )
     )
   )

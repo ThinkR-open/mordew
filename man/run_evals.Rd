@@ -4,7 +4,7 @@
 \alias{run_evals}
 \title{Run eval cases}
 \usage{
-run_evals(cases, runs = 1, pkg = ".")
+run_evals(cases, runs = 1, mordew_wd = get_mordew_wd())
 }
 \arguments{
 \item{cases}{A list of \code{\link[=eval_case]{eval_case()}}.}
@@ -12,7 +12,7 @@ run_evals(cases, runs = 1, pkg = ".")
 \item{runs}{Number of times to ask each case: the model does not always
 answer the same way.}
 
-\item{pkg}{Path to the package.}
+\item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }
 \value{
 A data frame with one row per run of a case: \code{question}, \code{run},

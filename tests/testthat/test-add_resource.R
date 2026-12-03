@@ -6,7 +6,7 @@ test_that("add_resource() creates a file defining the resource", {
 
   add_resource(
     "surfaces",
-    pkg = path
+    mordew_wd = path
   )
 
   env <- new.env()
@@ -35,7 +35,7 @@ test_that("add_resource() adds a resource under the package's name that the rocl
   )
   add_resource(
     "surfaces",
-    pkg = path
+    mordew_wd = path
   )
   suppressMessages(
     roxygen2::roxygenise(
@@ -67,7 +67,7 @@ test_that("add_resource() creates the test file of the resource", {
 
   add_resource(
     "surfaces",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_match(
@@ -95,7 +95,7 @@ test_that("add_resource() reads the resource through an MCP client in its tests"
 
   add_resource(
     "surfaces",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_match(
@@ -121,13 +121,13 @@ test_that("add_resource() refuses an existing resource", {
   )
   add_resource(
     "surfaces",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_error(
     add_resource(
       "surfaces",
-      pkg = path
+      mordew_wd = path
     ),
     "already exists"
   )
@@ -145,7 +145,7 @@ test_that("add_resource() refuses a name that is not syntactic before writing", 
   expect_error(
     add_resource(
       "my-resource",
-      pkg = path
+      mordew_wd = path
     ),
     "`my-resource` is not a syntactic name",
     fixed = TRUE

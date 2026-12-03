@@ -18,7 +18,7 @@ test_that("run_evals() reports each case with the calls of the model", {
           )
         )
       ),
-      pkg = local_runlog()
+      mordew_wd = local_runlog()
     ),
     data.frame(
       question = "Mes 3 séances de fractionné les plus rapides.",
@@ -51,7 +51,7 @@ test_that("run_evals() reports a case the model fails", {
           )
         )
       ),
-      pkg = local_runlog()
+      mordew_wd = local_runlog()
     )$passed
   )
 })
@@ -79,7 +79,7 @@ test_that("run_evals() asks each case several times", {
       )
     ),
     runs = 2,
-    pkg = local_runlog()
+    mordew_wd = local_runlog()
   )
 
   expect_identical(
@@ -118,7 +118,7 @@ test_that("run_evals() flags more calls than the longest answer", {
           "Quel temps fera-t-il demain à Bruxelles ?"
         )
       ),
-      pkg = local_runlog()
+      mordew_wd = local_runlog()
     )$too_many_calls
   )
 })

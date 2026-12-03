@@ -5,7 +5,7 @@ test_that("use_evals() writes a script that runs the evals of the package", {
   )
 
   use_evals(
-    pkg = path
+    mordew_wd = path
   )
 
   expect_match(
@@ -28,12 +28,12 @@ test_that("use_evals() refuses an existing script", {
     path
   )
   use_evals(
-    pkg = path
+    mordew_wd = path
   )
 
   expect_error(
     use_evals(
-      pkg = path
+      mordew_wd = path
     ),
     "already exists"
   )
@@ -46,7 +46,7 @@ test_that("use_evals() writes a CI workflow that runs the script", {
   )
 
   use_evals(
-    pkg = path
+    mordew_wd = path
   )
 
   expect_match(
@@ -79,7 +79,7 @@ test_that("use_evals() creates the dev folder when the package has none", {
 
   expect_identical(
     use_evals(
-      pkg = path
+      mordew_wd = path
     ),
     c(
       TRUE,
@@ -112,7 +112,7 @@ test_that("use_evals() refuses an existing workflow, and writes nothing", {
 
   expect_error(
     use_evals(
-      pkg = path
+      mordew_wd = path
     ),
     "evals.yaml already exists.",
     fixed = TRUE

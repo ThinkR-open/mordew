@@ -14,7 +14,7 @@
 #'   server's instructions are added to its system prompt.
 #' @param ui `"console"` for `ellmer::live_console()`, `"browser"` for
 #'   `ellmer::live_browser()`.
-#' @param pkg Path to the package.
+#' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #' @param timeout Seconds to wait for each answer of the server.
 #'
 #' @return The chat, or the `claude` command, invisibly.
@@ -37,7 +37,7 @@ run_dev <- function(
     "console",
     "browser"
   ),
-  pkg = ".",
+  mordew_wd = get_mordew_wd(),
   timeout = 30
 ) {
   client <- match.arg(
@@ -46,7 +46,7 @@ run_dev <- function(
   if (client == "claude") {
     return(
       run_claude(
-        pkg
+        mordew_wd
       )
     )
   }
@@ -55,10 +55,10 @@ run_dev <- function(
   )
   connection <- start_server(
     package_name(
-      pkg
+      mordew_wd
     ),
     normalizePath(
-      pkg
+      mordew_wd
     ),
     timeout
   )

@@ -4,10 +4,10 @@
 \alias{add_connect}
 \title{Add the Posit Connect file}
 \usage{
-add_connect(pkg = ".")
+add_connect(mordew_wd = get_mordew_wd())
 }
 \arguments{
-\item{pkg}{Path to the package.}
+\item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }
 \value{
 Nothing: called to write \verb{_server.yml}.

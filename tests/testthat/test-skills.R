@@ -780,7 +780,7 @@ test_that("add_skill() writes a SKILL.md that the server reads", {
 
   add_skill(
     "weekly-review",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_identical(
@@ -816,7 +816,7 @@ test_that("add_skill() refuses a name that is not the name of a skill, and write
     expect_error(
       add_skill(
         name,
-        pkg = path
+        mordew_wd = path
       ),
       "is not the name of a skill",
       fixed = TRUE
@@ -841,13 +841,13 @@ test_that("add_skill() refuses a skill that already exists", {
   )
   add_skill(
     "weekly-review",
-    pkg = path
+    mordew_wd = path
   )
 
   expect_error(
     add_skill(
       "weekly-review",
-      pkg = path
+      mordew_wd = path
     ),
     "SKILL.md already exists",
     fixed = TRUE
@@ -923,7 +923,7 @@ test_that("add_skill() refuses a folder that is not a package, and writes nothin
   expect_error(
     add_skill(
       "weekly-review",
-      pkg = path
+      mordew_wd = path
     ),
     "is not a package: it has no DESCRIPTION.",
     fixed = TRUE

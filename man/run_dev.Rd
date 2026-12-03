@@ -8,7 +8,7 @@ run_dev(
   client = c("ellmer", "claude"),
   chat,
   ui = c("console", "browser"),
-  pkg = ".",
+  mordew_wd = get_mordew_wd(),
   timeout = 30
 )
 }
@@ -22,7 +22,7 @@ server's instructions are added to its system prompt.}
 \item{ui}{\code{"console"} for \code{ellmer::live_console()}, \code{"browser"} for
 \code{ellmer::live_browser()}.}
 
-\item{pkg}{Path to the package.}
+\item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 
 \item{timeout}{Seconds to wait for each answer of the server.}
 }

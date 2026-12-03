@@ -6,7 +6,7 @@
 #'
 #' @param name Name of the skill: 1 to 64 lowercase letters, digits and
 #'   single hyphens.
-#' @param pkg Path to the package.
+#' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
 #' @return Nothing: called to write the `SKILL.md`.
 #' @examples
@@ -19,7 +19,7 @@
 #' )
 #' add_skill(
 #'   "year-review",
-#'   pkg = path
+#'   mordew_wd = path
 #' )
 #' list.files(
 #'   file.path(
@@ -33,10 +33,10 @@
 #' @export
 add_skill <- function(
   name,
-  pkg = "."
+  mordew_wd = get_mordew_wd()
 ) {
   package <- package_name(
-    pkg
+    mordew_wd
   )
   if (
     !is_skill_name(
@@ -51,7 +51,7 @@ add_skill <- function(
     )
   }
   path <- file.path(
-    pkg,
+    mordew_wd,
     "inst",
     "mordew",
     "skills",

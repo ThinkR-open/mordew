@@ -3,7 +3,7 @@
 #' Creates the tool file and its test file from templates.
 #'
 #' @param name Name of the tool.
-#' @param pkg Path to the package.
+#' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
 #' @return Nothing: called to write the two files.
 #' @examples
@@ -16,7 +16,7 @@
 #' )
 #' add_tool(
 #'   "longest_runs",
-#'   pkg = path
+#'   mordew_wd = path
 #' )
 #' list.files(
 #'   file.path(
@@ -27,11 +27,11 @@
 #' @export
 add_tool <- function(
   name,
-  pkg = "."
+  mordew_wd = get_mordew_wd()
 ) {
   tool <- function_file(
     name,
-    pkg,
+    mordew_wd,
     "tool"
   )
   fill_template(
@@ -51,7 +51,7 @@ add_tool <- function(
       package = "mordew"
     ),
     file.path(
-      pkg,
+      mordew_wd,
       "tests",
       "testthat",
       paste0(
