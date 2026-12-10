@@ -144,6 +144,24 @@ times out, or whose worker stops, gets an error too: an `isError` result
 for a tool call, which the model reads, and a JSON-RPC error -32603 for
 the others.
 
+``` mermaid
+
+flowchart LR
+  CS["Client over stdio
+stdin and stdout"] --> F["Front
+the main R process"]
+  CH["Client over HTTP
+host and port"] --> F
+  F --> A["Answered by the front
+initialize, ping, the lists"]
+  F -- "tools/call, resources/read,
+prompts/get, completion/complete" --> Q["Bounded queue
+full: busy, retry later"]
+  Q --> W1["Worker 1"]
+  Q --> W2["Worker 2"]
+  Q --> W3["Worker N"]
+```
+
 A worker that stops, killed or crashed during a call, is replaced at
 once: the replacement takes the front’s library paths through `R_LIBS`
 and loads the package on its first call.

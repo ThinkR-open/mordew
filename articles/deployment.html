@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9056</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9057</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -260,6 +260,16 @@ the wait. A call that finds the queue full gets a “busy, retry later”
 error at once; a call that times out, or whose worker stops, gets an
 error too: an <code>isError</code> result for a tool call, which the
 model reads, and a JSON-RPC error -32603 for the others.</p>
+<pre class="mermaid">
+flowchart LR
+  CS["Client over stdio<br>stdin and stdout"] --&gt; F["Front<br>the main R process"]
+  CH["Client over HTTP<br>host and port"] --&gt; F
+  F --&gt; A["Answered by the front<br>initialize, ping, the lists"]
+  F -- "tools/call, resources/read,<br>prompts/get, completion/complete" --&gt; Q["Bounded queue<br>full: busy, retry later"]
+  Q --&gt; W1["Worker 1"]
+  Q --&gt; W2["Worker 2"]
+  Q --&gt; W3["Worker N"]
+</pre>
 <p>A worker that stops, killed or crashed during a call, is replaced at
 once: the replacement takes the front’s library paths through
 <code>R_LIBS</code> and loads the package on its first call.</p>
