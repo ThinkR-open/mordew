@@ -183,7 +183,8 @@ walkthrough_files <- function() {
   list.files(
     c(
       "R",
-      "inst/mordewexample"
+      "inst/mordewexample",
+      "inst/templates"
     ),
     "\\.R$",
     recursive = TRUE,

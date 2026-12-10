@@ -367,24 +367,30 @@ test_that("walkthrough_in() stops on a file that already has comments", {
   )
 })
 
-test_that("walkthrough_files() lists the R files of R/ and of the template", {
+test_that("walkthrough_files() lists the R files of R/ and of the templates", {
   local_project()
   dir.create(
     "inst/mordewexample/dev",
     recursive = TRUE
   )
+  dir.create(
+    "inst/templates"
+  )
   file.create(
     c(
       "R/a.R",
       "inst/mordewexample/DESCRIPTION",
-      "inst/mordewexample/dev/b.R"
+      "inst/mordewexample/dev/b.R",
+      "inst/templates/c.R",
+      "inst/templates/c.md"
     )
   )
   expect_identical(
     walkthrough_files(),
     c(
       "R/a.R",
-      "inst/mordewexample/dev/b.R"
+      "inst/mordewexample/dev/b.R",
+      "inst/templates/c.R"
     )
   )
 })
