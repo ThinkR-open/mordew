@@ -8,3 +8,4 @@
 ^docs$
 ^pkgdown$
 ^inst/runlog$
+^audit\.md$

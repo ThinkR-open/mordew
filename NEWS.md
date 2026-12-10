@@ -1,3 +1,9 @@
+# mordew 0.0.0.9057
+
+* The vignette "Deployment" draws the path of a request: from
+  the client to the front, then through the bounded queue to the
+  workers.
+
 # mordew 0.0.0.9056
 
 * A vignette, "Writing tool descriptions": where the title, the
