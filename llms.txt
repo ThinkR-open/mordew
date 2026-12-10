@@ -94,6 +94,9 @@ runlog::run_mcp_server()
 - [Writing
   tools](https://thinkr-open.github.io/mordew/articles/tools.html):
   tags, types and return conventions
+- [Writing tool
+  descriptions](https://thinkr-open.github.io/mordew/articles/descriptions.html):
+  the text the model reads to pick a tool, and how to measure it
 - [Resources, prompts and
   skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.html)
 - [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.html):
@@ -199,8 +202,6 @@ such as [`system2()`](https://rdrr.io/r/base/system2.html) with fixed
 arguments, once a real tool needs one
 
 ### Phase 6: documentation and launch
-
-A vignette on writing tool descriptions
 
 `runlog`, a demo package built with
 [mordew](https://github.com/ThinkR-open/mordew) on a fake running log
@@ -355,6 +356,8 @@ Ask the MCP SDK Working Group to list
 
 - [Writing
   tools](https://thinkr-open.github.io/mordew/articles/tools.md):
+- [Writing tool
+  descriptions](https://thinkr-open.github.io/mordew/articles/descriptions.md):
 - [Resources, prompts and
   skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.md):
 - [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.md):

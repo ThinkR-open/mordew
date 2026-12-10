@@ -5,6 +5,7 @@ articles:
   apps: apps.html
   clients: clients.html
   deployment: deployment.html
+  descriptions: descriptions.html
   http: http.html
   interaction: interaction.html
   mordew: mordew.html
@@ -15,7 +16,7 @@ articles:
   testing: testing.html
   tools: tools.html
   why: why.html
-last_built: 2026-12-03T13:44Z
+last_built: 2026-12-10T15:58Z
 urls:
   reference: https://thinkr-open.github.io/mordew/reference
   article: https://thinkr-open.github.io/mordew/articles

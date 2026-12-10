@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9055</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9056</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,6 +22,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Build a server</h6></li>
     <li><a class="dropdown-item" href="../articles/tools.html">Writing tools</a></li>
+    <li><a class="dropdown-item" href="../articles/descriptions.html">Writing tool descriptions</a></li>
     <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources, prompts and skills</a></li>
     <li><a class="dropdown-item" href="../articles/apps.html">MCP Apps</a></li>
     <li><a class="dropdown-item" href="../articles/interaction.html">Tasks, progress, logs and questions</a></li>
@@ -56,6 +57,10 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9056" id="mordew-0009056">mordew 0.0.0.9056<a class="anchor" aria-label="anchor" href="#mordew-0009056"></a></h2>
+<ul><li>A vignette, “Writing tool descriptions”: where the title, the description, the <code>@param</code> tags and the instructions of the server go, what the tools of <code>runlog</code> write in them, and how evals measure them.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9055" id="mordew-0009055">mordew 0.0.0.9055<a class="anchor" aria-label="anchor" href="#mordew-0009055"></a></h2>
 <ul><li>The clients of <code><a href="../reference/call_tool.html">call_tool()</a></code>, <code><a href="../reference/read_resource.html">read_resource()</a></code>, <code><a href="../reference/get_prompt.html">get_prompt()</a></code>, <code><a href="../reference/mcp_client.html">mcp_client()</a></code>, <code><a href="../reference/expect_hostile_safe.html">expect_hostile_safe()</a></code> and <code><a href="../reference/run_dev.html">run_dev()</a></code> wait 90 seconds for an answer by default, where they waited 30: the server lets a call run 60 seconds, so a call of 45 seconds failed on the side of the client.</li>

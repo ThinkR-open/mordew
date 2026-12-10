@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9055</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9056</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Build a server</h6></li>
     <li><a class="dropdown-item" href="../articles/tools.html">Writing tools</a></li>
+    <li><a class="dropdown-item" href="../articles/descriptions.html">Writing tool descriptions</a></li>
     <li><a class="dropdown-item" href="../articles/resources-prompts.html">Resources, prompts and skills</a></li>
     <li><a class="dropdown-item" href="../articles/apps.html">MCP Apps</a></li>
     <li><a class="dropdown-item" href="../articles/interaction.html">Tasks, progress, logs and questions</a></li>
@@ -422,8 +423,8 @@ model; and each <code>@param</code> becomes a parameter description.
 Roxygen sends the paragraphs after the description to
 <code>@details</code>: they stay in the R help, and the model never
 reads them. <strong>These texts are prompts</strong>: they should say
-when to use the tool, when not to, and give units and formats. The
-roclet stops on a tool without title or description, and on
+when to use the tool, when not to, and give units and formats (see <a href="descriptions.html">Writing tool descriptions</a>). The roclet
+stops on a tool without title or description, and on
 <code>@mcpTool</code> on an object that is not a function.</p>
 <div class="section level2">
 <h2 id="return-conventions">Return conventions<a class="anchor" aria-label="anchor" href="#return-conventions"></a>
