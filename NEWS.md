@@ -1,3 +1,9 @@
+# mordew 0.0.0.9059
+
+* The vignettes "Security" and "Why `{mordew}`" link to RAppArmor with
+  the canonical URL of a CRAN package, which `R CMD check --as-cran`
+  asks for.
+
 # mordew 0.0.0.9058
 
 * dockerfiler 1.0.1 or later is on CRAN: `DESCRIPTION` has no `Remotes`

@@ -317,7 +317,7 @@ name sounds like _mordieu_, an old oath meaning "by God's death".
 - [mcplite](https://CRAN.R-project.org/package=mcplite)
 - [shinychat: tool calling UI](https://opensource.posit.co/blog/2025-11-20_shinychat-tool-ui/)
 - [FastMCP documentation](https://gofastmcp.com/docs) and [README](https://github.com/PrefectHQ/fastmcp)
-- [RAppArmor](https://cran.r-project.org/web/packages/RAppArmor/index.html)
+- [RAppArmor](https://CRAN.R-project.org/package=RAppArmor)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 - [Specification, 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) and [its changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
 - [Announcement of the 2026-07-28 specification](https://blog.modelcontextprotocol.io/posts/2026-07-28/)
