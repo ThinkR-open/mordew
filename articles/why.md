@@ -376,7 +376,7 @@ meaning “by God’s death”.
   UI](https://opensource.posit.co/blog/2025-11-20_shinychat-tool-ui/)
 - [FastMCP documentation](https://gofastmcp.com/docs) and
   [README](https://github.com/PrefectHQ/fastmcp)
-- [RAppArmor](https://cran.r-project.org/web/packages/RAppArmor/index.html)
+- [RAppArmor](https://CRAN.R-project.org/package=RAppArmor)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 - [Specification,
   2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
