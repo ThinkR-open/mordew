@@ -1,3 +1,9 @@
+# mordew 0.0.0.9058
+
+* dockerfiler 1.0.1 or later is on CRAN: `DESCRIPTION` has no `Remotes`
+  any more, and the error of `add_dockerfile()` with an older dockerfiler
+  says to install it with `install.packages("dockerfiler")`.
+
 # mordew 0.0.0.9057
 
 * The vignette "Deployment" draws the path of a request: from

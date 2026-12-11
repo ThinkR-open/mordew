@@ -96,7 +96,7 @@ test_that("add_dockerfile() refuses a dockerfiler older than 1.0.1", {
     add_dockerfile(
       tempfile()
     ),
-    'pak::pak("ThinkR-open/dockerfiler")',
+    'install.packages("dockerfiler")',
     fixed = TRUE
   )
 })

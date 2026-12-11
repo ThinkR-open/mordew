@@ -1,6 +1,6 @@
 Package: mordew
 Title: Build, Test and Ship 'MCP' Servers as R Packages
-Version: 0.0.0.9057
+Version: 0.0.0.9058
 Authors@R: c(
     person("Colin", "Fay", , "contact@colinfay.me", role = c("cre", "aut"),
            comment = c(ORCID = "0000-0001-7343-1846")),
@@ -38,8 +38,6 @@ Suggests:
     testthat (>= 3.0.0),
     roxygen2,
     withr
-Remotes:
-    ThinkR-open/dockerfiler
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/Needs/website: ThinkR-open/golemversetemplate
