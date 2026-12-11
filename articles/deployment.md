@@ -222,12 +222,10 @@ docker run -e MORDEW_TOKEN=... -p 8080:8080 runlog
 Two things to know:
 
 - **[`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
-  needs dockerfiler 1.0.1 or later**, installed with
-  `pak::pak("ThinkR-open/dockerfiler")` while CRAN has 1.0.0. It
-  computes the system requirements with pak,
-  [mordew](https://github.com/ThinkR-open/mordew) from `Remotes`
-  included, and runs every install with `options(warn = 2)`, so a failed
-  install fails the build.
+  needs dockerfiler 1.0.1 or later**. It computes the system
+  requirements with pak, [mordew](https://github.com/ThinkR-open/mordew)
+  from `Remotes` included, and runs every install with
+  `options(warn = 2)`, so a failed install fails the build.
 - **The package’s `Suggests` are installed too**, though a server does
   not need them: `pkgload` pulls `fs`, which needs `libuv1-dev`.
 
