@@ -282,6 +282,37 @@ test_that("channel_receive() keeps forwarding after a text it cannot read, and l
   )
 })
 
+test_that("channel_receive() reads the channel with a condition variable", {
+  front <- new_front()
+  front$channel <- new_channel()
+  withr::defer(
+    close(
+      front$channel$socket
+    )
+  )
+  signal <- NULL
+  local_mocked_bindings(
+    recv_aio = function(con, mode, cv = NULL) {
+      signal <<- cv
+      promises::promise(
+        function(resolve, reject) {
+          NULL
+        }
+      )
+    },
+    .package = "nanonext"
+  )
+
+  channel_receive(
+    front
+  )
+
+  expect_s3_class(
+    signal,
+    "conditionVariable"
+  )
+})
+
 test_that("new_call() takes a progress token that is a string or an integer", {
   token_of <- function(token) {
     new_call(

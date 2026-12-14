@@ -1,3 +1,13 @@
+# mordew 0.0.0.9060
+
+* A server keeps reading when messages come back to back: the requests
+  of a client over stdio, and the progress and the logs that the workers
+  send to the front. Each of these two reads now goes with a condition
+  variable of nanonext. Without one, with nanonext 1.10.4, a read was
+  sometimes never delivered, and the server then stopped reading: over
+  stdio it answered no request any more, and no progress or log of a
+  worker reached a client.
+
 # mordew 0.0.0.9059
 
 * The vignettes "Security" and "Why `{mordew}`" link to RAppArmor with

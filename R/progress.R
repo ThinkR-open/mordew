@@ -178,7 +178,8 @@ new_channel <- function() {
     socket = nanonext::socket(
       "pull",
       listen = url
-    )
+    ),
+    cv = nanonext::cv()
   )
 }
 
@@ -188,7 +189,8 @@ channel_receive <- function(
   promises::then(
     nanonext::recv_aio(
       front$channel$socket,
-      mode = "string"
+      mode = "string",
+      cv = front$channel$cv
     ),
     onFulfilled = function(text) {
       tryCatch(

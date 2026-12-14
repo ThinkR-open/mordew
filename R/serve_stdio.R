@@ -89,12 +89,14 @@ serve_stdio <- function(
 stdin_input <- function(
   socket = nanonext::read_stdin()
 ) {
+  signal <- nanonext::cv()
   next_line <- function() {
     promises::then(
       nanonext::recv_aio(
         socket,
         mode = "string",
-        timeout = 1000
+        timeout = 1000,
+        cv = signal
       ),
       onFulfilled = function(line) {
         sub(

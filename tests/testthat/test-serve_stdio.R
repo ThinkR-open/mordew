@@ -397,6 +397,68 @@ test_that("stdin_input() reads the lines of a socket, until it has no pipe left"
   )
 })
 
+test_that("stdin_input() reads every line of a socket, when they come three at a time", {
+  url <- "inproc://mordew-stdin-bursts"
+  pull <- nanonext::socket(
+    "pull",
+    listen = url
+  )
+  withr::defer(
+    close(
+      pull
+    )
+  )
+  push <- nanonext::socket(
+    "push",
+    dial = url
+  )
+  withr::defer(
+    close(
+      push
+    )
+  )
+  input <- stdin_input(
+    pull
+  )
+  read <- 0
+  read_next <- function() {
+    promises::then(
+      input(),
+      function(line) {
+        read <<- read + 1
+        if (read < 3000) {
+          read_next()
+        }
+      }
+    )
+  }
+  read_next()
+  for (burst in 1:1000) {
+    for (line in 1:3) {
+      nanonext::send(
+        push,
+        "ping\n",
+        mode = "raw",
+        block = 500
+      )
+    }
+    deadline <- Sys.time() + 2
+    while (read < burst * 3 && Sys.time() < deadline) {
+      later::run_now(
+        0.001
+      )
+    }
+    if (read < burst * 3) {
+      break
+    }
+  }
+
+  expect_identical(
+    read,
+    3000
+  )
+})
+
 test_that("serve_stdio() lets the front write to the client while it handles a request", {
   local_mocked_bindings(
     front_respond = function(
