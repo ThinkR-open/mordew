@@ -151,6 +151,9 @@ run_in_pool <- function(
   call
 ) {
   pool$in_flight <- pool$in_flight + 1
+  ended <- end_of(
+    call
+  )
   handle <- in_worker(
     text,
     pool$package,
@@ -163,35 +166,45 @@ run_in_pool <- function(
       handle
     )
   }
+  answered <- promises::then(
+    handle,
+    onFulfilled = function(response) {
+      if (!call$cancelled) {
+        response
+      }
+    },
+    onRejected = function(error) {
+      if (call$cancelled) {
+        return()
+      }
+      if (
+        stopped_with(
+          handle,
+          connection_reset
+        )
+      ) {
+        mirai::launch_local(
+          1
+        )
+      }
+      failure_response(
+        message,
+        worker_failure(
+          handle,
+          error,
+          pool$timeout
+        )
+      )
+    }
+  )
   promises::finally(
     promises::then(
-      handle,
-      onFulfilled = function(response) {
-        if (!call$cancelled) {
+      answered,
+      function(response) {
+        after_end(
+          call,
+          ended,
           response
-        }
-      },
-      onRejected = function(error) {
-        if (call$cancelled) {
-          return()
-        }
-        if (
-          stopped_with(
-            handle,
-            connection_reset
-          )
-        ) {
-          mirai::launch_local(
-            1
-          )
-        }
-        failure_response(
-          message,
-          worker_failure(
-            handle,
-            error,
-            pool$timeout
-          )
         )
       }
     ),
@@ -200,6 +213,42 @@ run_in_pool <- function(
       release_worker(
         pool
       )
+    }
+  )
+}
+
+end_of <- function(
+  call
+) {
+  promises::promise(
+    function(resolve, reject) {
+      call$end <- function() {
+        resolve(
+          NULL
+        )
+      }
+    }
+  )
+}
+
+after_end <- function(
+  call,
+  ended,
+  response
+) {
+  if (call$cancelled || is.null(call$channel)) {
+    return(
+      response
+    )
+  }
+  later::later(
+    call$end,
+    1
+  )
+  promises::then(
+    ended,
+    function(value) {
+      response
     }
   )
 }
@@ -366,9 +415,12 @@ worker_respond <- function(
       server$name
     )
   }
-  on.exit(
+  on.exit({
+    send_end(
+      the$call
+    )
     the$call <- the$inputs <- the$trace <- NULL
-  )
+  })
   entries <- served(
     package
   )

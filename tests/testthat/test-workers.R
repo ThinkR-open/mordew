@@ -80,6 +80,237 @@ test_that("worker_respond() answers a message with the tools of the package", {
   )
 })
 
+test_that("worker_respond() tells the front that the call ended, after its notifications", {
+  skip_if_not_installed(
+    "processx"
+  )
+  local_dev_package(
+    local_tool_package(
+      tools = c(
+        "#' Laps",
+        "#'",
+        "#' Counts the laps of a run, and says how far it got.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpReturns text",
+        "count_laps <- function() {",
+        "  mordew::report_progress(1)",
+        "  \"2 laps\"",
+        "}"
+      )
+    )
+  )
+  url <- paste0(
+    "inproc://mordew-channel-",
+    nanonext::random(
+      4
+    )
+  )
+  socket <- nanonext::socket(
+    "pull",
+    listen = url
+  )
+  withr::defer(
+    close(
+      socket
+    )
+  )
+
+  worker_respond(
+    tool_call_body(
+      "count_laps"
+    ),
+    "runlog",
+    server_identity(
+      "runlog"
+    ),
+    .libPaths(),
+    list(
+      url = url,
+      key = "k1",
+      progress = TRUE
+    )
+  )
+
+  expect_identical(
+    c(
+      received(
+        socket
+      ),
+      received(
+        socket
+      )
+    ),
+    c(
+      '{"key":"k1","method":"notifications/progress","params":{"progress":1}}',
+      '{"key":"k1","method":"end","params":null}'
+    )
+  )
+})
+
+local_answered_front <- function(
+  env = parent.frame()
+) {
+  local_dev_package(
+    env = env
+  )
+  local_mocked_bindings(
+    in_worker = function(
+      text,
+      package,
+      server,
+      timeout,
+      call
+    ) {
+      promises::promise_resolve(
+        list(
+          jsonrpc = "2.0",
+          id = 1,
+          result = list(
+            content = list(
+              list(
+                type = "text",
+                text = "trail"
+              )
+            )
+          )
+        )
+      )
+    },
+    .env = env
+  )
+  front <- package_front(
+    "runlog",
+    1,
+    60,
+    0,
+    10,
+    10,
+    8,
+    20
+  )
+  withr::defer(
+    close(
+      front$channel$socket
+    ),
+    envir = env
+  )
+  front
+}
+
+test_that("a call answers after the notifications that reach the front after its result", {
+  skip_if_not_installed(
+    "processx"
+  )
+  front <- local_answered_front()
+  sent <- list()
+  answer <- front_respond(
+    tool_call_body(
+      "echo",
+      list(
+        text = "trail"
+      )
+    ),
+    front,
+    new_peer(
+      "stdio",
+      send = function(message) {
+        sent[[length(sent) + 1]] <<- message
+      }
+    )
+  )
+  key <- names(
+    front$calls
+  )
+  worker <- nanonext::socket(
+    "push",
+    dial = front$channel$url
+  )
+  withr::defer(
+    close(
+      worker
+    )
+  )
+  later::later(
+    function() {
+      for (text in c(
+        paste0(
+          '{"key":"',
+          key,
+          '","method":"notifications/message","params":{"level":"warning","data":"Reading the laps."}}'
+        ),
+        paste0(
+          '{"key":"',
+          key,
+          '","method":"end","params":null}'
+        )
+      )) {
+        nanonext::send(
+          worker,
+          text,
+          mode = "raw",
+          block = 500
+        )
+      }
+    },
+    0.2
+  )
+
+  response <- wait_for(
+    answer
+  )
+
+  expect_identical(
+    lapply(
+      sent,
+      `[[`,
+      "method"
+    ),
+    list(
+      "notifications/message"
+    )
+  )
+  expect_identical(
+    response$result$content[[1]]$text,
+    "trail"
+  )
+})
+
+test_that("a call whose worker sends no end marker answers after one second", {
+  skip_if_not_installed(
+    "processx"
+  )
+  front <- local_answered_front()
+  started <- Sys.time()
+
+  response <- wait_for(
+    front_respond(
+      tool_call_body(
+        "echo",
+        list(
+          text = "trail"
+        )
+      ),
+      front
+    )
+  )
+
+  expect_gte(
+    as.numeric(
+      difftime(
+        Sys.time(),
+        started,
+        units = "secs"
+      )
+    ),
+    0.9
+  )
+  expect_identical(
+    response$result$content[[1]]$text,
+    "trail"
+  )
+})
+
 test_that("worker_respond() gives a tool the answers and the capabilities of the client", {
   skip_if_not_installed(
     "processx"

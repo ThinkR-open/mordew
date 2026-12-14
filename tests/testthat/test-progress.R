@@ -111,6 +111,41 @@ test_that("report_progress() sends at most ten progress notifications per second
   )
 })
 
+test_that("send_end() gives up after one second, when no front reads the channel", {
+  call <- list(
+    url = paste0(
+      "inproc://mordew-no-front-",
+      nanonext::random(
+        4
+      )
+    ),
+    key = "k1"
+  )
+  for (message in 1:32) {
+    send_front(
+      call,
+      "notifications/message",
+      NULL
+    )
+  }
+  started <- Sys.time()
+
+  send_end(
+    call
+  )
+
+  expect_lt(
+    as.numeric(
+      difftime(
+        Sys.time(),
+        started,
+        units = "secs"
+      )
+    ),
+    3
+  )
+})
+
 test_that("forward_message() sends the progress to the client of the call, with its token", {
   sent <- list()
   front <- new_front()
@@ -157,6 +192,47 @@ test_that("forward_message() sends the progress to the client of the call, with 
         )
       )
     )
+  )
+})
+
+test_that("forward_message() ends a call on its end marker, and sends nothing to the client", {
+  sent <- list()
+  front <- new_front()
+  call <- new_call(
+    front,
+    list(),
+    new_peer(
+      send = function(message) {
+        sent[[length(sent) + 1]] <<- message
+      }
+    )
+  )
+  call$open()
+  marker <- paste0(
+    '{"key":"',
+    call$key,
+    '","method":"end","params":null}'
+  )
+
+  forward_message(
+    front,
+    marker
+  )
+  ended <- FALSE
+  call$end <- function() {
+    ended <<- TRUE
+  }
+  forward_message(
+    front,
+    marker
+  )
+
+  expect_true(
+    ended
+  )
+  expect_identical(
+    sent,
+    list()
   )
 })
 

@@ -504,6 +504,9 @@ new_call <- function(
   call$close <- function() {
     front$calls[[call$key]] <- NULL
   }
+  call$end <- function() {
+    NULL
+  }
   stop_on_close(
     front,
     peer,

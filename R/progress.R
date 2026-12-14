@@ -83,7 +83,8 @@ report_progress <- function(
 send_front <- function(
   call,
   method,
-  params
+  params,
+  block = FALSE
 ) {
   nanonext::send(
     channel_socket(
@@ -99,8 +100,21 @@ send_front <- function(
       )
     ),
     mode = "raw",
-    block = FALSE
+    block = block
   )
+}
+
+send_end <- function(
+  call
+) {
+  if (!is.null(call)) {
+    send_front(
+      call,
+      "end",
+      NULL,
+      block = 1000
+    )
+  }
 }
 
 check_progress <- function(
@@ -233,6 +247,11 @@ forward_message <- function(
       )
   ) {
     return()
+  }
+  if (identical(sent$method, "end")) {
+    return(
+      call$end()
+    )
   }
   if (identical(sent$method, "notifications/progress")) {
     params <- c(
