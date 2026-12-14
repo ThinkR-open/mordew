@@ -1,5 +1,12 @@
 # Changelog
 
+## mordew 0.0.0.9064
+
+- `DESCRIPTION` says that
+  [mordew](https://github.com/ThinkR-open/mordew) needs R 4.1.0 or
+  later, the version that promises 1.5.0 asks for, and gives the address
+  of the MCP specification.
+
 ## mordew 0.0.0.9063
 
 - [mordew](https://github.com/ThinkR-open/mordew) needs nanonext 1.10.4
