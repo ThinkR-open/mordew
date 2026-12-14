@@ -1069,7 +1069,6 @@ test_that("a task run by a worker sends its progress, then its status, to the se
         "#' @mcpReturns text",
         "count_laps <- function() {",
         "  mordew::report_progress(1, 2)",
-        "  Sys.sleep(0.2)",
         "  \"2 laps\"",
         "}"
       )
@@ -1148,6 +1147,225 @@ test_that("a task run by a worker sends its progress, then its status, to the se
   expect_identical(
     sent[[2]]$params$status,
     "completed"
+  )
+})
+
+local_task_front <- function(
+  env = parent.frame()
+) {
+  local_dev_package(
+    local_tool_package(
+      env,
+      tools = c(
+        "#' Laps",
+        "#'",
+        "#' Counts the laps of a run.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpTask optional",
+        "#' @mcpReturns text",
+        "count_laps <- function() {",
+        "  \"2 laps\"",
+        "}"
+      )
+    ),
+    env = env
+  )
+  answer <- done()
+  local_mocked_bindings(
+    in_worker = function(
+      text,
+      package,
+      server,
+      timeout,
+      call
+    ) {
+      mirai::mirai(
+        answer,
+        answer = answer
+      )
+    },
+    .env = env
+  )
+  front <- package_front(
+    "runlog",
+    1,
+    60,
+    0,
+    10,
+    10,
+    8,
+    20
+  )
+  withr::defer(
+    close(
+      front$channel$socket
+    ),
+    envir = env
+  )
+  front
+}
+
+answered_task <- function(
+  front,
+  peer
+) {
+  id <- front_respond(
+    '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"count_laps","task":{}}}',
+    front,
+    peer
+  )$result$task$taskId
+  wait_for(
+    promises::as.promise(
+      front$tasks$tasks[[id]]$handle
+    )
+  )
+  front$tasks$tasks[[id]]
+}
+
+task_message <- function(
+  id,
+  method
+) {
+  paste0(
+    '{"jsonrpc":"2.0","id":2,"method":"',
+    method,
+    '","params":{"taskId":"',
+    id,
+    '"}}'
+  )
+}
+
+test_that("a task stays working until the end marker of its worker, and tells its status after the notifications read before that marker", {
+  skip_if_not_installed(
+    "processx"
+  )
+  front <- local_task_front()
+  sent <- list()
+  peer <- new_peer(
+    "s1",
+    session = list2env(
+      list(
+        notify = function(message) {
+          sent[[length(sent) + 1]] <<- message
+        }
+      )
+    )
+  )
+  task <- answered_task(
+    front,
+    peer
+  )
+  status <- front_respond(
+    task_message(
+      task$id,
+      "tasks/get"
+    ),
+    front,
+    peer
+  )$result$status
+  told <- length(
+    sent
+  )
+  worker <- nanonext::socket(
+    "push",
+    dial = front$channel$url
+  )
+  withr::defer(
+    close(
+      worker
+    )
+  )
+
+  for (text in c(
+    paste0(
+      '{"key":"',
+      task$call$key,
+      '","method":"notifications/message","params":{"level":"warning","data":"Reading the laps."}}'
+    ),
+    paste0(
+      '{"key":"',
+      task$call$key,
+      '","method":"end","params":null}'
+    )
+  )) {
+    nanonext::send(
+      worker,
+      text,
+      mode = "raw",
+      block = 500
+    )
+  }
+  deadline <- Sys.time() + 3
+  while (length(sent) < 2 && Sys.time() < deadline) {
+    later::run_now(
+      0.1
+    )
+  }
+
+  expect_identical(
+    status,
+    "working"
+  )
+  expect_identical(
+    told,
+    0L
+  )
+  expect_identical(
+    lapply(
+      sent,
+      `[[`,
+      "method"
+    ),
+    list(
+      "notifications/message",
+      "notifications/tasks/status"
+    )
+  )
+  expect_identical(
+    task$status,
+    "completed"
+  )
+})
+
+test_that("tasks/result of a task whose worker sends no end marker answers one second after that worker", {
+  skip_if_not_installed(
+    "processx"
+  )
+  front <- local_task_front()
+  peer <- new_peer(
+    "s1"
+  )
+  task <- answered_task(
+    front,
+    peer
+  )
+  started <- Sys.time()
+
+  response <- wait_for(
+    front_respond(
+      task_message(
+        task$id,
+        "tasks/result"
+      ),
+      front,
+      peer
+    )
+  )
+
+  expect_gte(
+    as.numeric(
+      difftime(
+        Sys.time(),
+        started,
+        units = "secs"
+      )
+    ),
+    0.5
+  )
+  expect_identical(
+    response$result$content[[1]]$text,
+    "12 runs"
   )
 })
 

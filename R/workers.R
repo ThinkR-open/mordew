@@ -261,6 +261,9 @@ pool_task <- function(
 ) {
   pool$in_flight <- pool$in_flight + 1
   call$open()
+  ended <- end_of(
+    call
+  )
   handle <- in_worker(
     text,
     pool$package,
@@ -268,11 +271,22 @@ pool_task <- function(
     NULL,
     call
   )
-  promises::finally(
-    promises::as.promise(
-      handle
+  call$running <- promises::finally(
+    promises::then(
+      handle,
+      onFulfilled = function(value) {
+        after_end(
+          call,
+          ended,
+          value
+        )
+      },
+      onRejected = function(error) {
+        NULL
+      }
     ),
     function() {
+      call$running <- NULL
       call$close()
       release_worker(
         pool

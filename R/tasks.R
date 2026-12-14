@@ -395,7 +395,9 @@ watch_task <- function(
   task
 ) {
   store$wait(
-    task$handle,
+    task_run(
+      task
+    ),
     function() {
       refresh_task(
         task
@@ -567,12 +569,27 @@ detailed_task <- function(
 refresh_task <- function(
   task
 ) {
-  if (task$status == "working" && !mirai::unresolved(task$handle)) {
+  if (
+    task$status == "working" &&
+      !mirai::unresolved(task$handle) &&
+      is.null(task$call$running)
+  ) {
     settle_task(
       task,
       task$handle$data
     )
   }
+}
+
+task_run <- function(
+  task
+) {
+  if (is.null(task$call$running)) {
+    return(
+      task$handle
+    )
+  }
+  task$call$running
 }
 
 settle_task <- function(
@@ -769,7 +786,9 @@ task_result <- function(
   if (task$status == "working") {
     return(
       store$wait(
-        task$handle,
+        task_run(
+          task
+        ),
         function() {
           refresh_task(
             task

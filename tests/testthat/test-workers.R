@@ -1170,3 +1170,67 @@ test_that("a task holds a worker of the pool until it ends", {
     )
   )
 })
+
+test_that("a task whose worker stops closes its call without waiting for an end marker", {
+  local_mocked_bindings(
+    in_worker = function(
+      text,
+      package,
+      server,
+      timeout,
+      call
+    ) {
+      mirai::mirai(
+        stop(
+          "boom"
+        )
+      )
+    }
+  )
+  pool <- new_pool(
+    "runlog",
+    1,
+    60,
+    8
+  )
+  front <- new_front()
+  front$channel <- new_channel()
+  withr::defer(
+    close(
+      front$channel$socket
+    )
+  )
+  call <- new_call(
+    front,
+    list(),
+    new_peer()
+  )
+  handle <- pool_task(
+    pool,
+    "",
+    NULL,
+    call
+  )
+
+  wait_for(
+    promises::as.promise(
+      handle
+    )
+  )
+  later::run_now(
+    0.2
+  )
+
+  expect_identical(
+    c(
+      pool$in_flight,
+      length(
+        front$calls
+      )
+    ),
+    c(
+      0,
+      0
+    )
+  )
+})

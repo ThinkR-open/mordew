@@ -1,3 +1,11 @@
+# mordew 0.0.0.9062
+
+* A progress or a log that a tool running as a task sends just before it
+  returns reaches the client before the status that ends the task: the
+  task stays `working` until the end marker of its worker, one second at
+  most. Such a notification was sometimes lost, when the result of the
+  worker reached the front first.
+
 # mordew 0.0.0.9061
 
 * A progress or a log that a tool, a resource, a prompt or a completion
