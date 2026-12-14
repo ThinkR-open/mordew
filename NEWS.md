@@ -1,3 +1,9 @@
+# mordew 0.0.0.9063
+
+* `{mordew}` needs nanonext 1.10.4 or later: the condition variable that
+  keeps a server reading when messages come back to back (0.0.0.9060)
+  relies on a fix of that version.
+
 # mordew 0.0.0.9062
 
 * A progress or a log that a tool running as a task sends just before it
