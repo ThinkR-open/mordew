@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9061</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9062</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,10 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9062" id="mordew-0009062">mordew 0.0.0.9062<a class="anchor" aria-label="anchor" href="#mordew-0009062"></a></h2>
+<ul><li>A progress or a log that a tool running as a task sends just before it returns reaches the client before the status that ends the task: the task stays <code>working</code> until the end marker of its worker, one second at most. Such a notification was sometimes lost, when the result of the worker reached the front first.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9061" id="mordew-0009061">mordew 0.0.0.9061<a class="anchor" aria-label="anchor" href="#mordew-0009061"></a></h2>
 <ul><li>A progress or a log that a tool, a resource, a prompt or a completion function sends just before it returns reaches the client before the answer of the call: the worker ends the notifications of a call with a marker, and the front holds the answer until that marker, one second at most. Such a notification was sometimes lost, when the answer reached the front first. The worker gives up on the marker after one second too, when the front does not read it.</li>

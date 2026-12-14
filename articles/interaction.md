@@ -69,9 +69,10 @@ must increase at each call; the server sends at most ten notifications
 per second for a call, and none after its answer. What the function sent
 before it returned reaches the client before that answer: the worker
 ends the notifications of a call with a marker, and the front holds the
-answer until that marker, one second at most. A task sends its progress
-until it ends, with its ID in
-`_meta["io.modelcontextprotocol/related-task"]`, as its logs: a line
+answer until that marker, one second at most. A task stays `working`
+until that marker too, so that the status that ends it comes after what
+its function sent. A task sends its progress until it ends, with its ID
+in `_meta["io.modelcontextprotocol/related-task"]`, as its logs: a line
 over stdio, an event of the stream of the GET over HTTP, which a client
 without that stream does not get. Outside a server, or when the client
 did not ask,
