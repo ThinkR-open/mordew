@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9059</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9061</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -154,12 +154,15 @@ the client a <code>notifications/progress</code> with that token: a line
 over stdio, an event of the SSE stream that the answer to the POST
 becomes over HTTP. <code>progress</code> must increase at each call; the
 server sends at most ten notifications per second for a call, and none
-after its answer. A task sends its progress until it ends, with its ID
-in <code>_meta["io.modelcontextprotocol/related-task"]</code>, as its
-logs: a line over stdio, an event of the stream of the GET over HTTP,
-which a client without that stream does not get. Outside a server, or
-when the client did not ask, <code><a href="../reference/report_progress.html">report_progress()</a></code> only checks
-its arguments.</p>
+after its answer. What the function sent before it returned reaches the
+client before that answer: the worker ends the notifications of a call
+with a marker, and the front holds the answer until that marker, one
+second at most. A task sends its progress until it ends, with its ID in
+<code>_meta["io.modelcontextprotocol/related-task"]</code>, as its logs:
+a line over stdio, an event of the stream of the GET over HTTP, which a
+client without that stream does not get. Outside a server, or when the
+client did not ask, <code><a href="../reference/report_progress.html">report_progress()</a></code> only checks its
+arguments.</p>
 </div>
 <div class="section level2">
 <h2 id="logging">Logging<a class="anchor" aria-label="anchor" href="#logging"></a>

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9059</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9061</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,14 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9061" id="mordew-0009061">mordew 0.0.0.9061<a class="anchor" aria-label="anchor" href="#mordew-0009061"></a></h2>
+<ul><li>A progress or a log that a tool, a resource, a prompt or a completion function sends just before it returns reaches the client before the answer of the call: the worker ends the notifications of a call with a marker, and the front holds the answer until that marker, one second at most. Such a notification was sometimes lost, when the answer reached the front first. The worker gives up on the marker after one second too, when the front does not read it.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9060" id="mordew-0009060">mordew 0.0.0.9060<a class="anchor" aria-label="anchor" href="#mordew-0009060"></a></h2>
+<ul><li>A server keeps reading when messages come back to back: the requests of a client over stdio, and the progress and the logs that the workers send to the front. Each of these two reads now goes with a condition variable of nanonext. Without one, with nanonext 1.10.4, a read was sometimes never delivered, and the server then stopped reading: over stdio it answered no request any more, and no progress or log of a worker reached a client.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9059" id="mordew-0009059">mordew 0.0.0.9059<a class="anchor" aria-label="anchor" href="#mordew-0009059"></a></h2>
 <ul><li>The vignettes “Security” and “Why <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a>” link to RAppArmor with the canonical URL of a CRAN package, which <code>R CMD check --as-cran</code> asks for.</li>
