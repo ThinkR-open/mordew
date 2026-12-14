@@ -1,19 +1,22 @@
 Package: mordew
 Title: Build, Test and Ship 'MCP' Servers as R Packages
-Version: 0.0.0.9063
+Version: 0.0.0.9064
 Authors@R: c(
     person("Colin", "Fay", , "contact@colinfay.me", role = c("cre", "aut"),
            comment = c(ORCID = "0000-0001-7343-1846")),
     person("ThinkR", role = "cph")
   )
 Description: An opinionated framework for building Model Context Protocol
-    ('MCP') servers as R packages. Each tool is a documented and tested R
+    ('MCP', <https://modelcontextprotocol.io/specification/2025-11-25>)
+    servers as R packages. Each tool is a documented and tested R
     function. The package provides scaffolding, a tool registry generated
     from 'roxygen2' documentation, testing helpers and deployment helpers.
 License: MIT + file LICENSE
 URL: https://github.com/ThinkR-open/mordew,
     https://thinkr-open.github.io/mordew/
 BugReports: https://github.com/ThinkR-open/mordew/issues
+Depends:
+    R (>= 4.1.0)
 Imports:
     digest,
     jsonlite (>= 2.0.0),
