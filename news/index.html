@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9062</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9063</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,11 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9063" id="mordew-0009063">mordew 0.0.0.9063<a class="anchor" aria-label="anchor" href="#mordew-0009063"></a></h2>
+<ul><li>
+<a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> needs nanonext 1.10.4 or later: the condition variable that keeps a server reading when messages come back to back (0.0.0.9060) relies on a fix of that version.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9062" id="mordew-0009062">mordew 0.0.0.9062<a class="anchor" aria-label="anchor" href="#mordew-0009062"></a></h2>
 <ul><li>A progress or a log that a tool running as a task sends just before it returns reaches the client before the status that ends the task: the task stays <code>working</code> until the end marker of its worker, one second at most. Such a notification was sometimes lost, when the result of the worker reached the front first.</li>
