@@ -9,7 +9,6 @@ call_tool(
   args = list(),
   package = testthat::testing_package(),
   timeout = 90,
-  client = c("mordew", "inspector"),
   task = FALSE,
   answer = NULL,
   sample = NULL,
@@ -24,33 +23,26 @@ call_tool(
 \item{package}{Package that serves the tool, by default the one being
 tested.}
 
-\item{timeout}{Seconds to wait for each answer of the server, with the
-\code{"mordew"} client: longer by default than the 60 seconds a server lets
-a call run, so that a call too long gets the error of the server.}
+\item{timeout}{Seconds to wait for each answer of the server: longer by
+default than the 60 seconds a server lets a call run, so that a call too
+long gets the error of the server.}
 
-\item{client}{MCP client that calls the tool: \code{"mordew"}, its own, or
-\code{"inspector"}, the MCP Inspector run through \code{npx}, which needs Node.js. A
-client written by others checks that the server is understood beyond
-\code{{mordew}}'s own reading of the protocol. \code{"inspector"} is not supported
-on Windows yet.}
-
-\item{task}{\code{TRUE} runs the tool as a task, through \code{tasks/result}, with
-the \code{"mordew"} client. A tool tagged \verb{@mcpTask required} always runs as
-one.}
+\item{task}{\code{TRUE} runs the tool as a task, through \code{tasks/result}. A tool
+tagged \verb{@mcpTask required} always runs as one.}
 
 \item{answer}{What the user answers when the tool asks before it runs
-(\verb{@mcpConfirm}, \verb{@mcpElicit}), with the \code{"mordew"} client: a named list
-of the fields of the form, accepted, \code{list()} to accept a confirmation,
-or \code{"decline"} or \code{"cancel"}, also the answer to every form of
-\code{\link[=ask]{ask()}}. \code{NULL} calls as a client that cannot ask the user.}
+(\verb{@mcpConfirm}, \verb{@mcpElicit}): a named list of the fields of the form,
+accepted, \code{list()} to accept a confirmation, or \code{"decline"} or
+\code{"cancel"}, also the answer to every form of \code{\link[=ask]{ask()}}. \code{NULL} calls as a
+client that cannot ask the user.}
 
 \item{sample}{The text the model of the client writes when the tool asks
-for one (\verb{@mcpSample}, \code{\link[=input_sample]{input_sample()}}), with the \code{"mordew"} client.
-\code{NULL} calls as a client that cannot sample.}
+for one (\verb{@mcpSample}, \code{\link[=input_sample]{input_sample()}}). \code{NULL} calls as a client that
+cannot sample.}
 
 \item{roots}{The URIs of the roots of the client, a character vector, when
-the tool asks for them (\code{\link[=input_roots]{input_roots()}}), with the \code{"mordew"} client.
-\code{NULL} calls as a client without roots.}
+the tool asks for them (\code{\link[=input_roots]{input_roots()}}). \code{NULL} calls as a client
+without roots.}
 }
 \value{
 The tool result: a list with \code{content} and \code{isError}.

@@ -19,23 +19,23 @@ read_resource(
 \item{package}{Package that serves the tool, by default the one being
 tested.}
 
-\item{timeout}{Seconds to wait for each answer of the server, with the
-\code{"mordew"} client: longer by default than the 60 seconds a server lets
-a call run, so that a call too long gets the error of the server.}
+\item{timeout}{Seconds to wait for each answer of the server: longer by
+default than the 60 seconds a server lets a call run, so that a call too
+long gets the error of the server.}
 
 \item{answer}{What the user answers when the tool asks before it runs
-(\verb{@mcpConfirm}, \verb{@mcpElicit}), with the \code{"mordew"} client: a named list
-of the fields of the form, accepted, \code{list()} to accept a confirmation,
-or \code{"decline"} or \code{"cancel"}, also the answer to every form of
-\code{\link[=ask]{ask()}}. \code{NULL} calls as a client that cannot ask the user.}
+(\verb{@mcpConfirm}, \verb{@mcpElicit}): a named list of the fields of the form,
+accepted, \code{list()} to accept a confirmation, or \code{"decline"} or
+\code{"cancel"}, also the answer to every form of \code{\link[=ask]{ask()}}. \code{NULL} calls as a
+client that cannot ask the user.}
 
 \item{sample}{The text the model of the client writes when the tool asks
-for one (\verb{@mcpSample}, \code{\link[=input_sample]{input_sample()}}), with the \code{"mordew"} client.
-\code{NULL} calls as a client that cannot sample.}
+for one (\verb{@mcpSample}, \code{\link[=input_sample]{input_sample()}}). \code{NULL} calls as a client that
+cannot sample.}
 
 \item{roots}{The URIs of the roots of the client, a character vector, when
-the tool asks for them (\code{\link[=input_roots]{input_roots()}}), with the \code{"mordew"} client.
-\code{NULL} calls as a client without roots.}
+the tool asks for them (\code{\link[=input_roots]{input_roots()}}). \code{NULL} calls as a client
+without roots.}
 }
 \value{
 The result of \code{resources/read}: a list with \code{contents}.

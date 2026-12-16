@@ -65,38 +65,6 @@ a pattern; `add_resource()` writes that test with the resource.
 `structuredContent` against its `@mcpOutput`, as the specification asks
 clients to.
 
-With `client = "inspector"`, `call_tool()` makes the same call through the
-MCP Inspector, the reference client of the MCP project, run with `npx`
-in its CLI mode, pinned to the version checked. The server and
-`{mordew}`'s client share one reading of the protocol, so a mistake in it
-would pass unnoticed between them: a client written by others catches it.
-Both clients give the same result shape, so a test can compare them.
-`client = "inspector"` is not supported on Windows yet, hence the
-`skip_on_os()`:
-
-```r
-test_that("summarise_runs answers the same through the MCP Inspector", {
-  skip_on_cran()
-  skip_on_os(
-    "windows"
-  )
-  args <- list(
-    year = 2025
-  )
-  expect_identical(
-    call_tool(
-      "summarise_runs",
-      args,
-      client = "inspector"
-    ),
-    call_tool(
-      "summarise_runs",
-      args
-    )
-  )
-})
-```
-
 **Level 3, behaviour**, uses evals: each case is a user prompt with the
 tool calls to accept, scored over several runs. Evals need the `claude` CLI
 logged in or an API key, cost one request per run and are not
@@ -180,9 +148,11 @@ The helpers: `call_tool()`, `expect_tool_error()`, `read_resource()`,
 the official conformance suite against it, through `npx`: by default the
 twelve that need no tool of the suite, such as `server-initialize`,
 `tools-list` or `dns-rebinding-protection`. It stops when the suite ran
-no check, as when `npx` fails without network. `mcp_client()`,
-`mcp_request()` and `mcp_close()` talk to any MCP server over stdio, as
-`call_tool()` does inside.
+no check, as when `npx` fails without network. The server and
+`{mordew}`'s client share one reading of the protocol, so a mistake in it
+would pass unnoticed between them: the suite, written by others, catches
+it. `mcp_client()`, `mcp_request()` and `mcp_close()` talk to any MCP
+server over stdio, as `call_tool()` does inside.
 
 ## The official conformance suite
 

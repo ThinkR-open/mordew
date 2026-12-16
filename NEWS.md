@@ -1,3 +1,9 @@
+# mordew 0.0.0.9069
+
+* `call_tool()` loses its argument `client`, and the call through the MCP
+  Inspector with it (#123). `expect_conformance()` checks the server with a
+  client written by others.
+
 # mordew 0.0.0.9068
 
 * `call_tool()` loses its argument `transport`, which took `"stdio"` only

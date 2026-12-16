@@ -28,18 +28,18 @@ mcp_close(client)
 that gets none is cancelled with \code{notifications/cancelled}.}
 
 \item{answer}{What the user answers when the tool asks before it runs
-(\verb{@mcpConfirm}, \verb{@mcpElicit}), with the \code{"mordew"} client: a named list
-of the fields of the form, accepted, \code{list()} to accept a confirmation,
-or \code{"decline"} or \code{"cancel"}, also the answer to every form of
-\code{\link[=ask]{ask()}}. \code{NULL} calls as a client that cannot ask the user.}
+(\verb{@mcpConfirm}, \verb{@mcpElicit}): a named list of the fields of the form,
+accepted, \code{list()} to accept a confirmation, or \code{"decline"} or
+\code{"cancel"}, also the answer to every form of \code{\link[=ask]{ask()}}. \code{NULL} calls as a
+client that cannot ask the user.}
 
 \item{sample}{The text the model of the client writes when the tool asks
-for one (\verb{@mcpSample}, \code{\link[=input_sample]{input_sample()}}), with the \code{"mordew"} client.
-\code{NULL} calls as a client that cannot sample.}
+for one (\verb{@mcpSample}, \code{\link[=input_sample]{input_sample()}}). \code{NULL} calls as a client that
+cannot sample.}
 
 \item{roots}{The URIs of the roots of the client, a character vector, when
-the tool asks for them (\code{\link[=input_roots]{input_roots()}}), with the \code{"mordew"} client.
-\code{NULL} calls as a client without roots.}
+the tool asks for them (\code{\link[=input_roots]{input_roots()}}). \code{NULL} calls as a client
+without roots.}
 
 \item{client}{A client made by \code{mcp_client()}.}
 

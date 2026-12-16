@@ -113,31 +113,3 @@ local_fake_claude <- function(
     env
   )
 }
-
-local_fake_npx <- function(
-  record,
-  output = "inspector-call.json",
-  stderr = NULL,
-  status = 0,
-  env = parent.frame()
-) {
-  local_fake_command(
-    "npx",
-    c(
-      record_args(
-        record
-      ),
-      print_fixture(
-        output
-      ),
-      print_stderr(
-        stderr
-      ),
-      paste(
-        "exit",
-        status
-      )
-    ),
-    env
-  )
-}
