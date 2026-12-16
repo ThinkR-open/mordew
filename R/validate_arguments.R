@@ -1,49 +1,69 @@
 validate_arguments <- function(
   arguments,
   schema,
-  label = "argument"
+  label = "argument",
+  path = NULL
 ) {
-  check_fields(
-    arguments,
-    schema,
-    NULL,
-    label
-  )
-}
-
-check_fields <- function(
-  value,
-  schema,
-  path,
-  label
-) {
-  stop_on_first(
-    setdiff(
-      names(value),
-      names(schema$properties)
+  misnamed <- c(
+    name_problem(
+      "Unknown",
+      setdiff(
+        names(arguments),
+        names(schema$properties)
+      ),
+      label,
+      path
     ),
-    "Unknown",
-    path,
-    label
+    name_problem(
+      "Missing",
+      setdiff(
+        schema$required,
+        names(arguments)
+      ),
+      label,
+      path
+    )
   )
-  stop_on_first(
-    setdiff(
-      schema$required,
-      names(value)
-    ),
-    "Missing",
-    path,
-    label
-  )
-  for (name in names(value)) {
-    check_value(
-      value[[name]],
+  if (!is.null(misnamed)) {
+    return(
+      misnamed[[1]]
+    )
+  }
+  for (name in names(arguments)) {
+    problem <- value_problem(
+      arguments[[name]],
       schema$properties[[name]],
+      label,
       field_path(
         path,
         name
+      )
+    )
+    if (!is.null(problem)) {
+      return(
+        problem
+      )
+    }
+  }
+}
+
+name_problem <- function(
+  problem,
+  names,
+  label,
+  path
+) {
+  if (length(names) > 0) {
+    paste0(
+      problem,
+      " ",
+      label,
+      " `",
+      field_path(
+        path,
+        names[[1]]
       ),
-      label
+      "`."
     )
   }
 }
@@ -52,70 +72,76 @@ field_path <- function(
   path,
   name
 ) {
-  if (is.null(path)) {
-    return(
+  paste(
+    c(
+      path,
       name
-    )
-  }
-  paste0(
-    path,
-    ".",
-    name
+    ),
+    collapse = "."
   )
 }
 
-check_value <- function(
+value_problem <- function(
   value,
   schema,
-  path,
-  label
+  label,
+  path
 ) {
   problem <- argument_problem(
     value,
     schema
   )
   if (!is.null(problem)) {
-    stop(
-      toupper(
+    return(
+      paste0(
+        toupper(
+          substring(
+            label,
+            1,
+            1
+          )
+        ),
         substring(
           label,
-          1,
-          1
-        )
-      ),
-      substring(
+          2
+        ),
+        " `",
+        path,
+        "` must ",
+        problem,
+        "."
+      )
+    )
+  }
+  if (schema_type(schema) == "object") {
+    return(
+      validate_arguments(
+        value,
+        schema,
         label,
-        2
-      ),
-      " `",
-      path,
-      "` must ",
-      problem,
-      "."
+        path
+      )
     )
   }
   if (schema_type(schema) == "array") {
     for (i in seq_along(value)) {
-      check_value(
+      problem <- value_problem(
         value[[i]],
         schema$items,
+        label,
         paste0(
           path,
           "[",
           i - 1,
           "]"
-        ),
-        label
+        )
       )
+      if (!is.null(problem)) {
+        return(
+          problem
+        )
+      }
     }
-  }
-  if (schema_type(schema) == "object") {
-    check_fields(
-      value,
-      schema,
-      path,
-      label
-    )
   }
 }
 
@@ -359,25 +385,4 @@ has_type <- function(
         )
       )
   )
-}
-
-stop_on_first <- function(
-  offending,
-  problem,
-  path,
-  label
-) {
-  if (length(offending) > 0) {
-    stop(
-      problem,
-      " ",
-      label,
-      " `",
-      field_path(
-        path,
-        offending[[1]]
-      ),
-      "`."
-    )
-  }
 }

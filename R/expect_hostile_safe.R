@@ -58,15 +58,9 @@ expect_hostile_safe <- function(
       "tools/list"
     )$result$tools
   )$inputSchema
-  problem <- tryCatch(
-    {
-      validate_arguments(
-        args,
-        schema
-      )
-      NULL
-    },
-    error = conditionMessage
+  problem <- validate_arguments(
+    args,
+    schema
   )
   failure <- if (is.null(problem)) {
     hostile_failure(

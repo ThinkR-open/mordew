@@ -8,7 +8,6 @@
 #'
 #' @param tool Name of the tool.
 #' @param args Named list of arguments.
-#' @param transport Transport to the server: `"stdio"`.
 #' @param package Package that serves the tool, by default the one being
 #'   tested.
 #' @param timeout Seconds to wait for each answer of the server, with the
@@ -51,7 +50,6 @@
 call_tool <- function(
   tool,
   args = list(),
-  transport = "stdio",
   package = testthat::testing_package(),
   timeout = 90,
   client = c(
@@ -63,10 +61,6 @@ call_tool <- function(
   sample = NULL,
   roots = NULL
 ) {
-  match.arg(
-    transport,
-    "stdio"
-  )
   result <- switch(
     match.arg(
       client

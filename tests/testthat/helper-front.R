@@ -4,12 +4,70 @@ front_text <- function(
 ) {
   as.character(
     json_line(
-      front_respond(
+      answered(
         text,
         front
       )
     )
   )
+}
+
+answered <- function(
+  text,
+  front
+) {
+  response <- front_respond(
+    text,
+    front
+  )
+  if (promises::is.promise(response)) {
+    return(
+      settle(
+        response
+      )
+    )
+  }
+  response
+}
+
+# runs the calls of the front in this process, as a worker would
+in_process_front <- function(
+  ...,
+  envir = NULL,
+  env = parent.frame()
+) {
+  front <- new_front(
+    ...,
+    pool = new_pool(
+      "runlog",
+      1,
+      60,
+      0
+    )
+  )
+  local_mocked_bindings(
+    served = function(package) {
+      list(
+        registry = front$registry,
+        envir = envir,
+        resources = front$resources,
+        prompts = front$prompts
+      )
+    },
+    in_worker = function(message, package, server, timeout, call) {
+      call$end()
+      promises::promise_resolve(
+        worker_respond(
+          message,
+          package,
+          server,
+          .libPaths()
+        )
+      )
+    },
+    .env = env
+  )
+  front
 }
 
 modern_meta <- '"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}'
@@ -42,7 +100,9 @@ tasks_meta <- '"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelc
 
 url_meta <- '"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{"elicitation":{"url":{}}}'
 
-url_front <- function() {
+url_front <- function(
+  env = parent.frame()
+) {
   envir <- new.env()
   envir$key_page <- function(...) {
     elicit_url(
@@ -51,9 +111,10 @@ url_front <- function() {
       "runlog-key"
     )
   }
-  new_front(
+  in_process_front(
     runlog_server,
     envir = envir,
+    env = env,
     resources = list(
       "runlog://key" = list(
         fun = "key_page",

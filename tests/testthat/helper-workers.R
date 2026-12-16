@@ -81,3 +81,27 @@ nap_package <- function(
     )
   )
 }
+
+worker_front <- function(
+  timeout = 60,
+  queue = 0,
+  env = parent.frame()
+) {
+  front <- package_front(
+    "runlog",
+    1,
+    timeout,
+    queue,
+    completions = 10,
+    tool_calls = 10,
+    tasks = 8,
+    task_requests = 20
+  )
+  withr::defer(
+    close(
+      front$channel$socket
+    ),
+    envir = env
+  )
+  front
+}

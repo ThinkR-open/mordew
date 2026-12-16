@@ -7,7 +7,6 @@
 call_tool(
   tool,
   args = list(),
-  transport = "stdio",
   package = testthat::testing_package(),
   timeout = 90,
   client = c("mordew", "inspector"),
@@ -21,8 +20,6 @@ call_tool(
 \item{tool}{Name of the tool.}
 
 \item{args}{Named list of arguments.}
-
-\item{transport}{Transport to the server: \code{"stdio"}.}
 
 \item{package}{Package that serves the tool, by default the one being
 tested.}

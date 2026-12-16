@@ -88,7 +88,7 @@ test_that("http_handler() keeps UTF-8 text intact in a C locale", {
   )
 
   http_handler(
-    new_front(
+    in_process_front(
       registry = list(
         echo = list(
           fun = "echo",
@@ -109,6 +109,11 @@ test_that("http_handler() keeps UTF-8 text intact in a C locale", {
     conn,
     request
   )
+  while (length(conn$sent) == 0) {
+    later::run_now(
+      0.1
+    )
+  }
 
   expect_equal(
     conn$sent,

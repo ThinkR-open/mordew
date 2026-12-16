@@ -52,7 +52,7 @@ test_that("front_respond() lets clients keep the lists an hour for everyone, and
   envir$latest <- function() {
     "Latest runs"
   }
-  front <- new_front(
+  front <- in_process_front(
     runlog_server,
     envir = envir,
     resources = list(
@@ -67,7 +67,7 @@ test_that("front_respond() lets clients keep the lists an hour for everyone, and
     )
   )
   hints <- function(method, params = "") {
-    front_respond(
+    answered(
       modern_request(
         method,
         params
@@ -163,7 +163,7 @@ test_that("front_respond() answers -32602 to a 2026-07-28 read of a resource it 
         "resources/read",
         '"uri":"runlog://nothing",'
       ),
-      new_front(
+      in_process_front(
         runlog_server
       )
     ),

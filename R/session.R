@@ -1,7 +1,6 @@
 new_front <- function(
   server = NULL,
   registry = list(),
-  envir = NULL,
   resources = list(),
   prompts = list(),
   pool = NULL,
@@ -12,7 +11,6 @@ new_front <- function(
     list(
       server = server,
       registry = registry,
-      envir = envir,
       resources = resources,
       prompts = prompts,
       pool = pool,

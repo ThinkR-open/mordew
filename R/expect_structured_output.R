@@ -75,21 +75,15 @@ structured_problem <- function(
       )
     )
   }
-  tryCatch(
-    validate_arguments(
-      result$structuredContent,
-      schema,
-      "field"
-    ),
-    error = function(
-      error
-    ) {
-      paste0(
-        "returned structured content that does not match its output schema: ",
-        conditionMessage(
-          error
-        )
-      )
-    }
+  problem <- validate_arguments(
+    result$structuredContent,
+    schema,
+    "field"
   )
+  if (!is.null(problem)) {
+    paste0(
+      "returned structured content that does not match its output schema: ",
+      problem
+    )
+  }
 }

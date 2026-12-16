@@ -33,7 +33,6 @@ package_front <- function(
   front <- new_front(
     server,
     entries$registry,
-    entries$envir,
     entries$resources,
     entries$prompts,
     pool,

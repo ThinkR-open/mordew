@@ -65,26 +65,20 @@ seal_inputs <- function(
       response
     )
   }
-  for (request in response$result$inputRequests) {
-    if (
-      !input_supported(
-        request,
-        client
-      )
-    ) {
-      needs <- input_needs(
-        request$method
-      )
-      return(
-        rpc_response(
-          message[["id"]],
-          missing_capability(
-            needs$need,
-            needs$required
-          )
+  needs <- unmet_needs(
+    response$result$inputRequests,
+    client
+  )
+  if (!is.null(needs)) {
+    return(
+      rpc_response(
+        message[["id"]],
+        missing_capability(
+          needs$need,
+          needs$required
         )
       )
-    }
+    )
   }
   body <- base64(
     as.character(

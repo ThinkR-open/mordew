@@ -147,7 +147,7 @@ test_that("serve_stdio() keeps UTF-8 text intact in a C locale", {
   expect_equal(
     serve_lines(
       line,
-      new_front(
+      in_process_front(
         registry = list(
           echo = list(
             fun = "echo",
@@ -184,7 +184,7 @@ test_that("serve_stdio() sends what a tool prints to stderr", {
     capture.output(
       written <- serve_lines(
         '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"chatty"}}',
-        new_front(
+        in_process_front(
           registry = list(
             chatty = list(
               fun = "chatty",

@@ -86,12 +86,6 @@ test_that("run_mcp_server() serves the tools of an installed package", {
       )
     )
   )
-  expect_identical(
-    front$envir,
-    asNamespace(
-      "runlog"
-    )
-  )
   expect_equal(
     front$resources,
     list(

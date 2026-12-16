@@ -1,5 +1,5 @@
 test_that("validate_arguments() rejects an unknown argument", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         surface = "road",
@@ -14,7 +14,7 @@ test_that("validate_arguments() rejects an unknown argument", {
 })
 
 test_that("validate_arguments() rejects a missing required argument", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(),
       type_object(
@@ -26,7 +26,7 @@ test_that("validate_arguments() rejects a missing required argument", {
 })
 
 test_that("validate_arguments() rejects a string argument of another type", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         surface = 12
@@ -40,7 +40,7 @@ test_that("validate_arguments() rejects a string argument of another type", {
 })
 
 test_that("validate_arguments() accepts an integer with a zero fractional part", {
-  expect_no_error(
+  expect_null(
     validate_arguments(
       list(
         year = 2023.0
@@ -53,7 +53,7 @@ test_that("validate_arguments() accepts an integer with a zero fractional part",
 })
 
 test_that("validate_arguments() rejects a fractional number for an integer", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         year = 2023.5
@@ -67,7 +67,7 @@ test_that("validate_arguments() rejects a fractional number for an integer", {
 })
 
 test_that("validate_arguments() rejects a number argument of another type", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         distance = "10"
@@ -81,7 +81,7 @@ test_that("validate_arguments() rejects a number argument of another type", {
 })
 
 test_that("validate_arguments() rejects a boolean argument of another type", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         trail = "true"
@@ -95,7 +95,7 @@ test_that("validate_arguments() rejects a boolean argument of another type", {
 })
 
 test_that("validate_arguments() rejects an object for an array", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         surfaces = list(
@@ -113,7 +113,7 @@ test_that("validate_arguments() rejects an object for an array", {
 })
 
 test_that("validate_arguments() rejects an array for an object", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         period = list(
@@ -131,7 +131,7 @@ test_that("validate_arguments() rejects an array for an object", {
 })
 
 test_that("validate_arguments() rejects a value outside the enum", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         surface = "beach"
@@ -151,7 +151,7 @@ test_that("validate_arguments() rejects a value outside the enum", {
 })
 
 test_that("validate_arguments() rejects a number too large for a double", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       jsonlite::parse_json(
         '{"distance": 1e999}'
@@ -165,7 +165,7 @@ test_that("validate_arguments() rejects a number too large for a double", {
 })
 
 test_that("validate_arguments() rejects a value under the minimum", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         year = 2010
@@ -181,7 +181,7 @@ test_that("validate_arguments() rejects a value under the minimum", {
 })
 
 test_that("validate_arguments() rejects a value over the maximum", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         share = 1.5
@@ -197,7 +197,7 @@ test_that("validate_arguments() rejects a value over the maximum", {
 })
 
 test_that("validate_arguments() accepts the values at the bounds of their schema", {
-  expect_no_error(
+  expect_null(
     validate_arguments(
       list(
         year = 2015,
@@ -230,7 +230,7 @@ test_that("validate_arguments() accepts the values at the bounds of their schema
 })
 
 test_that("validate_arguments() rejects a string not matching the pattern", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         zip = "7500"
@@ -241,13 +241,12 @@ test_that("validate_arguments() rejects a string not matching the pattern", {
         )
       )$schema
     ),
-    "Argument `zip` must match the pattern ^[0-9]{5}$.",
-    fixed = TRUE
+    "Argument `zip` must match the pattern ^[0-9]{5}$."
   )
 })
 
 test_that("validate_arguments() reads the pattern as ECMA-262 does", {
-  expect_no_error(
+  expect_null(
     validate_arguments(
       list(
         date = "2023-04-01"
@@ -262,7 +261,7 @@ test_that("validate_arguments() reads the pattern as ECMA-262 does", {
 })
 
 test_that("validate_arguments() checks each item of an array", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         surfaces = list(
@@ -276,13 +275,12 @@ test_that("validate_arguments() checks each item of an array", {
         )
       )$schema
     ),
-    "Argument `surfaces[1]` must be of type string.",
-    fixed = TRUE
+    "Argument `surfaces[1]` must be of type string."
   )
 })
 
 test_that("validate_arguments() checks each field of a nested object", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         period = list(
@@ -295,13 +293,12 @@ test_that("validate_arguments() checks each field of a nested object", {
         )
       )$schema
     ),
-    "Argument `period.year` must be of type integer.",
-    fixed = TRUE
+    "Argument `period.year` must be of type integer."
   )
 })
 
 test_that("validate_arguments() rejects a missing field of a nested object", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         period = list(
@@ -317,13 +314,12 @@ test_that("validate_arguments() rejects a missing field of a nested object", {
         )
       )$schema
     ),
-    "Missing argument `period.year`.",
-    fixed = TRUE
+    "Missing argument `period.year`."
   )
 })
 
 test_that("validate_arguments() rejects an integer beyond the R integer range, and gives the range", {
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         steps = 3e9
@@ -332,8 +328,7 @@ test_that("validate_arguments() rejects an integer beyond the R integer range, a
         steps = type_integer()
       )$schema
     ),
-    "Argument `steps` must be an integer between -2147483647 and 2147483647.",
-    fixed = TRUE
+    "Argument `steps` must be an integer between -2147483647 and 2147483647."
   )
 })
 
@@ -343,7 +338,7 @@ test_that("validate_arguments() names the fields of a result when asked", {
     distance = type_number()
   )$schema
 
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         runs = "twelve",
@@ -352,10 +347,9 @@ test_that("validate_arguments() names the fields of a result when asked", {
       schema,
       "field"
     ),
-    "Field `runs` must be of type integer.",
-    fixed = TRUE
+    "Field `runs` must be of type integer."
   )
-  expect_error(
+  expect_identical(
     validate_arguments(
       list(
         runs = 12
@@ -363,8 +357,7 @@ test_that("validate_arguments() names the fields of a result when asked", {
       schema,
       "field"
     ),
-    "Missing field `distance`.",
-    fixed = TRUE
+    "Missing field `distance`."
   )
 })
 
@@ -372,16 +365,13 @@ validation_error <- function(
   value,
   type
 ) {
-  tryCatch(
-    validate_arguments(
-      list(
-        x = value
-      ),
-      type_object(
-        x = type
-      )$schema
+  validate_arguments(
+    list(
+      x = value
     ),
-    error = conditionMessage
+    type_object(
+      x = type
+    )$schema
   )
 }
 

@@ -407,9 +407,6 @@ test_that("handle_http() runs a tool call in a worker and answers with a promise
     1,
     "runlog"
   )
-  namespace <- asNamespace(
-    "runlog"
-  )
 
   response <- wait_for(
     handle_http(
@@ -418,19 +415,7 @@ test_that("handle_http() runs a tool call in a worker and answers with a promise
           "whoami"
         )
       ),
-      new_front(
-        server_identity(
-          "runlog"
-        ),
-        namespace$mordew_registry,
-        namespace,
-        pool = new_pool(
-          "runlog",
-          1,
-          60,
-          0
-        )
-      )
+      worker_front()
     )
   )
 
@@ -461,29 +446,13 @@ test_that("handle_http() reads a resource in a worker", {
     1,
     "runlog"
   )
-  namespace <- asNamespace(
-    "runlog"
-  )
 
   response <- wait_for(
     handle_http(
       http_request(
         resource_read_body
       ),
-      new_front(
-        server_identity(
-          "runlog"
-        ),
-        namespace$mordew_registry,
-        namespace,
-        pool = new_pool(
-          "runlog",
-          1,
-          60,
-          0
-        ),
-        resources = namespace$mordew_resources
-      )
+      worker_front()
     )
   )
 
@@ -559,29 +528,13 @@ test_that("handle_http() gets a prompt in a worker", {
     1,
     "runlog"
   )
-  namespace <- asNamespace(
-    "runlog"
-  )
 
   response <- wait_for(
     handle_http(
       http_request(
         prompt_get_body
       ),
-      new_front(
-        server_identity(
-          "runlog"
-        ),
-        namespace$mordew_registry,
-        namespace,
-        pool = new_pool(
-          "runlog",
-          1,
-          60,
-          0
-        ),
-        prompts = namespace$mordew_prompts
-      )
+      worker_front()
     )
   )
 
@@ -758,11 +711,9 @@ test_that("handle_http() stops a tool call that runs too long", {
     1,
     "runlog"
   )
-  pool <- new_pool(
-    "runlog",
-    1,
-    1,
-    0
+  front <- worker_front(
+    timeout = 1,
+    queue = 0
   )
 
   response <- wait_for(
@@ -775,12 +726,7 @@ test_that("handle_http() stops a tool call that runs too long", {
           )
         )
       ),
-      new_front(
-        server_identity(
-          "runlog"
-        ),
-        pool = pool
-      )
+      front
     )
   )
 
@@ -791,7 +737,7 @@ test_that("handle_http() stops a tool call that runs too long", {
     "The tool did not finish within 1 seconds."
   )
   expect_identical(
-    pool$in_flight,
+    front$pool$in_flight,
     0
   )
 })
@@ -827,17 +773,7 @@ test_that("handle_http() answers when the worker running a tool stops", {
           "stop_r"
         )
       ),
-      new_front(
-        server_identity(
-          "runlog"
-        ),
-        pool = new_pool(
-          "runlog",
-          1,
-          60,
-          0
-        )
-      )
+      worker_front()
     )
   )
 
@@ -860,11 +796,9 @@ test_that("handle_http() queues a call until a worker is free, then times its ru
     1,
     "runlog"
   )
-  pool <- new_pool(
-    "runlog",
-    1,
-    1.5,
-    1
+  front <- worker_front(
+    timeout = 1.5,
+    queue = 1
   )
   call_nap <- function() {
     handle_http(
@@ -876,19 +810,14 @@ test_that("handle_http() queues a call until a worker is free, then times its ru
           )
         )
       ),
-      new_front(
-        server_identity(
-          "runlog"
-        ),
-        pool = pool
-      )
+      front
     )
   }
 
   first <- call_nap()
   second <- call_nap()
   queued <- length(
-    pool$waiting
+    front$pool$waiting
   )
   first <- wait_for(
     first
@@ -917,9 +846,9 @@ test_that("handle_http() queues a call until a worker is free, then times its ru
   )
   expect_identical(
     c(
-      pool$in_flight,
+      front$pool$in_flight,
       length(
-        pool$waiting
+        front$pool$waiting
       )
     ),
     c(
@@ -967,11 +896,9 @@ test_that("handle_http() replaces a worker that stops", {
     1,
     "runlog"
   )
-  pool <- new_pool(
-    "runlog",
-    1,
-    10,
-    0
+  front <- worker_front(
+    timeout = 10,
+    queue = 0
   )
   call_tool_over_http <- function(name) {
     wait_for(
@@ -981,12 +908,7 @@ test_that("handle_http() replaces a worker that stops", {
             name
           )
         ),
-        new_front(
-          server_identity(
-            "runlog"
-          ),
-          pool = pool
-        )
+        front
       )
     )
   }

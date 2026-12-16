@@ -127,26 +127,22 @@ check_answer <- function(
     )
   }
   if (answer[["action"]] == "accept") {
-    tryCatch(
-      validate_arguments(
-        as.list(
-          answer[["content"]]
-        ),
-        request$params$requestedSchema,
-        "field"
+    problem <- validate_arguments(
+      as.list(
+        answer[["content"]]
       ),
-      error = function(error) {
-        stop(
-          "The answer to `",
-          name,
-          "` does not fit its form: ",
-          conditionMessage(
-            error
-          ),
-          call. = FALSE
-        )
-      }
+      request$params$requestedSchema,
+      "field"
     )
+    if (!is.null(problem)) {
+      stop(
+        "The answer to `",
+        name,
+        "` does not fit its form: ",
+        problem,
+        call. = FALSE
+      )
+    }
   }
 }
 
@@ -285,6 +281,26 @@ input_supported <- function(
       client[["roots"]]
     )
   )
+}
+
+unmet_needs <- function(
+  requests,
+  client
+) {
+  unmet <- Find(
+    function(request) {
+      !input_supported(
+        request,
+        client
+      )
+    },
+    requests
+  )
+  if (!is.null(unmet)) {
+    input_needs(
+      unmet$method
+    )
+  }
 }
 
 input_needs <- function(

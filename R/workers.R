@@ -232,7 +232,7 @@ after_end <- function(
   ended,
   response
 ) {
-  if (call$cancelled || is.null(call$channel)) {
+  if (call$cancelled) {
     return(
       response
     )
@@ -410,18 +410,28 @@ worker_respond <- function(
     )
     the$call <- the$inputs <- the$trace <- NULL
   })
-  entries <- served(
-    package
+  stdout_to_stderr(
+    handle_message(
+      message,
+      server,
+      served(
+        package
+      ),
+      elicited
+    )
   )
-  respond(
-    message,
-    server,
-    entries$registry,
-    entries$envir,
-    entries$resources,
-    entries$prompts,
-    elicited = elicited
+}
+
+stdout_to_stderr <- function(
+  code
+) {
+  sink(
+    stderr()
   )
+  on.exit(
+    sink()
+  )
+  code
 }
 
 is_worker_call <- function(

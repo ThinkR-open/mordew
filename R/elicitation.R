@@ -119,18 +119,14 @@ elicitation_question <- function(
     params[["arguments"]]
   )
   valid <- !is.null(entry$elicit) &&
-    (length(arguments) == 0 || !is.null(names(arguments))) &&
-    tryCatch(
-      {
-        validate_arguments(
-          arguments,
-          entry$tool$inputSchema
-        )
-        TRUE
-      },
-      error = function(error) {
-        FALSE
-      }
+    is_named_call(
+      params
+    ) &&
+    is.null(
+      validate_arguments(
+        arguments,
+        entry$tool$inputSchema
+      )
     )
   if (valid) {
     ask <- if (is.null(entry$elicit$method)) form_question else sample_question
@@ -153,26 +149,20 @@ form_question <- function(
   message,
   schema
 ) {
-  c(
-    list(
-      method = "elicitation/create",
-      params = list(
-        mode = "form",
-        message = message,
-        requestedSchema = schema
-      ),
-      supported = form_supported,
-      refusal = "asks the user before it runs, and the client cannot ask.",
-      outcome = function(answer) {
-        answer_outcome(
-          answer,
-          schema
-        )
-      }
+  list(
+    method = "elicitation/create",
+    params = list(
+      mode = "form",
+      message = message,
+      requestedSchema = schema
     ),
-    input_needs(
-      "elicitation/create"
-    )
+    refusal = "asks the user before it runs, and the client cannot ask.",
+    outcome = function(answer) {
+      answer_outcome(
+        answer,
+        schema
+      )
+    }
   )
 }
 
@@ -180,20 +170,13 @@ sample_question <- function(
   message,
   schema
 ) {
-  request <- input_sample(
-    message
-  )
   c(
     unclass(
-      request
+      input_sample(
+        message
+      )
     ),
     list(
-      supported = function(client) {
-        input_supported(
-          request,
-          client
-        )
-      },
       refusal = "asks the model of the client before it runs, and the client cannot sample.",
       outcome = function(answer) {
         sample_outcome(
@@ -201,9 +184,6 @@ sample_question <- function(
           schema
         )
       }
-    ),
-    input_needs(
-      request$method
     )
   )
 }
@@ -246,9 +226,10 @@ sample_outcome <- function(
     ),
     name
   )
-  problem <- fit_problem(
+  problem <- validate_arguments(
     content,
-    schema
+    schema,
+    "field"
   )
   if (!is.null(problem)) {
     return(
@@ -262,23 +243,6 @@ sample_outcome <- function(
   }
   list(
     content = content
-  )
-}
-
-fit_problem <- function(
-  content,
-  schema
-) {
-  tryCatch(
-    {
-      validate_arguments(
-        content,
-        schema,
-        "field"
-      )
-      NULL
-    },
-    error = conditionMessage
   )
 }
 
@@ -320,88 +284,127 @@ fill_arguments <- function(
   )
 }
 
+ask_client <- function(
+  front,
+  call,
+  requests
+) {
+  ids <- paste0(
+    "mordew-",
+    replicate(
+      length(
+        requests
+      ),
+      nanonext::random(
+        8
+      )
+    )
+  )
+  answered <- Map(
+    function(id, request) {
+      answer <- promises::promise(
+        function(resolve, reject) {
+          front$elicitations[[id]] <- list(
+            scope = call$scope,
+            resolve = resolve
+          )
+        }
+      )
+      call$send(
+        list(
+          jsonrpc = "2.0",
+          id = id,
+          method = request$method,
+          params = request$params
+        )
+      )
+      answer
+    },
+    ids,
+    requests
+  )
+  call$open()
+  call$cancel <- function() {
+    call$close()
+    waiting <- front$elicitations[intersect(ids, names(front$elicitations))]
+    front$elicitations[names(waiting)] <- NULL
+    for (id in names(waiting)) {
+      call$send(
+        list(
+          jsonrpc = "2.0",
+          method = "notifications/cancelled",
+          params = list(
+            requestId = id,
+            reason = "The call was cancelled."
+          )
+        )
+      )
+      waiting[[id]]$resolve(
+        NULL
+      )
+    }
+  }
+  promises::then(
+    promises::promise_all(
+      .list = unname(
+        answered
+      )
+    ),
+    function(answers) {
+      call$close()
+      if (!call$cancelled) {
+        stats::setNames(
+          answers,
+          names(requests)
+        )
+      }
+    }
+  )
+}
+
 ask_user <- function(
   front,
-  peer,
   call,
   question,
   message,
   then
 ) {
   if (
-    !question$supported(
-      peer$client
+    !input_supported(
+      question,
+      call$client
     )
   ) {
     return(
-      rpc_response(
-        message[["id"]],
-        list(
-          result = error_result(
-            paste0(
-              "The tool `",
-              question$tool,
-              "` ",
-              question$refusal
-            )
-          )
+      failure_response(
+        message,
+        paste0(
+          "The tool `",
+          question$tool,
+          "` ",
+          question$refusal
         )
       )
     )
   }
-  id <- paste0(
-    "mordew-",
-    nanonext::random(
-      8
-    )
-  )
-  answered <- promises::promise(
-    function(resolve, reject) {
-      front$elicitations[[id]] <- list(
-        scope = peer$scope,
-        resolve = resolve
-      )
-      call$cancel <- function() {
-        front$elicitations[[id]] <- NULL
-        call$close()
-        peer$send(
-          list(
-            jsonrpc = "2.0",
-            method = "notifications/cancelled",
-            params = list(
-              requestId = id,
-              reason = "The tool call was cancelled."
-            )
-          )
-        )
-        resolve(
-          NULL
-        )
-      }
-    }
-  )
-  call$open()
-  peer$send(
-    list(
-      jsonrpc = "2.0",
-      id = id,
-      method = question$method,
-      params = question$params
-    )
-  )
   promises::then(
-    answered,
-    function(answer) {
-      if (is.null(answer)) {
-        return()
-      }
-      follow_answer(
-        answer,
-        question,
-        message,
-        call,
-        then
+    ask_client(
+      front,
+      call,
+      list(
+        question
       )
+    ),
+    function(answers) {
+      if (!is.null(answers)) {
+        follow_answer(
+          answers[[1]],
+          question,
+          message,
+          call,
+          then
+        )
+      }
     }
   )
 }
@@ -426,16 +429,18 @@ ask_in_result <- function(
       )
     )
   }
+  needs <- unmet_needs(
+    list(
+      question
+    ),
+    call$client
+  )
   rpc_response(
     message[["id"]],
-    if (
-      !question$supported(
-        call$client
-      )
-    ) {
+    if (!is.null(needs)) {
       missing_capability(
-        question$need,
-        question$required
+        needs$need,
+        needs$required
       )
     } else {
       input_required(
@@ -458,15 +463,10 @@ follow_answer <- function(
     answer
   )
   if (is.character(outcome)) {
-    call$close()
     return(
-      rpc_response(
-        message[["id"]],
-        list(
-          result = error_result(
-            outcome
-          )
-        )
+      failure_response(
+        message,
+        outcome
       )
     )
   }
@@ -500,9 +500,10 @@ answer_outcome <- function(
   content <- as.list(
     answer$result$content
   )
-  problem <- fit_problem(
+  problem <- validate_arguments(
     content,
-    schema
+    schema,
+    "field"
   )
   if (!is.null(problem)) {
     return(

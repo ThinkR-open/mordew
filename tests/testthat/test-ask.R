@@ -851,6 +851,84 @@ test_that("cancelling a 2025-11-25 call that waits for the client cancels its re
   )
 })
 
+test_that("cancelling a 2025-11-25 call cancels only the requests the client has not answered", {
+  front <- local_ask_front()
+  local_mocked_bindings(
+    in_worker = function(message, package, server, timeout, call) {
+      promises::promise_resolve(
+        list(
+          jsonrpc = "2.0",
+          id = 1,
+          result = list(
+            resultType = "input_required",
+            inputRequests = list(
+              name = unclass(
+                name_form()
+              ),
+              nickname = unclass(
+                name_form()
+              )
+            )
+          )
+        )
+      )
+    }
+  )
+  peer <- asking_peer()
+  response <- front_respond(
+    legacy_pick_body,
+    front,
+    peer
+  )
+  nickname <- sent_after(
+    peer,
+    2
+  )
+  front_respond(
+    answer_body(
+      peer$sent[[1]]$id,
+      accepted(
+        name = "Ada"
+      )
+    ),
+    front,
+    peer
+  )
+
+  suppressMessages(
+    front_respond(
+      '{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}',
+      front,
+      peer
+    )
+  )
+
+  expect_identical(
+    lapply(
+      peer$sent[-(1:2)],
+      function(message) {
+        message$params$requestId
+      }
+    ),
+    list(
+      nickname$id
+    )
+  )
+  expect_length(
+    front$elicitations,
+    0
+  )
+  expect_length(
+    front$calls,
+    0
+  )
+  expect_null(
+    settle(
+      response
+    )
+  )
+})
+
 test_that("the front signs the requestState with MORDEW_STATE_KEY, or a random key", {
   withr::local_envvar(
     MORDEW_STATE_KEY = "s3cret"

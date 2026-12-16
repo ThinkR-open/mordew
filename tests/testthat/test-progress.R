@@ -469,12 +469,6 @@ test_that("new_call() gives the worker the channel of the front, and whether the
       NULL
     )$progress
   )
-  expect_null(
-    channel_of(
-      new_front(),
-      "p1"
-    )
-  )
 })
 
 progress_package <- function(

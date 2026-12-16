@@ -372,25 +372,27 @@ test_that("handle_http() answers 400 to a 2026-07-28 request it refuses, and 404
     200L
   )
   expect_identical(
-    handle_http(
-      http_request(
-        modern_request(
-          "resources/read",
-          '"uri":"runlog://key",'
+    settle(
+      handle_http(
+        http_request(
+          modern_request(
+            "resources/read",
+            '"uri":"runlog://key",'
+          ),
+          headers = modern_headers(
+            "resources/read",
+            "runlog://key"
+          )
         ),
-        headers = modern_headers(
-          "resources/read",
-          "runlog://key"
-        )
-      ),
-      url_front()
+        url_front()
+      )
     )$status,
     400L
   )
 })
 
 test_that("handle_http() answers 400 and -32020 when an Mcp-Param header differs from the argument it mirrors", {
-  front <- new_front(
+  front <- in_process_front(
     runlog_server,
     registry = list(
       count_laps = list(
@@ -420,7 +422,7 @@ test_that("handle_http() answers 400 and -32020 when an Mcp-Param header differs
     )
   )
   answer <- function(arguments, params) {
-    reply <- handle_http(
+    reply <- settle(promises::promise_resolve(handle_http(
       http_request(
         modern_request(
           "tools/call",
@@ -439,7 +441,7 @@ test_that("handle_http() answers 400 and -32020 when an Mcp-Param header differs
         )
       ),
       front
-    )
+    )))
     list(
       reply$status,
       jsonlite::fromJSON(
@@ -1313,33 +1315,40 @@ test_that("handle_http() checks that the Mcp-Name of a 2026-07-28 task request i
     "tasks/update",
     "tasks/cancel"
   )) {
-    answer <- function(name) {
-      handle_http(
-        http_request(
-          modern_request(
-            method,
-            '"taskId":"runlog-task",'
+    error_code <- function(name) {
+      jsonlite::fromJSON(
+        handle_http(
+          http_request(
+            modern_request(
+              method,
+              '"taskId":"runlog-task",',
+              tasks_meta
+            ),
+            headers = modern_headers(
+              method,
+              name
+            )
           ),
-          headers = modern_headers(
-            method,
-            name
+          new_front(
+            tasks = new_task_store(
+              identity,
+              identity
+            )
           )
-        )
-      )
+        )$body
+      )$error$code
     }
 
     expect_identical(
-      answer(
+      error_code(
         "runlog-task"
-      )$status,
-      404L
+      ),
+      -32602L
     )
     expect_identical(
-      jsonlite::fromJSON(
-        answer(
-          "other-task"
-        )$body
-      )$error$code,
+      error_code(
+        "other-task"
+      ),
       -32020L
     )
   }

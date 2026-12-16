@@ -55,29 +55,6 @@ dispatch <- function(
       )
     )
   }
-  if (
-    is.null(front$pool) ||
-      !is_worker_call(
-        message
-      )
-  ) {
-    return(
-      respond(
-        message,
-        front$server,
-        visible_tools(
-          front$registry,
-          peer$client
-        ),
-        front$envir,
-        front$resources,
-        front$prompts,
-        front$limits,
-        front$tasks,
-        scope = peer$scope
-      )
-    )
-  }
   limited <- limited_response(
     message,
     front$limits,
@@ -86,6 +63,15 @@ dispatch <- function(
   if (!is.null(limited)) {
     return(
       limited
+    )
+  }
+  if (!is_worker_call(message)) {
+    return(
+      answer_in_front(
+        front,
+        peer,
+        message
+      )
     )
   }
   call <- new_call(
@@ -125,11 +111,39 @@ dispatch <- function(
   }
   ask_user(
     front,
-    peer,
     call,
     question,
     message,
     then
+  )
+}
+
+answer_in_front <- function(
+  front,
+  peer,
+  message
+) {
+  task <- task_response(
+    message,
+    front$tasks,
+    peer$scope
+  )
+  if (!is.null(task)) {
+    return(
+      task
+    )
+  }
+  handle_message(
+    message,
+    front$server,
+    list(
+      registry = visible_tools(
+        front$registry,
+        peer$client
+      ),
+      resources = front$resources,
+      prompts = front$prompts
+    )
   )
 }
 
@@ -138,7 +152,7 @@ hand_over <- function(
   message,
   call
 ) {
-  task <- task_response(
+  task <- start_task(
     message,
     front$registry,
     front$tasks,
@@ -200,95 +214,32 @@ ask_inputs <- function(
   message,
   requests
 ) {
-  for (request in requests) {
-    if (
-      !input_supported(
-        request,
-        call$client
-      )
-    ) {
-      return(
-        failure_response(
-          message,
-          paste0(
-            "The call needs ",
-            input_needs(
-              request$method
-            )$need,
-            ", which the client did not declare."
-          )
+  needs <- unmet_needs(
+    requests,
+    call$client
+  )
+  if (!is.null(needs)) {
+    return(
+      failure_response(
+        message,
+        paste0(
+          "The call needs ",
+          needs$need,
+          ", which the client did not declare."
         )
       )
-    }
-  }
-  ids <- paste0(
-    "mordew-",
-    vapply(
-      requests,
-      function(request) {
-        nanonext::random(
-          8
-        )
-      },
-      ""
     )
-  )
-  answered <- Map(
-    function(id, request) {
-      answer <- promises::promise(
-        function(resolve, reject) {
-          front$elicitations[[id]] <- list(
-            scope = call$scope,
-            resolve = resolve
-          )
-        }
-      )
-      call$send(
-        list(
-          jsonrpc = "2.0",
-          id = id,
-          method = request$method,
-          params = request$params
-        )
-      )
-      answer
-    },
-    ids,
-    requests
-  )
-  call$open()
-  call$cancel <- function() {
-    call$close()
-    for (id in ids) {
-      pending <- front$elicitations[[id]]
-      front$elicitations[[id]] <- NULL
-      call$send(
-        list(
-          jsonrpc = "2.0",
-          method = "notifications/cancelled",
-          params = list(
-            requestId = id,
-            reason = "The call was cancelled."
-          )
-        )
-      )
-      pending$resolve(
-        NULL
-      )
-    }
   }
   promises::then(
-    promises::promise_all(
-      .list = unname(
-        answered
-      )
+    ask_client(
+      front,
+      call,
+      requests
     ),
     function(answers) {
-      call$close()
-      if (call$cancelled) {
+      if (is.null(answers)) {
         return()
       }
-      names(answers) <- names(requests)
       for (key in names(answers)) {
         answer <- answers[[key]]
         if (!is.null(answer$error)) {
@@ -357,13 +308,11 @@ new_call <- function(
   call$client <- peer$client
   call$answers <- peer$answers
   call$session <- peer$session
-  call$channel <- if (!is.null(front$channel)) {
-    list(
-      url = front$channel$url,
-      key = call$key,
-      progress = !is.null(call$token)
-    )
-  }
+  call$channel <- list(
+    url = front$channel$url,
+    key = call$key,
+    progress = !is.null(call$token)
+  )
   call$open <- function() {
     front$calls[[call$key]] <- call
   }

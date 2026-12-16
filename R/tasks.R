@@ -1,32 +1,77 @@
 new_task_store <- function(
   start,
   wait,
-  running = 8,
-  max_ttl = 3600000
+  running = 8
 ) {
   list2env(
     list(
       start = start,
       wait = wait,
       running = running,
-      max_ttl = max_ttl,
       tasks = list()
+    )
+  )
+}
+
+start_task <- function(
+  message,
+  registry,
+  store,
+  call
+) {
+  if (!identical(message[["method"]], "tools/call")) {
+    return(
+      NULL
+    )
+  }
+  params <- message[["params"]]
+  entry <- entry_of(
+    registry,
+    params[["name"]]
+  )
+  if (
+    is_modern(
+      message
+    )
+  ) {
+    support <- entry$tool$execution$taskSupport
+    declared <- tasks_declared(
+      call$client
+    )
+    if (is.null(support) || (!declared && identical(support, "optional"))) {
+      return(
+        NULL
+      )
+    }
+    if (!declared) {
+      return(
+        rpc_response(
+          message[["id"]],
+          missing_tasks()
+        )
+      )
+    }
+  } else if (is.null(entry) || is.null(params[["task"]])) {
+    return(
+      NULL
+    )
+  }
+  rpc_response(
+    message[["id"]],
+    new_task(
+      store,
+      entry,
+      message,
+      call
     )
   )
 }
 
 task_response <- function(
   message,
-  registry,
   store,
-  call = NULL,
-  scope = call$scope
+  scope
 ) {
-  if (is.null(store)) {
-    return(
-      NULL
-    )
-  }
   if (
     is_modern(
       message
@@ -35,39 +80,12 @@ task_response <- function(
     return(
       modern_task_response(
         message,
-        registry,
         store,
-        call,
         scope
       )
     )
   }
   params <- message[["params"]]
-  if (identical(message[["method"]], "tools/call")) {
-    entry <- if (!is.null(params[["task"]])) {
-      entry_of(
-        registry,
-        params[["name"]]
-      )
-    }
-    if (is.null(entry)) {
-      return(
-        NULL
-      )
-    }
-    return(
-      rpc_response(
-        message[["id"]],
-        new_task(
-          store,
-          entry,
-          message,
-          call,
-          scope
-        )
-      )
-    )
-  }
   if (
     !message[["method"]] %in%
       c("tasks/get", "tasks/result", "tasks/cancel", "tasks/list")
@@ -140,45 +158,10 @@ task_response <- function(
 
 modern_task_response <- function(
   message,
-  registry,
   store,
-  call,
   scope
 ) {
   params <- message[["params"]]
-  declared <- tasks_declared(
-    client_capabilities(
-      message
-    )
-  )
-  if (identical(message[["method"]], "tools/call")) {
-    entry <- entry_of(
-      registry,
-      params[["name"]]
-    )
-    support <- entry$tool$execution$taskSupport
-    if (is.null(support) || (!declared && identical(support, "optional"))) {
-      return(
-        NULL
-      )
-    }
-    return(
-      rpc_response(
-        message[["id"]],
-        if (declared) {
-          new_task(
-            store,
-            entry,
-            message,
-            call,
-            scope
-          )
-        } else {
-          missing_tasks()
-        }
-      )
-    )
-  }
   if (
     !message[["method"]] %in% c("tasks/get", "tasks/update", "tasks/cancel")
   ) {
@@ -186,7 +169,13 @@ modern_task_response <- function(
       NULL
     )
   }
-  if (!declared) {
+  if (
+    !tasks_declared(
+      client_capabilities(
+        message
+      )
+    )
+  ) {
     return(
       rpc_response(
         message[["id"]],
@@ -273,8 +262,7 @@ new_task <- function(
   store,
   entry,
   message,
-  call,
-  scope
+  call
 ) {
   params <- message[["params"]]
   modern <- is_modern(
@@ -325,17 +313,13 @@ new_task <- function(
   id <- nanonext::random(
     16
   )
-  if (!is.null(call)) {
-    call$task <- id
-  }
+  call$task <- id
   task <- list2env(
     list(
       id = id,
-      scope = scope,
+      scope = call$scope,
       modern = modern,
-      client = client_capabilities(
-        message
-      ),
+      client = call$client,
       request = message,
       call = call,
       round = 0,
@@ -343,8 +327,7 @@ new_task <- function(
       created = now,
       updated = now,
       ttl = task_ttl(
-        if (!modern && is.list(params[["task"]])) params[["task"]][["ttl"]],
-        store$max_ttl
+        if (!modern && is.list(params[["task"]])) params[["task"]][["ttl"]]
       ),
       handle = store$start(
         message,
@@ -496,9 +479,10 @@ task_list <- function(
   )
 }
 
+max_ttl <- 3600000
+
 task_ttl <- function(
-  requested,
-  max_ttl
+  requested
 ) {
   if (is.numeric(requested) && length(requested) == 1 && requested > 0) {
     return(
@@ -679,26 +663,20 @@ ask_in_task <- function(
   task,
   requests
 ) {
-  for (request in requests) {
-    if (
-      !input_supported(
-        request,
-        task$client
-      )
-    ) {
-      needs <- input_needs(
-        request$method
-      )
-      return(
-        fail_task(
-          task,
-          missing_capability(
-            needs$need,
-            needs$required
-          )
+  needs <- unmet_needs(
+    requests,
+    task$client
+  )
+  if (!is.null(needs)) {
+    return(
+      fail_task(
+        task,
+        missing_capability(
+          needs$need,
+          needs$required
         )
       )
-    }
+    )
   }
   task$status <- "input_required"
   task$requests <- requests

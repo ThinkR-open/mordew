@@ -77,14 +77,18 @@ resolved_store <- function(
 create_task <- function(
   store,
   ttl = NULL,
-  registry = tool_registry()
+  registry = tool_registry(),
+  scope = NULL
 ) {
-  task_response(
+  start_task(
     task_call(
       ttl
     ),
     registry,
-    store
+    store,
+    list(
+      scope = scope
+    )
   )
 }
 
@@ -103,9 +107,8 @@ task_request <- function(
         taskId = task_id
       )
     ),
-    tool_registry(),
     store,
-    scope = scope
+    scope
   )
 }
 
@@ -537,11 +540,11 @@ test_that("a task beyond the tasks that may run at once is refused", {
   )
 })
 
-test_that("task_response() leaves the other requests alone", {
+test_that("start_task() leaves a call without a task, and task_response() the other requests", {
   store <- resolved_store()
 
   expect_null(
-    task_response(
+    start_task(
       list(
         jsonrpc = "2.0",
         id = 1,
@@ -551,7 +554,8 @@ test_that("task_response() leaves the other requests alone", {
         )
       ),
       tool_registry(),
-      store
+      store,
+      list()
     )
   )
   expect_null(
@@ -561,14 +565,7 @@ test_that("task_response() leaves the other requests alone", {
         id = 1,
         method = "prompts/list"
       ),
-      tool_registry(),
-      store
-    )
-  )
-  expect_null(
-    task_response(
-      task_call(),
-      tool_registry(),
+      store,
       NULL
     )
   )
@@ -644,9 +641,7 @@ session_task <- function(
   store,
   scope
 ) {
-  task_response(
-    task_call(),
-    tool_registry(),
+  create_task(
     store,
     scope = scope
   )$result$task$taskId
@@ -669,9 +664,8 @@ list_tasks <- function(
         params = params
       )
     ),
-    tool_registry(),
     store,
-    scope = scope
+    scope
   )
 }
 
@@ -984,7 +978,7 @@ test_that("a task tells its session its status once its worker ends", {
     }
   )
 
-  id <- task_response(
+  id <- start_task(
     task_call(),
     tool_registry(),
     store,
@@ -1339,18 +1333,20 @@ test_that("tasks/result of a task whose worker sends no end marker answers one s
 
 modern_task_front <- function(
   store = resolved_store(),
-  support = "optional"
+  support = "optional",
+  env = parent.frame()
 ) {
   envir <- new.env()
   envir$totals <- function() {
     "12 runs"
   }
-  new_front(
+  in_process_front(
     runlog_server,
     tool_registry(
       support
     ),
-    envir,
+    envir = envir,
+    env = env,
     tasks = store
   )
 }
@@ -1361,7 +1357,7 @@ modern_task <- function(
   params,
   meta = tasks_meta
 ) {
-  front_respond(
+  answered(
     modern_request(
       method,
       params,

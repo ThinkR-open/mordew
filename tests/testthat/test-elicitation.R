@@ -396,7 +396,7 @@ test_that("cancelling a call that waits for the user cancels its question", {
       method = "notifications/cancelled",
       params = list(
         requestId = id,
-        reason = "The tool call was cancelled."
+        reason = "The call was cancelled."
       )
     )
   )

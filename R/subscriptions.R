@@ -81,15 +81,13 @@ listen_subscription <- function(
     lapply(
       filter[["taskIds"]],
       function(id) {
-        if (!is.null(front$tasks)) {
-          find_task(
-            front$tasks,
-            list(
-              taskId = id
-            ),
-            peer$scope
-          )
-        }
+        find_task(
+          front$tasks,
+          list(
+            taskId = id
+          ),
+          peer$scope
+        )
       }
     )
   )

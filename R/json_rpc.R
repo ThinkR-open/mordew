@@ -140,3 +140,11 @@ utf8_text <- function(
   Encoding(text) <- "UTF-8"
   text
 }
+
+is_named_call <- function(
+  params
+) {
+  is.character(params[["name"]]) &&
+    (length(params[["arguments"]]) == 0 ||
+      !is.null(names(params[["arguments"]])))
+}

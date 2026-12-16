@@ -187,16 +187,18 @@ test_that("handle_message() lists the tools of the registry as an array", {
         id = 1,
         method = "tools/list"
       ),
-      registry = list(
-        summarise_runs = list(
-          fun = "summarise_runs",
-          tool = summarise_runs,
-          returns = "text"
-        ),
-        list_runs = list(
-          fun = "list_runs",
-          tool = list_runs,
-          returns = "table"
+      entries = list(
+        registry = list(
+          summarise_runs = list(
+            fun = "summarise_runs",
+            tool = summarise_runs,
+            returns = "text"
+          ),
+          list_runs = list(
+            fun = "list_runs",
+            tool = list_runs,
+            returns = "table"
+          )
         )
       )
     ),
@@ -221,7 +223,9 @@ test_that("handle_message() lists no resources when there are none", {
         id = 1,
         method = "resources/list"
       ),
-      resources = list()
+      entries = list(
+        resources = list()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -254,14 +258,16 @@ test_that("handle_message() lists the resources as an array", {
         id = 1,
         method = "resources/list"
       ),
-      resources = list(
-        "runlog://runs" = list(
-          fun = "runs",
-          resource = runs
-        ),
-        "runlog://surfaces" = list(
-          fun = "surfaces",
-          resource = surfaces
+      entries = list(
+        resources = list(
+          "runlog://runs" = list(
+            fun = "runs",
+            resource = runs
+          ),
+          "runlog://surfaces" = list(
+            fun = "surfaces",
+            resource = surfaces
+          )
         )
       )
     ),
@@ -306,7 +312,9 @@ test_that("handle_message() lists the resource templates apart from the resource
         id = 1,
         method = method
       ),
-      resources = resources
+      entries = list(
+        resources = resources
+      )
     )$result
   }
 
@@ -364,8 +372,10 @@ read_runs <- function(
         uri = uri
       )
     ),
-    envir = environment(),
-    resources = resources
+    entries = list(
+      envir = environment(),
+      resources = resources
+    )
   )
 }
 
@@ -448,7 +458,9 @@ test_that("handle_message() answers an unknown resource with a JSON-RPC error", 
           uri = "runlog://shoes"
         )
       ),
-      resources = list()
+      entries = list(
+        resources = list()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -475,7 +487,9 @@ test_that("handle_message() answers a resource read without a uri as invalid par
           urix = "runlog://surfaces"
         )
       ),
-      resources = list()
+      entries = list(
+        resources = list()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -503,16 +517,18 @@ test_that("handle_message() answers a resource that fails with an internal error
           uri = "runlog://surfaces"
         )
       ),
-      envir = environment(),
-      resources = list(
-        "runlog://surfaces" = list(
-          fun = "surfaces",
-          resource = list(
-            uri = "runlog://surfaces",
-            name = "surfaces",
-            mimeType = "text/plain"
-          ),
-          returns = "text"
+      entries = list(
+        envir = environment(),
+        resources = list(
+          "runlog://surfaces" = list(
+            fun = "surfaces",
+            resource = list(
+              uri = "runlog://surfaces",
+              name = "surfaces",
+              mimeType = "text/plain"
+            ),
+            returns = "text"
+          )
         )
       )
     ),
@@ -544,16 +560,18 @@ test_that("handle_message() answers a resource that does not return text with an
           uri = "runlog://surfaces"
         )
       ),
-      envir = environment(),
-      resources = list(
-        "runlog://surfaces" = list(
-          fun = "surfaces",
-          resource = list(
-            uri = "runlog://surfaces",
-            name = "surfaces",
-            mimeType = "text/plain"
-          ),
-          returns = "text"
+      entries = list(
+        envir = environment(),
+        resources = list(
+          "runlog://surfaces" = list(
+            fun = "surfaces",
+            resource = list(
+              uri = "runlog://surfaces",
+              name = "surfaces",
+              mimeType = "text/plain"
+            ),
+            returns = "text"
+          )
         )
       )
     ),
@@ -587,16 +605,18 @@ test_that("handle_message() sends a resource of several lines as one text", {
           uri = "runlog://surfaces"
         )
       ),
-      envir = environment(),
-      resources = list(
-        "runlog://surfaces" = list(
-          fun = "surfaces",
-          resource = list(
-            uri = "runlog://surfaces",
-            name = "surfaces",
-            mimeType = "text/plain"
-          ),
-          returns = "text"
+      entries = list(
+        envir = environment(),
+        resources = list(
+          "runlog://surfaces" = list(
+            fun = "surfaces",
+            resource = list(
+              uri = "runlog://surfaces",
+              name = "surfaces",
+              mimeType = "text/plain"
+            ),
+            returns = "text"
+          )
         )
       )
     )$result$contents[[1]][["text"]],
@@ -619,16 +639,18 @@ test_that("handle_message() reads a resource and sends its text", {
           uri = "runlog://surfaces"
         )
       ),
-      envir = environment(),
-      resources = list(
-        "runlog://surfaces" = list(
-          fun = "surfaces",
-          resource = list(
-            uri = "runlog://surfaces",
-            name = "surfaces",
-            mimeType = "text/plain"
-          ),
-          returns = "text"
+      entries = list(
+        envir = environment(),
+        resources = list(
+          "runlog://surfaces" = list(
+            fun = "surfaces",
+            resource = list(
+              uri = "runlog://surfaces",
+              name = "surfaces",
+              mimeType = "text/plain"
+            ),
+            returns = "text"
+          )
         )
       )
     ),
@@ -666,16 +688,18 @@ test_that("handle_message() sends the page of an MCP App as HTML text", {
           uri = "ui://runlog/year-chart"
         )
       ),
-      envir = environment(),
-      resources = list(
-        "ui://runlog/year-chart" = list(
-          fun = "year_chart",
-          resource = list(
-            uri = "ui://runlog/year-chart",
-            name = "year_chart",
-            mimeType = "text/html;profile=mcp-app"
-          ),
-          returns = "html"
+      entries = list(
+        envir = environment(),
+        resources = list(
+          "ui://runlog/year-chart" = list(
+            fun = "year_chart",
+            resource = list(
+              uri = "ui://runlog/year-chart",
+              name = "year_chart",
+              mimeType = "text/html;profile=mcp-app"
+            ),
+            returns = "html"
+          )
         )
       )
     )$result$contents,
@@ -709,17 +733,19 @@ test_that("handle_message() sends the _meta.ui of a page with its HTML", {
           uri = "ui://runlog/year-chart"
         )
       ),
-      envir = environment(),
-      resources = list(
-        "ui://runlog/year-chart" = list(
-          fun = "year_chart",
-          resource = list(
-            uri = "ui://runlog/year-chart",
-            name = "year_chart",
-            mimeType = "text/html;profile=mcp-app",
-            `_meta` = meta
-          ),
-          returns = "html"
+      entries = list(
+        envir = environment(),
+        resources = list(
+          "ui://runlog/year-chart" = list(
+            fun = "year_chart",
+            resource = list(
+              uri = "ui://runlog/year-chart",
+              name = "year_chart",
+              mimeType = "text/html;profile=mcp-app",
+              `_meta` = meta
+            ),
+            returns = "html"
+          )
         )
       )
     )$result$contents,
@@ -751,16 +777,18 @@ test_that("handle_message() sends a table resource as markdown", {
           uri = "runlog://surfaces"
         )
       ),
-      envir = environment(),
-      resources = list(
-        "runlog://surfaces" = list(
-          fun = "surfaces",
-          resource = list(
-            uri = "runlog://surfaces",
-            name = "surfaces",
-            mimeType = "text/markdown"
-          ),
-          returns = "table"
+      entries = list(
+        envir = environment(),
+        resources = list(
+          "runlog://surfaces" = list(
+            fun = "surfaces",
+            resource = list(
+              uri = "runlog://surfaces",
+              name = "surfaces",
+              mimeType = "text/markdown"
+            ),
+            returns = "table"
+          )
         )
       )
     )$result$contents,
@@ -794,16 +822,18 @@ test_that("handle_message() sends a JSON resource as text", {
           uri = "runlog://surfaces"
         )
       ),
-      envir = environment(),
-      resources = list(
-        "runlog://surfaces" = list(
-          fun = "surfaces",
-          resource = list(
-            uri = "runlog://surfaces",
-            name = "surfaces",
-            mimeType = "application/json"
-          ),
-          returns = "json"
+      entries = list(
+        envir = environment(),
+        resources = list(
+          "runlog://surfaces" = list(
+            fun = "surfaces",
+            resource = list(
+              uri = "runlog://surfaces",
+              name = "surfaces",
+              mimeType = "application/json"
+            ),
+            returns = "json"
+          )
         )
       )
     )$result$contents,
@@ -843,16 +873,18 @@ test_that("handle_message() sends an image resource as a base64 PNG blob", {
           uri = "runlog://elevation"
         )
       ),
-      envir = environment(),
-      resources = list(
-        "runlog://elevation" = list(
-          fun = "elevation",
-          resource = list(
-            uri = "runlog://elevation",
-            name = "elevation",
-            mimeType = "image/png"
-          ),
-          returns = "image"
+      entries = list(
+        envir = environment(),
+        resources = list(
+          "runlog://elevation" = list(
+            fun = "elevation",
+            resource = list(
+              uri = "runlog://elevation",
+              name = "elevation",
+              mimeType = "image/png"
+            ),
+            returns = "image"
+          )
         )
       )
     )$result$contents,
@@ -896,20 +928,22 @@ get_review <- function(
       method = "prompts/get",
       params = params
     ),
-    envir = environment(),
-    prompts = list(
-      review_run = list(
-        fun = "review_run",
-        prompt = list(
-          name = "review_run",
-          arguments = list(
-            list(
-              name = "run_id",
-              required = TRUE
-            ),
-            list(
-              name = "tone",
-              required = FALSE
+    entries = list(
+      envir = environment(),
+      prompts = list(
+        review_run = list(
+          fun = "review_run",
+          prompt = list(
+            name = "review_run",
+            arguments = list(
+              list(
+                name = "run_id",
+                required = TRUE
+              ),
+              list(
+                name = "tone",
+                required = FALSE
+              )
             )
           )
         )
@@ -931,10 +965,12 @@ test_that("handle_message() lists the prompts", {
         id = 1,
         method = "prompts/list"
       ),
-      prompts = list(
-        review_run = list(
-          fun = "review_run",
-          prompt = review_run
+      entries = list(
+        prompts = list(
+          review_run = list(
+            fun = "review_run",
+            prompt = review_run
+          )
         )
       )
     )$result,
@@ -1134,26 +1170,28 @@ complete_message <- function(
       method = "completion/complete",
       params = params
     ),
-    envir = environment(),
-    resources = list(
-      "runlog://runs/{year}" = list(
-        fun = "runs",
-        resource = list(
-          uriTemplate = "runlog://runs/{year}"
-        ),
-        complete = list(
-          year = "complete_run_ids"
+    entries = list(
+      envir = environment(),
+      resources = list(
+        "runlog://runs/{year}" = list(
+          fun = "runs",
+          resource = list(
+            uriTemplate = "runlog://runs/{year}"
+          ),
+          complete = list(
+            year = "complete_run_ids"
+          )
         )
-      )
-    ),
-    prompts = list(
-      review_run = list(
-        fun = "review_run",
-        prompt = list(
-          name = "review_run"
-        ),
-        complete = list(
-          run_id = "complete_run_ids"
+      ),
+      prompts = list(
+        review_run = list(
+          fun = "review_run",
+          prompt = list(
+            name = "review_run"
+          ),
+          complete = list(
+            run_id = "complete_run_ids"
+          )
         )
       )
     )
@@ -1470,18 +1508,20 @@ test_that("handle_message() sends the structured result of a tool with an output
           arguments = list()
         )
       ),
-      envir = environment(),
-      registry = list(
-        totals = list(
-          fun = "totals",
-          tool = list(
-            name = "totals",
-            inputSchema = type_object()$schema,
-            outputSchema = type_object(
-              runs = type_integer()
-            )$schema
-          ),
-          returns = "json"
+      entries = list(
+        envir = environment(),
+        registry = list(
+          totals = list(
+            fun = "totals",
+            tool = list(
+              name = "totals",
+              inputSchema = type_object()$schema,
+              outputSchema = type_object(
+                runs = type_integer()
+              )$schema
+            ),
+            returns = "json"
+          )
         )
       )
     )$result$structuredContent,
@@ -1512,9 +1552,11 @@ test_that("handle_message() answers a list request with a cursor as invalid para
               cursor = "page-2"
             )
           ),
-          registry = list(),
-          resources = list(),
-          prompts = list()
+          entries = list(
+            registry = list(),
+            resources = list(),
+            prompts = list()
+          )
         )$error
       }
     ),
@@ -1543,18 +1585,20 @@ call_task_tool <- function(
       method = "tools/call",
       params = params
     ),
-    envir = environment(),
-    registry = list(
-      totals = list(
-        fun = "totals",
-        tool = list(
-          name = "totals",
-          inputSchema = type_object()$schema,
-          execution = list(
-            taskSupport = "required"
-          )
-        ),
-        returns = "text"
+    entries = list(
+      envir = environment(),
+      registry = list(
+        totals = list(
+          fun = "totals",
+          tool = list(
+            name = "totals",
+            inputSchema = type_object()$schema,
+            execution = list(
+              taskSupport = "required"
+            )
+          ),
+          returns = "text"
+        )
       )
     )
   )
@@ -1600,7 +1644,9 @@ test_that("handle_message() answers an unknown tool with a JSON-RPC error", {
           arguments = list()
         )
       ),
-      registry = list()
+      entries = list(
+        registry = list()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -1624,7 +1670,9 @@ test_that("handle_message() answers a tool call without a name as invalid params
           arguments = list()
         )
       ),
-      registry = list()
+      entries = list(
+        registry = list()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -1661,8 +1709,10 @@ test_that("handle_message() answers a tool call with a non-string name as invali
           )
         )
       ),
-      registry = summarise_runs_registry(),
-      envir = environment()
+      entries = list(
+        registry = summarise_runs_registry(),
+        envir = environment()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -1698,22 +1748,24 @@ test_that("handle_message() answers a tool call whose arguments have no names as
           )
         )
       ),
-      registry = list(
-        get_runs = list(
-          fun = "get_runs",
-          tool = list(
-            name = "get_runs",
-            description = "List the runs of a year.",
-            inputSchema = type_object(
-              year = type_integer(
-                required = FALSE
-              )
-            )$schema
-          ),
-          returns = "text"
-        )
-      ),
-      envir = environment()
+      entries = list(
+        registry = list(
+          get_runs = list(
+            fun = "get_runs",
+            tool = list(
+              name = "get_runs",
+              description = "List the runs of a year.",
+              inputSchema = type_object(
+                year = type_integer(
+                  required = FALSE
+                )
+              )$schema
+            ),
+            returns = "text"
+          )
+        ),
+        envir = environment()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -1750,8 +1802,10 @@ test_that("handle_message() calls a tool and sends its result", {
           )
         )
       ),
-      registry = summarise_runs_registry(),
-      envir = environment()
+      entries = list(
+        registry = summarise_runs_registry(),
+        envir = environment()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -1783,18 +1837,20 @@ test_that("handle_message() calls a tool without arguments", {
           name = "count_runs"
         )
       ),
-      registry = list(
-        count_runs = list(
-          fun = "count_runs",
-          tool = list(
-            name = "count_runs",
-            description = "Count all runs.",
-            inputSchema = type_object()$schema
-          ),
-          returns = "text"
-        )
-      ),
-      envir = environment()
+      entries = list(
+        registry = list(
+          count_runs = list(
+            fun = "count_runs",
+            tool = list(
+              name = "count_runs",
+              description = "Count all runs.",
+              inputSchema = type_object()$schema
+            ),
+            returns = "text"
+          )
+        ),
+        envir = environment()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -1838,22 +1894,24 @@ test_that("handle_message() passes a JSON array to the tool as an R vector", {
           )
         )
       ),
-      registry = list(
-        total_distance = list(
-          fun = "total_distance",
-          tool = list(
-            name = "total_distance",
-            description = "Add up distances.",
-            inputSchema = type_object(
-              distances = type_array(
-                type_number()
-              )
-            )$schema
-          ),
-          returns = "text"
-        )
-      ),
-      envir = environment()
+      entries = list(
+        registry = list(
+          total_distance = list(
+            fun = "total_distance",
+            tool = list(
+              name = "total_distance",
+              description = "Add up distances.",
+              inputSchema = type_object(
+                distances = type_array(
+                  type_number()
+                )
+              )$schema
+            ),
+            returns = "text"
+          )
+        ),
+        envir = environment()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -1894,8 +1952,10 @@ test_that("handle_message() sends a tool error as an isError result", {
           )
         )
       ),
-      registry = summarise_runs_registry(),
-      envir = environment()
+      entries = list(
+        registry = summarise_runs_registry(),
+        envir = environment()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -1937,8 +1997,10 @@ test_that("handle_message() sends invalid arguments as an isError result", {
           )
         )
       ),
-      registry = summarise_runs_registry(),
-      envir = environment()
+      entries = list(
+        registry = summarise_runs_registry(),
+        envir = environment()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -1979,10 +2041,12 @@ test_that("handle_message() sends a serialisation error as an isError result", {
           )
         )
       ),
-      registry = summarise_runs_registry(
-        returns = "json"
-      ),
-      envir = environment()
+      entries = list(
+        registry = summarise_runs_registry(
+          returns = "json"
+        ),
+        envir = environment()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -2026,13 +2090,15 @@ test_that("handle_message() sends a table within the tool row limit", {
           )
         )
       ),
-      registry = summarise_runs_registry(
-        returns = "table",
-        limit = list(
-          rows = 2
-        )
-      ),
-      envir = environment()
+      entries = list(
+        registry = summarise_runs_registry(
+          returns = "table",
+          limit = list(
+            rows = 2
+          )
+        ),
+        envir = environment()
+      )
     ),
     list(
       jsonrpc = "2.0",
@@ -2086,8 +2152,10 @@ test_that("handle_message() reads the fields of a message by their exact names",
         method = "tools/call",
         params = params
       ),
-      registry = summarise_runs_registry(),
-      envir = environment()
+      entries = list(
+        registry = summarise_runs_registry(),
+        envir = environment()
+      )
     )
   }
 
@@ -2110,7 +2178,9 @@ test_that("handle_message() reads the fields of a message by their exact names",
           name = "summarise_runs"
         )
       ),
-      registry = summarise_runs_registry()
+      entries = list(
+        registry = summarise_runs_registry()
+      )
     )$error$message,
     "Invalid params"
   )
@@ -2172,26 +2242,28 @@ test_that("tools/call passes the values the user gave to the function, with thei
           )
         )
       ),
-      registry = list(
-        note_run = list(
-          fun = "note_run",
-          tool = list(
-            name = "note_run",
-            inputSchema = type_object(
-              run_id = type_integer()
-            )$schema
-          ),
-          returns = "text",
-          elicit = list(
-            message = "Note run {run_id}?",
-            requestedSchema = type_object(
-              note = type_string(),
-              laps = type_integer()
-            )$schema
+      entries = list(
+        registry = list(
+          note_run = list(
+            fun = "note_run",
+            tool = list(
+              name = "note_run",
+              inputSchema = type_object(
+                run_id = type_integer()
+              )$schema
+            ),
+            returns = "text",
+            elicit = list(
+              message = "Note run {run_id}?",
+              requestedSchema = type_object(
+                note = type_string(),
+                laps = type_integer()
+              )$schema
+            )
           )
-        )
+        ),
+        envir = environment()
       ),
-      envir = environment(),
       elicited = list(
         note = "Tired legs.",
         laps = 4
@@ -2266,10 +2338,12 @@ test_that("a call that needs a web page first answers -32042 with its URL elicit
         method = method,
         params = params
       ),
-      registry = entries$registry,
-      envir = entries$envir,
-      resources = entries$resources,
-      prompts = entries$prompts
+      entries = list(
+        registry = entries$registry,
+        envir = entries$envir,
+        resources = entries$resources,
+        prompts = entries$prompts
+      )
     )$error
   }
 
@@ -2321,10 +2395,12 @@ test_that("a call that asks the client answers input_required with the requests 
         method = method,
         params = params
       ),
-      registry = entries$registry,
-      envir = entries$envir,
-      resources = entries$resources,
-      prompts = entries$prompts
+      entries = list(
+        registry = entries$registry,
+        envir = entries$envir,
+        resources = entries$resources,
+        prompts = entries$prompts
+      )
     )$result
   }
   required <- list(

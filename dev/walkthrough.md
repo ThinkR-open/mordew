@@ -258,7 +258,7 @@ How to know a task has ended.
 
 How many run at once: the front gives `tasks`, workers - 1.
 
-### `max_ttl = max_ttl,` #1
+### `max_ttl <- 3600000` #1
 
 The longest time to live a client may ask, in ms: 1 h.
 
@@ -305,7 +305,7 @@ in the queue instead of piling onto it.
 No queue and no timeout (NULL): the task store needs a mirai at
 once, and a task ends with its time to live.
 
-### `promises::finally(` #2
+### `call$running <- promises::finally(` #1
 
 The worker stays held until the task ends, then goes to the first
 waiting call.

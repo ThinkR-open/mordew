@@ -114,6 +114,12 @@ test_that("file_type() gives the MIME type of a file a style uses, by its extens
   )
   expect_identical(
     file_type(
+      "paper.webp"
+    ),
+    "image/webp"
+  )
+  expect_identical(
+    file_type(
       "cursor.cur"
     ),
     "application/octet-stream"
@@ -164,21 +170,23 @@ test_that("a tool with @mcpWidget sends the widget of its result in _meta, to a 
           name = "totals"
         )
       ),
-      registry = list(
-        totals = list(
-          fun = "totals",
-          tool = list(
-            name = "totals",
-            inputSchema = list(
-              type = "object",
-              properties = empty_object()
-            )
-          ),
-          returns = "text",
-          widget = widget
-        )
-      ),
-      envir = environment()
+      entries = list(
+        registry = list(
+          totals = list(
+            fun = "totals",
+            tool = list(
+              name = "totals",
+              inputSchema = list(
+                type = "object",
+                properties = empty_object()
+              )
+            ),
+            returns = "text",
+            widget = widget
+          )
+        ),
+        envir = environment()
+      )
     )$result
   }
 

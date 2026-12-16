@@ -281,7 +281,8 @@ skills_front <- function(
       "chart.png"
     )
   )
-  new_front(
+  in_process_front(
+    env = env,
     c(
       runlog_server,
       list(
@@ -389,7 +390,7 @@ test_that("resources/read gives a file of a skill as it is: text when it is UTF-
   front <- skills_front()
 
   expect_identical(
-    front_respond(
+    answered(
       modern_request(
         "resources/read",
         '"uri":"skill://weekly-review/SKILL.md",'
@@ -407,7 +408,7 @@ test_that("resources/read gives a file of a skill as it is: text when it is UTF-
     )
   )
   expect_identical(
-    front_respond(
+    answered(
       modern_request(
         "resources/read",
         '"uri":"skill://weekly-review/runs.csv",'
@@ -423,7 +424,7 @@ test_that("resources/read gives a file of a skill as it is: text when it is UTF-
     )
   )
   expect_identical(
-    front_respond(
+    answered(
       modern_request(
         "resources/read",
         '"uri":"skill://weekly-review/chart.png",'
@@ -439,7 +440,7 @@ test_that("resources/read gives a file of a skill as it is: text when it is UTF-
     )
   )
   expect_identical(
-    front_respond(
+    answered(
       modern_request(
         "resources/read",
         '"uri":"skill://weekly-review/../weekly-review/SKILL.md",'
@@ -579,7 +580,7 @@ test_that("a file of a skill has a percent-encoded URI, read back to the same fi
   skills <- read_skills(
     dir
   )
-  front <- new_front(
+  front <- in_process_front(
     c(
       runlog_server,
       list(
@@ -600,7 +601,7 @@ test_that("a file of a skill has a percent-encoded URI, read back to the same fi
     uri
   )
   expect_identical(
-    front_respond(
+    answered(
       modern_request(
         "resources/read",
         paste0(
@@ -622,7 +623,7 @@ test_that("resources/read gives a JSON file of a skill as application/json, in t
     ),
     "weekly-review/paces.json" = '{"easy": "6:00"}\n'
   )
-  front <- new_front(
+  front <- in_process_front(
     c(
       runlog_server,
       list(
@@ -635,7 +636,7 @@ test_that("resources/read gives a JSON file of a skill as application/json, in t
   )
 
   expect_identical(
-    front_respond(
+    answered(
       modern_request(
         "resources/read",
         '"uri":"skill://weekly-review/paces.json",'
@@ -659,7 +660,7 @@ test_that("resources/read gives a text file of a skill with another extension as
     ),
     "weekly-review/notes.txt" = "Easy week.\n"
   )
-  front <- new_front(
+  front <- in_process_front(
     c(
       runlog_server,
       list(
@@ -672,7 +673,7 @@ test_that("resources/read gives a text file of a skill with another extension as
   )
 
   expect_identical(
-    front_respond(
+    answered(
       modern_request(
         "resources/read",
         '"uri":"skill://weekly-review/notes.txt",'
@@ -696,7 +697,7 @@ test_that("resources/read gives the text of a file of a skill as UTF-8", {
     ),
     "weekly-review/notes.md" = "Café ☕\n"
   )
-  front <- new_front(
+  front <- in_process_front(
     c(
       runlog_server,
       list(
@@ -710,7 +711,7 @@ test_that("resources/read gives the text of a file of a skill as UTF-8", {
 
   expect_identical(
     Encoding(
-      front_respond(
+      answered(
         modern_request(
           "resources/read",
           '"uri":"skill://weekly-review/notes.md",'
@@ -744,7 +745,7 @@ test_that("resources/read gives a binary file of a skill in base64 on one line",
       "runs.bin"
     )
   )
-  front <- new_front(
+  front <- in_process_front(
     c(
       runlog_server,
       list(
@@ -757,7 +758,7 @@ test_that("resources/read gives a binary file of a skill in base64 on one line",
   )
 
   expect_no_match(
-    front_respond(
+    answered(
       modern_request(
         "resources/read",
         '"uri":"skill://weekly-review/runs.bin",'

@@ -55,16 +55,13 @@ tool_result <- function(
   invalid <- if (is.null(names(structured))) {
     "The result must be an object."
   } else {
-    tryCatch(
-      validate_arguments(
-        structured,
-        output,
-        "field"
-      ),
-      error = conditionMessage
+    validate_arguments(
+      structured,
+      output,
+      "field"
     )
   }
-  if (is.character(invalid)) {
+  if (!is.null(invalid)) {
     return(
       error_result(
         paste0(

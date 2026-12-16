@@ -1,10 +1,7 @@
 handle_message <- function(
   message,
   server = NULL,
-  registry,
-  envir,
-  resources,
-  prompts,
+  entries,
   elicited = NULL
 ) {
   if (is.null(message[["id"]])) {
@@ -46,7 +43,7 @@ handle_message <- function(
         message[["params"]],
         "tools",
         definitions(
-          registry,
+          entries$registry,
           "tool"
         )
       ),
@@ -58,7 +55,7 @@ handle_message <- function(
             Negate(
               is_template
             ),
-            resources
+            entries$resources
           ),
           "resource"
         )
@@ -69,35 +66,35 @@ handle_message <- function(
         definitions(
           Filter(
             is_template,
-            resources
+            entries$resources
           ),
           "resource"
         )
       ),
       "resources/read" = resources_read(
         message[["params"]],
-        resources,
-        envir,
+        entries$resources,
+        entries$envir,
         server
       ),
       "prompts/list" = list_result(
         message[["params"]],
         "prompts",
         definitions(
-          prompts,
+          entries$prompts,
           "prompt"
         )
       ),
       "prompts/get" = prompts_get(
         message[["params"]],
-        prompts,
-        envir
+        entries$prompts,
+        entries$envir
       ),
       "completion/complete" = completion_complete(
         message[["params"]],
-        resources,
-        prompts,
-        envir
+        entries$resources,
+        entries$prompts,
+        entries$envir
       ),
       "skills/list" = list_result(
         message[["params"]],
@@ -118,8 +115,8 @@ handle_message <- function(
       ),
       "tools/call" = tools_call(
         message[["params"]],
-        registry,
-        envir,
+        entries$registry,
+        entries$envir,
         elicited
       ),
       method_not_found(
@@ -187,12 +184,21 @@ tools_call <- function(
   arguments <- as.list(
     params[["arguments"]]
   )
+  invalid <- validate_arguments(
+    arguments,
+    entry$tool$inputSchema
+  )
+  if (!is.null(invalid)) {
+    return(
+      list(
+        result = error_result(
+          invalid
+        )
+      )
+    )
+  }
   tryCatch(
     {
-      validate_arguments(
-        arguments,
-        entry$tool$inputSchema
-      )
       value <- do.call(
         entry$fun,
         c(
@@ -465,16 +471,13 @@ prompts_get <- function(
   arguments <- as.list(
     params[["arguments"]]
   )
-  invalid <- tryCatch(
-    validate_arguments(
-      arguments,
-      prompt_schema(
-        entry$prompt$arguments
-      )
-    ),
-    error = conditionMessage
+  invalid <- validate_arguments(
+    arguments,
+    prompt_schema(
+      entry$prompt$arguments
+    )
   )
-  if (is.character(invalid)) {
+  if (!is.null(invalid)) {
     return(
       rpc_error(
         -32602,
@@ -744,14 +747,6 @@ definitions <- function(
       field
     )
   )
-}
-
-is_named_call <- function(
-  params
-) {
-  is.character(params[["name"]]) &&
-    (length(params[["arguments"]]) == 0 ||
-      !is.null(names(params[["arguments"]])))
 }
 
 with_package_errors <- function(
