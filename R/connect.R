@@ -81,10 +81,16 @@ launch_server <- function(
     lib,
     showWarnings = FALSE
   )
+  libs <- .libPaths()
+  on.exit(
+    .libPaths(
+      libs
+    )
+  )
   .libPaths(
     c(
       lib,
-      .libPaths()
+      libs
     )
   )
   tryCatch(

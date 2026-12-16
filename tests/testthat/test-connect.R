@@ -38,7 +38,7 @@ test_that("launch_server() refuses another engine", {
   )
 })
 
-test_that("launch_server() installs the package next to the settings and serves it", {
+test_that("launch_server() installs the package next to the settings, serves it, and gives the library paths back", {
   skip_if_not_installed(
     "processx"
   )
@@ -73,10 +73,16 @@ test_that("launch_server() installs the package next to the settings and serves 
         host = host,
         port = port,
         package = front,
-        token = token
+        token = token,
+        installed = !from_source(
+          find.package(
+            front
+          )
+        )
       )
     }
   )
+  libs <- .libPaths()
 
   served <- launch_server(
     file.path(
@@ -93,15 +99,13 @@ test_that("launch_server() installs the package next to the settings and serves 
       host = "localhost",
       port = 3939,
       package = "runlog",
-      token = NULL
+      token = NULL,
+      installed = TRUE
     )
   )
-  expect_false(
-    from_source(
-      find.package(
-        "runlog"
-      )
-    )
+  expect_identical(
+    .libPaths(),
+    libs
   )
   expect_identical(
     launch_server(

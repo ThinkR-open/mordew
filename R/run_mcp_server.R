@@ -166,6 +166,22 @@ run_mcp_server <- function(
       )
     }
   )
+  libs <- Sys.getenv(
+    "R_LIBS",
+    NA
+  )
+  on.exit(
+    if (is.na(libs)) {
+      Sys.unsetenv(
+        "R_LIBS"
+      )
+    } else {
+      Sys.setenv(
+        R_LIBS = libs
+      )
+    },
+    add = TRUE
+  )
   start_workers(
     workers,
     package

@@ -291,6 +291,68 @@ test_that("run_mcp_server() starts its workers without MORDEW_TOKEN, and puts it
   )
 })
 
+test_that("run_mcp_server() puts R_LIBS back when it ends, whether it was set or not", {
+  local_http_mocks(
+    function(
+      host,
+      port,
+      front,
+      token
+    ) {
+      Sys.getenv(
+        "R_LIBS"
+      )
+    }
+  )
+  local_mocked_bindings(
+    start_workers = function(
+      workers,
+      package
+    ) {
+      Sys.setenv(
+        R_LIBS = "/libs/of/the/front"
+      )
+    }
+  )
+  served_then_left <- function(
+    before
+  ) {
+    withr::local_envvar(
+      R_LIBS = before
+    )
+    served <- run_mcp_server(
+      "mordew",
+      transport = "http"
+    )
+    c(
+      served,
+      Sys.getenv(
+        "R_LIBS",
+        NA
+      )
+    )
+  }
+
+  expect_identical(
+    served_then_left(
+      "/libs/before"
+    ),
+    c(
+      "/libs/of/the/front",
+      "/libs/before"
+    )
+  )
+  expect_identical(
+    served_then_left(
+      NA
+    ),
+    c(
+      "/libs/of/the/front",
+      NA
+    )
+  )
+})
+
 test_that("run_mcp_server() serves without a token when token is NULL", {
   local_http_mocks(
     function(

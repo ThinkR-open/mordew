@@ -1,3 +1,10 @@
+# mordew 0.0.0.9065
+
+* A server leaves the session as it found it when it stops:
+  `run_mcp_server()` puts `R_LIBS` back, which it sets for its workers,
+  and the entry point of Posit Connect puts the library paths back, to
+  which it adds the temporary library of the deployed package.
+
 # mordew 0.0.0.9064
 
 * `DESCRIPTION` says that `{mordew}` needs R 4.1.0 or later, the version
