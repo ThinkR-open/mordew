@@ -1,5 +1,13 @@
 # Changelog
 
+## mordew 0.0.0.9069
+
+- [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
+  loses its argument `client`, and the call through the MCP Inspector
+  with it ([\#123](https://github.com/ThinkR-open/mordew/issues/123)).
+  [`expect_conformance()`](https://thinkr-open.github.io/mordew/reference/expect_conformance.md)
+  checks the server with a client written by others.
+
 ## mordew 0.0.0.9068
 
 - [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)

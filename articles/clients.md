@@ -144,8 +144,6 @@ npx @modelcontextprotocol/inspector@2.16.0 --cli --method tools/list -- \
   Rscript --no-init-file -e "runlog::run_mcp_server()"
 ```
 
-`call_tool(client = "inspector")` runs the same call through it.
-
 ## Development loop: `run_dev()`
 
 [mordew](https://github.com/ThinkR-open/mordew) ships no chat, but it

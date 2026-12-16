@@ -35,17 +35,17 @@ get_prompt(
 
 - timeout:
 
-  Seconds to wait for each answer of the server, with the `"mordew"`
-  client: longer by default than the 60 seconds a server lets a call
-  run, so that a call too long gets the error of the server.
+  Seconds to wait for each answer of the server: longer by default than
+  the 60 seconds a server lets a call run, so that a call too long gets
+  the error of the server.
 
 - answer:
 
   What the user answers when the tool asks before it runs
-  (`@mcpConfirm`, `@mcpElicit`), with the `"mordew"` client: a named
-  list of the fields of the form, accepted,
-  [`list()`](https://rdrr.io/r/base/list.html) to accept a confirmation,
-  or `"decline"` or `"cancel"`, also the answer to every form of
+  (`@mcpConfirm`, `@mcpElicit`): a named list of the fields of the form,
+  accepted, [`list()`](https://rdrr.io/r/base/list.html) to accept a
+  confirmation, or `"decline"` or `"cancel"`, also the answer to every
+  form of
   [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md).
   `NULL` calls as a client that cannot ask the user.
 
@@ -53,16 +53,15 @@ get_prompt(
 
   The text the model of the client writes when the tool asks for one
   (`@mcpSample`,
-  [`input_sample()`](https://thinkr-open.github.io/mordew/reference/ask.md)),
-  with the `"mordew"` client. `NULL` calls as a client that cannot
-  sample.
+  [`input_sample()`](https://thinkr-open.github.io/mordew/reference/ask.md)).
+  `NULL` calls as a client that cannot sample.
 
 - roots:
 
   The URIs of the roots of the client, a character vector, when the tool
   asks for them
-  ([`input_roots()`](https://thinkr-open.github.io/mordew/reference/ask.md)),
-  with the `"mordew"` client. `NULL` calls as a client without roots.
+  ([`input_roots()`](https://thinkr-open.github.io/mordew/reference/ask.md)).
+  `NULL` calls as a client without roots.
 
 ## Value
 

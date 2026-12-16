@@ -9,7 +9,7 @@ resource over stdio, as an MCP client does: call_tool() for a resource."></head>
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9068</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9069</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,29 +91,29 @@ tested.</p></dd>
 
 
 <dt id="arg-timeout">timeout<a class="anchor" aria-label="anchor" href="#arg-timeout"></a></dt>
-<dd><p>Seconds to wait for each answer of the server, with the
-<code>"mordew"</code> client: longer by default than the 60 seconds a server lets
-a call run, so that a call too long gets the error of the server.</p></dd>
+<dd><p>Seconds to wait for each answer of the server: longer by
+default than the 60 seconds a server lets a call run, so that a call too
+long gets the error of the server.</p></dd>
 
 
 <dt id="arg-answer">answer<a class="anchor" aria-label="anchor" href="#arg-answer"></a></dt>
 <dd><p>What the user answers when the tool asks before it runs
-(<code>@mcpConfirm</code>, <code>@mcpElicit</code>), with the <code>"mordew"</code> client: a named list
-of the fields of the form, accepted, <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> to accept a confirmation,
-or <code>"decline"</code> or <code>"cancel"</code>, also the answer to every form of
-<code><a href="ask.html">ask()</a></code>. <code>NULL</code> calls as a client that cannot ask the user.</p></dd>
+(<code>@mcpConfirm</code>, <code>@mcpElicit</code>): a named list of the fields of the form,
+accepted, <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> to accept a confirmation, or <code>"decline"</code> or
+<code>"cancel"</code>, also the answer to every form of <code><a href="ask.html">ask()</a></code>. <code>NULL</code> calls as a
+client that cannot ask the user.</p></dd>
 
 
 <dt id="arg-sample">sample<a class="anchor" aria-label="anchor" href="#arg-sample"></a></dt>
 <dd><p>The text the model of the client writes when the tool asks
-for one (<code>@mcpSample</code>, <code><a href="ask.html">input_sample()</a></code>), with the <code>"mordew"</code> client.
-<code>NULL</code> calls as a client that cannot sample.</p></dd>
+for one (<code>@mcpSample</code>, <code><a href="ask.html">input_sample()</a></code>). <code>NULL</code> calls as a client that
+cannot sample.</p></dd>
 
 
 <dt id="arg-roots">roots<a class="anchor" aria-label="anchor" href="#arg-roots"></a></dt>
 <dd><p>The URIs of the roots of the client, a character vector, when
-the tool asks for them (<code><a href="ask.html">input_roots()</a></code>), with the <code>"mordew"</code> client.
-<code>NULL</code> calls as a client without roots.</p></dd>
+the tool asks for them (<code><a href="ask.html">input_roots()</a></code>). <code>NULL</code> calls as a client
+without roots.</p></dd>
 
 </dl></div>
     <div class="section level2">
