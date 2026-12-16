@@ -350,27 +350,6 @@ worker_failure <- function(
   )
 }
 
-failure_response <- function(
-  message,
-  text
-) {
-  rpc_response(
-    message[["id"]],
-    if (identical(message[["method"]], "tools/call")) {
-      list(
-        result = error_result(
-          text
-        )
-      )
-    } else {
-      rpc_error(
-        -32603,
-        text
-      )
-    }
-  )
-}
-
 in_worker <- function(
   text,
   package,

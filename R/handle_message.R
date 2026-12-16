@@ -143,18 +143,6 @@ handle_message <- function(
   )
 }
 
-method_not_found <- function(
-  method
-) {
-  rpc_error(
-    -32601,
-    paste0(
-      "Method not found: ",
-      method
-    )
-  )
-}
-
 tools_call <- function(
   params,
   registry,
@@ -701,15 +689,6 @@ completion_entry <- function(
   }
 }
 
-entry_of <- function(
-  entries,
-  key
-) {
-  if (is.character(key) && length(key) == 1) {
-    entries[[key]]
-  }
-}
-
 completion_result <- function(
   fun,
   value,
@@ -772,29 +751,6 @@ is_template <- function(
   )
 }
 
-list_result <- function(
-  params,
-  field,
-  items
-) {
-  if (is.list(params) && !is.null(params[["cursor"]])) {
-    return(
-      rpc_error(
-        -32602,
-        "Invalid cursor"
-      )
-    )
-  }
-  list(
-    result = stats::setNames(
-      list(
-        items
-      ),
-      field
-    )
-  )
-}
-
 definitions <- function(
   entries,
   field
@@ -805,26 +761,6 @@ definitions <- function(
       `[[`,
       field
     )
-  )
-}
-
-empty_object <- function() {
-  structure(
-    list(),
-    names = character()
-  )
-}
-
-rpc_response <- function(
-  id,
-  body
-) {
-  c(
-    list(
-      jsonrpc = "2.0",
-      id = id
-    ),
-    body
   )
 }
 
@@ -855,42 +791,6 @@ internal_failure <- function(
     -32603,
     conditionMessage(
       error
-    )
-  )
-}
-
-core_capabilities <- function() {
-  list(
-    tools = empty_object(),
-    resources = list(
-      subscribe = TRUE
-    ),
-    prompts = empty_object(),
-    completions = empty_object(),
-    logging = empty_object()
-  )
-}
-
-invalid_request <- function(
-  id
-) {
-  rpc_response(
-    id,
-    rpc_error(
-      -32600,
-      "Invalid Request"
-    )
-  )
-}
-
-rpc_error <- function(
-  code,
-  message
-) {
-  list(
-    error = list(
-      code = code,
-      message = message
     )
   )
 }

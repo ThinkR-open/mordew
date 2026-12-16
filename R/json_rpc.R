@@ -1,0 +1,142 @@
+empty_object <- function() {
+  structure(
+    list(),
+    names = character()
+  )
+}
+
+rpc_response <- function(
+  id,
+  body
+) {
+  c(
+    list(
+      jsonrpc = "2.0",
+      id = id
+    ),
+    body
+  )
+}
+
+rpc_error <- function(
+  code,
+  message
+) {
+  list(
+    error = list(
+      code = code,
+      message = message
+    )
+  )
+}
+
+invalid_request <- function(
+  id
+) {
+  rpc_response(
+    id,
+    rpc_error(
+      -32600,
+      "Invalid Request"
+    )
+  )
+}
+
+failure_response <- function(
+  message,
+  text
+) {
+  rpc_response(
+    message[["id"]],
+    if (identical(message[["method"]], "tools/call")) {
+      list(
+        result = error_result(
+          text
+        )
+      )
+    } else {
+      rpc_error(
+        -32603,
+        text
+      )
+    }
+  )
+}
+
+list_result <- function(
+  params,
+  field,
+  items
+) {
+  if (is.list(params) && !is.null(params[["cursor"]])) {
+    return(
+      rpc_error(
+        -32602,
+        "Invalid cursor"
+      )
+    )
+  }
+  list(
+    result = stats::setNames(
+      list(
+        items
+      ),
+      field
+    )
+  )
+}
+
+entry_of <- function(
+  entries,
+  key
+) {
+  if (is.character(key) && length(key) == 1) {
+    entries[[key]]
+  }
+}
+
+json_line <- function(
+  message
+) {
+  jsonlite::toJSON(
+    message,
+    auto_unbox = TRUE,
+    digits = NA,
+    null = "null"
+  )
+}
+
+json_message <- function(
+  text
+) {
+  tryCatch(
+    jsonlite::parse_json(
+      text
+    ),
+    error = function(error) {
+      NULL
+    }
+  )
+}
+
+is_object <- function(
+  x
+) {
+  is.list(x) && !is.null(names(x))
+}
+
+is_string <- function(
+  x
+) {
+  is.character(x) && length(x) == 1 && !is.na(x)
+}
+
+utf8_text <- function(
+  bytes
+) {
+  text <- rawToChar(
+    bytes
+  )
+  Encoding(text) <- "UTF-8"
+  text
+}

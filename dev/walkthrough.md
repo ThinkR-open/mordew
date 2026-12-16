@@ -173,7 +173,7 @@ read the token.
 The front answers initialize, ping and the lists itself, and hands
 the other requests to the workers (vignettes/deployment.Rmd).
 
-## R/sdk.R
+## R/served.R
 
 ### `namespace <- asNamespace(` #1
 

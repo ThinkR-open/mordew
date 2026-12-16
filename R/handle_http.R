@@ -695,29 +695,50 @@ authorized <- function(
     )
 }
 
-same_secret <- function(
-  given,
-  token
+complete_elicitation <- function(
+  front,
+  body
 ) {
-  given <- charToRaw(
-    given
+  sent <- json_message(
+    body
   )
-  token <- charToRaw(
-    token
-  )
-  length(
-    given
-  ) ==
-    length(
-      token
-    ) &&
-    all(
-      xor(
-        given,
-        token
-      ) ==
-        as.raw(
-          0
-        )
+  id <- if (is.list(sent)) sent[["elicitationId"]]
+  if (!is_string(id)) {
+    return(
+      http_response(
+        400L
+      )
     )
+  }
+  sessions <- Filter(
+    function(session) {
+      id %in% session$elicitations
+    },
+    front$sessions
+  )
+  if (length(sessions) == 0) {
+    return(
+      http_response(
+        404L
+      )
+    )
+  }
+  for (session in sessions) {
+    session$elicitations <- setdiff(
+      session$elicitations,
+      id
+    )
+    session$notify(
+      list(
+        jsonrpc = "2.0",
+        method = "notifications/elicitation/complete",
+        params = list(
+          elicitationId = id
+        )
+      )
+    )
+  }
+  http_response(
+    200L
+  )
 }

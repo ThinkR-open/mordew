@@ -85,12 +85,6 @@ elicit_url <- function(
   )
 }
 
-is_string <- function(
-  x
-) {
-  is.character(x) && length(x) == 1 && !is.na(x)
-}
-
 url_required <- function(
   condition
 ) {
@@ -548,21 +542,6 @@ answer_elicitation <- function(
   NULL
 }
 
-form_supported <- function(
-  client
-) {
-  elicitation <- client[["elicitation"]]
-  is.list(elicitation) &&
-    (length(elicitation) == 0 || !is.null(elicitation[["form"]]))
-}
-
-url_supported <- function(
-  client
-) {
-  elicitation <- client[["elicitation"]]
-  is.list(elicitation) && !is.null(elicitation[["url"]])
-}
-
 keep_elicitations <- function(
   response,
   session
@@ -580,52 +559,4 @@ keep_elicitations <- function(
     )
   }
   response
-}
-
-complete_elicitation <- function(
-  front,
-  body
-) {
-  sent <- json_message(
-    body
-  )
-  id <- if (is.list(sent)) sent[["elicitationId"]]
-  if (!is_string(id)) {
-    return(
-      http_response(
-        400L
-      )
-    )
-  }
-  sessions <- Filter(
-    function(session) {
-      id %in% session$elicitations
-    },
-    front$sessions
-  )
-  if (length(sessions) == 0) {
-    return(
-      http_response(
-        404L
-      )
-    )
-  }
-  for (session in sessions) {
-    session$elicitations <- setdiff(
-      session$elicitations,
-      id
-    )
-    session$notify(
-      list(
-        jsonrpc = "2.0",
-        method = "notifications/elicitation/complete",
-        params = list(
-          elicitationId = id
-        )
-      )
-    )
-  }
-  http_response(
-    200L
-  )
 }

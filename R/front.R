@@ -1,82 +1,3 @@
-new_front <- function(
-  server = NULL,
-  registry = list(),
-  envir = NULL,
-  resources = list(),
-  prompts = list(),
-  pool = NULL,
-  limits = NULL,
-  tasks = NULL
-) {
-  list2env(
-    list(
-      server = server,
-      registry = registry,
-      envir = envir,
-      resources = resources,
-      prompts = prompts,
-      pool = pool,
-      limits = limits,
-      tasks = tasks,
-      sessions = list(),
-      listeners = list(),
-      calls = list(),
-      elicitations = list(),
-      channel = NULL,
-      state_key = state_key()
-    )
-  )
-}
-
-state_key <- function() {
-  key <- Sys.getenv(
-    "MORDEW_STATE_KEY"
-  )
-  if (nzchar(key)) {
-    key
-  } else {
-    nanonext::random(
-      32
-    )
-  }
-}
-
-new_peer <- function(
-  scope = NULL,
-  client = NULL,
-  send = ignore_message,
-  session = new.env(),
-  on_close = ignore_message
-) {
-  list2env(
-    list(
-      scope = scope,
-      client = client,
-      send = send,
-      session = session,
-      on_close = on_close,
-      initialized = FALSE
-    )
-  )
-}
-
-ignore_message <- function(
-  message
-) {
-  NULL
-}
-
-notify_session <- function(
-  session,
-  message
-) {
-  if (!is.null(session$notify)) {
-    session$notify(
-      message
-    )
-  }
-}
-
 package_front <- function(
   package,
   workers,
@@ -236,382 +157,99 @@ internal_error <- function(
   }
 }
 
-dispatch <- function(
-  message,
-  text,
-  front,
-  peer
+channel_receive <- function(
+  front
 ) {
-  if (
-    is.list(message) &&
-      identical(message[["method"]], "initialize") &&
-      is.list(message[["params"]])
-  ) {
-    capabilities <- message[["params"]][["capabilities"]]
-    peer$client <- if (is.list(capabilities)) capabilities
-    peer$initialized <- TRUE
-  }
-  if (is_answer(message)) {
-    return(
-      answer_elicitation(
-        front,
-        peer,
-        message
-      )
-    )
-  }
-  if (
-    is.list(message) &&
-      identical(message[["method"]], "notifications/cancelled")
-  ) {
-    return(
-      cancel_call(
-        front,
-        peer,
-        message[["params"]]
-      )
-    )
-  }
-  if (
-    is.list(message) &&
-      identical(message[["method"]], "logging/setLevel") &&
-      !is.null(message[["id"]])
-  ) {
-    return(
-      set_level(
-        peer,
-        message
-      )
-    )
-  }
-  if (
-    is.list(message) &&
-      !is.null(message[["id"]]) &&
-      isTRUE(
-        message[["method"]] %in%
-          c(
-            "resources/subscribe",
-            "resources/unsubscribe"
-          )
-      )
-  ) {
-    return(
-      subscribe(
-        front,
-        peer,
-        message
-      )
-    )
-  }
-  if (
-    is.null(front$pool) ||
-      !is_worker_call(
-        message
-      )
-  ) {
-    return(
-      respond(
-        text,
-        front$server,
-        visible_tools(
-          front$registry,
-          peer$client
-        ),
-        front$envir,
-        front$resources,
-        front$prompts,
-        front$limits,
-        front$tasks,
-        scope = peer$scope
-      )
-    )
-  }
-  limited <- limited_response(
-    message,
-    front$limits,
-    peer$scope
-  )
-  if (!is.null(limited)) {
-    return(
-      limited
-    )
-  }
-  call <- new_call(
-    front,
-    message,
-    peer
-  )
-  question <- elicitation_question(
-    front,
-    message
-  )
-  then <- function() {
-    hand_over(
-      front,
-      message,
-      text,
-      call
-    )
-  }
-  if (is.null(question)) {
-    return(
-      then()
-    )
-  }
-  if (
-    is_modern(
-      message
-    )
-  ) {
-    return(
-      ask_in_result(
-        call,
-        question,
-        message,
-        then
-      )
-    )
-  }
-  ask_user(
-    front,
-    peer,
-    call,
-    question,
-    message,
-    then
-  )
-}
-
-hand_over <- function(
-  front,
-  message,
-  text,
-  call
-) {
-  task <- task_response(
-    message,
-    text,
-    front$registry,
-    front$tasks,
-    call
-  )
-  if (!is.null(task)) {
-    return(
-      task
-    )
-  }
-  response <- pool_call(
-    front$pool,
-    message,
-    text,
-    front$server,
-    call
-  )
-  if (!promises::is.promise(response)) {
-    return(
-      response
-    )
-  }
   promises::then(
-    response,
-    function(response) {
-      if (
-        is_modern(
-          message
-        )
-      ) {
-        return(
-          response
-        )
-      }
-      if (identical(response$result$resultType, "input_required")) {
-        return(
-          ask_inputs(
-            front,
-            call,
-            message,
-            text,
-            response$result$inputRequests
-          )
-        )
-      }
-      keep_elicitations(
-        url_fallback(
-          response,
-          call,
-          message
-        ),
-        call$session
-      )
-    }
-  )
-}
-
-url_fallback <- function(
-  response,
-  call,
-  message
-) {
-  if (
-    !isTRUE(response$error$code == -32042) ||
-      url_supported(
-        call$client
-      )
-  ) {
-    return(
-      response
-    )
-  }
-  failure_response(
-    message,
-    "This request needs the user to open a web page, and the client cannot open one."
-  )
-}
-
-new_call <- function(
-  front,
-  message,
-  peer
-) {
-  call <- new.env()
-  call$key <- nanonext::random(
-    8
-  )
-  call$scope <- peer$scope
-  call$id <- if (
-    !is.list(message[["params"]]) || is.null(message[["params"]][["task"]])
-  ) {
-    message[["id"]]
-  }
-  call$cancelled <- FALSE
-  call$token <- progress_token(
-    message
-  )
-  call$send <- peer$send
-  call$client <- peer$client
-  call$answers <- peer$answers
-  call$session <- peer$session
-  call$channel <- if (!is.null(front$channel)) {
-    list(
-      url = front$channel$url,
-      key = call$key,
-      progress = !is.null(call$token)
-    )
-  }
-  call$open <- function() {
-    front$calls[[call$key]] <- call
-  }
-  call$close <- function() {
-    front$calls[[call$key]] <- NULL
-  }
-  call$end <- function() {
-    NULL
-  }
-  stop_on_close(
-    front,
-    peer,
-    call$key
-  )
-  call
-}
-
-stop_on_close <- function(
-  front,
-  peer,
-  key
-) {
-  peer$on_close(
-    function() {
-      call <- front$calls[[key]]
-      if (!is.null(call) && is.null(call$task)) {
-        stop_request(
-          call,
-          "the client closed its stream"
-        )
-      }
-    }
-  )
-}
-
-stop_request <- function(
-  call,
-  reason
-) {
-  message(
-    log_line(
-      paste0(
-        "Request ",
-        call$id,
-        " cancelled",
-        if (is.character(reason)) paste0(": ", reason) else "."
-      )
-    )
-  )
-  call$cancelled <- TRUE
-  call$cancel()
-}
-
-log_line <- function(
-  text
-) {
-  gsub(
-    "[\r\n]+",
-    " ",
-    sanitize_text(
-      text
-    )
-  )
-}
-
-cancel_call <- function(
-  front,
-  peer,
-  params
-) {
-  id <- if (is.list(params)) params[["requestId"]]
-  call <- Find(
-    function(call) {
-      !is.null(id) &&
-        !is.null(peer$scope) &&
-        is.null(call$task) &&
-        identical(call$scope, peer$scope) &&
-        identical(call$id, id)
-    },
-    front$calls
-  )
-  if (!is.null(call)) {
-    stop_request(
-      call,
-      params[["reason"]]
-    )
-  }
-  NULL
-}
-
-progress_token <- function(
-  message
-) {
-  token <- meta_field(
-    message,
-    "progressToken"
-  )
-  if (
-    length(token) == 1 &&
-      (is.character(token) || (is.numeric(token) && token == round(token)))
-  ) {
-    token
-  }
-}
-
-json_message <- function(
-  text
-) {
-  tryCatch(
-    jsonlite::parse_json(
-      text
+    nanonext::recv_aio(
+      front$channel$socket,
+      mode = "string",
+      cv = front$channel$cv
     ),
-    error = function(error) {
+    onFulfilled = function(text) {
+      tryCatch(
+        forward_message(
+          front,
+          text
+        ),
+        error = function(error) {
+          message(
+            conditionMessage(
+              error
+            )
+          )
+        }
+      )
+      channel_receive(
+        front
+      )
+    },
+    onRejected = function(error) {
       NULL
     }
+  )
+}
+
+forward_message <- function(
+  front,
+  text
+) {
+  sent <- jsonlite::parse_json(
+    text
+  )
+  call <- front$calls[[sent$key]]
+  params <- sent$params
+  if (
+    is.null(call) ||
+      below_level(
+        params$level,
+        call$session$level
+      )
+  ) {
+    return()
+  }
+  if (identical(sent$method, "end")) {
+    return(
+      call$end()
+    )
+  }
+  if (identical(sent$method, "notifications/progress")) {
+    params <- c(
+      list(
+        progressToken = call$token
+      ),
+      params
+    )
+  }
+  message <- list(
+    jsonrpc = "2.0",
+    method = sent$method,
+    params = params
+  )
+  if (identical(sent$method, "notifications/resources/updated")) {
+    for (session in c(front$sessions, front$listeners)) {
+      if (params$uri %in% session$subscriptions) {
+        session$notify(
+          message
+        )
+      }
+    }
+    return()
+  }
+  if (is.null(call$task)) {
+    return(
+      call$send(
+        message
+      )
+    )
+  }
+  message$params[["_meta"]] <- list(
+    "io.modelcontextprotocol/related-task" = list(
+      taskId = call$task
+    )
+  )
+  notify_session(
+    call$session,
+    message
   )
 }

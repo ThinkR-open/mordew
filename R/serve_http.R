@@ -103,16 +103,6 @@ request_of <- function(
   )
 }
 
-utf8_text <- function(
-  bytes
-) {
-  text <- rawToChar(
-    bytes
-  )
-  Encoding(text) <- "UTF-8"
-  text
-}
-
 new_stream <- function(
   conn
 ) {
@@ -347,17 +337,6 @@ listen <- function(
   open_stream(
     stream
   )
-}
-
-close_listening <- function(
-  session
-) {
-  stream <- session$listening
-  if (!is.null(stream)) {
-    stream$closed <- TRUE
-    stream$conn$close()
-    session$streams[[stream$id]] <- NULL
-  }
 }
 
 resume <- function(
