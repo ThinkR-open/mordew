@@ -115,6 +115,160 @@ test_that("front_respond() answers -32600 to an object that is not a JSON-RPC 2.
   )
 })
 
+test_that("read_message() gives the message of a text, decoded", {
+  message <- list(
+    jsonrpc = "2.0",
+    id = 1L,
+    method = "tools/call",
+    params = list(
+      name = "echo"
+    )
+  )
+
+  expect_identical(
+    read_message(
+      as.character(
+        json_line(
+          message
+        )
+      )
+    ),
+    list(
+      message = message
+    )
+  )
+  for (params in c("{}", "[]", "null")) {
+    expect_identical(
+      read_message(
+        paste0(
+          '{"jsonrpc":"2.0","id":1,"method":"ping","params":',
+          params,
+          "}"
+        )
+      )$message$method,
+      "ping"
+    )
+  }
+})
+
+test_that("read_message() refuses what is not a JSON-RPC message whose params are an object", {
+  refusal <- function(text) {
+    read <- read_message(
+      text
+    )
+    expect_null(
+      read$message
+    )
+    c(
+      read$refusal["id"],
+      read$refusal$error
+    )
+  }
+  refused <- function(
+    id,
+    code,
+    message
+  ) {
+    list(
+      id = id,
+      code = code,
+      message = message
+    )
+  }
+
+  expect_identical(
+    refusal(
+      "not json"
+    ),
+    refused(
+      NULL,
+      -32700,
+      "Parse error"
+    )
+  )
+  for (text in c(
+    "1",
+    '"ping"',
+    "null",
+    '[{"jsonrpc":"2.0","id":1,"method":"ping"}]'
+  )) {
+    expect_identical(
+      refusal(
+        text
+      ),
+      refused(
+        NULL,
+        -32600,
+        "Invalid Request"
+      )
+    )
+  }
+  for (params in c('"abc"', "5", "true", "[1]")) {
+    expect_identical(
+      refusal(
+        paste0(
+          '{"jsonrpc":"2.0","id":7,"method":"ping","params":',
+          params,
+          "}"
+        )
+      ),
+      refused(
+        7L,
+        -32602,
+        "Invalid params"
+      )
+    )
+  }
+})
+
+test_that("front_respond() answers nothing to a notification whose params are not an object", {
+  expect_null(
+    front_respond(
+      '{"jsonrpc":"2.0","method":"notifications/cancelled","params":"abc"}',
+      new_front()
+    )
+  )
+})
+
+test_that("front_respond() hands the decoded message to the workers", {
+  given <- NULL
+  local_mocked_bindings(
+    in_worker = function(
+      message,
+      ...
+    ) {
+      given <<- message
+      mirai::mirai(
+        NULL
+      )
+    }
+  )
+
+  front_respond(
+    '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo"}}',
+    new_front(
+      pool = new_pool(
+        "runlog",
+        1,
+        60,
+        0
+      )
+    )
+  )
+
+  expect_identical(
+    given,
+    list(
+      jsonrpc = "2.0",
+      id = 1L,
+      method = "tools/call",
+      params = list(
+        name = "echo"
+      )
+    )
+  )
+})
+
 test_that("front_respond() hands the calls that run package code to the workers", {
   pool <- new_pool(
     "runlog",
@@ -343,7 +497,7 @@ test_that("package_front() runs the tasks of the package in its pool", {
   started <- NULL
   local_mocked_bindings(
     in_worker = function(
-      text,
+      message,
       package,
       server,
       timeout,

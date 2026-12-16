@@ -488,28 +488,6 @@ test_that("handle_message() answers a resource read without a uri as invalid par
   )
 })
 
-test_that("handle_message() answers a resource read whose params are not an object as invalid params", {
-  expect_equal(
-    handle_message(
-      list(
-        jsonrpc = "2.0",
-        id = 1,
-        method = "resources/read",
-        params = "runlog://surfaces"
-      ),
-      resources = list()
-    ),
-    list(
-      jsonrpc = "2.0",
-      id = 1,
-      error = list(
-        code = -32602,
-        message = "Invalid params"
-      )
-    )
-  )
-})
-
 test_that("handle_message() answers a resource that fails with an internal error", {
   surfaces <- function() {
     stop("No surfaces today.")
@@ -1697,28 +1675,6 @@ test_that("handle_message() answers a tool call with a non-string name as invali
   )
 })
 
-test_that("handle_message() answers a tool call whose params are not an object as invalid params", {
-  expect_equal(
-    handle_message(
-      list(
-        jsonrpc = "2.0",
-        id = 1,
-        method = "tools/call",
-        params = "get_runs"
-      ),
-      registry = list()
-    ),
-    list(
-      jsonrpc = "2.0",
-      id = 1,
-      error = list(
-        code = -32602,
-        message = "Invalid params"
-      )
-    )
-  )
-})
-
 test_that("handle_message() answers a tool call whose arguments have no names as invalid params", {
   get_runs <- function(
     year = 2025L
@@ -2099,75 +2055,6 @@ test_that("handle_message() sends a table within the tool row limit", {
   )
 })
 
-test_that("handle_message() answers a request without a method as invalid", {
-  expect_equal(
-    handle_message(
-      list(
-        jsonrpc = "2.0",
-        id = 1
-      )
-    ),
-    list(
-      jsonrpc = "2.0",
-      id = 1,
-      error = list(
-        code = -32600,
-        message = "Invalid Request"
-      )
-    )
-  )
-})
-
-test_that("handle_message() answers a request with a non-string method as invalid", {
-  expect_equal(
-    handle_message(
-      list(
-        jsonrpc = "2.0",
-        id = 1,
-        method = 1
-      )
-    ),
-    list(
-      jsonrpc = "2.0",
-      id = 1,
-      error = list(
-        code = -32600,
-        message = "Invalid Request"
-      )
-    )
-  )
-})
-
-test_that("handle_message() answers a message that is not a JSON object as invalid", {
-  invalid <- list(
-    jsonrpc = "2.0",
-    id = NULL,
-    error = list(
-      code = -32600,
-      message = "Invalid Request"
-    )
-  )
-
-  expect_equal(
-    handle_message(
-      1
-    ),
-    invalid
-  )
-  expect_equal(
-    handle_message(
-      list(
-        list(
-          jsonrpc = "2.0",
-          id = 1,
-          method = "ping"
-        )
-      )
-    ),
-    invalid
-  )
-})
-
 test_that("handle_message() does not answer a notification", {
   expect_null(
     handle_message(
@@ -2212,16 +2099,6 @@ test_that("handle_message() reads the fields of a message by their exact names",
         method = "ping"
       )
     )
-  )
-  expect_identical(
-    handle_message(
-      list(
-        jsonrpc = "2.0",
-        id = 1,
-        methodx = "ping"
-      )
-    )$error$code,
-    -32600
   )
   expect_identical(
     handle_message(

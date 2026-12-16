@@ -24,7 +24,9 @@ test_that("trace_context() gives a tool the OpenTelemetry trace context of its r
 
   expect_identical(
     worker_respond(
-      '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"trace","arguments":{},"_meta":{"traceparent":"00-0af7651916cd43dd8448eb211c80319c-00f067aa0ba902b7-01","tracestate":"runlog=1","progressToken":3}}}',
+      json_message(
+        '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"trace","arguments":{},"_meta":{"traceparent":"00-0af7651916cd43dd8448eb211c80319c-00f067aa0ba902b7-01","tracestate":"runlog=1","progressToken":3}}}'
+      ),
       script,
       runlog_server,
       .libPaths()
@@ -34,18 +36,4 @@ test_that("trace_context() gives a tool the OpenTelemetry trace context of its r
   expect_null(
     trace_context()
   )
-})
-
-test_that("request_trace() gives no trace context for a request whose params are not an object", {
-  for (params in c('"abc"', "5", "[1]")) {
-    expect_null(
-      request_trace(
-        paste0(
-          '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":',
-          params,
-          "}"
-        )
-      )
-    )
-  }
 })

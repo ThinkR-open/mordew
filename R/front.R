@@ -43,10 +43,10 @@ package_front <- function(
       task_requests
     ),
     new_task_store(
-      function(text, call) {
+      function(message, call) {
         pool_task(
           pool,
-          text,
+          message,
           server,
           call
         )
@@ -67,21 +67,80 @@ front_respond <- function(
   front,
   peer = new_peer()
 ) {
-  message <- json_message(
+  read <- read_message(
     text
   )
-  if (
-    is_object(message) &&
-      !is_rpc_message(
-        message
-      )
-  ) {
+  if (is.null(read$message)) {
     return(
-      invalid_request(
-        if (is_request_id(message[["id"]])) message[["id"]]
+      read$refusal
+    )
+  }
+  front_answer(
+    read$message,
+    front,
+    peer
+  )
+}
+
+read_message <- function(
+  text
+) {
+  message <- tryCatch(
+    jsonlite::parse_json(
+      text
+    ),
+    error = identity
+  )
+  if (inherits(message, "error")) {
+    return(
+      list(
+        refusal = rpc_response(
+          NULL,
+          rpc_error(
+            -32700,
+            "Parse error"
+          )
+        )
       )
     )
   }
+  if (!is_rpc_message(message)) {
+    return(
+      list(
+        refusal = invalid_request(
+          if (is_object(message) && is_request_id(message[["id"]])) {
+            message[["id"]]
+          }
+        )
+      )
+    )
+  }
+  params <- message[["params"]]
+  if (length(params) > 0 && !is_object(params)) {
+    return(
+      list(
+        refusal = if (!is.null(message[["id"]])) {
+          rpc_response(
+            message[["id"]],
+            rpc_error(
+              -32602,
+              "Invalid params"
+            )
+          )
+        }
+      )
+    )
+  }
+  list(
+    message = message
+  )
+}
+
+front_answer <- function(
+  message,
+  front,
+  peer
+) {
   tryCatch(
     if (
       is_modern(
@@ -90,14 +149,12 @@ front_respond <- function(
     ) {
       modern_respond(
         message,
-        text,
         front,
         peer
       )
     } else {
       dispatch(
         message,
-        text,
         front,
         peer
       )
@@ -114,10 +171,13 @@ front_respond <- function(
 is_rpc_message <- function(
   message
 ) {
-  identical(
-    message[["jsonrpc"]],
-    "2.0"
+  is_object(
+    message
   ) &&
+    identical(
+      message[["jsonrpc"]],
+      "2.0"
+    ) &&
     (!"id" %in% names(message) ||
       is_request_id(
         message[["id"]]
@@ -146,7 +206,7 @@ internal_error <- function(
       error
     )
   )
-  if (is.list(request) && !is.null(request[["id"]])) {
+  if (!is.null(request[["id"]])) {
     rpc_response(
       request[["id"]],
       rpc_error(

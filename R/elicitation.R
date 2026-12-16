@@ -106,7 +106,7 @@ elicitation_question <- function(
   message
 ) {
   params <- message[["params"]]
-  if (!identical(message[["method"]], "tools/call") || !is.list(params)) {
+  if (!identical(message[["method"]], "tools/call")) {
     return(
       NULL
     )
@@ -520,8 +520,7 @@ answer_outcome <- function(
 is_answer <- function(
   message
 ) {
-  is.list(message) &&
-    is.null(message[["method"]]) &&
+  is.null(message[["method"]]) &&
     !is.null(message[["id"]]) &&
     (!is.null(message[["result"]]) || !is.null(message[["error"]]))
 }

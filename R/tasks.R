@@ -17,17 +17,12 @@ new_task_store <- function(
 
 task_response <- function(
   message,
-  text,
   registry,
   store,
   call = NULL,
   scope = call$scope
 ) {
-  if (
-    is.null(store) ||
-      !is.list(message) ||
-      !is.character(message[["method"]])
-  ) {
+  if (is.null(store)) {
     return(
       NULL
     )
@@ -40,7 +35,6 @@ task_response <- function(
     return(
       modern_task_response(
         message,
-        text,
         registry,
         store,
         call,
@@ -50,7 +44,7 @@ task_response <- function(
   }
   params <- message[["params"]]
   if (identical(message[["method"]], "tools/call")) {
-    entry <- if (is.list(params) && !is.null(params[["task"]])) {
+    entry <- if (!is.null(params[["task"]])) {
       entry_of(
         registry,
         params[["name"]]
@@ -68,7 +62,6 @@ task_response <- function(
           store,
           entry,
           message,
-          text,
           call,
           scope
         )
@@ -147,7 +140,6 @@ task_response <- function(
 
 modern_task_response <- function(
   message,
-  text,
   registry,
   store,
   call,
@@ -178,7 +170,6 @@ modern_task_response <- function(
             store,
             entry,
             message,
-            text,
             call,
             scope
           )
@@ -259,12 +250,10 @@ find_task <- function(
   purge_tasks(
     store
   )
-  task <- if (is.list(params)) {
-    entry_of(
-      store$tasks,
-      params[["taskId"]]
-    )
-  }
+  task <- entry_of(
+    store$tasks,
+    params[["taskId"]]
+  )
   if (!is.null(task) && identical(task$scope, scope)) {
     refresh_task(
       task
@@ -284,7 +273,6 @@ new_task <- function(
   store,
   entry,
   message,
-  text,
   call,
   scope
 ) {
@@ -348,7 +336,7 @@ new_task <- function(
       client = client_capabilities(
         message
       ),
-      text = text,
+      request = message,
       call = call,
       round = 0,
       status = "working",
@@ -359,7 +347,7 @@ new_task <- function(
         store$max_ttl
       ),
       handle = store$start(
-        text,
+        message,
         call
       )
     )
@@ -457,7 +445,7 @@ task_list <- function(
     },
     store$tasks
   )
-  cursor <- if (is.list(params)) params[["cursor"]]
+  cursor <- params[["cursor"]]
   after <- if (is.null(cursor)) {
     0
   } else if (is_string(cursor)) {
@@ -765,7 +753,7 @@ answer_task <- function(
       task$requests <- NULL
       task$status <- "working"
       task$handle <- store$start(
-        task$text,
+        task$request,
         task$call
       )
       watch_task(

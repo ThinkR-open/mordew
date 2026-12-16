@@ -419,19 +419,11 @@ test_that("new_call() takes a progress token that is a string or an integer", {
         list(
           "p1"
         )
-      ),
-      new_call(
-        new_front(),
-        list(
-          params = "none"
-        ),
-        new_peer()
-      )$token
+      )
     ),
     list(
       "p1",
       7L,
-      NULL,
       NULL,
       NULL
     )

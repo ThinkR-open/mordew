@@ -389,8 +389,8 @@ test_that("send_reply() sends the answer as the last event of an open stream", {
 
 test_that("http_handler() hands the stream of the request to the front", {
   local_mocked_bindings(
-    front_respond = function(
-      text,
+    front_answer = function(
+      message,
       front,
       peer
     ) {

@@ -62,7 +62,7 @@ resolved_store <- function(
   running = 8
 ) {
   new_task_store(
-    start = function(text, call) {
+    start = function(message, call) {
       list(
         data = value
       )
@@ -82,11 +82,6 @@ create_task <- function(
   task_response(
     task_call(
       ttl
-    ),
-    json_line(
-      task_call(
-        ttl
-      )
     ),
     registry,
     store
@@ -108,7 +103,6 @@ task_request <- function(
         taskId = task_id
       )
     ),
-    "",
     tool_registry(),
     store,
     scope = scope
@@ -118,8 +112,8 @@ task_request <- function(
 test_that("a tool call with a task creates a working task and starts the call", {
   started <- NULL
   store <- new_task_store(
-    start = function(text, call) {
-      started <<- text
+    start = function(message, call) {
+      started <<- message
       list(
         data = done()
       )
@@ -161,10 +155,8 @@ test_that("a tool call with a task creates a working task and starts the call", 
   )
   expect_identical(
     started,
-    json_line(
-      task_call(
-        60000
-      )
+    task_call(
+      60000
     )
   )
 })
@@ -396,7 +388,7 @@ test_that("tasks/result sends the error of a call that ended in a JSON-RPC error
 
 test_that("tasks/result waits for a task that is still working", {
   store <- new_task_store(
-    start = function(text, call) {
+    start = function(message, call) {
       mirai::mirai(
         {
           Sys.sleep(
@@ -440,7 +432,7 @@ test_that("tasks/result waits for a task that is still working", {
 
 test_that("tasks/cancel stops a working task, which stays cancelled", {
   store <- new_task_store(
-    start = function(text, call) {
+    start = function(message, call) {
       mirai::mirai(
         Sys.sleep(
           10
@@ -558,7 +550,6 @@ test_that("task_response() leaves the other requests alone", {
           name = "totals"
         )
       ),
-      "",
       tool_registry(),
       store
     )
@@ -570,15 +561,6 @@ test_that("task_response() leaves the other requests alone", {
         id = 1,
         method = "prompts/list"
       ),
-      "",
-      tool_registry(),
-      store
-    )
-  )
-  expect_null(
-    task_response(
-      "tasks/get",
-      "",
       tool_registry(),
       store
     )
@@ -586,7 +568,6 @@ test_that("task_response() leaves the other requests alone", {
   expect_null(
     task_response(
       task_call(),
-      "",
       tool_registry(),
       NULL
     )
@@ -616,7 +597,7 @@ test_that("an expired task that still runs is stopped", {
     )
   )
   store <- new_task_store(
-    start = function(text, call) {
+    start = function(message, call) {
       handle
     },
     wait = wait_promise
@@ -665,9 +646,6 @@ session_task <- function(
 ) {
   task_response(
     task_call(),
-    json_line(
-      task_call()
-    ),
     tool_registry(),
     store,
     scope = scope
@@ -691,7 +669,6 @@ list_tasks <- function(
         params = params
       )
     ),
-    "",
     tool_registry(),
     store,
     scope = scope
@@ -831,12 +808,7 @@ test_that("tasks/list refuses a cursor it did not give, and a request without se
       list_tasks(
         store,
         NULL
-      )$error,
-      list_tasks(
-        store,
-        "s1",
-        "none"
-      )$result$tasks
+      )$error
     ),
     list(
       list(
@@ -847,8 +819,7 @@ test_that("tasks/list refuses a cursor it did not give, and a request without se
       list(
         code = -32603,
         message = "The server lists the tasks of a session, and this request has none."
-      ),
-      list()
+      )
     )
   )
 })
@@ -1003,7 +974,7 @@ test_that("a task tells its session its status once its worker ends", {
   )
   finish <- NULL
   store <- new_task_store(
-    start = function(text, call) {
+    start = function(message, call) {
       list(
         data = done()
       )
@@ -1015,9 +986,6 @@ test_that("a task tells its session its status once its worker ends", {
 
   id <- task_response(
     task_call(),
-    json_line(
-      task_call()
-    ),
     tool_registry(),
     store,
     call
@@ -1174,7 +1142,7 @@ local_task_front <- function(
   answer <- done()
   local_mocked_bindings(
     in_worker = function(
-      text,
+      message,
       package,
       server,
       timeout,
@@ -1542,7 +1510,7 @@ test_that("2026-07-28 tasks/get gives the result of a completed task, even a too
 test_that("2026-07-28 tasks/cancel stops a working task, and tasks/cancel and tasks/update answer an empty acknowledgement", {
   front <- modern_task_front(
     new_task_store(
-      start = function(text, call) {
+      start = function(message, call) {
         mirai::mirai(
           Sys.sleep(
             10
@@ -1724,7 +1692,7 @@ sequence_store <- function(
 ) {
   started <- 0
   new_task_store(
-    start = function(text, call) {
+    start = function(message, call) {
       started <<- started + 1
       list(
         data = values[[started]]
@@ -1920,7 +1888,7 @@ test_that("a 2026-07-28 task that needs a web page fails with -32021 for a clien
 test_that("2026-07-28 subscriptions/listen sends the status of the tasks it watches, and needs the tasks extension for them", {
   front <- modern_task_front(
     new_task_store(
-      start = function(text, call) {
+      start = function(message, call) {
         mirai::mirai(
           Sys.sleep(
             10
@@ -2004,7 +1972,7 @@ test_that("2026-07-28 subscriptions/listen sends the status of the tasks it watc
 test_that("a 2026-07-28 subscription that the client cancels stops sending the status of its tasks", {
   front <- modern_task_front(
     new_task_store(
-      start = function(text, call) {
+      start = function(message, call) {
         mirai::mirai(
           Sys.sleep(
             10
@@ -2101,7 +2069,7 @@ test_that("a 2026-07-28 task whose tool asks with ask() waits in input_required 
     values,
     form_meta,
     new_task_store(
-      start = function(text, call) {
+      start = function(message, call) {
         answers[length(answers) + 1] <<- list(
           call$answers
         )

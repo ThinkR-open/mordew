@@ -940,7 +940,7 @@ test_that("handle_http() creates the task of a tool call before the workers", {
         registry = task_registry,
         pool = list(),
         tasks = new_task_store(
-          start = function(text, call) {
+          start = function(message, call) {
             list(
               data = NULL
             )
@@ -958,7 +958,7 @@ test_that("handle_http() creates the task of a tool call before the workers", {
 
 test_that("handle_http() answers a task result it waits for with a promise", {
   tasks <- new_task_store(
-    start = function(text, call) {
+    start = function(message, call) {
       list(
         data = list(
           jsonrpc = "2.0",
@@ -1140,8 +1140,8 @@ test_that("handle_http() hands the front the session and the stream of the reque
   front$sessions[[id]]$seen <- Sys.time() - 60
   seen <- NULL
   local_mocked_bindings(
-    front_respond = function(
-      text,
+    front_answer = function(
+      message,
       front,
       peer
     ) {

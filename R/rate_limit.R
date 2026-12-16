@@ -41,11 +41,6 @@ limited_response <- function(
   limits,
   scope = NULL
 ) {
-  if (!is.list(message) || !is.character(message[["method"]])) {
-    return(
-      NULL
-    )
-  }
   limit <- limits[[message[["method"]]]]
   if (is.null(limit)) {
     return(

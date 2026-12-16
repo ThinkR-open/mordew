@@ -7,23 +7,9 @@ handle_message <- function(
   prompts,
   elicited = NULL
 ) {
-  if (!is.list(message) || is.null(names(message))) {
-    return(
-      invalid_request(
-        NULL
-      )
-    )
-  }
   if (is.null(message[["id"]])) {
     return(
       NULL
-    )
-  }
-  if (!is.character(message[["method"]])) {
-    return(
-      invalid_request(
-        message[["id"]]
-      )
     )
   }
   rpc_response(
@@ -269,10 +255,7 @@ resources_read <- function(
   envir,
   server
 ) {
-  if (
-    !is.list(params) ||
-      !is.character(params[["uri"]])
-  ) {
+  if (!is.character(params[["uri"]])) {
     return(
       rpc_error(
         -32602,
@@ -595,8 +578,7 @@ completion_complete <- function(
 ) {
   argument <- params[["argument"]]
   if (
-    !is.list(params) ||
-      !is.list(argument) ||
+    !is.list(argument) ||
       !is.character(argument[["name"]]) ||
       !is.character(argument[["value"]])
   ) {
@@ -767,8 +749,7 @@ definitions <- function(
 is_named_call <- function(
   params
 ) {
-  is.list(params) &&
-    is.character(params[["name"]]) &&
+  is.character(params[["name"]]) &&
     (length(params[["arguments"]]) == 0 ||
       !is.null(names(params[["arguments"]])))
 }

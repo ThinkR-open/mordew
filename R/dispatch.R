@@ -1,14 +1,9 @@
 dispatch <- function(
   message,
-  text,
   front,
   peer
 ) {
-  if (
-    is.list(message) &&
-      identical(message[["method"]], "initialize") &&
-      is.list(message[["params"]])
-  ) {
+  if (identical(message[["method"]], "initialize")) {
     capabilities <- message[["params"]][["capabilities"]]
     peer$client <- if (is.list(capabilities)) capabilities
     peer$initialized <- TRUE
@@ -22,10 +17,7 @@ dispatch <- function(
       )
     )
   }
-  if (
-    is.list(message) &&
-      identical(message[["method"]], "notifications/cancelled")
-  ) {
+  if (identical(message[["method"]], "notifications/cancelled")) {
     return(
       cancel_call(
         front,
@@ -35,8 +27,7 @@ dispatch <- function(
     )
   }
   if (
-    is.list(message) &&
-      identical(message[["method"]], "logging/setLevel") &&
+    identical(message[["method"]], "logging/setLevel") &&
       !is.null(message[["id"]])
   ) {
     return(
@@ -47,8 +38,7 @@ dispatch <- function(
     )
   }
   if (
-    is.list(message) &&
-      !is.null(message[["id"]]) &&
+    !is.null(message[["id"]]) &&
       isTRUE(
         message[["method"]] %in%
           c(
@@ -73,7 +63,7 @@ dispatch <- function(
   ) {
     return(
       respond(
-        text,
+        message,
         front$server,
         visible_tools(
           front$registry,
@@ -111,7 +101,6 @@ dispatch <- function(
     hand_over(
       front,
       message,
-      text,
       call
     )
   }
@@ -147,12 +136,10 @@ dispatch <- function(
 hand_over <- function(
   front,
   message,
-  text,
   call
 ) {
   task <- task_response(
     message,
-    text,
     front$registry,
     front$tasks,
     call
@@ -165,7 +152,6 @@ hand_over <- function(
   response <- pool_call(
     front$pool,
     message,
-    text,
     front$server,
     call
   )
@@ -192,7 +178,6 @@ hand_over <- function(
             front,
             call,
             message,
-            text,
             response$result$inputRequests
           )
         )
@@ -213,7 +198,6 @@ ask_inputs <- function(
   front,
   call,
   message,
-  text,
   requests
 ) {
   for (request in requests) {
@@ -325,7 +309,6 @@ ask_inputs <- function(
       hand_over(
         front,
         message,
-        text,
         call
       )
     }
@@ -363,9 +346,7 @@ new_call <- function(
     8
   )
   call$scope <- peer$scope
-  call$id <- if (
-    !is.list(message[["params"]]) || is.null(message[["params"]][["task"]])
-  ) {
+  call$id <- if (is.null(message[["params"]][["task"]])) {
     message[["id"]]
   }
   call$cancelled <- FALSE
@@ -405,7 +386,7 @@ cancel_call <- function(
   peer,
   params
 ) {
-  id <- if (is.list(params)) params[["requestId"]]
+  id <- params[["requestId"]]
   call <- Find(
     function(call) {
       !is.null(id) &&

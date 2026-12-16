@@ -11,8 +11,7 @@ meta_field <- function(
   message,
   key
 ) {
-  params <- if (is.list(message)) message[["params"]]
-  meta <- if (is.list(params)) params[["_meta"]]
+  meta <- message[["params"]][["_meta"]]
   if (is.list(meta)) meta[[key]]
 }
 
@@ -31,8 +30,7 @@ is_modern <- function(
   version <- request_version(
     message
   )
-  is.list(message) &&
-    !is.null(message[["id"]]) &&
+  !is.null(message[["id"]]) &&
     !is.null(version) &&
     !identical(version, "2025-11-25")
 }

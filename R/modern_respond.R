@@ -30,7 +30,6 @@ cache_hints <- list(
 
 modern_respond <- function(
   message,
-  text,
   front,
   peer
 ) {
@@ -98,7 +97,6 @@ modern_respond <- function(
   } else {
     dispatch(
       message,
-      text,
       front,
       peer
     )

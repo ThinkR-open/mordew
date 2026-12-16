@@ -89,7 +89,6 @@ new_pool <- function(
 pool_call <- function(
   pool,
   message,
-  text,
   server,
   call
 ) {
@@ -99,7 +98,6 @@ pool_call <- function(
       run_in_pool(
         pool,
         message,
-        text,
         server,
         call
       )
@@ -126,7 +124,6 @@ pool_call <- function(
           run_in_pool(
             pool,
             message,
-            text,
             server,
             call
           )
@@ -146,7 +143,6 @@ pool_call <- function(
 run_in_pool <- function(
   pool,
   message,
-  text,
   server,
   call
 ) {
@@ -155,7 +151,7 @@ run_in_pool <- function(
     call
   )
   handle <- in_worker(
-    text,
+    message,
     pool$package,
     server,
     pool$timeout,
@@ -255,7 +251,7 @@ after_end <- function(
 
 pool_task <- function(
   pool,
-  text,
+  message,
   server,
   call
 ) {
@@ -265,7 +261,7 @@ pool_task <- function(
     call
   )
   handle <- in_worker(
-    text,
+    message,
     pool$package,
     server,
     NULL,
@@ -351,7 +347,7 @@ worker_failure <- function(
 }
 
 in_worker <- function(
-  text,
+  message,
   package,
   server,
   timeout,
@@ -366,7 +362,7 @@ in_worker <- function(
   )
   mirai::mirai(
     worker_respond(
-      text,
+      message,
       package,
       server,
       libs,
@@ -375,7 +371,7 @@ in_worker <- function(
       inputs
     ),
     worker_respond = worker_respond,
-    text = text,
+    message = message,
     package = package,
     server = server,
     libs = libs,
@@ -387,7 +383,7 @@ in_worker <- function(
 }
 
 worker_respond <- function(
-  text,
+  message,
   package,
   server,
   libs,
@@ -400,7 +396,7 @@ worker_respond <- function(
   )
   the$inputs <- inputs
   the$trace <- request_trace(
-    text
+    message
   )
   the$call <- if (!is.null(channel)) {
     new_context(
@@ -418,7 +414,7 @@ worker_respond <- function(
     package
   )
   respond(
-    text,
+    message,
     server,
     entries$registry,
     entries$envir,
@@ -431,17 +427,11 @@ worker_respond <- function(
 is_worker_call <- function(
   message
 ) {
-  is.list(
-    message
-  ) &&
-    is.character(
-      message[["method"]]
-    ) &&
-    message[["method"]] %in%
-      c(
-        "tools/call",
-        "resources/read",
-        "prompts/get",
-        "completion/complete"
-      )
+  message[["method"]] %in%
+    c(
+      "tools/call",
+      "resources/read",
+      "prompts/get",
+      "completion/complete"
+    )
 }

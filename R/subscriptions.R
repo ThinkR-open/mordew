@@ -198,8 +198,7 @@ subscribe <- function(
   peer,
   message
 ) {
-  params <- message[["params"]]
-  uri <- if (is.list(params)) params[["uri"]]
+  uri <- message[["params"]][["uri"]]
   rpc_response(
     message[["id"]],
     if (!is_string(uri)) {

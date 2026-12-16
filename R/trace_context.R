@@ -19,12 +19,9 @@ trace_context <- function() {
 }
 
 request_trace <- function(
-  text
+  message
 ) {
-  params <- json_message(
-    text
-  )[["params"]]
-  meta <- if (is.list(params)) params[["_meta"]]
+  meta <- message[["params"]][["_meta"]]
   trace <- Filter(
     is_string,
     meta[intersect(

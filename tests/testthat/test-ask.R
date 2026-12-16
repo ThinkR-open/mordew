@@ -337,7 +337,7 @@ local_ask_front <- function(
 ) {
   local_mocked_bindings(
     in_worker = function(
-      text,
+      message,
       package,
       server,
       timeout,

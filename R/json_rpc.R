@@ -68,7 +68,7 @@ list_result <- function(
   field,
   items
 ) {
-  if (is.list(params) && !is.null(params[["cursor"]])) {
+  if (!is.null(params[["cursor"]])) {
     return(
       rpc_error(
         -32602,

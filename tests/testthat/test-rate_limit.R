@@ -175,12 +175,6 @@ test_that("rate limits let the other requests through", {
   )
   expect_null(
     limited_response(
-      "completion/complete",
-      limits
-    )
-  )
-  expect_null(
-    limited_response(
       completion_request,
       NULL
     )

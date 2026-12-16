@@ -15,9 +15,19 @@ handle_http <- function(
       reply
     )
   }
-  message <- json_message(
-    request$body
-  )
+  read <- if (request$method == "POST" && request$path == "/mcp") {
+    read_message(
+      request$body
+    )
+  }
+  if (!is.null(read) && is.null(read$message)) {
+    return(
+      http_reply(
+        read$refusal
+      )
+    )
+  }
+  message <- read$message
   rejected <- header_rejection(
     request$headers,
     message,
@@ -90,8 +100,8 @@ handle_http <- function(
       ignore_message
     }
   )
-  response <- front_respond(
-    request$body,
+  response <- front_answer(
+    message,
     front,
     peer
   )
@@ -285,11 +295,7 @@ header_rejection <- function(
   version <- request_version(
     message
   )
-  if (
-    is.list(message) &&
-      !is.null(message[["id"]]) &&
-      !identical(header, version)
-  ) {
+  if (!is.null(message[["id"]]) && !identical(header, version)) {
     if (!is.null(version)) {
       return(
         header_mismatch(

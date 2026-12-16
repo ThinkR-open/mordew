@@ -64,10 +64,12 @@ test_that("worker_respond() answers a message with the tools of the package", {
 
   expect_identical(
     worker_respond(
-      tool_call_body(
-        "echo",
-        list(
-          text = "trail"
+      json_message(
+        tool_call_body(
+          "echo",
+          list(
+            text = "trail"
+          )
         )
       ),
       "runlog",
@@ -117,8 +119,10 @@ test_that("worker_respond() tells the front that the call ended, after its notif
   )
 
   worker_respond(
-    tool_call_body(
-      "count_laps"
+    json_message(
+      tool_call_body(
+        "count_laps"
+      )
     ),
     "runlog",
     server_identity(
@@ -156,7 +160,7 @@ local_answered_front <- function(
   )
   local_mocked_bindings(
     in_worker = function(
-      text,
+      message,
       package,
       server,
       timeout,
@@ -336,8 +340,10 @@ test_that("worker_respond() gives a tool the answers and the capabilities of the
 
   expect_identical(
     worker_respond(
-      tool_call_body(
-        "pick_colour"
+      json_message(
+        tool_call_body(
+          "pick_colour"
+        )
       ),
       "runlog",
       server_identity(
@@ -375,7 +381,9 @@ test_that("worker_respond() reads a resource of the package", {
 
   expect_identical(
     worker_respond(
-      resource_read_body,
+      json_message(
+        resource_read_body
+      ),
       "runlog",
       server_identity(
         "runlog"
@@ -525,7 +533,9 @@ test_that("worker_respond() gets a prompt of the package", {
 
   expect_identical(
     worker_respond(
-      prompt_get_body,
+      json_message(
+        prompt_get_body
+      ),
       "runlog",
       server_identity(
         "runlog"
@@ -609,8 +619,10 @@ test_that("start_workers() loads an installed package in the workers", {
   )
 
   response <- in_worker(
-    tool_call_body(
-      "whoami"
+    json_message(
+      tool_call_body(
+        "whoami"
+      )
     ),
     "runlog",
     server_identity(
@@ -1090,17 +1102,12 @@ test_that("is_worker_call() hands the calls that run package code to the workers
       FALSE
     )
   )
-  expect_false(
-    is_worker_call(
-      NULL
-    )
-  )
 })
 
 test_that("a task holds a worker of the pool until it ends", {
   local_mocked_bindings(
     in_worker = function(
-      text,
+      message,
       package,
       server,
       timeout,
@@ -1174,7 +1181,7 @@ test_that("a task holds a worker of the pool until it ends", {
 test_that("a task whose worker stops closes its call without waiting for an end marker", {
   local_mocked_bindings(
     in_worker = function(
-      text,
+      message,
       package,
       server,
       timeout,

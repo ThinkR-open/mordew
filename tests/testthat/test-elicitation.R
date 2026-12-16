@@ -72,7 +72,7 @@ local_note_front <- function(
 ) {
   local_mocked_bindings(
     in_worker = function(
-      text,
+      message,
       package,
       server,
       timeout,
@@ -414,7 +414,7 @@ test_that("a tool that asks the user runs as a task with the answer", {
   front <- local_note_front()
   elicited <- NULL
   front$tasks <- new_task_store(
-    start = function(text, call) {
+    start = function(message, call) {
       elicited <<- call$elicited
       list(
         data = NULL

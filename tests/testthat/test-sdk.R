@@ -247,7 +247,9 @@ test_that("worker_respond() runs the tools of a script, with what the script def
 
   expect_identical(
     worker_respond(
-      '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"greet","arguments":{"name":"Ada"}}}',
+      json_message(
+        '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"greet","arguments":{"name":"Ada"}}}'
+      ),
       script,
       runlog_server,
       .libPaths()

@@ -265,7 +265,7 @@ test_that("serve_stdio() passes the task store of the front", {
       '{"jsonrpc":"2.0","id":1,"method":"tasks/get","params":{"taskId":"nope"}}',
       new_front(
         tasks = new_task_store(
-          start = function(text, call) {
+          start = function(message, call) {
             list(
               data = NULL
             )

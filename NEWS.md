@@ -1,3 +1,10 @@
+# mordew 0.0.0.9067
+
+* A message is read and checked once, when it arrives, then passed on
+  decoded, to the workers too (#123). A request whose `params` are not an
+  object gets -32602 whatever its method: `ping` and the lists answered
+  it as if it had none.
+
 # mordew 0.0.0.9066
 
 * The files of `R/` are in layers: a file only calls the files below it,

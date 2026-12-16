@@ -129,8 +129,7 @@ set_level <- function(
   peer,
   message
 ) {
-  params <- message[["params"]]
-  level <- if (is.list(params)) params[["level"]]
+  level <- message[["params"]][["level"]]
   rpc_response(
     message[["id"]],
     if (!is_level(level)) {

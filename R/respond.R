@@ -1,5 +1,5 @@
 respond <- function(
-  text,
+  message,
   server,
   registry,
   envir,
@@ -10,28 +10,6 @@ respond <- function(
   elicited = NULL,
   scope = NULL
 ) {
-  message <- tryCatch(
-    jsonlite::parse_json(
-      text
-    ),
-    error = identity
-  )
-  if (
-    inherits(
-      message,
-      "error"
-    )
-  ) {
-    return(
-      rpc_response(
-        NULL,
-        rpc_error(
-          -32700,
-          "Parse error"
-        )
-      )
-    )
-  }
   limited <- limited_response(
     message,
     limits,
@@ -44,7 +22,6 @@ respond <- function(
   }
   task <- task_response(
     message,
-    text,
     registry,
     tasks,
     scope = scope
