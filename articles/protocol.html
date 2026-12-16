@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9066</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9067</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -363,14 +363,14 @@ an array, an object whose <code>jsonrpc</code> is not
 <code>"2.0"</code>, whose <code>id</code> is neither a string nor an
 integer, <code>null</code> included, or that has no string
 <code>method</code> without being the answer to a request of the server.
-A tool call without a string <code>name</code>, or whose
-<code>params</code> or <code>arguments</code> are not objects, gets
--32602; the server then reads the next line. A request whose handling
-fails in the server gets -32603, “Internal error”, and the R error goes
-to stderr; over HTTP, a request the server cannot read gets 500.
-Messages are read and written as UTF-8 whatever the locale, as the
-specification requires, and numbers are written with 15 significant
-digits.</p>
+A request whose <code>params</code> are not an object gets -32602, as
+does a tool call without a string <code>name</code> or whose
+<code>arguments</code> are not an object; the server then reads the next
+line. A request whose handling fails in the server gets -32603,
+“Internal error”, and the R error goes to stderr; over HTTP, a request
+the server cannot read gets 500. Messages are read and written as UTF-8
+whatever the locale, as the specification requires, and numbers are
+written with 15 significant digits.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

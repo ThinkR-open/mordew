@@ -144,11 +144,11 @@ Over stdio, an empty line is skipped. A line that is not JSON gets a
 -32700 error, a message that is not a JSON-RPC 2.0 message gets -32600:
 an array, an object whose `jsonrpc` is not `"2.0"`, whose `id` is
 neither a string nor an integer, `null` included, or that has no string
-`method` without being the answer to a request of the server. A tool
-call without a string `name`, or whose `params` or `arguments` are not
-objects, gets -32602; the server then reads the next line. A request
-whose handling fails in the server gets -32603, “Internal error”, and
-the R error goes to stderr; over HTTP, a request the server cannot read
-gets 500. Messages are read and written as UTF-8 whatever the locale, as
-the specification requires, and numbers are written with 15 significant
-digits.
+`method` without being the answer to a request of the server. A request
+whose `params` are not an object gets -32602, as does a tool call
+without a string `name` or whose `arguments` are not an object; the
+server then reads the next line. A request whose handling fails in the
+server gets -32603, “Internal error”, and the R error goes to stderr;
+over HTTP, a request the server cannot read gets 500. Messages are read
+and written as UTF-8 whatever the locale, as the specification requires,
+and numbers are written with 15 significant digits.

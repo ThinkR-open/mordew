@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9066</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9067</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,10 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9067" id="mordew-0009067">mordew 0.0.0.9067<a class="anchor" aria-label="anchor" href="#mordew-0009067"></a></h2>
+<ul><li>A message is read and checked once, when it arrives, then passed on decoded, to the workers too (<a href="https://github.com/ThinkR-open/mordew/issues/123" class="external-link">#123</a>). A request whose <code>params</code> are not an object gets -32602 whatever its method: <code>ping</code> and the lists answered it as if it had none.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9066" id="mordew-0009066">mordew 0.0.0.9066<a class="anchor" aria-label="anchor" href="#mordew-0009066"></a></h2>
 <ul><li>The files of <code>R/</code> are in layers: a file only calls the files below it, from the messages up to the transports, and a test fails when two files call each other again (<a href="https://github.com/ThinkR-open/mordew/issues/112" class="external-link">#112</a>). Nothing changes for a server.</li>
