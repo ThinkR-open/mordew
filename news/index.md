@@ -1,5 +1,22 @@
 # Changelog
 
+## mordew 0.0.0.9068
+
+- [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
+  loses its argument `transport`, which took `"stdio"` only
+  ([\#123](https://github.com/ThinkR-open/mordew/issues/123)).
+- Cancelling a call that asks the client several requests cancels the
+  ones still waiting. Once one of them had its answer, the cancellation
+  failed and the others stayed open at the client.
+- The style of a widget (`@mcpWidget`) embeds a `.webp` image with its
+  own MIME type.
+- The path of a request is shorter
+  ([\#123](https://github.com/ThinkR-open/mordew/issues/123)): the front
+  always hands the calls to its workers, `validate_arguments()` returns
+  the problem it finds, and `@mcpConfirm`, `@mcpSample` and
+  [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md) ask
+  the client through the same code.
+
 ## mordew 0.0.0.9067
 
 - A message is read and checked once, when it arrives, then passed on

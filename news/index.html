@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9067</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9068</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,14 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9068" id="mordew-0009068">mordew 0.0.0.9068<a class="anchor" aria-label="anchor" href="#mordew-0009068"></a></h2>
+<ul><li>
+<code><a href="../reference/call_tool.html">call_tool()</a></code> loses its argument <code>transport</code>, which took <code>"stdio"</code> only (<a href="https://github.com/ThinkR-open/mordew/issues/123" class="external-link">#123</a>).</li>
+<li>Cancelling a call that asks the client several requests cancels the ones still waiting. Once one of them had its answer, the cancellation failed and the others stayed open at the client.</li>
+<li>The style of a widget (<code>@mcpWidget</code>) embeds a <code>.webp</code> image with its own MIME type.</li>
+<li>The path of a request is shorter (<a href="https://github.com/ThinkR-open/mordew/issues/123" class="external-link">#123</a>): the front always hands the calls to its workers, <code>validate_arguments()</code> returns the problem it finds, and <code>@mcpConfirm</code>, <code>@mcpSample</code> and <code><a href="../reference/ask.html">ask()</a></code> ask the client through the same code.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9067" id="mordew-0009067">mordew 0.0.0.9067<a class="anchor" aria-label="anchor" href="#mordew-0009067"></a></h2>
 <ul><li>A message is read and checked once, when it arrives, then passed on decoded, to the workers too (<a href="https://github.com/ThinkR-open/mordew/issues/123" class="external-link">#123</a>). A request whose <code>params</code> are not an object gets -32602 whatever its method: <code>ping</code> and the lists answered it as if it had none.</li>

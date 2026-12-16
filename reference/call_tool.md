@@ -12,7 +12,6 @@ an installed package, as under `R CMD check`, in its installed version.
 call_tool(
   tool,
   args = list(),
-  transport = "stdio",
   package = testthat::testing_package(),
   timeout = 90,
   client = c("mordew", "inspector"),
@@ -32,10 +31,6 @@ call_tool(
 - args:
 
   Named list of arguments.
-
-- transport:
-
-  Transport to the server: `"stdio"`.
 
 - package:
 

@@ -36,8 +36,7 @@ test_that("summarise_runs answers through a real MCP client", {
     tool = "summarise_runs",
     args = list(
       year = 2025
-    ),
-    transport = "stdio"
+    )
   )
   expect_false(
     res$isError
