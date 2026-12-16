@@ -40,8 +40,9 @@ process stops.
 [`add_connect()`](https://thinkr-open.github.io/mordew/reference/add_connect.md)
 writes `_server.yml` with `engine: mordew` at the package root and keeps
 it out of the build; `mordew:::launch_server()` installs the deployed
-package into a temporary library, then serves it over HTTP on the host
-and port Connect gives, with its worker pool:
+package into a library of the session’s temporary directory, which it
+adds to the library paths while it serves, then serves it over HTTP on
+the host and port Connect gives, with its worker pool:
 
 ``` r
 
@@ -164,7 +165,8 @@ full: busy, retry later"]
 
 A worker that stops, killed or crashed during a call, is replaced at
 once: the replacement takes the front’s library paths through `R_LIBS`
-and loads the package on its first call.
+and loads the package on its first call. The server sets `R_LIBS` for
+its workers while it runs, and puts it back as it was when it stops.
 
 Not handled yet: a worker that ignores the interrupt at its timeout
 (compiled code), and per-tool limits.

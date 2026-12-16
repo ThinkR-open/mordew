@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9064</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9066</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -172,8 +172,9 @@ process stops. <code><a href="../reference/add_connect.html">add_connect()</a></
 <code>_server.yml</code> with <code>engine: mordew</code> at the package
 root and keeps it out of the build;
 <code>mordew:::launch_server()</code> installs the deployed package into
-a temporary library, then serves it over HTTP on the host and port
-Connect gives, with its worker pool:</p>
+a library of the session’s temporary directory, which it adds to the
+library paths while it serves, then serves it over HTTP on the host and
+port Connect gives, with its worker pool:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_connect.html">add_connect</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">rsconnect</span><span class="fu">::</span><span class="fu">deployAPI</span><span class="op">(</span></span>
@@ -272,7 +273,9 @@ flowchart LR
 </pre>
 <p>A worker that stops, killed or crashed during a call, is replaced at
 once: the replacement takes the front’s library paths through
-<code>R_LIBS</code> and loads the package on its first call.</p>
+<code>R_LIBS</code> and loads the package on its first call. The server
+sets <code>R_LIBS</code> for its workers while it runs, and puts it back
+as it was when it stops.</p>
 <p>Not handled yet: a worker that ignores the interrupt at its timeout
 (compiled code), and per-tool limits.</p>
 </div>

@@ -1,5 +1,21 @@
 # Changelog
 
+## mordew 0.0.0.9066
+
+- The files of `R/` are in layers: a file only calls the files below it,
+  from the messages up to the transports, and a test fails when two
+  files call each other again
+  ([\#112](https://github.com/ThinkR-open/mordew/issues/112)). Nothing
+  changes for a server.
+
+## mordew 0.0.0.9065
+
+- A server leaves the session as it found it when it stops:
+  [`run_mcp_server()`](https://thinkr-open.github.io/mordew/reference/run_mcp_server.md)
+  puts `R_LIBS` back, which it sets for its workers, and the entry point
+  of Posit Connect puts the library paths back, to which it adds the
+  temporary library of the deployed package.
+
 ## mordew 0.0.0.9064
 
 - `DESCRIPTION` says that
