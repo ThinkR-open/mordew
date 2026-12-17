@@ -1,3 +1,8 @@
+# mordew 0.0.0.9074
+
+* `run_mcp_server()` checks its settings through `check_settings()` (#122).
+  The messages do not change.
+
 # mordew 0.0.0.9073
 
 * `dispatch()` sorts the messages, and `start_call()` starts a call in a
