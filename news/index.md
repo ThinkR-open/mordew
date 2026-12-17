@@ -1,5 +1,12 @@
 # Changelog
 
+## mordew 0.0.0.9070
+
+- `R/registry_roclet.R` is split by role: reading the tags, building the
+  entry of a tool, a resource or a prompt, and writing the registry
+  ([\#122](https://github.com/ThinkR-open/mordew/issues/122)). No
+  function changes.
+
 ## mordew 0.0.0.9069
 
 - [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
