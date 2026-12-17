@@ -1,5 +1,12 @@
 # Changelog
 
+## mordew 0.0.0.9071
+
+- The limits of an argument (`minimum`, `pattern`, `maxItems`…) are a
+  list of rules, `argument_rules()`, that `argument_problem()` goes
+  through ([\#122](https://github.com/ThinkR-open/mordew/issues/122)).
+  The messages do not change.
+
 ## mordew 0.0.0.9070
 
 - `R/registry_roclet.R` is split by role: reading the tags, building the
