@@ -199,89 +199,107 @@ argument_problem <- function(
       )
     )
   }
-  if (!is.null(property$minimum) && value < property$minimum) {
-    return(
-      paste(
-        "be at least",
-        property$minimum
-      )
-    )
-  }
-  if (!is.null(property$maximum) && value > property$maximum) {
-    return(
-      paste(
-        "be at most",
-        property$maximum
-      )
-    )
-  }
-  if (
-    !is.null(property$pattern) &&
-      !grepl(
-        property$pattern,
-        value,
-        perl = TRUE
-      )
-  ) {
-    return(
-      paste(
-        "match the pattern",
-        property$pattern
-      )
-    )
-  }
-  if (!is.null(property$minLength) && nchar(value) < property$minLength) {
-    return(
-      paste(
-        "be at least",
-        property$minLength,
-        "characters long"
-      )
-    )
-  }
-  if (!is.null(property$maxLength) && nchar(value) > property$maxLength) {
-    return(
-      paste(
-        "be at most",
-        property$maxLength,
-        "characters long"
-      )
-    )
-  }
-  if (
-    !is.null(property$format) &&
-      !valid_format(
-        value,
-        property$format
-      )
-  ) {
-    return(
-      paste(
-        "be a valid",
-        property$format
-      )
-    )
-  }
-  if (!is.null(property$minItems) && length(value) < property$minItems) {
-    return(
-      paste(
-        "have at least",
-        count_items(
-          property$minItems
+  rules <- argument_rules()
+  for (name in names(rules)) {
+    limit <- property[[name]]
+    rule <- rules[[name]]
+    if (!is.null(limit) && !rule$holds(value, limit)) {
+      return(
+        rule$says(
+          limit
         )
       )
-    )
+    }
   }
-  if (!is.null(property$maxItems) && length(value) > property$maxItems) {
-    return(
-      paste(
-        "have at most",
-        count_items(
-          property$maxItems
+}
+
+argument_rules <- function() {
+  list(
+    minimum = list(
+      holds = function(value, limit) value >= limit,
+      says = function(limit) {
+        paste(
+          "be at least",
+          limit
         )
-      )
+      }
+    ),
+    maximum = list(
+      holds = function(value, limit) value <= limit,
+      says = function(limit) {
+        paste(
+          "be at most",
+          limit
+        )
+      }
+    ),
+    pattern = list(
+      holds = function(value, limit) {
+        grepl(
+          limit,
+          value,
+          perl = TRUE
+        )
+      },
+      says = function(limit) {
+        paste(
+          "match the pattern",
+          limit
+        )
+      }
+    ),
+    minLength = list(
+      holds = function(value, limit) nchar(value) >= limit,
+      says = function(limit) {
+        paste(
+          "be at least",
+          limit,
+          "characters long"
+        )
+      }
+    ),
+    maxLength = list(
+      holds = function(value, limit) nchar(value) <= limit,
+      says = function(limit) {
+        paste(
+          "be at most",
+          limit,
+          "characters long"
+        )
+      }
+    ),
+    format = list(
+      holds = valid_format,
+      says = function(limit) {
+        paste(
+          "be a valid",
+          limit
+        )
+      }
+    ),
+    minItems = list(
+      holds = function(value, limit) length(value) >= limit,
+      says = function(limit) {
+        paste(
+          "have at least",
+          count_items(
+            limit
+          )
+        )
+      }
+    ),
+    maxItems = list(
+      holds = function(value, limit) length(value) <= limit,
+      says = function(limit) {
+        paste(
+          "have at most",
+          count_items(
+            limit
+          )
+        )
+      }
     )
-  }
+  )
 }
 
 schema_type <- function(
