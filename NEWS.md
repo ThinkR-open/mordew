@@ -1,3 +1,9 @@
+# mordew 0.0.0.9070
+
+* `R/registry_roclet.R` is split by role: reading the tags, building the
+  entry of a tool, a resource or a prompt, and writing the registry (#122).
+  No function changes.
+
 # mordew 0.0.0.9069
 
 * `call_tool()` loses its argument `client`, and the call through the MCP

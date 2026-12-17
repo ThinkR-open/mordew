@@ -1,0 +1,156 @@
+block_fun <- function(
+  block,
+  kind
+) {
+  fun <- block$object$alias
+  if (
+    !is.function(
+      block$object$value
+    )
+  ) {
+    stop(
+      "`",
+      fun,
+      "` is not a function: only a function can be a ",
+      kind,
+      "."
+    )
+  }
+  fun
+}
+
+required_tag <- function(
+  block,
+  fun,
+  tag,
+  reason
+) {
+  value <- roxygen2::block_get_tag(
+    block,
+    tag
+  )$raw
+  if (is.null(value)) {
+    stop(
+      "`",
+      fun,
+      "` has no ",
+      tag,
+      ": ",
+      reason
+    )
+  }
+  value
+}
+
+param_description <- function(
+  block,
+  fun,
+  param
+) {
+  for (tag in roxygen2::block_get_tags(
+    block,
+    "param"
+  )) {
+    if (tag$val$name == param) {
+      return(
+        trimws(
+          sub(
+            "^\\S+\\s+",
+            "",
+            tag$raw
+          )
+        )
+      )
+    }
+  }
+  stop(
+    "`",
+    fun,
+    "`: parameter `",
+    param,
+    "` has no `@param`."
+  )
+}
+
+missing_defaults <- function(
+  params
+) {
+  vapply(
+    params,
+    identical,
+    logical(1),
+    quote(
+      expr =
+    )
+  )
+}
+
+check_returns <- function(
+  returns,
+  fun,
+  kinds = c(
+    "text",
+    "table",
+    "image",
+    "json",
+    "content"
+  )
+) {
+  if (
+    !isTRUE(
+      returns %in% kinds
+    )
+  ) {
+    stop(
+      "`",
+      fun,
+      "` needs `@mcpReturns` ",
+      paste(
+        utils::head(
+          kinds,
+          -1
+        ),
+        collapse = ", "
+      ),
+      " or ",
+      utils::tail(
+        kinds,
+        1
+      ),
+      "."
+    )
+  }
+}
+
+completions <- function(
+  block,
+  fun,
+  names
+) {
+  complete <- list()
+  for (tag in roxygen2::block_get_tags(
+    block,
+    "mcpComplete"
+  )) {
+    if (length(tag$val) != 2) {
+      stop(
+        "`",
+        fun,
+        "` needs `@mcpComplete <argument> <function>`."
+      )
+    }
+    if (!tag$val[[1]] %in% names) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpComplete ",
+        tag$val[[1]],
+        "` names no argument."
+      )
+    }
+    complete[[tag$val[[1]]]] <- tag$val[[2]]
+  }
+  if (length(complete) > 0) {
+    complete
+  }
+}

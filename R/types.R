@@ -319,3 +319,11 @@ type_object <- function(
     description = .description
   )
 }
+
+is_form_type <- function(
+  property
+) {
+  choices <- identical(property$type, "array") &&
+    !is.null(c(property$items$enum, property$items$anyOf))
+  property$type %in% c("string", "number", "integer", "boolean") || choices
+}
