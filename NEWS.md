@@ -1,3 +1,8 @@
+# mordew 0.0.0.9073
+
+* `dispatch()` sorts the messages, and `start_call()` starts a call in a
+  worker (#122). Nothing changes for the clients.
+
 # mordew 0.0.0.9072
 
 * `handle_http()` sorts the requests, `answer_post()` answers a POST and

@@ -74,6 +74,18 @@ dispatch <- function(
       )
     )
   }
+  start_call(
+    front,
+    peer,
+    message
+  )
+}
+
+start_call <- function(
+  front,
+  peer,
+  message
+) {
   call <- new_call(
     front,
     message,
