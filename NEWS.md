@@ -1,3 +1,8 @@
+# mordew 0.0.0.9072
+
+* `handle_http()` sorts the requests, `answer_post()` answers a POST and
+  `open_session()` opens a session (#122). Nothing changes for the clients.
+
 # mordew 0.0.0.9071
 
 * The limits of an argument (`minimum`, `pattern`, `maxItems`...) are a list

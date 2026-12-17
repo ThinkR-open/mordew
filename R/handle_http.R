@@ -86,6 +86,22 @@ handle_http <- function(
       )
     )
   }
+  answer_post(
+    message,
+    front,
+    id,
+    session,
+    stream
+  )
+}
+
+answer_post <- function(
+  message,
+  front,
+  id,
+  session,
+  stream
+) {
   stream$session <- session
   peer <- new_peer(
     id,
@@ -112,27 +128,37 @@ handle_http <- function(
     )
   )
   if (peer$initialized && !is.null(response$result)) {
-    id <- nanonext::random(
-      16
+    reply$headers[["MCP-Session-Id"]] <- open_session(
+      front,
+      peer$client
     )
-    if (length(front$sessions) >= 1024) {
-      forget_sessions(
-        front,
-        oldest_session(
-          front
-        )
-      )
-    }
-    front$sessions[[id]] <- list2env(
-      list(
-        client = peer$client,
-        seen = Sys.time(),
-        notify = ignore_message
-      )
-    )
-    reply$headers[["MCP-Session-Id"]] <- id
   }
   reply
+}
+
+open_session <- function(
+  front,
+  client
+) {
+  if (length(front$sessions) >= 1024) {
+    forget_sessions(
+      front,
+      oldest_session(
+        front
+      )
+    )
+  }
+  id <- nanonext::random(
+    16
+  )
+  front$sessions[[id]] <- list2env(
+    list(
+      client = client,
+      seen = Sys.time(),
+      notify = ignore_message
+    )
+  )
+  id
 }
 
 oldest_session <- function(
