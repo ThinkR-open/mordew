@@ -17,7 +17,8 @@
 #'   "runlog"
 #' )
 #' create_mordew(
-#'   path
+#'   path,
+#'   open = FALSE
 #' )
 #' mcp_client_config(
 #'   "claude_code",

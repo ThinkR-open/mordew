@@ -12,7 +12,8 @@
 #'   "runlog"
 #' )
 #' create_mordew(
-#'   path
+#'   path,
+#'   open = FALSE
 #' )
 #' add_tool(
 #'   "longest_runs",

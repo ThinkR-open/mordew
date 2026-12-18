@@ -432,3 +432,194 @@ test_that("create_mordew() adds a prompt in the dev script", {
     )
   )
 })
+
+test_that("create_mordew() says what it does", {
+  path <- file.path(
+    tempfile(),
+    "runlog"
+  )
+
+  messages <- capture_messages(
+    mordew::create_mordew(
+      path,
+      open = FALSE
+    )
+  )
+
+  expect_identical(
+    messages,
+    c(
+      paste0(
+        "Creating the directory ",
+        path,
+        "\n"
+      ),
+      "Copying the skeleton\n",
+      "Naming the package runlog\n",
+      "Done. Next step: dev/01_start.R\n"
+    )
+  )
+})
+
+test_that("create_mordew() opens the package, unless told not to", {
+  opened <- NULL
+  local_mocked_bindings(
+    open_package = function(path) {
+      opened <<- c(
+        opened,
+        path
+      )
+    }
+  )
+  path <- tempfile()
+
+  create_mordew(
+    tempfile(),
+    open = FALSE
+  )
+  suppressMessages(
+    mordew::create_mordew(
+      path
+    )
+  )
+
+  expect_identical(
+    opened,
+    path
+  )
+})
+
+test_that("open_package() opens an RStudio project when RStudio is available", {
+  opened <- NULL
+  local_mocked_bindings(
+    hasFun = function(name) {
+      name == "openProject"
+    },
+    openProject = function(path) {
+      opened <<- path
+    },
+    .package = "rstudioapi"
+  )
+  wd <- getwd()
+
+  open_package(
+    "runlog"
+  )
+
+  expect_identical(
+    opened,
+    "runlog"
+  )
+  expect_identical(
+    getwd(),
+    wd
+  )
+})
+
+test_that("open_package() moves into the package without RStudio", {
+  local_mocked_bindings(
+    hasFun = function(name) {
+      FALSE
+    },
+    .package = "rstudioapi"
+  )
+  withr::local_dir(
+    withr::local_tempdir()
+  )
+  dir.create(
+    "runlog"
+  )
+
+  open_package(
+    "runlog"
+  )
+
+  expect_identical(
+    basename(
+      getwd()
+    ),
+    "runlog"
+  )
+})
+
+test_that("create_mordew() keeps the files of RStudio out of the build", {
+  path <- tempfile()
+
+  create_mordew(
+    path
+  )
+
+  expect_contains(
+    readLines(
+      file.path(
+        path,
+        ".Rbuildignore"
+      )
+    ),
+    c(
+      "^.*\\.Rproj$",
+      "^\\.Rproj\\.user$"
+    )
+  )
+})
+
+test_that("create_mordew() lists the first steps in dev/01_start.R", {
+  path <- tempfile()
+
+  create_mordew(
+    path
+  )
+
+  expect_identical(
+    vapply(
+      parse(
+        file.path(
+          path,
+          "dev",
+          "01_start.R"
+        )
+      ),
+      function(call) {
+        deparse(
+          call[[1]]
+        )
+      },
+      character(1)
+    ),
+    c(
+      "mordew::install_dev_deps",
+      "desc::desc_set",
+      "desc::desc_set_authors",
+      "usethis::use_mit_license",
+      "usethis::use_readme_md",
+      "usethis::use_git",
+      "usethis::use_git_remote",
+      "usethis::edit_file"
+    )
+  )
+})
+
+test_that("create_mordew() adds a NEWS.md that R can read", {
+  path <- file.path(
+    tempfile(),
+    "runlog"
+  )
+
+  create_mordew(
+    path
+  )
+
+  expect_identical(
+    readLines(
+      file.path(
+        path,
+        "NEWS.md"
+      )
+    ),
+    c(
+      "# runlog 0.0.0.9000",
+      "",
+      "* First version."
+    )
+  )
+})

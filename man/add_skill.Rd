@@ -26,7 +26,8 @@ path <- file.path(
   "runlog"
 )
 create_mordew(
-  path
+  path,
+  open = FALSE
 )
 add_skill(
   "year-review",

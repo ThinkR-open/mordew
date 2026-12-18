@@ -1,3 +1,20 @@
+# mordew 0.0.0.9076
+
+* `create_mordew()` says what it does, step by step, and opens the new
+  package: as a project in RStudio, or by moving the working directory into
+  it elsewhere. `open = FALSE` turns this off (#124).
+* `install_dev_deps()` says which packages it installs, or that they are all
+  installed already. It also installs desc and usethis, which
+  `dev/01_start.R` calls (#125).
+* The `dev/01_start.R` of a new package goes through the first steps: the
+  `DESCRIPTION`, the license, the README, git and its remote, then
+  `dev/02_dev.R`. The package also comes with a `NEWS.md` (#126).
+
+# mordew 0.0.0.9075
+
+* `dev-checks.yaml` measures the coverage, and fails when a line has none
+  (#51).
+
 # mordew 0.0.0.9074
 
 * `run_mcp_server()` checks its settings through `check_settings()` (#122).

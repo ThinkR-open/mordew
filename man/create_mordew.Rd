@@ -4,7 +4,12 @@
 \alias{create_mordew}
 \title{Create a mordew package}
 \usage{
-create_mordew(path, package_name = basename(path), overwrite = FALSE)
+create_mordew(
+  path,
+  package_name = basename(path),
+  overwrite = FALSE,
+  open = TRUE
+)
 }
 \arguments{
 \item{path}{Directory to create.}
@@ -12,12 +17,15 @@ create_mordew(path, package_name = basename(path), overwrite = FALSE)
 \item{package_name}{Name of the package.}
 
 \item{overwrite}{Whether to delete and replace an existing \code{path}.}
+
+\item{open}{Whether to open the package: as a project in RStudio, or by
+moving the working directory into it elsewhere.}
 }
 \value{
 Nothing: called to write the package.
 }
 \description{
-Copies the package template into \code{path} and names the package.
+Copies the package template into \code{path}, names the package and opens it.
 }
 \examples{
 path <- file.path(
@@ -25,7 +33,8 @@ path <- file.path(
   "runlog"
 )
 create_mordew(
-  path
+  path,
+  open = FALSE
 )
 list.files(
   path

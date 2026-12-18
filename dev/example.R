@@ -2,7 +2,8 @@ pkgload::load_all()
 
 create_mordew(
   "inst/runlog",
-  overwrite = TRUE
+  overwrite = TRUE,
+  open = FALSE
 )
 for (tool in c(
   "get_runs",

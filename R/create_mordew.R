@@ -1,10 +1,12 @@
 #' Create a mordew package
 #'
-#' Copies the package template into `path` and names the package.
+#' Copies the package template into `path`, names the package and opens it.
 #'
 #' @param path Directory to create.
 #' @param package_name Name of the package.
 #' @param overwrite Whether to delete and replace an existing `path`.
+#' @param open Whether to open the package: as a project in RStudio, or by
+#'   moving the working directory into it elsewhere.
 #'
 #' @return Nothing: called to write the package.
 #' @examples
@@ -13,7 +15,8 @@
 #'   "runlog"
 #' )
 #' create_mordew(
-#'   path
+#'   path,
+#'   open = FALSE
 #' )
 #' list.files(
 #'   path
@@ -24,7 +27,8 @@ create_mordew <- function(
   package_name = basename(
     path
   ),
-  overwrite = FALSE
+  overwrite = FALSE,
+  open = TRUE
 ) {
   if (
     !grepl(
@@ -54,9 +58,16 @@ create_mordew <- function(
     path,
     recursive = TRUE
   )
+  message(
+    "Creating the directory ",
+    path
+  )
   dir.create(
     path,
     recursive = TRUE
+  )
+  message(
+    "Copying the skeleton"
   )
   template <- system.file(
     "mordewexample",
@@ -80,6 +91,10 @@ create_mordew <- function(
       ".Rbuildignore"
     )
   )
+  message(
+    "Naming the package ",
+    package_name
+  )
   files <- list.files(
     path,
     recursive = TRUE,
@@ -91,6 +106,36 @@ create_mordew <- function(
       file,
       "mordewexample",
       package_name
+    )
+  }
+  message(
+    "Done. Next step: dev/01_start.R"
+  )
+  if (open) {
+    open_package(
+      path
+    )
+  }
+}
+
+open_package <- function(
+  path
+) {
+  if (
+    requireNamespace(
+      "rstudioapi",
+      quietly = TRUE
+    ) &&
+      rstudioapi::hasFun(
+        "openProject"
+      )
+  ) {
+    rstudioapi::openProject(
+      path
+    )
+  } else {
+    setwd(
+      path
     )
   }
 }

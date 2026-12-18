@@ -1,6 +1,6 @@
 Package: mordew
 Title: Build, Test and Ship 'MCP' Servers as R Packages
-Version: 0.0.0.9075
+Version: 0.0.0.9076
 Authors@R: c(
     person("Colin", "Fay", , "contact@colinfay.me", role = c("cre", "aut"),
            comment = c(ORCID = "0000-0001-7343-1846")),
@@ -39,6 +39,7 @@ Suggests:
     pkgload,
     processx,
     rmarkdown,
+    rstudioapi,
     testthat (>= 3.0.0),
     roxygen2,
     withr

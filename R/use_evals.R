@@ -17,7 +17,8 @@
 #'   "runlog"
 #' )
 #' create_mordew(
-#'   path
+#'   path,
+#'   open = FALSE
 #' )
 #' use_evals(
 #'   path

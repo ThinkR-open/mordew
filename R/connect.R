@@ -15,7 +15,8 @@
 #'   "runlog"
 #' )
 #' create_mordew(
-#'   path
+#'   path,
+#'   open = FALSE
 #' )
 #' add_connect(
 #'   path

@@ -40,6 +40,8 @@ test_that("add_mcp_client_config() keeps the configuration out of the build, onc
     c(
       "^dev$",
       "^\\.github$",
+      "^.*\\.Rproj$",
+      "^\\.Rproj\\.user$",
       "^runlog\\.json$"
     )
   )

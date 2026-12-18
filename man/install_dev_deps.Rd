@@ -13,9 +13,9 @@ install_dev_deps(dev_deps = dev_packages())
 Nothing: called to install the packages.
 }
 \description{
-Installs the missing packages among those mordew suggests, devtools and
-rsconnect: the tooling used while developing a mordew package, and what
-its \verb{dev/} scripts call.
+Installs the missing packages among those mordew suggests, desc, devtools,
+rsconnect and usethis: the tooling used while developing a mordew package,
+and what its \verb{dev/} scripts call.
 }
 \examples{
 \dontrun{

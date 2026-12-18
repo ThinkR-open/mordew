@@ -6,7 +6,8 @@ package <- file.path(
 )
 create_mordew(
   package,
-  overwrite = TRUE
+  overwrite = TRUE,
+  open = FALSE
 )
 file.copy(
   list.files(
