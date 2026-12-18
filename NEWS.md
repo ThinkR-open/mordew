@@ -1,3 +1,8 @@
+# mordew 0.0.0.9077
+
+* The test of `stdin_input()` waits for its socket to be connected before
+  sending a line: it failed at random on a loaded machine.
+
 # mordew 0.0.0.9076
 
 * `create_mordew()` says what it does, step by step, and opens the new

@@ -371,7 +371,8 @@ test_that("stdin_input() reads the lines of a socket, until it has no pipe left"
   nanonext::send(
     push,
     "ping\r\n",
-    mode = "raw"
+    mode = "raw",
+    block = 500
   )
 
   expect_identical(
