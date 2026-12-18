@@ -1,5 +1,26 @@
 # Changelog
 
+## mordew 0.0.0.9076
+
+- [`create_mordew()`](https://thinkr-open.github.io/mordew/reference/create_mordew.md)
+  says what it does, step by step, and opens the new package: as a
+  project in RStudio, or by moving the working directory into it
+  elsewhere. `open = FALSE` turns this off
+  ([\#124](https://github.com/ThinkR-open/mordew/issues/124)).
+- [`install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md)
+  says which packages it installs, or that they are all installed
+  already. It also installs desc and usethis, which `dev/01_start.R`
+  calls ([\#125](https://github.com/ThinkR-open/mordew/issues/125)).
+- The `dev/01_start.R` of a new package goes through the first steps:
+  the `DESCRIPTION`, the license, the README, git and its remote, then
+  `dev/02_dev.R`. The package also comes with a `NEWS.md`
+  ([\#126](https://github.com/ThinkR-open/mordew/issues/126)).
+
+## mordew 0.0.0.9075
+
+- `dev-checks.yaml` measures the coverage, and fails when a line has
+  none ([\#51](https://github.com/ThinkR-open/mordew/issues/51)).
+
 ## mordew 0.0.0.9074
 
 - [`run_mcp_server()`](https://thinkr-open.github.io/mordew/reference/run_mcp_server.md)

@@ -34,7 +34,8 @@ pak::pak(
 ## Create the package
 
 [`create_mordew()`](https://thinkr-open.github.io/mordew/reference/create_mordew.md)
-creates the package and its `dev/` scripts:
+creates the package and its `dev/` scripts, and says what it does along
+the way:
 
 ``` r
 
@@ -43,26 +44,64 @@ mordew::create_mordew(
 )
 ```
 
-Its `DESCRIPTION` holds placeholders to fill before the first
-`devtools::check()`: the title, the author, the description and the
-license. It adds
+It then opens the package: as a project in RStudio, or by moving the
+working directory into it elsewhere. `open = FALSE` turns this off. The
+rest of this article runs in the folder of the package.
+
+Its `DESCRIPTION` adds
 [`mordew::registry_roclet`](https://thinkr-open.github.io/mordew/reference/registry_roclet.md)
 to the roclets of roxygen, its extensions, so that
 `devtools::document()` writes the registry of the tools, resources and
 prompts in `R/mordew_registry.R`. The `dev/` scripts list the steps of
-the project. `dev/01_start.R`, run once:
+the project. `dev/01_start.R`, run once, line by line:
 
 ``` r
 
-# Run once, at the start of the project.
+# Run once, at the start of the project, line by line: fill the values first.
 
+# Install the packages used during development
 mordew::install_dev_deps()
+
+# Fill the DESCRIPTION
+desc::desc_set(
+  Title = "What the Server Does (One Line, Title Case)",
+  Description = "What the server does (one paragraph).",
+  Version = "0.0.0.9000",
+  URL = "https://github.com/OWNER/runlog",
+  BugReports = "https://github.com/OWNER/runlog/issues"
+)
+desc::desc_set_authors(
+  person(
+    "First",
+    "Last",
+    email = "first.last@example.com",
+    role = c("aut", "cre")
+  )
+)
+
+# Choose a license: see ?usethis::use_mit_license for the others
+usethis::use_mit_license("First Last")
+
+# Add a README
+usethis::use_readme_md()
+
+# Set up git and its remote
+usethis::use_git()
+usethis::use_git_remote(
+  url = "https://github.com/OWNER/runlog.git"
+)
+
+# Go to the next step
+usethis::edit_file("dev/02_dev.R")
 ```
 
-It installs the packages [mordew](https://github.com/ThinkR-open/mordew)
-suggests, with devtools and rsconnect, which the next scripts call. The
-rest of this article runs in the folder of the package: open `runlog/`
-as a project, or move there with `setwd("runlog")`.
+[`install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md)
+installs the packages [mordew](https://github.com/ThinkR-open/mordew)
+suggests, with desc, devtools, rsconnect and usethis, which the `dev/`
+scripts call, and says which ones it installs. The next calls replace
+the placeholders of the `DESCRIPTION`, which the first
+`devtools::check()` needs: the title, the description, the author and
+the license.
 
 `dev/02_dev.R`, during development:
 
@@ -137,6 +176,7 @@ generate:
     runlog/
     ├── DESCRIPTION
     ├── NAMESPACE
+    ├── NEWS.md
     ├── R/
     │   ├── tool_summarise_runs.R    # one file per tool
     │   ├── resource_surfaces.R      # one file per resource

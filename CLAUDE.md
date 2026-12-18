@@ -27,8 +27,9 @@ go in.
 - Red → Green → Refactor: write the test (testthat) and see it fail
   before any line of package code.
 - No code in R/ without a test written first in tests/testthat/.
-- Coverage: 100%. Check with `covr::package_coverage()` after each
-  cycle; any gap gets fixed immediately, not “later”.
+- Coverage: 100%. Check with
+  [`covr::package_coverage()`](https://covr.r-lib.org/reference/package_coverage.html)
+  after each cycle; any gap gets fixed immediately, not “later”.
 
 ## R CMD check always green
 

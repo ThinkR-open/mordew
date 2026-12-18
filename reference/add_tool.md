@@ -32,8 +32,13 @@ path <- file.path(
   "runlog"
 )
 create_mordew(
-  path
+  path,
+  open = FALSE
 )
+#> Creating the directory /tmp/RtmpAnq64J/file199f421ce4a3/runlog
+#> Copying the skeleton
+#> Naming the package runlog
+#> Done. Next step: dev/01_start.R
 add_tool(
   "longest_runs",
   mordew_wd = path

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9075</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9076</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,19 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9076" id="mordew-0009076">mordew 0.0.0.9076<a class="anchor" aria-label="anchor" href="#mordew-0009076"></a></h2>
+<ul><li>
+<code><a href="../reference/create_mordew.html">create_mordew()</a></code> says what it does, step by step, and opens the new package: as a project in RStudio, or by moving the working directory into it elsewhere. <code>open = FALSE</code> turns this off (<a href="https://github.com/ThinkR-open/mordew/issues/124" class="external-link">#124</a>).</li>
+<li>
+<code><a href="../reference/install_dev_deps.html">install_dev_deps()</a></code> says which packages it installs, or that they are all installed already. It also installs desc and usethis, which <code>dev/01_start.R</code> calls (<a href="https://github.com/ThinkR-open/mordew/issues/125" class="external-link">#125</a>).</li>
+<li>The <code>dev/01_start.R</code> of a new package goes through the first steps: the <code>DESCRIPTION</code>, the license, the README, git and its remote, then <code>dev/02_dev.R</code>. The package also comes with a <code>NEWS.md</code> (<a href="https://github.com/ThinkR-open/mordew/issues/126" class="external-link">#126</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9075" id="mordew-0009075">mordew 0.0.0.9075<a class="anchor" aria-label="anchor" href="#mordew-0009075"></a></h2>
+<ul><li>
+<code>dev-checks.yaml</code> measures the coverage, and fails when a line has none (<a href="https://github.com/ThinkR-open/mordew/issues/51" class="external-link">#51</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9074" id="mordew-0009074">mordew 0.0.0.9074<a class="anchor" aria-label="anchor" href="#mordew-0009074"></a></h2>
 <ul><li>

@@ -34,8 +34,13 @@ path <- file.path(
   "runlog"
 )
 create_mordew(
-  path
+  path,
+  open = FALSE
 )
+#> Creating the directory /tmp/RtmpAnq64J/file199f5defa1d6/runlog
+#> Copying the skeleton
+#> Naming the package runlog
+#> Done. Next step: dev/01_start.R
 use_evals(
   path
 )

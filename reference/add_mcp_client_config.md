@@ -36,8 +36,13 @@ path <- file.path(
   "runlog"
 )
 create_mordew(
-  path
+  path,
+  open = FALSE
 )
+#> Creating the directory /tmp/RtmpAnq64J/file199f48ea036a/runlog
+#> Copying the skeleton
+#> Naming the package runlog
+#> Done. Next step: dev/01_start.R
 add_mcp_client_config(
   path,
   overwrite = TRUE

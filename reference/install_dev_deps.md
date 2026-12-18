@@ -1,8 +1,8 @@
 # Install the development dependencies
 
-Installs the missing packages among those mordew suggests, devtools and
-rsconnect: the tooling used while developing a mordew package, and what
-its `dev/` scripts call.
+Installs the missing packages among those mordew suggests, desc,
+devtools, rsconnect and usethis: the tooling used while developing a
+mordew package, and what its `dev/` scripts call.
 
 ## Usage
 

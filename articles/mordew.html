@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9075</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9076</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,27 +115,65 @@ repository of <a href="https://github.com/ThinkR-open/mordew" class="external-li
 <h2 id="create-the-package">Create the package<a class="anchor" aria-label="anchor" href="#create-the-package"></a>
 </h2>
 <p><code><a href="../reference/create_mordew.html">create_mordew()</a></code> creates the package and its
-<code>dev/</code> scripts:</p>
+<code>dev/</code> scripts, and says what it does along the way:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/create_mordew.html">create_mordew</a></span><span class="op">(</span></span>
 <span>  path <span class="op">=</span> <span class="st">"runlog"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Its <code>DESCRIPTION</code> holds placeholders to fill before the
-first <code>devtools::check()</code>: the title, the author, the
-description and the license. It adds
+<p>It then opens the package: as a project in RStudio, or by moving the
+working directory into it elsewhere. <code>open = FALSE</code> turns
+this off. The rest of this article runs in the folder of the
+package.</p>
+<p>Its <code>DESCRIPTION</code> adds
 <code><a href="../reference/registry_roclet.html">mordew::registry_roclet</a></code> to the roclets of roxygen, its
 extensions, so that <code>devtools::document()</code> writes the
 registry of the tools, resources and prompts in
 <code>R/mordew_registry.R</code>. The <code>dev/</code> scripts list the
-steps of the project. <code>dev/01_start.R</code>, run once:</p>
+steps of the project. <code>dev/01_start.R</code>, run once, line by
+line:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Run once, at the start of the project.</span></span>
+<code class="sourceCode R"><span><span class="co"># Run once, at the start of the project, line by line: fill the values first.</span></span>
 <span></span>
-<span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/install_dev_deps.html">install_dev_deps</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>It installs the packages <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> suggests, with
-devtools and rsconnect, which the next scripts call. The rest of this
-article runs in the folder of the package: open <code>runlog/</code> as
-a project, or move there with <code>setwd("runlog")</code>.</p>
+<span><span class="co"># Install the packages used during development</span></span>
+<span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/install_dev_deps.html">install_dev_deps</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Fill the DESCRIPTION</span></span>
+<span><span class="fu">desc</span><span class="fu">::</span><span class="fu"><a href="https://desc.r-lib.org/reference/desc_set.html" class="external-link">desc_set</a></span><span class="op">(</span></span>
+<span>  Title <span class="op">=</span> <span class="st">"What the Server Does (One Line, Title Case)"</span>,</span>
+<span>  Description <span class="op">=</span> <span class="st">"What the server does (one paragraph)."</span>,</span>
+<span>  Version <span class="op">=</span> <span class="st">"0.0.0.9000"</span>,</span>
+<span>  URL <span class="op">=</span> <span class="st">"https://github.com/OWNER/runlog"</span>,</span>
+<span>  BugReports <span class="op">=</span> <span class="st">"https://github.com/OWNER/runlog/issues"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">desc</span><span class="fu">::</span><span class="fu"><a href="https://desc.r-lib.org/reference/desc_set_authors.html" class="external-link">desc_set_authors</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/person.html" class="external-link">person</a></span><span class="op">(</span></span>
+<span>    <span class="st">"First"</span>,</span>
+<span>    <span class="st">"Last"</span>,</span>
+<span>    email <span class="op">=</span> <span class="st">"first.last@example.com"</span>,</span>
+<span>    role <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"aut"</span>, <span class="st">"cre"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Choose a license: see ?usethis::use_mit_license for the others</span></span>
+<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu"><a href="https://usethis.r-lib.org/reference/licenses.html" class="external-link">use_mit_license</a></span><span class="op">(</span><span class="st">"First Last"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Add a README</span></span>
+<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu"><a href="https://usethis.r-lib.org/reference/use_readme_rmd.html" class="external-link">use_readme_md</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Set up git and its remote</span></span>
+<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu"><a href="https://usethis.r-lib.org/reference/use_git.html" class="external-link">use_git</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu"><a href="https://usethis.r-lib.org/reference/use_git_remote.html" class="external-link">use_git_remote</a></span><span class="op">(</span></span>
+<span>  url <span class="op">=</span> <span class="st">"https://github.com/OWNER/runlog.git"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Go to the next step</span></span>
+<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu"><a href="https://usethis.r-lib.org/reference/edit_file.html" class="external-link">edit_file</a></span><span class="op">(</span><span class="st">"dev/02_dev.R"</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/install_dev_deps.html">install_dev_deps()</a></code> installs the packages
+<a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> suggests, with desc, devtools, rsconnect and
+usethis, which the <code>dev/</code> scripts call, and says which ones
+it installs. The next calls replace the placeholders of the
+<code>DESCRIPTION</code>, which the first <code>devtools::check()</code>
+needs: the title, the description, the author and the license.</p>
 <p><code>dev/02_dev.R</code>, during development:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Run during development.</span></span>
@@ -194,6 +232,7 @@ generate:</p>
 <pre><code>runlog/
 ├── DESCRIPTION
 ├── NAMESPACE
+├── NEWS.md
 ├── R/
 │   ├── tool_summarise_runs.R    # one file per tool
 │   ├── resource_surfaces.R      # one file per resource
