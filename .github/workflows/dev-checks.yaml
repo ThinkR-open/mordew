@@ -1,6 +1,6 @@
 # What R-CMD-check.yaml does not run: the example package, the tests of
-# the walkthrough, the whole conformance suite and the tests as CRAN runs
-# them.
+# the walkthrough, the whole conformance suite, the tests as CRAN runs
+# them and the coverage.
 on:
   push:
     branches: [main, master]
@@ -29,7 +29,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          extra-packages: any::rcmdcheck, any::covr
           needs: check
 
       - name: Example package
@@ -51,4 +51,13 @@ jobs:
 
       - name: Tests as CRAN runs them
         run: rcmdcheck::rcmdcheck(args = "--no-manual", error_on = "warning", env = c(NOT_CRAN = "false"))
+        shell: Rscript {0}
+
+      - name: Coverage
+        run: |
+          coverage <- covr::package_coverage()
+          print(coverage)
+          gaps <- covr::zero_coverage(coverage)
+          print(gaps)
+          stopifnot(nrow(gaps) == 0)
         shell: Rscript {0}

@@ -506,3 +506,16 @@ test_that("validate_arguments() checks the number of items of an array", {
     )
   )
 })
+
+test_that("validate_arguments() counts more than one item in the plural", {
+  expect_identical(
+    validation_error(
+      list(),
+      type_array(
+        type_string(),
+        min_items = 2
+      )
+    ),
+    "Argument `x` must have at least 2 items."
+  )
+})

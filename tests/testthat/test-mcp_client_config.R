@@ -74,6 +74,20 @@ test_that("rscript() points to the Rscript of the running R", {
   )
 })
 
+test_that("rscript() ends in Rscript.exe on Windows", {
+  local_mocked_bindings(
+    on_windows = function() {
+      TRUE
+    }
+  )
+  expect_identical(
+    basename(
+      rscript()
+    ),
+    "Rscript.exe"
+  )
+})
+
 test_that("mcp_client_config() allows the tools of a package with a dot in its name", {
   path <- file.path(
     withr::local_tempfile(),
