@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9079</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9080</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,7 +101,7 @@
 <p><a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> does for MCP servers what golem does for Shiny apps: <strong>an MCP server is an R package</strong>. Each tool is an R function of the package, documented with roxygen and tested with testthat. <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> scaffolds the package, turns the roxygen documentation into an MCP tool registry, serves that registry to any MCP client (Claude Code, Claude Desktop, Codex, Copilot…), and provides the testing, security and deployment conventions needed to run all this in production. <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> does not ship a chat: a chat is a separate product, which talks to a <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> server through MCP like any other client.</p>
 <p>The examples use <code>runlog</code>, a toy package that answers questions about a (fake) running log: dates, types of run, distances and durations.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># create the package, with its dev/ scripts</span></span>
+<code class="sourceCode R"><span><span class="co"># create the package, with its dev/ scripts and its evals</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="reference/create_mordew.html">create_mordew</a></span><span class="op">(</span></span>
 <span>  path <span class="op">=</span> <span class="st">"runlog"</span></span>
 <span><span class="op">)</span></span>
@@ -121,9 +121,6 @@
 <span>  chat <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/chat_anthropic.html" class="external-link">chat_anthropic</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># dev/02_dev.R: creates dev/evals.R and a CI workflow that runs it</span></span>
-<span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="reference/use_evals.html">use_evals</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
 <span><span class="co"># run the MCP server: stdio by default, transport = "http" for several users</span></span>
 <span><span class="fu">runlog</span><span class="fu">::</span><span class="fu">run_mcp_server</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -131,7 +128,7 @@
 <h2 id="what-mordew-gives">What <code>{mordew}</code> gives<a class="anchor" aria-label="anchor" href="#what-mordew-gives"></a>
 </h2>
 <ul>
-<li>scaffolding: <code><a href="reference/create_mordew.html">create_mordew()</a></code>, <code><a href="reference/add_tool.html">add_tool()</a></code>, <code><a href="reference/add_resource.html">add_resource()</a></code>, <code><a href="reference/add_prompt.html">add_prompt()</a></code>, <code><a href="reference/add_app.html">add_app()</a></code>, <code><a href="reference/add_widget.html">add_widget()</a></code>, <code><a href="reference/add_skill.html">add_skill()</a></code>, <code><a href="reference/use_evals.html">use_evals()</a></code>, <code>dev/</code> scripts</li>
+<li>scaffolding: <code><a href="reference/create_mordew.html">create_mordew()</a></code>, <code><a href="reference/add_tool.html">add_tool()</a></code>, <code><a href="reference/add_resource.html">add_resource()</a></code>, <code><a href="reference/add_prompt.html">add_prompt()</a></code>, <code><a href="reference/add_app.html">add_app()</a></code>, <code><a href="reference/add_widget.html">add_widget()</a></code>, <code><a href="reference/add_skill.html">add_skill()</a></code>, <code>dev/</code> scripts, evals</li>
 <li>a roclet, an extension of roxygen that runs with <code>devtools::document()</code>, which turns documentation into a registry of tools, resources and prompts</li>
 <li>the MCP specification, revisions 2025-11-25 and 2026-07-28, over stdio and HTTP, with a worker pool and limits</li>
 <li>a testing toolkit covering three levels: unit, contract, behaviour, plus security</li>

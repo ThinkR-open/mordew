@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9079</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9080</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,11 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9080" id="mordew-0009080">mordew 0.0.0.9080<a class="anchor" aria-label="anchor" href="#mordew-0009080"></a></h2>
+<ul><li>
+<code><a href="../reference/create_mordew.html">create_mordew()</a></code> creates the evals of the package: <code>dev/evals.R</code>, which <code>dev/02_dev.R</code> opens to fill, and the workflow that runs it. <code>use_evals()</code> is removed: a package that does not have these files yet copies them by hand (<a href="https://github.com/ThinkR-open/mordew/issues/129" class="external-link">#129</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9079" id="mordew-0009079">mordew 0.0.0.9079<a class="anchor" aria-label="anchor" href="#mordew-0009079"></a></h2>
 <ul><li>
@@ -226,7 +231,7 @@
 <li><p><code>@mcpElicit</code> keeps a default of <code>NA</code> or <code>Inf</code> out of the form: JSON has neither, and the form went out with <code>null</code>, or with the string <code>"Inf"</code> for a number.</p></li>
 <li><p><code><a href="../reference/run_evals.html">run_evals()</a></code> skips the lines of the output of <code>claude</code> that are not JSON objects, such as an empty line or a warning: it stopped on them with a parse error.</p></li>
 <li><p><code><a href="../reference/run_dev.html">run_dev()</a></code> with ellmer calls a tool that has a parameter named <code>tool</code> or <code>client</code>: such a parameter hid the variables the call needed, and the call failed.</p></li>
-<li><p><code><a href="../reference/use_evals.html">use_evals()</a></code> creates the <code>dev/</code> folder when the package has none, and refuses an existing workflow as it refuses an existing script: it wrote one of its two files without saying that the other was missing.</p></li>
+<li><p><code>use_evals()</code> creates the <code>dev/</code> folder when the package has none, and refuses an existing workflow as it refuses an existing script: it wrote one of its two files without saying that the other was missing.</p></li>
 <li><p><code><a href="../reference/add_tool.html">add_tool()</a></code>, <code><a href="../reference/add_resource.html">add_resource()</a></code> and <code><a href="../reference/add_prompt.html">add_prompt()</a></code> refuse the name of a function the package already has, such as <code>run_mcp_server</code>: they wrote a second function of that name.</p></li>
 <li><p>The URI of a file of a skill has its segments percent-encoded, so that <code>my week.md</code> gives a valid URI, read back to the same file, and a <code>.json</code>, <code>.csv</code> or <code>.html</code> file of a skill has its own type, still sent as text: each was <code>text/plain</code>.</p></li>
 <li><p>On Posit Connect, <code>launch_server()</code> stops when the package next to <code>_server.yml</code> does not install: the server started without it, and the error that followed said nothing of the installation.</p></li>
@@ -525,7 +530,7 @@
 <li>
 <code><a href="../reference/assert_pass_rate.html">assert_pass_rate()</a></code> stops when a case fails too often;</li>
 <li>
-<code><a href="../reference/use_evals.html">use_evals()</a></code> sets up <code>dev/evals.R</code> and a GitHub Actions workflow started by hand.</li>
+<code>use_evals()</code> sets up <code>dev/evals.R</code> and a GitHub Actions workflow started by hand.</li>
 </ul></li>
 <li>When the claude CLI fails, the error shows its stderr and the result message of its stream.</li>
 </ul></div>

@@ -87,7 +87,7 @@ description, the system prompt or the model changes.
 
 ``` r
 
-# dev/evals.R, written by use_evals()
+# dev/evals.R, created by create_mordew(), with the cases of runlog
 cases <- list(
   mordew::eval_case(
     "Show me my long runs in 2024.",
@@ -211,7 +211,6 @@ The helpers:
 [`expect_prompt()`](https://thinkr-open.github.io/mordew/reference/expect_prompt.md),
 [`expect_structured_output()`](https://thinkr-open.github.io/mordew/reference/expect_structured_output.md),
 [`expect_tool_schema()`](https://thinkr-open.github.io/mordew/reference/expect_tool_schema.md),
-[`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md),
 [`eval_case()`](https://thinkr-open.github.io/mordew/reference/eval_case.md),
 [`tool_call()`](https://thinkr-open.github.io/mordew/reference/tool_call.md),
 [`partial()`](https://thinkr-open.github.io/mordew/reference/partial.md),

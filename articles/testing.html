@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9079</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9080</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -195,7 +195,7 @@ request per run and are not deterministic, so they live in
 separate CI job started by hand, before releases and whenever a tool
 description, the system prompt or the model changes.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># dev/evals.R, written by use_evals()</span></span>
+<code class="sourceCode R"><span><span class="co"># dev/evals.R, created by create_mordew(), with the cases of runlog</span></span>
 <span><span class="va">cases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/eval_case.html">eval_case</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Show me my long runs in 2024."</span>,</span>
@@ -292,11 +292,10 @@ unnoticed, so a clean result is not a proof.</p>
 <code><a href="../reference/expect_tool_error.html">expect_tool_error()</a></code>, <code><a href="../reference/read_resource.html">read_resource()</a></code>,
 <code><a href="../reference/expect_resource.html">expect_resource()</a></code>, <code><a href="../reference/get_prompt.html">get_prompt()</a></code>,
 <code><a href="../reference/expect_prompt.html">expect_prompt()</a></code>, <code><a href="../reference/expect_structured_output.html">expect_structured_output()</a></code>,
-<code><a href="../reference/expect_tool_schema.html">expect_tool_schema()</a></code>, <code><a href="../reference/use_evals.html">use_evals()</a></code>,
-<code><a href="../reference/eval_case.html">eval_case()</a></code>, <code><a href="../reference/tool_call.html">tool_call()</a></code>,
-<code><a href="../reference/partial.html">partial()</a></code>, <code><a href="../reference/run_evals.html">run_evals()</a></code>,
-<code><a href="../reference/assert_pass_rate.html">assert_pass_rate()</a></code>, <code><a href="../reference/check_tools.html">check_tools()</a></code>,
-<code><a href="../reference/expect_hostile_safe.html">expect_hostile_safe()</a></code>,
+<code><a href="../reference/expect_tool_schema.html">expect_tool_schema()</a></code>, <code><a href="../reference/eval_case.html">eval_case()</a></code>,
+<code><a href="../reference/tool_call.html">tool_call()</a></code>, <code><a href="../reference/partial.html">partial()</a></code>,
+<code><a href="../reference/run_evals.html">run_evals()</a></code>, <code><a href="../reference/assert_pass_rate.html">assert_pass_rate()</a></code>,
+<code><a href="../reference/check_tools.html">check_tools()</a></code>, <code><a href="../reference/expect_hostile_safe.html">expect_hostile_safe()</a></code>,
 <code><a href="../reference/expect_conformance.html">expect_conformance()</a></code>.</p>
 <p><code><a href="../reference/expect_conformance.html">expect_conformance()</a></code> serves the package over HTTP and
 runs scenarios of the official conformance suite against it, through

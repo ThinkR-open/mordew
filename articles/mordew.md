@@ -135,7 +135,8 @@ mordew::add_skill(
 
 mordew::add_mcp_client_config()
 
-mordew::use_evals()
+# Fill the evals with questions your users ask, and the calls they should get
+usethis::edit_file("dev/evals.R")
 ```
 
 `dev/03_deploy.R`, before deploying:
@@ -177,7 +178,6 @@ What
 [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md),
 [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md),
 [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
-[`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md),
 [`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
 and
 [`add_connect()`](https://thinkr-open.github.io/mordew/reference/add_connect.md)

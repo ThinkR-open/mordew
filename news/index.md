@@ -1,5 +1,13 @@
 # Changelog
 
+## mordew 0.0.0.9080
+
+- [`create_mordew()`](https://thinkr-open.github.io/mordew/reference/create_mordew.md)
+  creates the evals of the package: `dev/evals.R`, which `dev/02_dev.R`
+  opens to fill, and the workflow that runs it. `use_evals()` is
+  removed: a package that does not have these files yet copies them by
+  hand ([\#129](https://github.com/ThinkR-open/mordew/issues/129)).
+
 ## mordew 0.0.0.9079
 
 - [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
@@ -432,10 +440,9 @@
   `client`: such a parameter hid the variables the call needed, and the
   call failed.
 
-- [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md)
-  creates the `dev/` folder when the package has none, and refuses an
-  existing workflow as it refuses an existing script: it wrote one of
-  its two files without saying that the other was missing.
+- `use_evals()` creates the `dev/` folder when the package has none, and
+  refuses an existing workflow as it refuses an existing script: it
+  wrote one of its two files without saying that the other was missing.
 
 - [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md),
   [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md)
@@ -1320,8 +1327,8 @@
     (`too_many_calls`);
   - [`assert_pass_rate()`](https://thinkr-open.github.io/mordew/reference/assert_pass_rate.md)
     stops when a case fails too often;
-  - [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md)
-    sets up `dev/evals.R` and a GitHub Actions workflow started by hand.
+  - `use_evals()` sets up `dev/evals.R` and a GitHub Actions workflow
+    started by hand.
 - When the claude CLI fails, the error shows its stderr and the result
   message of its stream.
 

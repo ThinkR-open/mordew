@@ -95,9 +95,7 @@ once for every tool, and the questions the server does not answer.
 ## Measuring a description
 
 A description is checked by asking questions, not by reading it. The
-evals of
-[`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md)
-(see
+evals of `dev/evals.R` (see
 [Testing](https://thinkr-open.github.io/mordew/articles/testing.md)) ask
 each question through a Claude Code session restricted to the package’s
 server, and compare the calls of the model with the ones the case

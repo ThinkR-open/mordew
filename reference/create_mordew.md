@@ -36,6 +36,15 @@ create_mordew(
 
 Nothing: called to write the package.
 
+## Details
+
+The package comes with `dev/evals.R`, a script that checks, through
+Claude Code, that the model calls the right tool with the right
+arguments, and `.github/workflows/evals.yaml`, a workflow that runs it
+when started by hand. Replace the example cases of the script with
+questions your users ask, and add an `ANTHROPIC_API_KEY` secret to the
+repository for the workflow.
+
 ## Examples
 
 ``` r
@@ -47,7 +56,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpIThr2z/file196a4b3b6aa9/runlog
+#> Creating the directory /tmp/RtmpChBNcE/file192be45c50b/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R

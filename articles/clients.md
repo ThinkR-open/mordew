@@ -115,7 +115,7 @@ Two consequences for [mordew](https://github.com/ThinkR-open/mordew):
 | [MCP Inspector](https://github.com/modelcontextprotocol/inspector) | none | the command it is given | list the tools, fill their arguments in a form, read the raw protocol messages |
 | [`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md) | an ellmer chat, or Claude Code with `client = "claude"` | development | see by hand which tool the model picks, and with which arguments |
 | [`add_mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/add_mcp_client_config.md) and its [restricted Claude Code session](https://thinkr-open.github.io/mordew/articles/clients.html#a-claude-code-session-restricted-to-the-server) | Claude Code | installed | the package as its users will get it |
-| `dev/evals.R`, from [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md) | Claude Code | development | the check of [`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md), automated over a set of questions, several runs each |
+| `dev/evals.R`, from [`create_mordew()`](https://thinkr-open.github.io/mordew/reference/create_mordew.md) | Claude Code | development | the check of [`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md), automated over a set of questions, several runs each |
 
 [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
 runs outside tests too, given the package:

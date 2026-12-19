@@ -116,8 +116,6 @@
 
 ## Evals
 
-- [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md)
-  : Set up the evals
 - [`eval_case()`](https://thinkr-open.github.io/mordew/reference/eval_case.md)
   : Describe an eval case
 - [`tool_call()`](https://thinkr-open.github.io/mordew/reference/tool_call.md)

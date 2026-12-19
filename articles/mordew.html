@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9079</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9080</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -204,7 +204,8 @@ needs: the title, the description, the author and the license.</p>
 <span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_mcp_client_config.html">add_mcp_client_config</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/use_evals.html">use_evals</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># Fill the evals with questions your users ask, and the calls they should get</span></span>
+<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu"><a href="https://usethis.r-lib.org/reference/edit_file.html" class="external-link">edit_file</a></span><span class="op">(</span><span class="st">"dev/evals.R"</span><span class="op">)</span></span></code></pre></div>
 <p><code>dev/03_deploy.R</code>, before deploying:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Run before deploying.</span></span>
@@ -235,9 +236,8 @@ question about these runs, and for nothing else.</code></pre>
 <p>What <code><a href="../reference/create_mordew.html">create_mordew()</a></code>, <code><a href="../reference/add_tool.html">add_tool()</a></code>,
 <code><a href="../reference/add_resource.html">add_resource()</a></code>, <code><a href="../reference/add_prompt.html">add_prompt()</a></code>,
 <code><a href="../reference/add_app.html">add_app()</a></code>, <code><a href="../reference/add_widget.html">add_widget()</a></code>,
-<code><a href="../reference/add_skill.html">add_skill()</a></code>, <code><a href="../reference/use_evals.html">use_evals()</a></code>,
-<code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> and <code><a href="../reference/add_connect.html">add_connect()</a></code>
-generate:</p>
+<code><a href="../reference/add_skill.html">add_skill()</a></code>, <code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> and
+<code><a href="../reference/add_connect.html">add_connect()</a></code> generate:</p>
 <pre><code>runlog/
 ├── DESCRIPTION
 ├── NAMESPACE

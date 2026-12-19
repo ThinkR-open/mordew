@@ -39,7 +39,7 @@ The examples use `runlog`, a toy package that answers questions about a
 
 ``` r
 
-# create the package, with its dev/ scripts
+# create the package, with its dev/ scripts and its evals
 mordew::create_mordew(
   path = "runlog"
 )
@@ -59,9 +59,6 @@ mordew::run_dev(
   chat = ellmer::chat_anthropic()
 )
 
-# dev/02_dev.R: creates dev/evals.R and a CI workflow that runs it
-mordew::use_evals()
-
 # run the MCP server: stdio by default, transport = "http" for several users
 runlog::run_mcp_server()
 ```
@@ -76,8 +73,7 @@ runlog::run_mcp_server()
   [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md),
   [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md),
   [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
-  [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md),
-  `dev/` scripts
+  `dev/` scripts, evals
 - a roclet, an extension of roxygen that runs with
   `devtools::document()`, which turns documentation into a registry of
   tools, resources and prompts
@@ -340,8 +336,6 @@ Ask the MCP SDK Working Group to list
 
 ## Evals
 
-- [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md)
-  : Set up the evals
 - [`eval_case()`](https://thinkr-open.github.io/mordew/reference/eval_case.md)
   : Describe an eval case
 - [`tool_call()`](https://thinkr-open.github.io/mordew/reference/tool_call.md)

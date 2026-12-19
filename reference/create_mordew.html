@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9079</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9080</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,6 +97,15 @@ moving the working directory into it elsewhere.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Nothing: called to write the package.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The package comes with <code>dev/evals.R</code>, a script that checks, through Claude
+Code, that the model calls the right tool with the right arguments, and
+<code>.github/workflows/evals.yaml</code>, a workflow that runs it when started by
+hand. Replace the example cases of the script with questions your users
+ask, and add an <code>ANTHROPIC_API_KEY</code> secret to the repository for the
+workflow.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -108,7 +117,7 @@ moving the working directory into it elsewhere.</p></dd>
 <span class="r-in"><span>  <span class="va">path</span>,</span></span>
 <span class="r-in"><span>  open <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Creating the directory /tmp/RtmpIThr2z/file196a4b3b6aa9/runlog</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Creating the directory /tmp/RtmpChBNcE/file192be45c50b/runlog</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Copying the skeleton</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Naming the package runlog</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Done. Next step: dev/01_start.R</span>
