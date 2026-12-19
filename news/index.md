@@ -1,5 +1,11 @@
 # Changelog
 
+## mordew 0.0.0.9082
+
+- The `dev/evals.R` of a new package prints the results of
+  [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
+  without the arguments of the former table.
+
 ## mordew 0.0.0.9081
 
 - The results of
