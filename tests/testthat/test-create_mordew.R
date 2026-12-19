@@ -168,6 +168,43 @@ test_that("create_mordew() adds a script that prints the results as they are", {
   )
 })
 
+test_that("create_mordew() adds a script that keeps the results of failed evals", {
+  path <- tempfile()
+  results <- data.frame(
+    question = "Longest runs?",
+    run = 1L,
+    passed = FALSE,
+    calls = 'longest_runs {"n":3}'
+  )
+
+  create_mordew(
+    path
+  )
+  withr::local_dir(
+    path
+  )
+  local_mocked_bindings(
+    run_evals = function(...) results
+  )
+
+  expect_error(
+    capture.output(
+      source(
+        "dev/evals.R",
+        local = TRUE
+      )
+    ),
+    "Longest runs?",
+    fixed = TRUE
+  )
+  expect_identical(
+    read.csv(
+      "dev/evals.csv"
+    ),
+    results
+  )
+})
+
 test_that("create_mordew() adds a CI workflow that runs the evals", {
   path <- tempfile()
 

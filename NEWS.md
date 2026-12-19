@@ -1,3 +1,8 @@
+# mordew 0.0.0.9083
+
+* The `dev/evals.R` of a new package writes the results of the evals to
+  `dev/evals.csv`, one row per run, before it stops on a failed case (#130).
+
 # mordew 0.0.0.9082
 
 * The `dev/evals.R` of a new package prints the results of `run_evals()`

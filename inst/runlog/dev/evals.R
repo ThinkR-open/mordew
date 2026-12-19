@@ -2,7 +2,8 @@
 # Run from the root of the package:
 #   Rscript dev/evals.R
 # Needs the claude CLI, logged in. One Claude Code request per case and
-# run. Stops when a case passes in less than 80% of its runs.
+# run. Writes the results to dev/evals.csv, then stops when a case passes
+# in less than 80% of its runs.
 
 cases <- list(
   mordew::eval_case(
@@ -23,6 +24,11 @@ results <- mordew::run_evals(
 )
 print(
   results
+)
+write.csv(
+  results,
+  "dev/evals.csv",
+  row.names = FALSE
 )
 mordew::assert_pass_rate(
   results
