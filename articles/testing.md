@@ -106,6 +106,14 @@ results <- mordew::run_evals(
   cases,
   runs = 5
 )
+print(
+  results
+)
+write.csv(
+  results,
+  "dev/evals.csv",
+  row.names = FALSE
+)
 mordew::assert_pass_rate(
   results
 )
@@ -139,7 +147,8 @@ the shell has none.
 The results print one line per question, with its score. The questions
 with a failed run, or with more calls than their longest answer, come
 last, with the calls of the model, grouped and counted. To see the calls
-of every run, print `as.data.frame(results)`.
+of every run, open `dev/evals.csv`: the script writes there the results
+of the last evals, failed or not, one row per run.
 
 Claude Code is the default client of
 [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md),

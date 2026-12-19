@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9082</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9083</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -214,6 +214,14 @@ description, the system prompt or the model changes.</p>
 <span>  <span class="va">cases</span>,</span>
 <span>  runs <span class="op">=</span> <span class="fl">5</span></span>
 <span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span></span>
+<span>  <span class="va">results</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span></span>
+<span>  <span class="va">results</span>,</span>
+<span>  <span class="st">"dev/evals.csv"</span>,</span>
+<span>  row.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/assert_pass_rate.html">assert_pass_rate</a></span><span class="op">(</span></span>
 <span>  <span class="va">results</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -241,8 +249,9 @@ when the shell has none.</p>
 <p>The results print one line per question, with its score. The
 questions with a failed run, or with more calls than their longest
 answer, come last, with the calls of the model, grouped and counted. To
-see the calls of every run, print
-<code>as.data.frame(results)</code>.</p>
+see the calls of every run, open <code>dev/evals.csv</code>: the script
+writes there the results of the last evals, failed or not, one row per
+run.</p>
 <p>Claude Code is the default client of <code><a href="../reference/run_evals.html">run_evals()</a></code>, and
 the only one <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> ships. To measure another model, pass
 a function as <code>client</code>: it takes the question and the path to
