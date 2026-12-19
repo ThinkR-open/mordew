@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9078</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9079</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -452,7 +452,7 @@ to the server</a>
 inside the R console: the command is printed rather than launched. For a
 one-off question from R, <code>claude -p</code>, with the same flags,
 returns the answer and the tool calls: that is how
-<code><a href="../reference/run_evals.html">run_evals()</a></code> asks its questions, with
+<code><a href="../reference/run_evals.html">run_evals()</a></code> asks its questions by default, with
 <code>--output-format stream-json</code>.</p>
 <p>The tools go through MCP, exactly as they will for any other client:
 same schema, same validation, same serialisation. Each tool call is

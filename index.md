@@ -195,6 +195,10 @@ itself a terminal, as in VS Code with vscode-R. To test first:
 `system("claude")` from the console, and `isatty(stdin())` to tell it
 from Positron, whose console is not a terminal
 
+A ready-made `client` of
+[`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
+for models other than Claude
+
 Extreme values for arrays and objects in
 [`expect_hostile_safe()`](https://thinkr-open.github.io/mordew/reference/expect_hostile_safe.md)
 

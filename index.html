@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9078</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9079</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -205,6 +205,7 @@
 <li><label><input type="checkbox">Redaction hook and output policies</label></li>
 <li><label><input type="checkbox">Automate the restriction check: a separate CI job starts the session that <code>mcp_client_config("claude_code")</code> writes and checks that the model only gets the server’s tools. It needs the <code>claude</code> CLI and an API key in the repository secrets, and costs a request per run. To verify first: that the session’s <code>stream-json</code> init message lists its tools</label></li>
 <li><label><input type="checkbox">Launch the session of <code>run_dev(client = "claude")</code> when the R console is itself a terminal, as in VS Code with vscode-R. To test first: <code>system("claude")</code> from the console, and <code>isatty(stdin())</code> to tell it from Positron, whose console is not a terminal</label></li>
+<li><label><input type="checkbox">A ready-made <code>client</code> of <code><a href="reference/run_evals.html">run_evals()</a></code> for models other than Claude</label></li>
 <li><label><input type="checkbox">Extreme values for arrays and objects in <code><a href="reference/expect_hostile_safe.html">expect_hostile_safe()</a></code></label></li>
 <li><label><input type="checkbox">A way to allow a reviewed call in <code><a href="reference/check_tools.html">check_tools()</a></code>, such as <code><a href="https://rdrr.io/r/base/system2.html" class="external-link">system2()</a></code> with fixed arguments, once a real tool needs one</label></li>
 </ul>

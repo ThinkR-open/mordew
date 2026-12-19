@@ -1,5 +1,11 @@
 # Changelog
 
+## mordew 0.0.0.9079
+
+- [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
+  takes a `client`: the function that asks a model the questions and
+  returns its tool calls. Claude Code stays the default.
+
 ## mordew 0.0.0.9078
 
 - [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)

@@ -111,6 +111,7 @@ mordew::assert_pass_rate(
 )
 ```
 
+By default,
 [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
 asks each question through a Claude Code session restricted to the
 package’s server, in its development version, stops when the session did
@@ -134,6 +135,41 @@ ignore a subscription login, so a local run on a subscription still
 reads that configuration. The `claude` CLI inherits R’s environment: a
 key in `.Renviron` makes local runs use it, billed per token, even when
 the shell has none.
+
+Claude Code is the default client of
+[`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md),
+and the only one [mordew](https://github.com/ThinkR-open/mordew) ships.
+To measure another model, pass a function as `client`: it takes the
+question and the path to the package, asks the model, and returns its
+calls, which
+[`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
+checks in the same way.
+
+``` r
+
+my_client <- function(question, mordew_wd) {
+  # Connect the model to the server of the package, ask the question, then
+  # return the calls the model made:
+  list(
+    list(
+      tool = "get_runs",
+      args = list(
+        year = 2024,
+        type = "long"
+      )
+    )
+  )
+}
+
+mordew::run_evals(
+  cases,
+  client = my_client
+)
+```
+
+The client must give the model the tools of the server and no others,
+and stop when the server is not connected: otherwise a case without an
+answer passes for the wrong reason.
 
 **Security tests** feed hostile arguments to each tool. Wrong types and
 values outside the schema never reach it: validation rejects them first,

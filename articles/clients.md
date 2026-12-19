@@ -196,7 +196,7 @@ the R console: the command is printed rather than launched. For a
 one-off question from R, `claude -p`, with the same flags, returns the
 answer and the tool calls: that is how
 [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
-asks its questions, with `--output-format stream-json`.
+asks its questions by default, with `--output-format stream-json`.
 
 The tools go through MCP, exactly as they will for any other client:
 same schema, same validation, same serialisation. Each tool call is

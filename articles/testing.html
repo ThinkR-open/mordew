@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9078</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9079</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -217,19 +217,19 @@ description, the system prompt or the model changes.</p>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/assert_pass_rate.html">assert_pass_rate</a></span><span class="op">(</span></span>
 <span>  <span class="va">results</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/run_evals.html">run_evals()</a></code> asks each question through a Claude Code
-session restricted to the package’s server, in its development version,
-stops when the session did not load that server, and checks every call
-the model makes: each argument on its own terms (<code><a href="../reference/partial.html">partial()</a></code>
-accepts part of a name), any of the answers of the case, all the calls
-of an answer, and no call for a case without an answer. A call matches a
-<code><a href="../reference/tool_call.html">tool_call()</a></code> when it has its tool and exactly its arguments:
-an argument the model adds, even an optional one, makes it another call.
-Neither the order of the calls nor the calls made besides those of the
-answer are compared. It flags a run that takes more calls than the
-longest answer. <code><a href="../reference/assert_pass_rate.html">assert_pass_rate()</a></code> stops when a case passes
-in less than 80% of its runs: a rate per case, so that a case that
-always fails cannot hide among the others. When
+<p>By default, <code><a href="../reference/run_evals.html">run_evals()</a></code> asks each question through a
+Claude Code session restricted to the package’s server, in its
+development version, stops when the session did not load that server,
+and checks every call the model makes: each argument on its own terms
+(<code><a href="../reference/partial.html">partial()</a></code> accepts part of a name), any of the answers of
+the case, all the calls of an answer, and no call for a case without an
+answer. A call matches a <code><a href="../reference/tool_call.html">tool_call()</a></code> when it has its tool
+and exactly its arguments: an argument the model adds, even an optional
+one, makes it another call. Neither the order of the calls nor the calls
+made besides those of the answer are compared. It flags a run that takes
+more calls than the longest answer. <code><a href="../reference/assert_pass_rate.html">assert_pass_rate()</a></code>
+stops when a case passes in less than 80% of its runs: a rate per case,
+so that a case that always fails cannot hide among the others. When
 <code>ANTHROPIC_API_KEY</code> is set, as in the CI workflow, the
 session runs with <code>--bare</code>, which leaves out the developer’s
 <code>CLAUDE.md</code>, memory, hooks and plugins: that run is the
@@ -238,6 +238,33 @@ login, so a local run on a subscription still reads that configuration.
 The <code>claude</code> CLI inherits R’s environment: a key in
 <code>.Renviron</code> makes local runs use it, billed per token, even
 when the shell has none.</p>
+<p>Claude Code is the default client of <code><a href="../reference/run_evals.html">run_evals()</a></code>, and
+the only one <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> ships. To measure another model, pass
+a function as <code>client</code>: it takes the question and the path to
+the package, asks the model, and returns its calls, which
+<code><a href="../reference/run_evals.html">run_evals()</a></code> checks in the same way.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">my_client</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">question</span>, <span class="va">mordew_wd</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="co"># Connect the model to the server of the package, ask the question, then</span></span>
+<span>  <span class="co"># return the calls the model made:</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      tool <span class="op">=</span> <span class="st">"get_runs"</span>,</span>
+<span>      args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>        year <span class="op">=</span> <span class="fl">2024</span>,</span>
+<span>        type <span class="op">=</span> <span class="st">"long"</span></span>
+<span>      <span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/run_evals.html">run_evals</a></span><span class="op">(</span></span>
+<span>  <span class="va">cases</span>,</span>
+<span>  client <span class="op">=</span> <span class="va">my_client</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The client must give the model the tools of the server and no others,
+and stop when the server is not connected: otherwise a case without an
+answer passes for the wrong reason.</p>
 <p><strong>Security tests</strong> feed hostile arguments to each tool.
 Wrong types and values outside the schema never reach it: validation
 rejects them first, for every tool. What the schema accepts does reach
