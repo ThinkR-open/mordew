@@ -118,8 +118,71 @@ test_that("create_mordew() adds the dev scripts", {
     c(
       "01_start.R",
       "02_dev.R",
-      "03_deploy.R"
+      "03_deploy.R",
+      "evals.R"
     )
+  )
+})
+
+test_that("create_mordew() adds a script that runs the evals of the package", {
+  path <- tempfile()
+
+  create_mordew(
+    path
+  )
+
+  expect_match(
+    readLines(
+      file.path(
+        path,
+        "dev",
+        "evals.R"
+      )
+    ),
+    "mordew::run_evals(",
+    fixed = TRUE,
+    all = FALSE
+  )
+})
+
+test_that("create_mordew() adds a CI workflow that runs the evals", {
+  path <- tempfile()
+
+  create_mordew(
+    path
+  )
+
+  expect_match(
+    readLines(
+      file.path(
+        path,
+        ".github",
+        "workflows",
+        "evals.yaml"
+      )
+    ),
+    "Rscript dev/evals.R",
+    fixed = TRUE,
+    all = FALSE
+  )
+})
+
+test_that("create_mordew() opens the evals in the dev script", {
+  path <- tempfile()
+
+  create_mordew(
+    path
+  )
+
+  expect_contains(
+    readLines(
+      file.path(
+        path,
+        "dev",
+        "02_dev.R"
+      )
+    ),
+    "usethis::edit_file(\"dev/evals.R\")"
   )
 })
 

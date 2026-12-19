@@ -37,7 +37,7 @@ The examples use `runlog`, a toy package that answers questions about a
 (fake) running log: dates, types of run, distances and durations.
 
 ```r
-# create the package, with its dev/ scripts
+# create the package, with its dev/ scripts and its evals
 mordew::create_mordew(
   path = "runlog"
 )
@@ -57,16 +57,13 @@ mordew::run_dev(
   chat = ellmer::chat_anthropic()
 )
 
-# dev/02_dev.R: creates dev/evals.R and a CI workflow that runs it
-mordew::use_evals()
-
 # run the MCP server: stdio by default, transport = "http" for several users
 runlog::run_mcp_server()
 ```
 
 ## What `{mordew}` gives
 
-- scaffolding: `create_mordew()`, `add_tool()`, `add_resource()`, `add_prompt()`, `add_app()`, `add_widget()`, `add_skill()`, `use_evals()`, `dev/` scripts
+- scaffolding: `create_mordew()`, `add_tool()`, `add_resource()`, `add_prompt()`, `add_app()`, `add_widget()`, `add_skill()`, `dev/` scripts, evals
 - a roclet, an extension of roxygen that runs with `devtools::document()`, which turns documentation into a registry of tools, resources and prompts
 - the MCP specification, revisions 2025-11-25 and 2026-07-28, over stdio and HTTP, with a worker pool and limits
 - a testing toolkit covering three levels: unit, contract, behaviour, plus security

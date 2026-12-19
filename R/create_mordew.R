@@ -2,6 +2,13 @@
 #'
 #' Copies the package template into `path`, names the package and opens it.
 #'
+#' The package comes with `dev/evals.R`, a script that checks, through Claude
+#' Code, that the model calls the right tool with the right arguments, and
+#' `.github/workflows/evals.yaml`, a workflow that runs it when started by
+#' hand. Replace the example cases of the script with questions your users
+#' ask, and add an `ANTHROPIC_API_KEY` secret to the repository for the
+#' workflow.
+#'
 #' @param path Directory to create.
 #' @param package_name Name of the package.
 #' @param overwrite Whether to delete and replace an existing `path`.
@@ -81,14 +88,22 @@ create_mordew <- function(
     path,
     recursive = TRUE
   )
+  hidden <- list.files(
+    path,
+    "^REMOVEME"
+  )
   file.rename(
     file.path(
       path,
-      "REMOVEME.Rbuildignore"
+      hidden
     ),
     file.path(
       path,
-      ".Rbuildignore"
+      sub(
+        "REMOVEME",
+        "",
+        hidden
+      )
     )
   )
   message(

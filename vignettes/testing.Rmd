@@ -74,7 +74,7 @@ separate CI job started by hand, before releases and whenever a tool
 description, the system prompt or the model changes.
 
 ```r
-# dev/evals.R, written by use_evals()
+# dev/evals.R, created by create_mordew(), with the cases of runlog
 cases <- list(
   mordew::eval_case(
     "Show me my long runs in 2024.",
@@ -171,7 +171,7 @@ so a clean result is not a proof.
 
 The helpers: `call_tool()`, `expect_tool_error()`, `read_resource()`,
 `expect_resource()`, `get_prompt()`, `expect_prompt()`,
-`expect_structured_output()`, `expect_tool_schema()`, `use_evals()`, `eval_case()`, `tool_call()`,
+`expect_structured_output()`, `expect_tool_schema()`, `eval_case()`, `tool_call()`,
 `partial()`, `run_evals()`, `assert_pass_rate()`, `check_tools()`,
 `expect_hostile_safe()`, `expect_conformance()`.
 

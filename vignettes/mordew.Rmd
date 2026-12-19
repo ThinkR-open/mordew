@@ -130,7 +130,8 @@ mordew::add_skill(
 
 mordew::add_mcp_client_config()
 
-mordew::use_evals()
+# Fill the evals with questions your users ask, and the calls they should get
+usethis::edit_file("dev/evals.R")
 ```
 
 `dev/03_deploy.R`, before deploying:
@@ -166,7 +167,7 @@ question about these runs, and for nothing else.
 ## Anatomy of a package
 
 What `create_mordew()`, `add_tool()`, `add_resource()`, `add_prompt()`,
-`add_app()`, `add_widget()`, `add_skill()`, `use_evals()`,
+`add_app()`, `add_widget()`, `add_skill()`,
 `add_dockerfile()` and `add_connect()` generate:
 
 ```

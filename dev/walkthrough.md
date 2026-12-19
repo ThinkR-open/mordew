@@ -30,7 +30,7 @@ would not copy it anyway.
 ### `files <- list.files(` #1
 
 Content only, never file names. Hidden files are skipped:
-`.Rbuildignore` is not filled.
+`.Rbuildignore` and `.github/` are not filled.
 
 ## inst/mordewexample/R/run.R
 

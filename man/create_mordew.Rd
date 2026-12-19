@@ -27,6 +27,14 @@ Nothing: called to write the package.
 \description{
 Copies the package template into \code{path}, names the package and opens it.
 }
+\details{
+The package comes with \code{dev/evals.R}, a script that checks, through Claude
+Code, that the model calls the right tool with the right arguments, and
+\code{.github/workflows/evals.yaml}, a workflow that runs it when started by
+hand. Replace the example cases of the script with questions your users
+ask, and add an \code{ANTHROPIC_API_KEY} secret to the repository for the
+workflow.
+}
 \examples{
 path <- file.path(
   tempfile(),

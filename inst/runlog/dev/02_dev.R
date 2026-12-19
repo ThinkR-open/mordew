@@ -26,4 +26,5 @@ mordew::add_skill(
 
 mordew::add_mcp_client_config()
 
-mordew::use_evals()
+# Fill the evals with questions your users ask, and the calls they should get
+usethis::edit_file("dev/evals.R")

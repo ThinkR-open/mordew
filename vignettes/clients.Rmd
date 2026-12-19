@@ -119,7 +119,7 @@ Two consequences for `{mordew}`:
 | [MCP Inspector](https://github.com/modelcontextprotocol/inspector)        | none                                            | the command it is given                                  | list the tools, fill their arguments in a form, read the raw protocol messages                 |
 | `run_dev()`                                                                | an ellmer chat, or Claude Code with `client = "claude"` | development                                              | see by hand which tool the model picks, and with which arguments                               |
 | `add_mcp_client_config()` and its [restricted Claude Code session](clients.html#a-claude-code-session-restricted-to-the-server) | Claude Code                                     | installed                                                | the package as its users will get it                                                           |
-| `dev/evals.R`, from `use_evals()`                                          | Claude Code                                     | development                                              | the check of `run_dev()`, automated over a set of questions, several runs each                 |
+| `dev/evals.R`, from `create_mordew()`                                      | Claude Code                                     | development                                              | the check of `run_dev()`, automated over a set of questions, several runs each                 |
 
 `call_tool()` runs outside tests too, given the package:
 

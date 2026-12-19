@@ -84,7 +84,6 @@ reference:
       - check_tools
   - title: Evals
     contents:
-      - use_evals
       - eval_case
       - tool_call
       - partial

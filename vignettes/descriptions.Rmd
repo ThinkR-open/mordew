@@ -100,7 +100,7 @@ once for every tool, and the questions the server does not answer.
 ## Measuring a description
 
 A description is checked by asking questions, not by reading it. The
-evals of `use_evals()` (see [Testing](testing.html)) ask each question
+evals of `dev/evals.R` (see [Testing](testing.html)) ask each question
 through a Claude Code session restricted to the package's server, and
 compare the calls of the model with the ones the case accepts. The
 cases of `runlog` cover each tool, in French and in English, and one

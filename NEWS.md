@@ -1,3 +1,10 @@
+# mordew 0.0.0.9080
+
+* `create_mordew()` creates the evals of the package: `dev/evals.R`, which
+  `dev/02_dev.R` opens to fill, and the workflow that runs it. `use_evals()`
+  is removed: a package that does not have these files yet copies them by
+  hand (#129).
+
 # mordew 0.0.0.9079
 
 * `run_evals()` takes a `client`: the function that asks a model the
