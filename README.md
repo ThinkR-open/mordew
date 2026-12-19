@@ -128,6 +128,7 @@ tried by others.
 - [ ] Redaction hook and output policies
 - [ ] Automate the restriction check: a separate CI job starts the session that `mcp_client_config("claude_code")` writes and checks that the model only gets the server's tools. It needs the `claude` CLI and an API key in the repository secrets, and costs a request per run. To verify first: that the session's `stream-json` init message lists its tools
 - [ ] Launch the session of `run_dev(client = "claude")` when the R console is itself a terminal, as in VS Code with vscode-R. To test first: `system("claude")` from the console, and `isatty(stdin())` to tell it from Positron, whose console is not a terminal
+- [ ] A ready-made `client` of `run_evals()` for models other than Claude
 - [ ] Extreme values for arrays and objects in `expect_hostile_safe()`
 - [ ] A way to allow a reviewed call in `check_tools()`, such as `system2()` with fixed arguments, once a real tool needs one
 

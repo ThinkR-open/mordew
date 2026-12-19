@@ -1,16 +1,22 @@
 #' Run eval cases
 #'
-#' Asks Claude Code each question in a session restricted to the package's
-#' MCP server, and checks the tool calls of the model against the answers of
-#' the case. Needs the `claude` CLI, logged in: each run of a case costs one
-#' request. When `ANTHROPIC_API_KEY` is set, as in CI, the session runs with
-#' `--bare`: it leaves out the developer's `CLAUDE.md`, memory, hooks and
-#' plugins, so that the results do not depend on the machine.
+#' Asks a model each question and checks its tool calls against the answers
+#' of the case. By default, the model is asked through a Claude Code session
+#' restricted to the package's MCP server, which needs the `claude` CLI,
+#' logged in: each run of a case costs one request. When
+#' `ANTHROPIC_API_KEY` is set, as in CI, the session runs with `--bare`: it
+#' leaves out the developer's `CLAUDE.md`, memory, hooks and plugins, so that
+#' the results do not depend on the machine.
 #'
 #' @param cases A list of [eval_case()].
 #' @param runs Number of times to ask each case: the model does not always
 #'   answer the same way.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
+#' @param client Function that asks a model the question, through Claude Code
+#'   by default. It takes the question and `mordew_wd`, gives the model the tools
+#'   of the package's server only, stops when the server is not connected, and
+#'   returns the calls of the model: a list of lists with elements `tool`, the
+#'   name of the tool, and `args`, the named list of its arguments.
 #'
 #' @return A data frame with one row per run of a case: `question`, `run`,
 #'   `passed`, the tool `calls` of the model, their number `n_calls`, and
@@ -41,7 +47,8 @@
 run_evals <- function(
   cases,
   runs = 1,
-  mordew_wd = get_mordew_wd()
+  mordew_wd = get_mordew_wd(),
+  client = claude_tool_calls
 ) {
   if (!is.null(cases$question)) {
     stop(
@@ -61,7 +68,8 @@ run_evals <- function(
         runs
       ),
       MoreArgs = list(
-        mordew_wd = mordew_wd
+        mordew_wd = mordew_wd,
+        client = client
       )
     )
   )
@@ -70,9 +78,10 @@ run_evals <- function(
 eval_run <- function(
   case,
   run,
-  mordew_wd
+  mordew_wd,
+  client
 ) {
-  calls <- claude_tool_calls(
+  calls <- client(
     case$question,
     mordew_wd
   )

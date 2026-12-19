@@ -123,6 +123,49 @@ test_that("run_evals() flags more calls than the longest answer", {
   )
 })
 
+test_that("run_evals() asks the questions through another client", {
+  results <- run_evals(
+    list(
+      eval_case(
+        "Show me my long runs in 2024.",
+        tool_call(
+          "get_runs",
+          year = 2024
+        )
+      )
+    ),
+    mordew_wd = "runlog",
+    client = function(question, mordew_wd) {
+      list(
+        list(
+          tool = "get_runs",
+          args = list(
+            year = 2024
+          )
+        ),
+        list(
+          tool = "asked",
+          args = list(
+            question = question,
+            mordew_wd = mordew_wd
+          )
+        )
+      )
+    }
+  )
+
+  expect_true(
+    results$passed
+  )
+  expect_identical(
+    results$calls,
+    paste(
+      'get_runs {"year":2024} + asked',
+      '{"question":"Show me my long runs in 2024.","mordew_wd":"runlog"}'
+    )
+  )
+})
+
 test_that("run_evals() takes a list of cases only", {
   expect_error(
     run_evals(

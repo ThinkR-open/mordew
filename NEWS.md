@@ -1,3 +1,8 @@
+# mordew 0.0.0.9079
+
+* `run_evals()` takes a `client`: the function that asks a model the
+  questions and returns its tool calls. Claude Code stays the default.
+
 # mordew 0.0.0.9078
 
 * `add_app()` creates the page of an MCP App, which already talks to the

@@ -4,7 +4,12 @@
 \alias{run_evals}
 \title{Run eval cases}
 \usage{
-run_evals(cases, runs = 1, mordew_wd = get_mordew_wd())
+run_evals(
+  cases,
+  runs = 1,
+  mordew_wd = get_mordew_wd(),
+  client = claude_tool_calls
+)
 }
 \arguments{
 \item{cases}{A list of \code{\link[=eval_case]{eval_case()}}.}
@@ -13,6 +18,12 @@ run_evals(cases, runs = 1, mordew_wd = get_mordew_wd())
 answer the same way.}
 
 \item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
+
+\item{client}{Function that asks a model the question, through Claude Code
+by default. It takes the question and \code{mordew_wd}, gives the model the tools
+of the package's server only, stops when the server is not connected, and
+returns the calls of the model: a list of lists with elements \code{tool}, the
+name of the tool, and \code{args}, the named list of its arguments.}
 }
 \value{
 A data frame with one row per run of a case: \code{question}, \code{run},
@@ -21,12 +32,13 @@ A data frame with one row per run of a case: \code{question}, \code{run},
 answer of the case.
 }
 \description{
-Asks Claude Code each question in a session restricted to the package's
-MCP server, and checks the tool calls of the model against the answers of
-the case. Needs the \code{claude} CLI, logged in: each run of a case costs one
-request. When \code{ANTHROPIC_API_KEY} is set, as in CI, the session runs with
-\code{--bare}: it leaves out the developer's \code{CLAUDE.md}, memory, hooks and
-plugins, so that the results do not depend on the machine.
+Asks a model each question and checks its tool calls against the answers
+of the case. By default, the model is asked through a Claude Code session
+restricted to the package's MCP server, which needs the \code{claude} CLI,
+logged in: each run of a case costs one request. When
+\code{ANTHROPIC_API_KEY} is set, as in CI, the session runs with \code{--bare}: it
+leaves out the developer's \code{CLAUDE.md}, memory, hooks and plugins, so that
+the results do not depend on the machine.
 }
 \examples{
 \dontrun{
