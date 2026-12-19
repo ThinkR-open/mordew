@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>mordewapp</title>
+</head>
+<body>
+<pre id="result"></pre>
+<script>
+(function() {
+  // TODO: draw the result of the tool. `result.content` holds its blocks,
+  // and `result.structuredContent` its data when the tool has an @mcpOutput.
+  function draw(result) {
+    document.getElementById("result").textContent = JSON.stringify(
+      result.structuredContent || result.content,
+      null,
+      2
+    );
+  }
+
+  // The protocol of MCP Apps: nothing to change below.
+  function send(message) {
+    message.jsonrpc = "2.0";
+    window.parent.postMessage(message, "*");
+  }
+
+  function answer(request) {
+    if (request.method === "ping" || request.method === "ui/resource-teardown") {
+      send({id: request.id, result: {}});
+    } else {
+      send({id: request.id, error: {code: -32601, message: "Method not found"}});
+    }
+  }
+
+  function start() {
+    send({method: "ui/notifications/initialized"});
+    new ResizeObserver(function() {
+      var size = document.documentElement.getBoundingClientRect();
+      send({
+        method: "ui/notifications/size-changed",
+        params: {width: Math.ceil(size.width), height: Math.ceil(size.height)}
+      });
+    }).observe(document.documentElement);
+  }
+
+  window.addEventListener("message", function(event) {
+    var message = event.data;
+    if (event.source !== window.parent || !message || message.jsonrpc !== "2.0") {
+      return;
+    }
+    if (message.id === "initialize" && "result" in message) {
+      start();
+    } else if (message.id === "initialize") {
+      console.error("The client refused ui/initialize", message.error);
+    } else if (message.method === "ui/notifications/tool-result") {
+      draw(message.params);
+    } else if (message.method && "id" in message) {
+      answer(message);
+    }
+  });
+
+  send({
+    id: "initialize",
+    method: "ui/initialize",
+    params: {
+      protocolVersion: "2026-01-26",
+      appInfo: {name: "mordewapp", version: "1.0.0"},
+      appCapabilities: {availableDisplayModes: ["inline"]}
+    }
+  });
+})();
+</script>
+</body>
+</html>

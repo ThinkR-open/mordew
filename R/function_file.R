@@ -30,16 +30,9 @@ function_file <- function(
       ".R"
     )
   )
-  if (
-    file.exists(
-      path
-    )
-  ) {
-    stop(
-      path,
-      " already exists."
-    )
-  }
+  refuse_existing(
+    path
+  )
   defined <- Filter(
     function(file) {
       any(
@@ -73,4 +66,19 @@ function_file <- function(
     )
   }
   path
+}
+
+refuse_existing <- function(
+  path
+) {
+  if (
+    file.exists(
+      path
+    )
+  ) {
+    stop(
+      path,
+      " already exists."
+    )
+  }
 }

@@ -59,16 +59,9 @@ add_skill <- function(
     name,
     "SKILL.md"
   )
-  if (
-    file.exists(
-      path
-    )
-  ) {
-    stop(
-      path,
-      " already exists."
-    )
-  }
+  refuse_existing(
+    path
+  )
   fill_names(
     "skill.md",
     path,

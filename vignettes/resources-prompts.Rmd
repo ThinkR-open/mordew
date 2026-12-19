@@ -52,8 +52,8 @@ under a MIME type:
 | `image`          | `image/png` blob, base64                          |
 | `html`           | `text/html;profile=mcp-app` text, one element per line |
 
-`html` is the page of an MCP App, with a `ui://` URI (see [MCP
-Apps](apps.html)).
+`html` is the page of an MCP App, with a `ui://` URI, which `add_app()`
+creates (see [MCP Apps](apps.html)).
 
 A function that fails, or that returns anything else than what it
 declares, gets a JSON-RPC error -32603 with the message; an unknown URI
@@ -62,7 +62,8 @@ tools.
 
 A URI with variables, such as `runlog://runs/{year}`, makes a resource
 template, which clients list with `resources/templates/list` instead of
-`resources/list`. Its variables are `{name}`, the simple ones of RFC
+`resources/list`. To write one, start from `add_resource()`, then change
+the URI and add the arguments in the files it creates. Its variables are `{name}`, the simple ones of RFC
 6570, and they must be the arguments of the function, none for a URI
 without variables: the roclet stops otherwise. Reading
 `runlog://runs/2024` calls `runs(year = "2024")`: each variable takes

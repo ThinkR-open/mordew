@@ -38,6 +38,8 @@ reference:
       - add_tool
       - add_resource
       - add_prompt
+      - add_app
+      - add_widget
       - add_skill
       - add_mcp_client_config
       - get_mordew_wd

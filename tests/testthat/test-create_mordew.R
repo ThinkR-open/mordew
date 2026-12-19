@@ -398,6 +398,76 @@ test_that("create_mordew() adds a resource in the dev script", {
   )
 })
 
+test_that("create_mordew() adds an app in the dev script", {
+  path <- tempfile()
+
+  create_mordew(
+    path
+  )
+
+  expect_identical(
+    Find(
+      function(call) {
+        identical(
+          call[[1]],
+          quote(
+            mordew::add_app
+          )
+        )
+      },
+      as.list(
+        parse(
+          file.path(
+            path,
+            "dev",
+            "02_dev.R"
+          )
+        )
+      )
+    ),
+    quote(
+      mordew::add_app(
+        name = "name_of_app"
+      )
+    )
+  )
+})
+
+test_that("create_mordew() adds a widget in the dev script", {
+  path <- tempfile()
+
+  create_mordew(
+    path
+  )
+
+  expect_identical(
+    Find(
+      function(call) {
+        identical(
+          call[[1]],
+          quote(
+            mordew::add_widget
+          )
+        )
+      },
+      as.list(
+        parse(
+          file.path(
+            path,
+            "dev",
+            "02_dev.R"
+          )
+        )
+      )
+    ),
+    quote(
+      mordew::add_widget(
+        name = "name_of_widget"
+      )
+    )
+  )
+})
+
 test_that("create_mordew() adds a prompt in the dev script", {
   path <- tempfile()
 

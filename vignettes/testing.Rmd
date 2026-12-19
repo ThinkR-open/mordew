@@ -58,7 +58,8 @@ checks, with an optional pattern on its message. `read_resource()` reads
 a resource the same way, through `resources/read`, and returns the
 result, a list with `contents`; an unknown URI, or a resource that fails,
 is an R error. `expect_resource()` reads it and expects its text to match
-a pattern; `add_resource()` writes that test with the resource.
+a pattern; `add_resource()` writes that test with the resource, as
+`add_app()` and `add_widget()` do with the page of an MCP App.
 `get_prompt()` and `expect_prompt()` do the same for a prompt, through
 `prompts/get`, and `add_prompt()` writes that test with the prompt.
 `expect_structured_output()` calls a tool and checks its
