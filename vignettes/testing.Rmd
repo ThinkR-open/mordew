@@ -117,6 +117,11 @@ local run on a subscription still reads that configuration. The `claude`
 CLI inherits R's environment: a key in `.Renviron` makes local runs use
 it, billed per token, even when the shell has none.
 
+The results print one line per question, with its score. The questions
+with a failed run, or with more calls than their longest answer, come last,
+with the calls of the model, grouped and counted. To see the calls of every
+run, print `as.data.frame(results)`.
+
 Claude Code is the default client of `run_evals()`, and the only one
 `{mordew}` ships. To measure another model, pass a function as `client`: it
 takes the question and the path to the package, asks the model, and returns

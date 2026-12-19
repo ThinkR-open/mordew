@@ -7,18 +7,20 @@ test_that("run_evals() reports each case with the calls of the model", {
   )
 
   expect_identical(
-    run_evals(
-      list(
-        eval_case(
-          "Mes 3 séances de fractionné les plus rapides.",
-          tool_call(
-            "fastest_runs",
-            n = 3,
-            type = "interval"
+    as.data.frame(
+      run_evals(
+        list(
+          eval_case(
+            "Mes 3 séances de fractionné les plus rapides.",
+            tool_call(
+              "fastest_runs",
+              n = 3,
+              type = "interval"
+            )
           )
-        )
-      ),
-      mordew_wd = local_runlog()
+        ),
+        mordew_wd = local_runlog()
+      )
     ),
     data.frame(
       question = "Mes 3 séances de fractionné les plus rapides.",
@@ -175,5 +177,173 @@ test_that("run_evals() takes a list of cases only", {
     ),
     "`cases` is a list of `eval_case()`.",
     fixed = TRUE
+  )
+})
+
+test_that("the results of run_evals() print by question, failures last", {
+  longest <- list(
+    tool = "longest_runs",
+    args = list(
+      n = 5
+    )
+  )
+  fastest <- list(
+    tool = "fastest_runs",
+    args = list(
+      n = 5
+    )
+  )
+  # The calls of the model, run after run
+  calls <- list(
+    list(
+      fastest
+    ),
+    list(
+      longest
+    ),
+    list(
+      longest
+    ),
+    list(
+      fastest
+    ),
+    list(
+      fastest
+    ),
+    list(
+      fastest
+    )
+  )
+  results <- run_evals(
+    list(
+      eval_case(
+        "Longest runs?",
+        tool_call(
+          "longest_runs",
+          n = 5
+        )
+      ),
+      eval_case(
+        "Fastest runs?",
+        tool_call(
+          "fastest_runs",
+          n = 5
+        )
+      )
+    ),
+    runs = 3,
+    mordew_wd = "runlog",
+    client = function(question, mordew_wd) {
+      run <- calls[[1]]
+      calls <<- calls[-1]
+      run
+    }
+  )
+
+  expect_identical(
+    capture.output(
+      print(
+        results
+      )
+    ),
+    c(
+      "✔ 3/3  Fastest runs?",
+      "✖ 2/3  Longest runs?",
+      '       2× longest_runs {"n":5}',
+      '       1× fastest_runs {"n":5}',
+      "",
+      "5/6 passed"
+    )
+  )
+})
+
+test_that("the results of run_evals() print too many calls and no call", {
+  longest <- list(
+    tool = "longest_runs",
+    args = list(
+      n = 5
+    )
+  )
+  results <- run_evals(
+    list(
+      eval_case(
+        "Fastest runs?",
+        tool_call(
+          "fastest_runs",
+          n = 5
+        )
+      ),
+      eval_case(
+        "Longest runs?",
+        tool_call(
+          "longest_runs",
+          n = 5
+        )
+      ),
+      eval_case(
+        "Weather tomorrow?"
+      )
+    ),
+    mordew_wd = "runlog",
+    client = function(question, mordew_wd) {
+      if (question == "Longest runs?") {
+        list(
+          longest,
+          longest
+        )
+      }
+    }
+  )
+
+  expect_identical(
+    capture.output(
+      print(
+        results
+      )
+    ),
+    c(
+      "✔ 1/1  Weather tomorrow?",
+      "✔ 1/1  Longest runs?",
+      '       1× longest_runs {"n":5} + longest_runs {"n":5}',
+      "✖ 0/1  Fastest runs?",
+      "       1× no call",
+      "",
+      "2/3 passed"
+    )
+  )
+})
+
+test_that("some columns of the results of run_evals() print as a table", {
+  results <- run_evals(
+    list(
+      eval_case(
+        "Weather tomorrow?"
+      )
+    ),
+    mordew_wd = "runlog",
+    client = function(question, mordew_wd) {
+      list()
+    }
+  )
+
+  expect_identical(
+    capture.output(
+      print(
+        results[c(
+          "question",
+          "calls"
+        )]
+      )
+    ),
+    capture.output(
+      print(
+        as.data.frame(
+          results
+        )[c(
+          "question",
+          "calls"
+        )]
+      )
+    )
   )
 })

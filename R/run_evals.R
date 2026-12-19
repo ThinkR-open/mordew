@@ -21,7 +21,9 @@
 #' @return A data frame with one row per run of a case: `question`, `run`,
 #'   `passed`, the tool `calls` of the model, their number `n_calls`, and
 #'   `too_many_calls`, `TRUE` when the model made more calls than the longest
-#'   answer of the case.
+#'   answer of the case. It prints one line per question, with its score. The
+#'   questions with a failed run or too many calls come last, with the calls
+#'   of the model. `as.data.frame()` gives the full table.
 #'
 #' @examples
 #' \dontrun{
@@ -85,7 +87,7 @@ eval_run <- function(
     case$question,
     mordew_wd
   )
-  data.frame(
+  result <- data.frame(
     question = case$question,
     run = run,
     passed = case_passes(
@@ -108,6 +110,11 @@ eval_run <- function(
         0
       )
   )
+  class(result) <- c(
+    "mordew_evals",
+    "data.frame"
+  )
+  result
 }
 
 describe_calls <- function(
@@ -130,5 +137,121 @@ describe_calls <- function(
       )
     ),
     collapse = " + "
+  )
+}
+
+#' @export
+print.mordew_evals <- function(
+  x,
+  ...
+) {
+  columns <- c(
+    "question",
+    "passed",
+    "calls",
+    "too_many_calls"
+  )
+  if (!all(columns %in% names(x))) {
+    return(
+      NextMethod()
+    )
+  }
+  question <- factor(
+    x$question,
+    unique(
+      x$question
+    )
+  )
+  failures_last <- order(
+    tapply(
+      !x$passed,
+      question,
+      any
+    ),
+    tapply(
+      x$too_many_calls,
+      question,
+      any
+    )
+  )
+  writeLines(
+    c(
+      unlist(
+        lapply(
+          split(
+            x,
+            question
+          )[failures_last],
+          question_lines
+        )
+      ),
+      "",
+      paste(
+        score(
+          x$passed
+        ),
+        "passed"
+      )
+    )
+  )
+  invisible(
+    x
+  )
+}
+
+question_lines <- function(
+  runs
+) {
+  passed <- all(
+    runs$passed
+  )
+  c(
+    paste0(
+      if (passed) "\u2714 " else "\u2716 ",
+      score(
+        runs$passed
+      ),
+      "  ",
+      runs$question[1]
+    ),
+    if (!passed || any(runs$too_many_calls)) {
+      count_calls(
+        runs$calls
+      )
+    }
+  )
+}
+
+count_calls <- function(
+  calls
+) {
+  calls[calls == ""] <- "no call"
+  counts <- sort(
+    table(
+      calls
+    ),
+    decreasing = TRUE
+  )
+  paste0(
+    "       ",
+    counts,
+    "\u00d7 ",
+    names(
+      counts
+    )
+  )
+}
+
+score <- function(
+  passed
+) {
+  paste0(
+    sum(
+      passed
+    ),
+    "/",
+    length(
+      passed
+    )
   )
 }

@@ -129,18 +129,5 @@ results <- run_evals(
   "inst/runlog"
 )
 print(
-  results,
-  right = FALSE,
-  row.names = FALSE
-)
-cat(
-  "\nPassed:",
-  sum(
-    results$passed
-  ),
-  "/",
-  nrow(
-    results
-  ),
-  "\n"
+  results
 )

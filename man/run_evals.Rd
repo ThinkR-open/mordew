@@ -29,7 +29,9 @@ name of the tool, and \code{args}, the named list of its arguments.}
 A data frame with one row per run of a case: \code{question}, \code{run},
 \code{passed}, the tool \code{calls} of the model, their number \code{n_calls}, and
 \code{too_many_calls}, \code{TRUE} when the model made more calls than the longest
-answer of the case.
+answer of the case. It prints one line per question, with its score. The
+questions with a failed run or too many calls come last, with the calls
+of the model. \code{as.data.frame()} gives the full table.
 }
 \description{
 Asks a model each question and checks its tool calls against the answers
