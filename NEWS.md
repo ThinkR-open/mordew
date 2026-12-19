@@ -1,3 +1,8 @@
+# mordew 0.0.0.9082
+
+* The `dev/evals.R` of a new package prints the results of `run_evals()`
+  without the arguments of the former table.
+
 # mordew 0.0.0.9081
 
 * The results of `run_evals()` print one line per question, with its score.

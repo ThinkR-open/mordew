@@ -145,6 +145,29 @@ test_that("create_mordew() adds a script that runs the evals of the package", {
   )
 })
 
+test_that("create_mordew() adds a script that prints the results as they are", {
+  path <- tempfile()
+
+  create_mordew(
+    path
+  )
+
+  expect_match(
+    as.character(
+      parse(
+        file.path(
+          path,
+          "dev",
+          "evals.R"
+        )
+      )
+    ),
+    "print(results)",
+    fixed = TRUE,
+    all = FALSE
+  )
+})
+
 test_that("create_mordew() adds a CI workflow that runs the evals", {
   path <- tempfile()
 

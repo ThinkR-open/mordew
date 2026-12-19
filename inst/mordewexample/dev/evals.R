@@ -22,9 +22,7 @@ results <- mordew::run_evals(
   runs = 5
 )
 print(
-  results,
-  right = FALSE,
-  row.names = FALSE
+  results
 )
 mordew::assert_pass_rate(
   results
