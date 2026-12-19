@@ -136,6 +136,11 @@ reads that configuration. The `claude` CLI inherits R’s environment: a
 key in `.Renviron` makes local runs use it, billed per token, even when
 the shell has none.
 
+The results print one line per question, with its score. The questions
+with a failed run, or with more calls than their longest answer, come
+last, with the calls of the model, grouped and counted. To see the calls
+of every run, print `as.data.frame(results)`.
+
 Claude Code is the default client of
 [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md),
 and the only one [mordew](https://github.com/ThinkR-open/mordew) ships.

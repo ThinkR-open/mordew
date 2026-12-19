@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9080</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9081</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -238,6 +238,11 @@ login, so a local run on a subscription still reads that configuration.
 The <code>claude</code> CLI inherits R’s environment: a key in
 <code>.Renviron</code> makes local runs use it, billed per token, even
 when the shell has none.</p>
+<p>The results print one line per question, with its score. The
+questions with a failed run, or with more calls than their longest
+answer, come last, with the calls of the model, grouped and counted. To
+see the calls of every run, print
+<code>as.data.frame(results)</code>.</p>
 <p>Claude Code is the default client of <code><a href="../reference/run_evals.html">run_evals()</a></code>, and
 the only one <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> ships. To measure another model, pass
 a function as <code>client</code>: it takes the question and the path to

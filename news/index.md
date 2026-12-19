@@ -1,5 +1,16 @@
 # Changelog
 
+## mordew 0.0.0.9081
+
+- The results of
+  [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
+  print one line per question, with its score. The questions with a
+  failed run or too many calls come last, with the calls of the model,
+  grouped and counted.
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) gives
+  the full table
+  ([\#128](https://github.com/ThinkR-open/mordew/issues/128)).
+
 ## mordew 0.0.0.9080
 
 - [`create_mordew()`](https://thinkr-open.github.io/mordew/reference/create_mordew.md)
