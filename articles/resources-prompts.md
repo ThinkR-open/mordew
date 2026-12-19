@@ -47,7 +47,9 @@ under a MIME type:
 | `image`          | `image/png` blob, base64                               |
 | `html`           | `text/html;profile=mcp-app` text, one element per line |
 
-`html` is the page of an MCP App, with a `ui://` URI (see [MCP
+`html` is the page of an MCP App, with a `ui://` URI, which
+[`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
+creates (see [MCP
 Apps](https://thinkr-open.github.io/mordew/articles/apps.md)).
 
 A function that fails, or that returns anything else than what it
@@ -57,10 +59,12 @@ resources, as they run the tools.
 
 A URI with variables, such as `runlog://runs/{year}`, makes a resource
 template, which clients list with `resources/templates/list` instead of
-`resources/list`. Its variables are
-[name](https://github.com/christopherkenny/name), the simple ones of RFC
-6570, and they must be the arguments of the function, none for a URI
-without variables: the roclet stops otherwise. Reading
+`resources/list`. To write one, start from
+[`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md),
+then change the URI and add the arguments in the files it creates. Its
+variables are [name](https://github.com/christopherkenny/name), the
+simple ones of RFC 6570, and they must be the arguments of the function,
+none for a URI without variables: the roclet stops otherwise. Reading
 `runlog://runs/2024` calls `runs(year = "2024")`: each variable takes
 one segment of the URI, without `/`, as a string kept as it is in the
 URI, percent-encoding included. A resource with that exact URI is read

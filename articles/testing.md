@@ -63,7 +63,11 @@ fails, is an R error.
 [`expect_resource()`](https://thinkr-open.github.io/mordew/reference/expect_resource.md)
 reads it and expects its text to match a pattern;
 [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md)
-writes that test with the resource.
+writes that test with the resource, as
+[`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
+and
+[`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md)
+do with the page of an MCP App.
 [`get_prompt()`](https://thinkr-open.github.io/mordew/reference/get_prompt.md)
 and
 [`expect_prompt()`](https://thinkr-open.github.io/mordew/reference/expect_prompt.md)

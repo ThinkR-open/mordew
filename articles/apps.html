@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9077</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9078</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,34 +102,45 @@ specification</a> says what a page sends and receives.</p>
 <div class="section level2">
 <h2 id="the-page">The page<a class="anchor" aria-label="anchor" href="#the-page"></a>
 </h2>
-<p>The page is a resource with a <code>ui://</code> URI that returns
-HTML, with <code>@mcpReturns html</code>:</p>
+<p><code>add_app("year_chart")</code> creates the page in
+<code>inst/app/year_chart.html</code>, the resource that serves it in
+<code>R/app_year_chart.R</code>, and the test that reads it through a
+client. It also gives the tag to paste on the tool,
+<code>@mcpApp ui://runlog/year_chart</code>. To draw an htmlwidget
+without writing JavaScript, see <a href="#widgets">Widgets</a>.</p>
+<p>The resource has a <code>ui://</code> URI and returns HTML, with
+<code>@mcpReturns html</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' Year chart</span></span>
 <span><span class="co">#'</span></span>
 <span><span class="co">#' A chart of the totals of a year.</span></span>
 <span><span class="co">#'</span></span>
-<span><span class="co">#' @mcpResource ui://runlog/year-chart</span></span>
+<span><span class="co">#' @mcpResource ui://runlog/year_chart</span></span>
 <span><span class="co">#' @mcpReturns html</span></span>
+<span><span class="co">#' @export</span></span>
 <span><span class="va">year_chart</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
 <span>      <span class="st">"app"</span>,</span>
-<span>      <span class="st">"year-chart.html"</span>,</span>
+<span>      <span class="st">"year_chart.html"</span>,</span>
 <span>      package <span class="op">=</span> <span class="st">"runlog"</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p>The page is a file to write, <code>inst/app/year-chart.html</code>
-here: the <code>runlog</code> example that <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> ships
-has none. The function returns a character vector, sent as one
+<p>The page that <code><a href="../reference/add_app.html">add_app()</a></code> writes already talks to the
+client, with the protocol of the extension, in JavaScript: it opens the
+exchange with <code>ui/initialize</code>, sends its size and answers the
+requests of the client. It shows the result of the tool as text; its
+<code>draw()</code> function, which receives that result, is the one to
+write. The <code>runlog</code> example that <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> ships
+has no page.</p>
+<p>The function returns a character vector, sent as one
 <code>text/html;profile=mcp-app</code> text, one element per line. The
 roclet stops on a <code>ui://</code> URI without
 <code>@mcpReturns html</code>, or the reverse. The page is the same at
 every call of the tool: the data comes from the result of the tool,
-which the client passes to the page. The page receives it, and talks to
-the client, with the protocol of the extension, in JavaScript:
-<a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> serves the HTML as it is.</p>
+which the client passes to the page. <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> serves the
+HTML as it is.</p>
 </div>
 <div class="section level2">
 <h2 id="what-the-page-may-do">What the page may do<a class="anchor" aria-label="anchor" href="#what-the-page-may-do"></a>
@@ -195,7 +206,7 @@ the client decides</td>
 <p><code>@mcpCsp</code> takes one kind then one domain or more, and
 repeats for more kinds or more domains:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">#' @mcpResource ui://runlog/year-chart</span></span>
+<code class="sourceCode R"><span><span class="co">#' @mcpResource ui://runlog/year_chart</span></span>
 <span><span class="co">#' @mcpReturns html</span></span>
 <span><span class="co">#' @mcpCsp resource https://cdn.jsdelivr.net</span></span>
 <span><span class="co">#' @mcpPermission geolocation</span></span>
@@ -214,7 +225,7 @@ embeds its scripts and styles needs no <code>@mcpCsp</code>.</p>
 <p>A tool names its page with <code>@mcpApp</code>:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' @mcpTool</span></span>
-<span><span class="co">#' @mcpApp ui://runlog/year-chart</span></span></code></pre></div>
+<span><span class="co">#' @mcpApp ui://runlog/year_chart</span></span></code></pre></div>
 <p><code>tools/list</code> sends the URI in
 <code>_meta.ui.resourceUri</code> of the definition of the tool, and the
 client reads the page from it. The roclet, or <code><a href="../reference/mcp_server.html">mcp_server()</a></code>
@@ -251,6 +262,12 @@ server with such a tool carries <code>cacheScope: "private"</code>.</p>
 <div class="section level2">
 <h2 id="widgets">Widgets<a class="anchor" aria-label="anchor" href="#widgets"></a>
 </h2>
+<p><code>add_widget("plot_totals")</code> creates the function that
+draws the widget in <code>R/widget_plot_totals.R</code>, the page that
+shows it in <code>R/app_plot_totals_page.R</code>, and their tests. It
+gives the two tags to paste on the tool,
+<code>@mcpApp ui://runlog/plot_totals_page</code> and
+<code>@mcpWidget plot_totals</code>.</p>
 <p><code>@mcpWidget plot_totals</code> names a function of the package
 that takes the value of the tool and returns an htmlwidget, such as a
 plotly chart or a leaflet map, drawn from that value; the tool needs
@@ -262,7 +279,7 @@ A client that did not declare the extension gets the value alone:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' @mcpTool</span></span>
 <span><span class="co">#' @mcpReturns table</span></span>
-<span><span class="co">#' @mcpApp ui://runlog/year-chart</span></span>
+<span><span class="co">#' @mcpApp ui://runlog/plot_totals_page</span></span>
 <span><span class="co">#' @mcpWidget plot_totals</span></span></code></pre></div>
 <p><code>_meta["mordew/widget"]</code> holds the HTML of the widget in
 <code>html</code>, and its dependencies in <code>dependencies</code>,
@@ -281,9 +298,10 @@ every widget:</p>
 <span><span class="co">#'</span></span>
 <span><span class="co">#' A chart of the totals of a year.</span></span>
 <span><span class="co">#'</span></span>
-<span><span class="co">#' @mcpResource ui://runlog/year-chart</span></span>
+<span><span class="co">#' @mcpResource ui://runlog/plot_totals_page</span></span>
 <span><span class="co">#' @mcpReturns html</span></span>
-<span><span class="va">year_chart</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="co">#' @export</span></span>
+<span><span class="va">plot_totals_page</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/widget_page.html">widget_page</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>The page sends <code>ui/initialize</code> to the client, then

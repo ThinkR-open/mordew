@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9077</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9078</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -163,7 +163,7 @@ line</td>
 </tbody>
 </table>
 <p><code>html</code> is the page of an MCP App, with a
-<code>ui://</code> URI (see <a href="apps.html">MCP Apps</a>).</p>
+<code>ui://</code> URI, which <code><a href="../reference/add_app.html">add_app()</a></code> creates (see <a href="apps.html">MCP Apps</a>).</p>
 <p>A function that fails, or that returns anything else than what it
 declares, gets a JSON-RPC error -32603 with the message; an unknown URI
 gets -32002, with the URI in <code>data.uri</code>. Over HTTP, the
@@ -171,7 +171,9 @@ workers read the resources, as they run the tools.</p>
 <p>A URI with variables, such as <code>runlog://runs/{year}</code>,
 makes a resource template, which clients list with
 <code>resources/templates/list</code> instead of
-<code>resources/list</code>. Its variables are <a href="https://github.com/christopherkenny/name" class="external-link">name</a>, the
+<code>resources/list</code>. To write one, start from
+<code><a href="../reference/add_resource.html">add_resource()</a></code>, then change the URI and add the arguments
+in the files it creates. Its variables are <a href="https://github.com/christopherkenny/name" class="external-link">name</a>, the
 simple ones of RFC 6570, and they must be the arguments of the function,
 none for a URI without variables: the roclet stops otherwise. Reading
 <code>runlog://runs/2024</code> calls <code>runs(year = "2024")</code>:

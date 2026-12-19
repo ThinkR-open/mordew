@@ -1,0 +1,61 @@
+# Add a widget
+
+Creates, from templates, the function that draws the value of a tool as
+an htmlwidget, such as a plotly chart, the page that shows it, with the
+URI `ui://<package>/<name>_page`, and their test files. For a page of
+your own, use
+[`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md).
+
+## Usage
+
+``` r
+add_widget(name, mordew_wd = get_mordew_wd())
+```
+
+## Arguments
+
+- name:
+
+  Name of the widget.
+
+- mordew_wd:
+
+  Path to the package,
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  by default.
+
+## Value
+
+Nothing: called to write the four files. A message gives the tags to
+paste on the tool that shows the widget.
+
+## Examples
+
+``` r
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path,
+  open = FALSE
+)
+#> Creating the directory /tmp/RtmpP26sxW/file191331f2be5a/runlog
+#> Copying the skeleton
+#> Naming the package runlog
+#> Done. Next step: dev/01_start.R
+add_widget(
+  "plot_totals",
+  mordew_wd = path
+)
+#> Paste on the tool that shows the page:
+#> #' @mcpApp ui://runlog/plot_totals_page
+#> #' @mcpWidget plot_totals
+list.files(
+  file.path(
+    path,
+    "R"
+  )
+)
+#> [1] "app_plot_totals_page.R" "run.R"                  "widget_plot_totals.R"  
+```

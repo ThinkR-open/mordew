@@ -10,6 +10,10 @@
   : Add a resource
 - [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md)
   : Add a prompt
+- [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
+  : Add an MCP App
+- [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md)
+  : Add a widget
 - [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md)
   : Add a skill
 - [`add_mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/add_mcp_client_config.md)

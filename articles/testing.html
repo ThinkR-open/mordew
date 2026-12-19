@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9077</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9078</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -180,12 +180,13 @@ through <code>resources/read</code>, and returns the result, a list with
 <code>contents</code>; an unknown URI, or a resource that fails, is an R
 error. <code><a href="../reference/expect_resource.html">expect_resource()</a></code> reads it and expects its text to
 match a pattern; <code><a href="../reference/add_resource.html">add_resource()</a></code> writes that test with the
-resource. <code><a href="../reference/get_prompt.html">get_prompt()</a></code> and <code><a href="../reference/expect_prompt.html">expect_prompt()</a></code> do
-the same for a prompt, through <code>prompts/get</code>, and
-<code><a href="../reference/add_prompt.html">add_prompt()</a></code> writes that test with the prompt.
-<code><a href="../reference/expect_structured_output.html">expect_structured_output()</a></code> calls a tool and checks its
-<code>structuredContent</code> against its <code>@mcpOutput</code>, as
-the specification asks clients to.</p>
+resource, as <code><a href="../reference/add_app.html">add_app()</a></code> and <code><a href="../reference/add_widget.html">add_widget()</a></code> do
+with the page of an MCP App. <code><a href="../reference/get_prompt.html">get_prompt()</a></code> and
+<code><a href="../reference/expect_prompt.html">expect_prompt()</a></code> do the same for a prompt, through
+<code>prompts/get</code>, and <code><a href="../reference/add_prompt.html">add_prompt()</a></code> writes that test
+with the prompt. <code><a href="../reference/expect_structured_output.html">expect_structured_output()</a></code> calls a tool
+and checks its <code>structuredContent</code> against its
+<code>@mcpOutput</code>, as the specification asks clients to.</p>
 <p><strong>Level 3, behaviour</strong>, uses evals: each case is a user
 prompt with the tool calls to accept, scored over several runs. Evals
 need the <code>claude</code> CLI logged in or an API key, cost one

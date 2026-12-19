@@ -1,0 +1,63 @@
+# Add an MCP App
+
+Creates, from templates, the page of an MCP App in
+`inst/app/<name>.html`, the resource that serves it, with the URI
+`ui://<package>/<name>`, and its test file. The page already talks to
+the client, and shows the result of the tool as text: its `draw()`
+function is the one to write. To draw an htmlwidget without writing
+JavaScript, use
+[`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md).
+
+## Usage
+
+``` r
+add_app(name, mordew_wd = get_mordew_wd())
+```
+
+## Arguments
+
+- name:
+
+  Name of the app.
+
+- mordew_wd:
+
+  Path to the package,
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  by default.
+
+## Value
+
+Nothing: called to write the three files. A message gives the tag to
+paste on the tool that shows the page.
+
+## Examples
+
+``` r
+path <- file.path(
+  tempfile(),
+  "runlog"
+)
+create_mordew(
+  path,
+  open = FALSE
+)
+#> Creating the directory /tmp/RtmpP26sxW/file19134d6c281f/runlog
+#> Copying the skeleton
+#> Naming the package runlog
+#> Done. Next step: dev/01_start.R
+add_app(
+  "year_chart",
+  mordew_wd = path
+)
+#> Paste on the tool that shows the page:
+#> #' @mcpApp ui://runlog/year_chart
+list.files(
+  file.path(
+    path,
+    "inst",
+    "app"
+  )
+)
+#> [1] "year_chart.html"
+```

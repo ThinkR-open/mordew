@@ -73,6 +73,8 @@ runlog::run_mcp_server()
   [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md),
   [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md),
   [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md),
+  [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md),
+  [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md),
   [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
   [`use_evals()`](https://thinkr-open.github.io/mordew/reference/use_evals.md),
   `dev/` scripts

@@ -1,5 +1,17 @@
 # Changelog
 
+## mordew 0.0.0.9078
+
+- [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
+  creates the page of an MCP App, which already talks to the client, the
+  resource that serves it and its test, and gives the tag to paste on
+  the tool ([\#127](https://github.com/ThinkR-open/mordew/issues/127)).
+- [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md)
+  creates the function that draws an htmlwidget, the page that shows it
+  and their tests, and gives the tags to paste on the tool
+  ([\#127](https://github.com/ThinkR-open/mordew/issues/127)).
+- The `dev/02_dev.R` of a new package calls both.
+
 ## mordew 0.0.0.9077
 
 - The test of `stdin_input()` waits for its socket to be connected

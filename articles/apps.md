@@ -15,7 +15,13 @@ says what a page sends and receives.
 
 ## The page
 
-The page is a resource with a `ui://` URI that returns HTML, with
+`add_app("year_chart")` creates the page in `inst/app/year_chart.html`,
+the resource that serves it in `R/app_year_chart.R`, and the test that
+reads it through a client. It also gives the tag to paste on the tool,
+`@mcpApp ui://runlog/year_chart`. To draw an htmlwidget without writing
+JavaScript, see [Widgets](#widgets).
+
+The resource has a `ui://` URI and returns HTML, with
 `@mcpReturns html`:
 
 ``` r
@@ -24,27 +30,34 @@ The page is a resource with a `ui://` URI that returns HTML, with
 #'
 #' A chart of the totals of a year.
 #'
-#' @mcpResource ui://runlog/year-chart
+#' @mcpResource ui://runlog/year_chart
 #' @mcpReturns html
+#' @export
 year_chart <- function() {
   readLines(
     system.file(
       "app",
-      "year-chart.html",
+      "year_chart.html",
       package = "runlog"
     )
   )
 }
 ```
 
-The page is a file to write, `inst/app/year-chart.html` here: the
-`runlog` example that [mordew](https://github.com/ThinkR-open/mordew)
-ships has none. The function returns a character vector, sent as one
+The page that
+[`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
+writes already talks to the client, with the protocol of the extension,
+in JavaScript: it opens the exchange with `ui/initialize`, sends its
+size and answers the requests of the client. It shows the result of the
+tool as text; its `draw()` function, which receives that result, is the
+one to write. The `runlog` example that
+[mordew](https://github.com/ThinkR-open/mordew) ships has no page.
+
+The function returns a character vector, sent as one
 `text/html;profile=mcp-app` text, one element per line. The roclet stops
 on a `ui://` URI without `@mcpReturns html`, or the reverse. The page is
 the same at every call of the tool: the data comes from the result of
-the tool, which the client passes to the page. The page receives it, and
-talks to the client, with the protocol of the extension, in JavaScript:
+the tool, which the client passes to the page.
 [mordew](https://github.com/ThinkR-open/mordew) serves the HTML as it
 is.
 
@@ -69,7 +82,7 @@ kinds or more domains:
 
 ``` r
 
-#' @mcpResource ui://runlog/year-chart
+#' @mcpResource ui://runlog/year_chart
 #' @mcpReturns html
 #' @mcpCsp resource https://cdn.jsdelivr.net
 #' @mcpPermission geolocation
@@ -90,7 +103,7 @@ A tool names its page with `@mcpApp`:
 ``` r
 
 #' @mcpTool
-#' @mcpApp ui://runlog/year-chart
+#' @mcpApp ui://runlog/year_chart
 ```
 
 `tools/list` sends the URI in `_meta.ui.resourceUri` of the definition
@@ -128,6 +141,12 @@ still gets its result. Since the list then depends on the client, a
 
 ## Widgets
 
+`add_widget("plot_totals")` creates the function that draws the widget
+in `R/widget_plot_totals.R`, the page that shows it in
+`R/app_plot_totals_page.R`, and their tests. It gives the two tags to
+paste on the tool, `@mcpApp ui://runlog/plot_totals_page` and
+`@mcpWidget plot_totals`.
+
 `@mcpWidget plot_totals` names a function of the package that takes the
 value of the tool and returns an htmlwidget, such as a plotly chart or a
 leaflet map, drawn from that value; the tool needs `@mcpApp`. The model
@@ -141,7 +160,7 @@ alone:
 
 #' @mcpTool
 #' @mcpReturns table
-#' @mcpApp ui://runlog/year-chart
+#' @mcpApp ui://runlog/plot_totals_page
 #' @mcpWidget plot_totals
 ```
 
@@ -163,9 +182,10 @@ gives the page that draws it, the same for every widget:
 #'
 #' A chart of the totals of a year.
 #'
-#' @mcpResource ui://runlog/year-chart
+#' @mcpResource ui://runlog/plot_totals_page
 #' @mcpReturns html
-year_chart <- function() {
+#' @export
+plot_totals_page <- function() {
   mordew::widget_page()
 }
 ```
