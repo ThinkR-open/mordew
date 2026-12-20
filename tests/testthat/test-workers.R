@@ -730,6 +730,13 @@ test_that("handle_http() stops a tool call that runs too long", {
     )
   )
 
+  deadline <- Sys.time() + 5
+  while (front$pool$in_flight > 0 && Sys.time() < deadline) {
+    later::run_now(
+      0.1
+    )
+  }
+
   expect_identical(
     tool_text(
       response
@@ -821,6 +828,85 @@ test_that("start_workers() keeps what a worker and its children write to stdout 
   expect_identical(
     output,
     "DONE"
+  )
+})
+
+test_that("handle_http() keeps a worker that runs past the timeout busy until it ends", {
+  skip_if_not_installed(
+    "mirai"
+  )
+  skip_on_os(
+    "windows"
+  )
+  local_dev_package(
+    local_tool_package(
+      tools = c(
+        "#' Snooze",
+        "#'",
+        "#' Sleeps in a process R cannot interrupt.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpReturns text",
+        "snooze <- function() {",
+        "  system(\"sleep 3\")",
+        "  \"Awake.\"",
+        "}",
+        "",
+        "#' Hello",
+        "#'",
+        "#' Says hello.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpReturns text",
+        "hello <- function() {",
+        "  \"Hello.\"",
+        "}"
+      )
+    )
+  )
+  local_workers(
+    1,
+    "runlog"
+  )
+  front <- worker_front(
+    timeout = 1,
+    queue = 1
+  )
+  call_tool_over_http <- function(name) {
+    handle_http(
+      http_request(
+        tool_call_body(
+          name
+        )
+      ),
+      front
+    )
+  }
+
+  snoozed <- call_tool_over_http(
+    "snooze"
+  )
+  greeted <- call_tool_over_http(
+    "hello"
+  )
+
+  expect_identical(
+    c(
+      tool_text(
+        wait_for(
+          snoozed
+        )
+      ),
+      tool_text(
+        wait_for(
+          greeted
+        )
+      )
+    ),
+    c(
+      "The tool did not finish within 1 seconds.",
+      "Hello."
+    )
   )
 })
 

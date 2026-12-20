@@ -199,6 +199,10 @@ run_in_pool <- function(
       replace_stopped_worker(
         handle
       )
+      call$timed_out <- stopped_with(
+        handle,
+        timed_out
+      )
       failure_response(
         message,
         worker_failure(
@@ -222,9 +226,22 @@ run_in_pool <- function(
     ),
     onFinally = function() {
       call$close()
-      release_worker(
-        pool
-      )
+      if (isTRUE(call$timed_out)) {
+        promises::finally(
+          mirai::mirai(
+            NULL
+          ),
+          function() {
+            release_worker(
+              pool
+            )
+          }
+        )
+      } else {
+        release_worker(
+          pool
+        )
+      }
     }
   )
 }

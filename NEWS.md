@@ -1,3 +1,10 @@
+# mordew 0.0.0.9105
+
+* A call that times out keeps its place in the pool until a worker is free
+  again: the next calls no longer go to a worker still busy with code slow
+  to stop, where their own timeout ran out before they started, with the
+  message that the tool did not finish (#138).
+
 # mordew 0.0.0.9104
 
 * The tasks of an HTTP session stop with it, when the client ends it or it
