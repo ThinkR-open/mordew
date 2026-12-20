@@ -674,6 +674,53 @@ test_that("a file of a skill has a percent-encoded URI, read back to the same fi
   )
 })
 
+test_that("a file of a skill whose name holds a percent sign has a URI that encodes it", {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    ),
+    "weekly-review/%41.md" = "Percent file.\n",
+    "weekly-review/A.md" = "Real A.\n"
+  )
+  skills <- read_skills(
+    dir
+  )
+  front <- in_process_front(
+    c(
+      runlog_server,
+      list(
+        skills = skills,
+        skill_dir = dir
+      )
+    )
+  )
+  uri <- "skill://weekly-review/%2541.md"
+
+  expect_contains(
+    vapply(
+      skills[["skill://weekly-review/SKILL.md"]]$resources,
+      `[[`,
+      "",
+      "uri"
+    ),
+    uri
+  )
+  expect_identical(
+    answered(
+      modern_request(
+        "resources/read",
+        paste0(
+          '"uri":"',
+          uri,
+          '",'
+        )
+      ),
+      front
+    )$result$contents[[1]]$text,
+    "Percent file.\n"
+  )
+})
+
 test_that("resources/read gives a JSON file of a skill as application/json, in text", {
   dir <- local_skills(
     "weekly-review/SKILL.md" = skill_md(

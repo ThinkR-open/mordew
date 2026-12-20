@@ -235,8 +235,9 @@ entry of one skill from the URI of its `SKILL.md`. The client then reads
 the files with `resources/read`: a text file comes as it is,
 `text/markdown` for a `.md` file, `application/json`, `text/csv` and
 `text/html` for these extensions and `text/plain` otherwise, and any
-other file as base64. The segments of a URI are percent-encoded, so
-`my week.md` is read at `my%20week.md`. Skills do not show in
+other file as base64. The segments of a URI are percent-encoded, their
+`%` too, so `my week.md` is read at `my%20week.md` and `%41.md` at
+`%2541.md`. Skills do not show in
 `resources/list`. The client
 can also list a folder of a skill, such as `skill://year-review` or
 `skill://year-review/examples`, with `resources/directory/read`: it gets

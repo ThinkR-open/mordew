@@ -120,7 +120,8 @@ uri_path <- function(
       )[[1]],
       utils::URLencode,
       "",
-      reserved = TRUE
+      reserved = TRUE,
+      repeated = TRUE
     ),
     collapse = "/"
   )

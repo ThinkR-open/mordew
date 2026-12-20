@@ -1,3 +1,9 @@
+# mordew 0.0.0.9102
+
+* The URI of a file of a skill encodes its `%` too: a file named `%41.md`
+  no longer gets the URI of `A.md`, and a name such as `a b%20c.md` can be
+  read (#176).
+
 # mordew 0.0.0.9101
 
 * A skill with a file the server cannot read, such as a broken link, stops
