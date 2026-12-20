@@ -1,3 +1,10 @@
+# mordew 0.0.0.9098
+
+* The workers run with their stdout discarded: over stdio, what a process
+  started by a tool writes to stdout no longer reaches the JSON-RPC stream
+  of the server. `{mordew}` launches them itself, through
+  `mirai::launch_remote()` (#131).
+
 # mordew 0.0.0.9097
 
 * The registry roclet writes a name that is not ASCII, such as a parameter

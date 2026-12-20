@@ -778,6 +778,52 @@ test_that("handle_http() sets no time limit when the timeout is Inf", {
   )
 })
 
+test_that("start_workers() keeps what a worker and its children write to stdout out of the stdout of the server", {
+  skip_if_not_installed(
+    "mirai"
+  )
+  script <- withr::local_tempfile(
+    fileext = ".R"
+  )
+  writeLines(
+    "NULL",
+    script
+  )
+  code <- paste0(
+    ".libPaths(c(",
+    deparse(
+      mordew_lib()
+    ),
+    ", .libPaths())); ",
+    "mordew:::start_workers(1, ",
+    deparse(
+      script
+    ),
+    "); ",
+    "invisible(mirai::mirai(system(\"echo CHILD-STDOUT\"))[]); ",
+    "invisible(mirai::daemons(0)); ",
+    "cat(\"DONE\\n\")"
+  )
+
+  output <- system2(
+    rscript(),
+    c(
+      "--no-init-file",
+      "-e",
+      shQuote(
+        code
+      )
+    ),
+    stdout = TRUE,
+    stderr = FALSE
+  )
+
+  expect_identical(
+    output,
+    "DONE"
+  )
+})
+
 test_that("handle_http() answers when the worker running a tool stops", {
   skip_if_not_installed(
     "mirai"

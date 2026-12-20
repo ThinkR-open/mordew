@@ -12,8 +12,11 @@ start_workers <- function(
     )
   }
   mirai::daemons(
-    workers,
+    url = mirai::local_url(),
     dispatcher = TRUE
+  )
+  launch_workers(
+    workers
   )
   invisible(
     if (script) {
@@ -30,6 +33,26 @@ start_workers <- function(
       )[]
     }
   )
+}
+
+launch_workers <- function(
+  n
+) {
+  commands <- mirai::launch_remote(
+    n,
+    remote = mirai::remote_config(
+      rscript = shQuote(
+        rscript()
+      )
+    )
+  )
+  for (command in commands) {
+    system(
+      command,
+      wait = FALSE,
+      ignore.stdout = TRUE
+    )
+  }
 }
 
 package_load <- function(
@@ -316,7 +339,7 @@ replace_stopped_worker <- function(
       connection_reset
     )
   ) {
-    mirai::launch_local(
+    launch_workers(
       1
     )
   }
