@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9104</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9112</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -262,7 +262,10 @@ a worker is free, so that mirai’s timeout counts the run time and not
 the wait. A call that finds the queue full gets a “busy, retry later”
 error at once; a call that times out, or whose worker stops, gets an
 error too: an <code>isError</code> result for a tool call, which the
-model reads, and a JSON-RPC error -32603 for the others.</p>
+model reads, and a JSON-RPC error -32603 for the others. A call that
+times out keeps its place until a worker is free again, so that code
+slow to stop, such as a <code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code> call, holds back the next
+calls in the queue instead of eating into their timeout.</p>
 <pre class="mermaid">
 flowchart LR
   CS["Client over stdio<br>stdin and stdout"] --&gt; F["Front<br>the main R process"]

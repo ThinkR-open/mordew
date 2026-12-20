@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9104</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9112</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -154,18 +154,18 @@ in <code>_meta</code>), the worker sends it to the front, which sends
 the client a <code>notifications/progress</code> with that token: a line
 over stdio, an event of the SSE stream that the answer to the POST
 becomes over HTTP. <code>progress</code> must increase at each call; the
-server sends at most ten notifications per second for a call, and none
-after its answer. What the function sent before it returned reaches the
-client before that answer: the worker ends the notifications of a call
-with a marker, and the front holds the answer until that marker, one
-second at most. A task stays <code>working</code> until that marker too,
-so that the status that ends it comes after what its function sent. A
-task sends its progress until it ends, with its ID in
-<code>_meta["io.modelcontextprotocol/related-task"]</code>, as its logs:
-a line over stdio, an event of the stream of the GET over HTTP, which a
-client without that stream does not get. Outside a server, or when the
-client did not ask, <code><a href="../reference/report_progress.html">report_progress()</a></code> only checks its
-arguments.</p>
+server sends at most ten notifications per second for a call, the last
+one always, and none after its answer. What the function sent before it
+returned reaches the client before that answer: the worker ends the
+notifications of a call with a marker, and the front holds the answer
+until that marker, one second at most. A task stays <code>working</code>
+until that marker too, so that the status that ends it comes after what
+its function sent. A task sends its progress until it ends, with its ID
+in <code>_meta["io.modelcontextprotocol/related-task"]</code>, as its
+logs: a line over stdio, an event of the stream of the GET over HTTP,
+which a client without that stream does not get. Outside a server, or
+when the client did not ask, <code><a href="../reference/report_progress.html">report_progress()</a></code> only checks
+its arguments.</p>
 </div>
 <div class="section level2">
 <h2 id="logging">Logging<a class="anchor" aria-label="anchor" href="#logging"></a>
@@ -318,7 +318,9 @@ or a prompt runs. It takes named requests, made by
 made by the exported <code>type_*()</code> functions),
 <code><a href="../reference/ask.html">input_sample()</a></code> (a text from the model of the client) and
 <code><a href="../reference/ask.html">input_roots()</a></code> (the roots of the client), and returns the
-answers of the client by name:</p>
+answers of the client by name. A key names one request in a call:
+<code><a href="../reference/ask.html">ask()</a></code> stops on the same key given to another request, whose
+answer would be the one of the first:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pick_shoes</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">run_id</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/ask.html">ask</a></span><span class="op">(</span></span>
@@ -338,23 +340,24 @@ in <code>requestState</code>, signed with HMAC-SHA256 together with the
 method, the name or URI, a digest of the arguments and an expiry an hour
 later: a retry with a <code>requestState</code> the server did not give
 for that call, or that has expired, gets -32602. The key is
-<code>MORDEW_STATE_KEY</code>, or a random one per process. A 2025-11-25
-client gets each request as <code>elicitation/create</code>,
-<code>sampling/createMessage</code> or <code>roots/list</code>, and the
-server runs the function again with the answers. <code><a href="../reference/ask.html">ask()</a></code>
-checks the answer to a form before it gives it to the function: an
-<code>action</code> other than <code>accept</code>, <code>decline</code>
-or <code>cancel</code>, or an accepted <code>content</code> that is not
-an object or does not fit the fields of the form, ends the call with an
-<code>isError</code> result that says so. <code><a href="../reference/ask.html">input_form()</a></code>
-takes the types of an MCP form only: strings, numbers, integers,
-booleans and choices. A <code>pattern</code> goes in the form, where a
-client may ignore it: the server applies it to the answer.
-<code><a href="../reference/ask.html">can_ask()</a></code> tells whether the client declared what a request
-needs; a request it did not declare gets -32021 for 2026-07-28 and an
-<code>isError</code> result for 2025-11-25. A completion cannot ask. A
-task of a 2026-07-28 client that asks waits in
-<code>input_required</code>, its requests in the
+<code>MORDEW_STATE_KEY</code>, or a random one per process; the workers
+run without this variable, as without <code>MORDEW_TOKEN</code>, so a
+tool cannot read it. A 2025-11-25 client gets each request as
+<code>elicitation/create</code>, <code>sampling/createMessage</code> or
+<code>roots/list</code>, and the server runs the function again with the
+answers. <code><a href="../reference/ask.html">ask()</a></code> checks the answer to a form before it gives
+it to the function: an <code>action</code> other than
+<code>accept</code>, <code>decline</code> or <code>cancel</code>, or an
+accepted <code>content</code> that is not an object or does not fit the
+fields of the form, ends the call with an <code>isError</code> result
+that says so. <code><a href="../reference/ask.html">input_form()</a></code> takes the types of an MCP form
+only: strings, numbers, integers, booleans and choices. A
+<code>pattern</code> goes in the form, where a client may ignore it: the
+server applies it to the answer. <code><a href="../reference/ask.html">can_ask()</a></code> tells whether
+the client declared what a request needs; a request it did not declare
+gets -32021 for 2026-07-28 and an <code>isError</code> result for
+2025-11-25. A completion cannot ask. A task of a 2026-07-28 client that
+asks waits in <code>input_required</code>, its requests in the
 <code>inputRequests</code> of <code>tasks/get</code>, until
 <code>tasks/update</code> has answered them all, then runs the tool
 again with the answers; a task of a 2025-11-25 client that asks fails.

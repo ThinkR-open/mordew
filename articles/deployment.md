@@ -145,7 +145,10 @@ mirai’s timeout counts the run time and not the wait. A call that finds
 the queue full gets a “busy, retry later” error at once; a call that
 times out, or whose worker stops, gets an error too: an `isError` result
 for a tool call, which the model reads, and a JSON-RPC error -32603 for
-the others.
+the others. A call that times out keeps its place until a worker is free
+again, so that code slow to stop, such as a
+[`system()`](https://rdrr.io/r/base/system.html) call, holds back the
+next calls in the queue instead of eating into their timeout.
 
 ``` mermaid
 

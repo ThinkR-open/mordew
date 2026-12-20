@@ -67,16 +67,16 @@ when the client asked for the progress of the call (a `progressToken` in
 `notifications/progress` with that token: a line over stdio, an event of
 the SSE stream that the answer to the POST becomes over HTTP. `progress`
 must increase at each call; the server sends at most ten notifications
-per second for a call, and none after its answer. What the function sent
-before it returned reaches the client before that answer: the worker
-ends the notifications of a call with a marker, and the front holds the
-answer until that marker, one second at most. A task stays `working`
-until that marker too, so that the status that ends it comes after what
-its function sent. A task sends its progress until it ends, with its ID
-in `_meta["io.modelcontextprotocol/related-task"]`, as its logs: a line
-over stdio, an event of the stream of the GET over HTTP, which a client
-without that stream does not get. Outside a server, or when the client
-did not ask,
+per second for a call, the last one always, and none after its answer.
+What the function sent before it returned reaches the client before that
+answer: the worker ends the notifications of a call with a marker, and
+the front holds the answer until that marker, one second at most. A task
+stays `working` until that marker too, so that the status that ends it
+comes after what its function sent. A task sends its progress until it
+ends, with its ID in `_meta["io.modelcontextprotocol/related-task"]`, as
+its logs: a line over stdio, an event of the stream of the GET over
+HTTP, which a client without that stream does not get. Outside a server,
+or when the client did not ask,
 [`report_progress()`](https://thinkr-open.github.io/mordew/reference/report_progress.md)
 only checks its arguments.
 
@@ -235,7 +235,10 @@ named requests, made by
 (a text from the model of the client) and
 [`input_roots()`](https://thinkr-open.github.io/mordew/reference/ask.md)
 (the roots of the client), and returns the answers of the client by
-name:
+name. A key names one request in a call:
+[`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md) stops
+on the same key given to another request, whose answer would be the one
+of the first:
 
 ``` r
 
@@ -260,9 +263,10 @@ them in an `input_required` result, with the answers so far in
 name or URI, a digest of the arguments and an expiry an hour later: a
 retry with a `requestState` the server did not give for that call, or
 that has expired, gets -32602. The key is `MORDEW_STATE_KEY`, or a
-random one per process. A 2025-11-25 client gets each request as
-`elicitation/create`, `sampling/createMessage` or `roots/list`, and the
-server runs the function again with the answers.
+random one per process; the workers run without this variable, as
+without `MORDEW_TOKEN`, so a tool cannot read it. A 2025-11-25 client
+gets each request as `elicitation/create`, `sampling/createMessage` or
+`roots/list`, and the server runs the function again with the answers.
 [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md) checks
 the answer to a form before it gives it to the function: an `action`
 other than `accept`, `decline` or `cancel`, or an accepted `content`

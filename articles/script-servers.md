@@ -40,7 +40,10 @@ mordew::mcp_server(
 `run_mcp_server("server.R")` serves it, over stdio or HTTP, and
 `call_tool(package = "server.R")` calls its tools in tests. The front
 and each worker source the script once, from its folder, so a tool sees
-what the script defines before it, such as `runs` above.
+what the script defines before it, such as `runs` above. What the script
+prints while it loads, with [`cat()`](https://rdrr.io/r/base/cat.html)
+or [`print()`](https://rdrr.io/r/base/print.html), goes to stderr, out
+of the stdio stream.
 [`mcp_server()`](https://thinkr-open.github.io/mordew/reference/mcp_server.md)
 also takes the `title`, `description` and `website_url` of the server,
 which a package takes from its DESCRIPTION, and its `icons`, which a

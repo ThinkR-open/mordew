@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9104</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9112</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -122,7 +122,9 @@ does not do.</p>
 HTTP, and <code>call_tool(package = "server.R")</code> calls its tools
 in tests. The front and each worker source the script once, from its
 folder, so a tool sees what the script defines before it, such as
-<code>runs</code> above. <code><a href="../reference/mcp_server.html">mcp_server()</a></code> also takes the
+<code>runs</code> above. What the script prints while it loads, with
+<code><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat()</a></code> or <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, goes to stderr, out of the
+stdio stream. <code><a href="../reference/mcp_server.html">mcp_server()</a></code> also takes the
 <code>title</code>, <code>description</code> and
 <code>website_url</code> of the server, which a package takes from its
 DESCRIPTION, and its <code>icons</code>, which a package takes from the

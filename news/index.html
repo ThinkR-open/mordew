@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9104</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9112</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,40 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9112" id="mordew-0009112">mordew 0.0.0.9112<a class="anchor" aria-label="anchor" href="#mordew-0009112"></a></h2>
+<ul><li>
+<code><a href="../reference/ask.html">ask()</a></code> stops on a key that a call already gave to another request, with an error that names the key: the second request no longer gets the answer to the first, or an error about a form the user never saw (<a href="https://github.com/ThinkR-open/mordew/issues/147" class="external-link">#147</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9111" id="mordew-0009111">mordew 0.0.0.9111<a class="anchor" aria-label="anchor" href="#mordew-0009111"></a></h2>
+<ul><li>In 2026-07-28, the user confirms a tool tagged <code>@mcpConfirm</code> once, even when the tool then calls <code><a href="../reference/ask.html">ask()</a></code>: the confirmation that the <code>requestState</code> carries is no longer asked again (<a href="https://github.com/ThinkR-open/mordew/issues/145" class="external-link">#145</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9110" id="mordew-0009110">mordew 0.0.0.9110<a class="anchor" aria-label="anchor" href="#mordew-0009110"></a></h2>
+<ul><li>A cancellation whose <code>requestId</code> is the same JSON number as the id of a request, written <code>7.0</code> for <code>7</code>, cancels that request (<a href="https://github.com/ThinkR-open/mordew/issues/142" class="external-link">#142</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9109" id="mordew-0009109">mordew 0.0.0.9109<a class="anchor" aria-label="anchor" href="#mordew-0009109"></a></h2>
+<ul><li>A response carries the id of its request digit for digit: an id of 16 digits such as <code>1700000000000001</code> no longer comes back as <code>1.7e+15</code>. An id beyond 2^53, which R cannot hold exactly, gets an invalid request error (<a href="https://github.com/ThinkR-open/mordew/issues/135" class="external-link">#135</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9108" id="mordew-0009108">mordew 0.0.0.9108<a class="anchor" aria-label="anchor" href="#mordew-0009108"></a></h2>
+<ul><li>What a server script prints while it loads, with <code><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat()</a></code> or <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, goes to stderr: over stdio, it no longer comes out on stdout before the answer to <code>initialize</code> (<a href="https://github.com/ThinkR-open/mordew/issues/139" class="external-link">#139</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9107" id="mordew-0009107">mordew 0.0.0.9107<a class="anchor" aria-label="anchor" href="#mordew-0009107"></a></h2>
+<ul><li>The last progress a function reports reaches the client before its answer, even when the limit of ten notifications per second held it back: a progress bar no longer stays at 1/300 when the tool has finished (<a href="https://github.com/ThinkR-open/mordew/issues/141" class="external-link">#141</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9106" id="mordew-0009106">mordew 0.0.0.9106<a class="anchor" aria-label="anchor" href="#mordew-0009106"></a></h2>
+<ul><li>
+<code><a href="../reference/run_mcp_server.html">run_mcp_server()</a></code> starts its workers without <code>MORDEW_STATE_KEY</code>, as without <code>MORDEW_TOKEN</code>: a tool can no longer read the key that signs the <code>requestState</code> of 2026-07-28 (<a href="https://github.com/ThinkR-open/mordew/issues/140" class="external-link">#140</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9105" id="mordew-0009105">mordew 0.0.0.9105<a class="anchor" aria-label="anchor" href="#mordew-0009105"></a></h2>
+<ul><li>A call that times out keeps its place in the pool until a worker is free again: the next calls no longer go to a worker still busy with code slow to stop, where their own timeout ran out before they started, with the message that the tool did not finish (<a href="https://github.com/ThinkR-open/mordew/issues/138" class="external-link">#138</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9104" id="mordew-0009104">mordew 0.0.0.9104<a class="anchor" aria-label="anchor" href="#mordew-0009104"></a></h2>
 <ul><li>The tasks of an HTTP session stop with it, when the client ends it or it expires: they used to run on, keeping their workers, though nobody could read or cancel them any more (<a href="https://github.com/ThinkR-open/mordew/issues/137" class="external-link">#137</a>).</li>

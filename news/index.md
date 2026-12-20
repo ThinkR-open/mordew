@@ -1,5 +1,67 @@
 # Changelog
 
+## mordew 0.0.0.9112
+
+- [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md) stops
+  on a key that a call already gave to another request, with an error
+  that names the key: the second request no longer gets the answer to
+  the first, or an error about a form the user never saw
+  ([\#147](https://github.com/ThinkR-open/mordew/issues/147)).
+
+## mordew 0.0.0.9111
+
+- In 2026-07-28, the user confirms a tool tagged `@mcpConfirm` once,
+  even when the tool then calls
+  [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md): the
+  confirmation that the `requestState` carries is no longer asked again
+  ([\#145](https://github.com/ThinkR-open/mordew/issues/145)).
+
+## mordew 0.0.0.9110
+
+- A cancellation whose `requestId` is the same JSON number as the id of
+  a request, written `7.0` for `7`, cancels that request
+  ([\#142](https://github.com/ThinkR-open/mordew/issues/142)).
+
+## mordew 0.0.0.9109
+
+- A response carries the id of its request digit for digit: an id of 16
+  digits such as `1700000000000001` no longer comes back as `1.7e+15`.
+  An id beyond 2^53, which R cannot hold exactly, gets an invalid
+  request error
+  ([\#135](https://github.com/ThinkR-open/mordew/issues/135)).
+
+## mordew 0.0.0.9108
+
+- What a server script prints while it loads, with
+  [`cat()`](https://rdrr.io/r/base/cat.html) or
+  [`print()`](https://rdrr.io/r/base/print.html), goes to stderr: over
+  stdio, it no longer comes out on stdout before the answer to
+  `initialize`
+  ([\#139](https://github.com/ThinkR-open/mordew/issues/139)).
+
+## mordew 0.0.0.9107
+
+- The last progress a function reports reaches the client before its
+  answer, even when the limit of ten notifications per second held it
+  back: a progress bar no longer stays at 1/300 when the tool has
+  finished ([\#141](https://github.com/ThinkR-open/mordew/issues/141)).
+
+## mordew 0.0.0.9106
+
+- [`run_mcp_server()`](https://thinkr-open.github.io/mordew/reference/run_mcp_server.md)
+  starts its workers without `MORDEW_STATE_KEY`, as without
+  `MORDEW_TOKEN`: a tool can no longer read the key that signs the
+  `requestState` of 2026-07-28
+  ([\#140](https://github.com/ThinkR-open/mordew/issues/140)).
+
+## mordew 0.0.0.9105
+
+- A call that times out keeps its place in the pool until a worker is
+  free again: the next calls no longer go to a worker still busy with
+  code slow to stop, where their own timeout ran out before they
+  started, with the message that the tool did not finish
+  ([\#138](https://github.com/ThinkR-open/mordew/issues/138)).
+
 ## mordew 0.0.0.9104
 
 - The tasks of an HTTP session stop with it, when the client ends it or
