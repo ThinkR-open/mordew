@@ -5,19 +5,15 @@ Describes a call the model is expected to make in an eval case.
 ## Usage
 
 ``` r
-tool_call(tool, ...)
+tool_call(...)
 ```
 
 ## Arguments
 
-- tool:
-
-  Name of the tool.
-
 - ...:
 
-  Arguments of the call, named: the model must pass exactly these. Wrap
-  a value in
+  The name of the tool, first and without a name, then the arguments of
+  the call, named: the model must pass exactly these. Wrap a value in
   [`partial()`](https://thinkr-open.github.io/mordew/reference/partial.md)
   to accept part of it.
 

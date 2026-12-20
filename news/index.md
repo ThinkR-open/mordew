@@ -1,5 +1,46 @@
 # Changelog
 
+## mordew 0.0.0.9152
+
+- [`expect_tool_error()`](https://thinkr-open.github.io/mordew/reference/expect_tool_error.md)
+  fails on a worker that stopped or a timeout, which are not errors of
+  the tool, and it refuses, as
+  [`expect_resource()`](https://thinkr-open.github.io/mordew/reference/expect_resource.md)
+  and
+  [`expect_prompt()`](https://thinkr-open.github.io/mordew/reference/expect_prompt.md)
+  do, a `regexp` that is not one string
+  ([\#207](https://github.com/ThinkR-open/mordew/issues/207)).
+
+## mordew 0.0.0.9151
+
+- `claude_tool_calls()` stops on a result of the CLI that is an error,
+  such as “API Error: 529”, even when the CLI exits with 0: the run gave
+  no call, and a case that expects no tool passed
+  ([\#204](https://github.com/ThinkR-open/mordew/issues/204)).
+
+## mordew 0.0.0.9150
+
+- [`tool_call()`](https://thinkr-open.github.io/mordew/reference/tool_call.md)
+  takes a parameter named `to`, `t` or `tool`: R matched these to its
+  `tool` argument, and `tool_call("convert", to = "pdf")` stopped. The
+  name of the tool is its first argument without a name
+  ([\#206](https://github.com/ThinkR-open/mordew/issues/206)).
+
+## mordew 0.0.0.9149
+
+- The evals compare the arguments of a call as JSON holds them: `"2024"`
+  no longer matches `2024`, an object matches with its keys, in any
+  order, and `1e15` no longer matches `1e15 + 1`. Each call of an answer
+  takes one call of the model: two identical expected calls need two
+  ([\#205](https://github.com/ThinkR-open/mordew/issues/205)).
+
+## mordew 0.0.0.9148
+
+- `eval_case("q", list())` passes only when the model called no tool:
+  the answer [`list()`](https://rdrr.io/r/base/list.html) takes no call,
+  alone or next to other answers. It used to pass whatever the model
+  called ([\#203](https://github.com/ThinkR-open/mordew/issues/203)).
+
 ## mordew 0.0.0.9147
 
 - An empty recorded plot is told by its empty display list, not by the

@@ -127,12 +127,18 @@ not load that server, and checks every call the model makes: each
 argument on its own terms
 ([`partial()`](https://thinkr-open.github.io/mordew/reference/partial.md)
 accepts part of a name), any of the answers of the case, all the calls
-of an answer, and no call for a case without an answer. A call matches a
+of an answer, and no call for a case without an answer, or for the
+answer [`list()`](https://rdrr.io/r/base/list.html), which a case
+accepts next to others. A call matches a
 [`tool_call()`](https://thinkr-open.github.io/mordew/reference/tool_call.md)
 when it has its tool and exactly its arguments: an argument the model
-adds, even an optional one, makes it another call. Neither the order of
-the calls nor the calls made besides those of the answer are compared.
-It flags a run that takes more calls than the longest answer.
+adds, even an optional one, makes it another call. The values are
+compared as JSON holds them: `"2024"` is not `2024`, an object has the
+same keys in any order, and a vector is an array. Each call of an answer
+takes one call of the model, so an answer that names the same call twice
+needs it twice. Neither the order of the calls nor the calls made
+besides those of the answer are compared. It flags a run that takes more
+calls than the longest answer.
 [`assert_pass_rate()`](https://thinkr-open.github.io/mordew/reference/assert_pass_rate.md)
 stops when a case passes in less than 80% of its runs: a rate per case,
 so that a case that always fails cannot hide among the others. When
@@ -185,8 +191,9 @@ mordew::run_evals(
 ```
 
 The client must give the model the tools of the server and no others,
-and stop when the server is not connected: otherwise a case without an
-answer passes for the wrong reason.
+and stop when the server is not connected or when the model failed, as
+`claude_tool_calls()` does on a result of the CLI that is an error:
+otherwise a case without an answer passes for the wrong reason.
 
 **Security tests** feed hostile arguments to each tool. Wrong types and
 values outside the schema never reach it: validation rejects them first,

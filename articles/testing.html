@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9147</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9152</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -231,9 +231,14 @@ development version, stops when the session did not load that server,
 and checks every call the model makes: each argument on its own terms
 (<code><a href="../reference/partial.html">partial()</a></code> accepts part of a name), any of the answers of
 the case, all the calls of an answer, and no call for a case without an
-answer. A call matches a <code><a href="../reference/tool_call.html">tool_call()</a></code> when it has its tool
-and exactly its arguments: an argument the model adds, even an optional
-one, makes it another call. Neither the order of the calls nor the calls
+answer, or for the answer <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>, which a case accepts next
+to others. A call matches a <code><a href="../reference/tool_call.html">tool_call()</a></code> when it has its
+tool and exactly its arguments: an argument the model adds, even an
+optional one, makes it another call. The values are compared as JSON
+holds them: <code>"2024"</code> is not <code>2024</code>, an object has
+the same keys in any order, and a vector is an array. Each call of an
+answer takes one call of the model, so an answer that names the same
+call twice needs it twice. Neither the order of the calls nor the calls
 made besides those of the answer are compared. It flags a run that takes
 more calls than the longest answer. <code><a href="../reference/assert_pass_rate.html">assert_pass_rate()</a></code>
 stops when a case passes in less than 80% of its runs: a rate per case,
@@ -280,8 +285,10 @@ the package, asks the model, and returns its calls, which
 <span>  client <span class="op">=</span> <span class="va">my_client</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The client must give the model the tools of the server and no others,
-and stop when the server is not connected: otherwise a case without an
-answer passes for the wrong reason.</p>
+and stop when the server is not connected or when the model failed, as
+<code>claude_tool_calls()</code> does on a result of the CLI that is an
+error: otherwise a case without an answer passes for the wrong
+reason.</p>
 <p><strong>Security tests</strong> feed hostile arguments to each tool.
 Wrong types and values outside the schema never reach it: validation
 rejects them first, for every tool. What the schema accepts does reach

@@ -21,7 +21,9 @@ eval_case(question, ...)
   or a list of
   [`tool_call()`](https://thinkr-open.github.io/mordew/reference/tool_call.md)
   when the answer takes several calls, in any order and among others.
-  With no answer, the model must call no tool.
+  With no answer, the model must call no tool;
+  [`list()`](https://rdrr.io/r/base/list.html) is the answer that takes
+  no call, to accept among others.
 
 ## Value
 

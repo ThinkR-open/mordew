@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9147</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9152</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,30 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9152" id="mordew-0009152">mordew 0.0.0.9152<a class="anchor" aria-label="anchor" href="#mordew-0009152"></a></h2>
+<ul><li>
+<code><a href="../reference/expect_tool_error.html">expect_tool_error()</a></code> fails on a worker that stopped or a timeout, which are not errors of the tool, and it refuses, as <code><a href="../reference/expect_resource.html">expect_resource()</a></code> and <code><a href="../reference/expect_prompt.html">expect_prompt()</a></code> do, a <code>regexp</code> that is not one string (<a href="https://github.com/ThinkR-open/mordew/issues/207" class="external-link">#207</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9151" id="mordew-0009151">mordew 0.0.0.9151<a class="anchor" aria-label="anchor" href="#mordew-0009151"></a></h2>
+<ul><li>
+<code>claude_tool_calls()</code> stops on a result of the CLI that is an error, such as “API Error: 529”, even when the CLI exits with 0: the run gave no call, and a case that expects no tool passed (<a href="https://github.com/ThinkR-open/mordew/issues/204" class="external-link">#204</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9150" id="mordew-0009150">mordew 0.0.0.9150<a class="anchor" aria-label="anchor" href="#mordew-0009150"></a></h2>
+<ul><li>
+<code><a href="../reference/tool_call.html">tool_call()</a></code> takes a parameter named <code>to</code>, <code>t</code> or <code>tool</code>: R matched these to its <code>tool</code> argument, and <code>tool_call("convert", to = "pdf")</code> stopped. The name of the tool is its first argument without a name (<a href="https://github.com/ThinkR-open/mordew/issues/206" class="external-link">#206</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9149" id="mordew-0009149">mordew 0.0.0.9149<a class="anchor" aria-label="anchor" href="#mordew-0009149"></a></h2>
+<ul><li>The evals compare the arguments of a call as JSON holds them: <code>"2024"</code> no longer matches <code>2024</code>, an object matches with its keys, in any order, and <code>1e15</code> no longer matches <code>1e15 + 1</code>. Each call of an answer takes one call of the model: two identical expected calls need two (<a href="https://github.com/ThinkR-open/mordew/issues/205" class="external-link">#205</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9148" id="mordew-0009148">mordew 0.0.0.9148<a class="anchor" aria-label="anchor" href="#mordew-0009148"></a></h2>
+<ul><li>
+<code>eval_case("q", list())</code> passes only when the model called no tool: the answer <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> takes no call, alone or next to other answers. It used to pass whatever the model called (<a href="https://github.com/ThinkR-open/mordew/issues/203" class="external-link">#203</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9147" id="mordew-0009147">mordew 0.0.0.9147<a class="anchor" aria-label="anchor" href="#mordew-0009147"></a></h2>
 <ul><li>An empty recorded plot is told by its empty display list, not by the file the PNG device leaves: on Windows, the device writes a file for an empty plot too, and the error of 0.0.0.9122 did not come.</li>
