@@ -1,5 +1,17 @@
 # Changelog
 
+## mordew 0.0.0.9087
+
+- A worker stopped by a task is replaced, as one stopped by a direct
+  call is: the pool no longer loses a worker for each task that kills
+  its own ([\#132](https://github.com/ThinkR-open/mordew/issues/132)).
+
+## mordew 0.0.0.9086
+
+- `devtools::test()` passes on the sources again: no test helper has the
+  name of a function of the package, and a test checks it
+  ([\#200](https://github.com/ThinkR-open/mordew/issues/200)).
+
 ## mordew 0.0.0.9085
 
 - The results of

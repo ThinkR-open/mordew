@@ -163,10 +163,11 @@ full: busy, retry later"]
   Q --> W3["Worker N"]
 ```
 
-A worker that stops, killed or crashed during a call, is replaced at
-once: the replacement takes the front’s library paths through `R_LIBS`
-and loads the package on its first call. The server sets `R_LIBS` for
-its workers while it runs, and puts it back as it was when it stops.
+A worker that stops, killed or crashed during a call or a task, is
+replaced at once: the replacement takes the front’s library paths
+through `R_LIBS` and loads the package on its first call. The server
+sets `R_LIBS` for its workers while it runs, and puts it back as it was
+when it stops.
 
 Not handled yet: a worker that ignores the interrupt at its timeout
 (compiled code), and per-tool limits.
