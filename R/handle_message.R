@@ -258,7 +258,7 @@ resources_read <- function(
   envir,
   server
 ) {
-  if (!is.character(params[["uri"]])) {
+  if (!is_string(params[["uri"]])) {
     return(
       rpc_error(
         -32602,
@@ -270,7 +270,7 @@ resources_read <- function(
     params[["uri"]],
     server
   )
-  if (!is.null(file)) {
+  if (!is.null(file) && file.exists(file)) {
     return(
       skill_contents(
         params[["uri"]],

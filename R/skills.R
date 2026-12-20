@@ -148,18 +148,37 @@ skill_frontmatter <- function(
       "SKILL.md must begin with YAML frontmatter between two `---` lines."
     )
   }
-  frontmatter <- yaml::yaml.load(
-    paste(
-      lines[seq_len(fences[2] - 2) + 1],
-      collapse = "\n"
-    ),
-    handlers = c(
-      list(
-        seq = as.list
+  frontmatter <- tryCatch(
+    yaml::yaml.load(
+      paste(
+        lines[seq_len(fences[2] - 2) + 1],
+        collapse = "\n"
       ),
-      text_handlers()
-    )
+      handlers = c(
+        list(
+          seq = as.list
+        ),
+        text_handlers()
+      )
+    ),
+    error = function(error) {
+      stop_skill(
+        path,
+        paste0(
+          "its frontmatter is not valid YAML: ",
+          conditionMessage(
+            error
+          )
+        )
+      )
+    }
   )
+  if (!is.list(frontmatter)) {
+    stop_skill(
+      path,
+      "its frontmatter must be YAML fields, such as `name:`."
+    )
+  }
   name <- frontmatter$name
   if (
     !identical(name, basename(path)) ||
@@ -266,7 +285,7 @@ skill_directory <- function(
     server
   )
   uri <- params[["uri"]]
-  if (!is.character(uri) || !uri %in% dirs) {
+  if (!is_string(uri) || !uri %in% dirs) {
     return(
       rpc_error(
         -32602,
@@ -279,7 +298,17 @@ skill_directory <- function(
     "resources",
     c(
       lapply(
-        files[dirname(files) == uri],
+        Filter(
+          function(file) {
+            file.exists(
+              skill_file(
+                file,
+                server
+              )
+            )
+          },
+          files[dirname(files) == uri]
+        ),
         function(file) {
           list(
             uri = file,
@@ -334,6 +363,11 @@ skill_uris <- function(
 skill_dirs <- function(
   server
 ) {
+  if (length(server$skills) == 0) {
+    return(
+      character()
+    )
+  }
   roots <- dirname(
     names(
       server$skills
@@ -387,21 +421,29 @@ skill_file <- function(
   uri,
   server
 ) {
+  path <- utils::URLdecode(
+    sub(
+      "^skill://",
+      "",
+      uri
+    )
+  )
+  written <- paste0(
+    "skill://",
+    uri_path(
+      path
+    )
+  )
   if (
-    uri %in%
-      skill_uris(
-        server
-      )
+    startsWith(uri, "skill://") &&
+      written %in%
+        skill_uris(
+          server
+        )
   ) {
     file.path(
       server$skill_dir,
-      utils::URLdecode(
-        sub(
-          "^skill://",
-          "",
-          uri
-        )
-      )
+      path
     )
   }
 }
@@ -468,8 +510,13 @@ skill_type <- function(
     md = "text/markdown",
     json = "application/json",
     csv = "text/csv",
-    html = "text/html"
-  )[tools::file_ext(
+    html = "text/html",
+    svg = "image/svg+xml",
+    js = "text/javascript",
+    css = "text/css",
+    yaml = "application/yaml",
+    yml = "application/yaml"
+  )[file_extension(
     file
   )]
   if (is.na(type)) "text/plain" else unname(type)

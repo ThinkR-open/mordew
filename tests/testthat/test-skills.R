@@ -598,6 +598,198 @@ test_that("resources/directory/read answers -32602 to a URI that is not a folder
   }
 })
 
+test_that("a server without skills, and a uri that is an array, get the errors of the protocol", {
+  front <- in_process_front(
+    runlog_server
+  )
+
+  expect_identical(
+    c(
+      front_text(
+        modern_request(
+          "resources/directory/read",
+          '"uri":"skill://weekly-review",'
+        ),
+        front
+      ),
+      front_text(
+        modern_request(
+          "resources/read",
+          '"uri":["skill://a","skill://b"],'
+        ),
+        skills_front()
+      )
+    ),
+    c(
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"The server serves no directory at this URI."}}',
+      '{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid params"}}'
+    )
+  )
+})
+
+test_that("a file of a skill deleted after the start is not found, and leaves the listing of its folder", {
+  front <- skills_front()
+  unlink(
+    file.path(
+      front$server$skill_dir,
+      "weekly-review",
+      "runs.csv"
+    )
+  )
+
+  expect_identical(
+    answered(
+      modern_request(
+        "resources/read",
+        '"uri":"skill://weekly-review/runs.csv",'
+      ),
+      front
+    )$error[c(
+      "code",
+      "message"
+    )],
+    list(
+      code = -32602,
+      message = "Resource not found: skill://weekly-review/runs.csv"
+    )
+  )
+  expect_identical(
+    vapply(
+      answered(
+        modern_request(
+          "resources/directory/read",
+          '"uri":"skill://weekly-review",'
+        ),
+        front
+      )$result$resources,
+      `[[`,
+      "",
+      "name"
+    ),
+    c(
+      "SKILL.md",
+      "chart.png",
+      "examples"
+    )
+  )
+})
+
+test_that("a file of a skill is read at a URI that encodes it another way", {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    ),
+    "weekly-review/café.md" = "Coffee run.\n"
+  )
+  front <- in_process_front(
+    c(
+      runlog_server,
+      list(
+        skills = read_skills(
+          dir
+        ),
+        skill_dir = dir
+      )
+    )
+  )
+
+  expect_identical(
+    answered(
+      modern_request(
+        "resources/read",
+        '"uri":"skill://weekly-review/caf%c3%a9.md",'
+      ),
+      front
+    )$result$contents[[1]]$text,
+    "Coffee run.\n"
+  )
+})
+
+test_that("a resource of the package cannot take the URI of a file of a skill", {
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    )
+  )
+
+  expect_error(
+    check_skill_uris(
+      c(
+        runlog_server,
+        list(
+          skills = read_skills(
+            dir
+          ),
+          skill_dir = dir
+        )
+      ),
+      list(
+        "skill://weekly-review/SKILL.md" = list(
+          fun = "review"
+        )
+      )
+    ),
+    "`skill://weekly-review/SKILL.md` is the URI of a resource and of a file of a skill.",
+    fixed = TRUE
+  )
+})
+
+test_that("read_skills() names the skill whose frontmatter is not YAML fields", {
+  expect_error(
+    read_skills(
+      local_skills(
+        "weekly-review/SKILL.md" = "---\nname: [weekly\n---\n\nReview.\n"
+      )
+    ),
+    "`skill://weekly-review`: its frontmatter is not valid YAML",
+    fixed = TRUE
+  )
+  expect_error(
+    read_skills(
+      local_skills(
+        "weekly-review/SKILL.md" = "---\nweekly-review\n---\n\nReview.\n"
+      )
+    ),
+    "`skill://weekly-review`: its frontmatter must be YAML fields, such as `name:`.",
+    fixed = TRUE
+  )
+})
+
+test_that("skill_type() gives the type of the text files a skill often holds, whatever the case of their extension", {
+  dir <- local_skills(
+    "icon.SVG" = "<svg/>",
+    "run.js" = "run()",
+    "style.css" = "a {}",
+    "config.yaml" = "a: 1",
+    "notes.MD" = "Notes."
+  )
+
+  expect_identical(
+    vapply(
+      file.path(
+        dir,
+        c(
+          "icon.SVG",
+          "run.js",
+          "style.css",
+          "config.yaml",
+          "notes.MD"
+        )
+      ),
+      skill_type,
+      "",
+      USE.NAMES = FALSE
+    ),
+    c(
+      "image/svg+xml",
+      "text/javascript",
+      "text/css",
+      "application/yaml",
+      "text/markdown"
+    )
+  )
+})
+
 test_that("resources/directory/read does not list the folders above a skill", {
   dir <- local_skills(
     "runlog/weekly-review/SKILL.md" = skill_md(

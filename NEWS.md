@@ -1,3 +1,19 @@
+# mordew 0.0.0.9135
+
+* Eight unexpected parameters and files of the skills get an error of the
+  protocol or a message that names the skill (#184):
+  - `resources/directory/read` on a server without skills, and a `uri`
+    that is an array, answer -32602.
+  - A file removed after the start is not found, and no longer breaks the
+    listing of its folder.
+  - A file is read at a URI that encodes it another way, such as `%c3%a9`.
+  - A resource of the package cannot take the URI of a file of a skill.
+  - A frontmatter that is not valid YAML, or not fields, names its skill.
+  - `.svg`, `.js`, `.css` and `.yaml` files get their type, whatever the
+    case of the extension.
+  - The article says that a change needs a restart, and that hidden files
+    and a lowercase `skill.md` are not served.
+
 # mordew 0.0.0.9134
 
 * Seven small gaps in the roclet and the definitions (#163):

@@ -25,6 +25,10 @@ package_front <- function(
   server <- server_identity(
     package
   )
+  check_skill_uris(
+    server,
+    entries$resources
+  )
   pool <- new_pool(
     package,
     workers,
@@ -61,6 +65,28 @@ package_front <- function(
     front
   )
   front
+}
+
+check_skill_uris <- function(
+  server,
+  resources
+) {
+  shared <- intersect(
+    names(
+      resources
+    ),
+    skill_uris(
+      server
+    )
+  )
+  if (length(shared) > 0) {
+    stop(
+      "`",
+      shared[[1]],
+      "` is the URI of a resource and of a file of a skill.",
+      call. = FALSE
+    )
+  }
 }
 
 front_respond <- function(
