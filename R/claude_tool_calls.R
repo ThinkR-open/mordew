@@ -84,6 +84,17 @@ claude_tool_calls <- function(
       call. = FALSE
     )
   }
+  failed <- stream_result(
+    lines,
+    failed = TRUE
+  )
+  if (length(failed) > 0) {
+    stop(
+      "claude failed: ",
+      failed,
+      call. = FALSE
+    )
+  }
   stream_tool_calls(
     lines,
     package

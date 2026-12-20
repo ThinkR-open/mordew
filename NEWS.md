@@ -1,3 +1,9 @@
+# mordew 0.0.0.9151
+
+* `claude_tool_calls()` stops on a result of the CLI that is an error, such
+  as "API Error: 529", even when the CLI exits with 0: the run gave no
+  call, and a case that expects no tool passed (#204).
+
 # mordew 0.0.0.9150
 
 * `tool_call()` takes a parameter named `to`, `t` or `tool`: R matched

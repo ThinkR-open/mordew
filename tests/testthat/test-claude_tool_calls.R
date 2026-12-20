@@ -114,6 +114,25 @@ test_that("claude_tool_calls() stops with the message of a failed session", {
   )
 })
 
+test_that("claude_tool_calls() stops on a result that is an error, even when the CLI exits with 0", {
+  skip_on_os(
+    "windows"
+  )
+  local_fake_claude(
+    withr::local_tempdir(),
+    stream = "claude-api-error.jsonl"
+  )
+
+  expect_error(
+    claude_tool_calls(
+      "Hello!",
+      local_runlog()
+    ),
+    "claude failed: API Error: 529",
+    fixed = TRUE
+  )
+})
+
 test_that("claude_tool_calls() stops with the errors of the CLI", {
   skip_on_os(
     "windows"

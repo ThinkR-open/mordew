@@ -66,7 +66,8 @@ server_status <- function(
 }
 
 stream_result <- function(
-  lines
+  lines,
+  failed = FALSE
 ) {
   unlist(
     lapply(
@@ -78,7 +79,8 @@ stream_result <- function(
           identical(
             message$type,
             "result"
-          )
+          ) &&
+            (!failed || isTRUE(message$is_error))
         ) {
           message$result
         }

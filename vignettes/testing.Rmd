@@ -165,8 +165,9 @@ mordew::run_evals(
 ```
 
 The client must give the model the tools of the server and no others, and
-stop when the server is not connected: otherwise a case without an answer
-passes for the wrong reason.
+stop when the server is not connected or when the model failed, as
+`claude_tool_calls()` does on a result of the CLI that is an error:
+otherwise a case without an answer passes for the wrong reason.
 
 **Security tests** feed hostile arguments to each tool. Wrong types and
 values outside the schema never reach it: validation rejects them first,
