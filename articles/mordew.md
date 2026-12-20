@@ -46,7 +46,12 @@ mordew::create_mordew(
 
 It then opens the package: as a project in RStudio, or by moving the
 working directory into it elsewhere. `open = FALSE` turns this off. The
-rest of this article runs in the folder of the package.
+rest of this article runs in the folder of the package: the functions
+that write or read it take its path in `mordew_wd`, which defaults to
+[`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md),
+the `mordew.wd` option when it is set and the working directory
+otherwise, so `options(mordew.wd = "runlog")` works on it from another
+folder.
 
 Its `DESCRIPTION` adds
 [`mordew::registry_roclet`](https://thinkr-open.github.io/mordew/reference/registry_roclet.md)
@@ -96,12 +101,13 @@ usethis::edit_file("dev/02_dev.R")
 ```
 
 [`install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md)
-installs the packages [mordew](https://github.com/ThinkR-open/mordew)
-suggests, with desc, devtools, rsconnect and usethis, which the `dev/`
-scripts call, and says which ones it installs. The next calls replace
-the placeholders of the `DESCRIPTION`, which the first
-`devtools::check()` needs: the title, the description, the author and
-the license.
+installs what the `dev/` scripts call: desc, devtools, dockerfiler,
+pkgload, roxygen2, rsconnect, testthat and usethis, when one is missing
+or older than the version
+[mordew](https://github.com/ThinkR-open/mordew) asks for, and says which
+ones it installs. The next calls replace the placeholders of the
+`DESCRIPTION`, which the first `devtools::check()` needs: the title, the
+description, the author and the license.
 
 `dev/02_dev.R`, during development:
 
@@ -178,9 +184,10 @@ What
 [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md),
 [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md),
 [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
-[`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
-and
+[`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md),
 [`add_connect()`](https://thinkr-open.github.io/mordew/reference/add_connect.md)
+and
+[`add_mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/add_mcp_client_config.md)
 generate:
 
     runlog/
@@ -221,8 +228,10 @@ generate:
     │   ├── 02_dev.R
     │   ├── 03_deploy.R
     │   └── evals.R                  # behavioural evals, not run by R CMD check
-    ├── .github/workflows/evals.yaml # runs dev/evals.R, started by hand
+    ├── .github/workflows/evals.yaml # runs dev/evals.R, started by hand, keeps dev/evals.csv
     ├── Dockerfile
+    ├── .dockerignore                # keeps .Renviron and .env out of the image
+    ├── runlog.json                  # MCP configuration for Claude Code
     └── _server.yml                  # Posit Connect
 
 ## Add a tool

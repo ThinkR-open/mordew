@@ -87,7 +87,7 @@ description, the system prompt or the model changes.
 
 ``` r
 
-# dev/evals.R, created by create_mordew(), with the cases of runlog
+# dev/evals.R of runlog: create_mordew() writes the file, the cases are to write
 cases <- list(
   mordew::eval_case(
     "Show me my long runs in 2024.",
@@ -161,7 +161,8 @@ longest answer of the case, or `failed`: the answers `expected` are then
 printed under the calls. The questions with a failed run come last, just
 above the total. To see every run, open `dev/evals.csv`: the script
 writes there the results of the last evals, failed or not, one row per
-run.
+run. The workflow `evals.yaml` keeps it as the artifact `evals` of its
+run, even when the evals fail.
 
 Claude Code is the default client of
 [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md),
@@ -262,7 +263,7 @@ conformance suite against it, through `npx`: by default the twelve that
 need no tool of the suite, such as `server-initialize`, `tools-list` or
 `dns-rebinding-protection`. It stops, naming them, on the scenarios that
 ran no check, as when `npx` fails without network or a scenario is not
-one the suite knows. The server and
+one the suite knows, and does not run on Windows yet. The server and
 [mordew](https://github.com/ThinkR-open/mordew)’s client share one
 reading of the protocol, so a mistake in it would pass unnoticed between
 them: the suite, written by others, catches it.

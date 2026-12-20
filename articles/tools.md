@@ -155,15 +155,17 @@ sets `additionalProperties: false`, so fields it does not describe are
 rejected, at every level.
 
 The server validates the arguments against this schema, a name given
-twice included, at any depth, then converts them before calling the
-function, so a type always reaches the tool as the same R type: an
-`integer` becomes an R integer, a `number` a double, an array of scalars
-a vector of their type (an empty array included, as `character(0)` for
-strings), an object a named list, and an array of objects or arrays a
-list. An integer beyond R’s integer range, -2147483647 to 2147483647, is
-rejected with an error that gives this range, rather than turned into
-`NA`. The published schema does not carry the range: give `min` and
-`max` to
+twice included, at any depth: a `null` sent for an optional parameter,
+as a model often sends for an argument it leaves out, counts as absent,
+so the function gets its default value, while a required one cannot be
+`null`. It then converts them before calling the function, so a type
+always reaches the tool as the same R type: an `integer` becomes an R
+integer, a `number` a double, an array of scalars a vector of their type
+(an empty array included, as `character(0)` for strings), an object a
+named list, and an array of objects or arrays a list. An integer beyond
+R’s integer range, -2147483647 to 2147483647, is rejected with an error
+that gives this range, rather than turned into `NA`. The published
+schema does not carry the range: give `min` and `max` to
 [`type_integer()`](https://thinkr-open.github.io/mordew/reference/types.md)
 to publish bounds.
 
@@ -178,8 +180,10 @@ model never reads them. **These texts are prompts**: they should say
 when to use the tool, when not to, and give units and formats (see
 [Writing tool
 descriptions](https://thinkr-open.github.io/mordew/articles/descriptions.md)).
-The roclet stops on a tool without title or description, and on
-`@mcpTool` on an object that is not a function.
+The roclet stops on a tool without title or description, or with the
+title or the description that
+[`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
+writes, and on `@mcpTool` on an object that is not a function.
 
 ## Return conventions
 
@@ -193,10 +197,13 @@ The roclet stops on a tool without title or description, and on
 | condition (error) | an `isError` result with a message the model can act on |
 
 A value that does not match the tool’s `@mcpReturns` comes back as an
-`isError` result naming the declared kind and the received one. A table
-writes its numbers in full, `100000` rather than `1e+05`, its times with
-their hour and time zone, a matrix column as the values of each row
-joined by commas, and a line break in a cell as a space.
+`isError` result naming the declared kind and the received one. Only the
+rows of a table are capped: the server sets no size limit on a result,
+so a text of several megabytes is sent whole, to a client that may
+refuse it or a model whose context it fills. A table writes its numbers
+in full, `100000` rather than `1e+05`, its times with their hour and
+time zone, a matrix column as the values of each row joined by commas,
+and a line break in a cell as a space.
 
 With `@mcpReturns content`, a tool returns a list of blocks made by
 [`content_text()`](https://thinkr-open.github.io/mordew/reference/content_blocks.md),

@@ -29,7 +29,8 @@ The roclet writes it in `mordew_resources`, keyed by its URI, next to
 the tool registry; `@mcpIcon` gives it icons, as it does a tool or a
 prompt. The roxygen title becomes the resource’s `title`, the
 description its `description`, and the function’s name its `name`. The
-roclet stops on a resource without title or description, on
+roclet stops on a resource without title or description, or with the
+title or the description of its template, as for a prompt, on
 `@mcpResource` on an object that is not a function, and on two resources
 with the same URI.
 
@@ -50,7 +51,10 @@ under a MIME type:
 `html` is the page of an MCP App, with a `ui://` URI, which
 [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
 creates (see [MCP
-Apps](https://thinkr-open.github.io/mordew/articles/apps.md)).
+Apps](https://thinkr-open.github.io/mordew/articles/apps.md)). A
+resource has no other MIME type: a CSV goes out as `text`, under
+`text/plain`, and a PDF or another binary file other than a plot cannot
+be one.
 
 A function that fails, or that returns anything else than what it
 declares, gets a JSON-RPC error -32603 with the message; an unknown URI
@@ -101,9 +105,11 @@ element per line, or a list of blocks made by the `content_*()`
 functions (see [Return
 conventions](https://thinkr-open.github.io/mordew/articles/tools.html#return-conventions)),
 sent as one `user` message per block, such as an image then a question
-on it. `add_prompt("review_run")` creates `R/prompt_review_run.R`, a
-function that reads its text from `inst/mordew/prompts/review_run.md`,
-and its test file. With an argument, a prompt looks like this:
+on it. A prompt makes `user` messages only: none of the `assistant`, to
+start the conversation with an answer of the model.
+`add_prompt("review_run")` creates `R/prompt_review_run.R`, a function
+that reads its text from `inst/mordew/prompts/review_run.md`, and its
+test file. With an argument, a prompt looks like this:
 
 ``` r
 
@@ -126,10 +132,11 @@ The roclet writes it in `mordew_prompts`, keyed by its name, with its
 title, description and arguments: each argument needs an `@param`, its
 description, and is required when it has no default value. Arguments
 always come as strings, as MCP sends them: an unknown or missing
-argument, or one that is not a string, gets a JSON-RPC error -32602, as
-an unknown prompt does; a function that fails, or returns neither a
-character vector nor a list of blocks, gets -32603. Over HTTP, the
-workers get the prompts, as they run the tools.
+argument, or one that is not a string, gets a JSON-RPC error -32602
+(`null` for an optional argument counts as absent), as an unknown prompt
+does; a function that fails, or returns neither a character vector nor a
+list of blocks, gets -32603. Over HTTP, the workers get the prompts, as
+they run the tools.
 
 `@mcpComplete run_id complete_run_ids` links an argument to
 `complete_run_ids(value, context)`, a function of the package that

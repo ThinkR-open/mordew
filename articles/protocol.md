@@ -7,7 +7,8 @@ decisions](https://thinkr-open.github.io/mordew/articles/why.html#design-decisio
 It handles `initialize`, `ping`, `tools/list`, `tools/call`,
 `resources/list`, `resources/templates/list`, `resources/read`,
 `prompts/list`, `prompts/get`, `resources/subscribe`,
-`resources/unsubscribe`, `completion/complete` and `logging/setLevel`.
+`resources/unsubscribe`, `completion/complete`, `logging/setLevel`,
+`tasks/get`, `tasks/result`, `tasks/list` and `tasks/cancel`.
 
 | Feature | What it is | In [mordew](https://github.com/ThinkR-open/mordew) |
 |----|----|----|

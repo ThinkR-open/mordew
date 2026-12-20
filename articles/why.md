@@ -303,10 +303,11 @@ Connect](https://thinkr-open.github.io/mordew/articles/deployment.html#posit-con
   start the server with. A server written as a script also needs
   roxygen2 where it runs. The rest of the development and testing
   tooling (testthat, pkgload, htmltools, ellmer, dockerfiler…) lives in
-  `Suggests`, installed on a development machine with
-  [`mordew::install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md),
-  the golem pattern: a function that needs one of them names it when it
-  is missing.
+  `Suggests`;
+  [`mordew::install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md)
+  installs on a development machine what the `dev/` scripts call, the
+  golem pattern, and a function that needs one of the others names it
+  when it is missing.
 
 - **Default architecture for HTTP: the worker pool (B).**
   `run_mcp_server(transport = "http")` runs one, and replicas of it
@@ -347,7 +348,7 @@ Connect](https://thinkr-open.github.io/mordew/articles/deployment.html#posit-con
 | Risk | Why it is serious | Mitigation |
 |----|----|----|
 | Overlap with Posit’s tooling | Posit maintains the whole stack (ellmer, mcptools, shinychat, Connect), and FastMCP 1.0 was absorbed into the official Python SDK. | Focus on what mcptools does not cover (project structure, testing, production outside Connect). |
-| The MCP specification changes fast | [Posit describes MCP](https://tidyverse.org/blog/2025/07/mcptools-0-1-0/) as a recent and rapidly evolving framework, and following it is [mordew](https://github.com/ThinkR-open/mordew)’s own work, since it ships its own protocol layer. | Keep the protocol layer thin, and test it through a client written by others, the MCP Inspector. |
+| The MCP specification changes fast | [Posit describes MCP](https://tidyverse.org/blog/2025/07/mcptools-0-1-0/) as a recent and rapidly evolving framework, and following it is [mordew](https://github.com/ThinkR-open/mordew)’s own work, since it ships its own protocol layer. | Keep the protocol layer thin, and test it through a client written by others, the conformance suite of MCP ([`expect_conformance()`](https://thinkr-open.github.io/mordew/reference/expect_conformance.md)). |
 | Maintenance cost | Open source means issues, support and upgrades. | Keep the scope small and the protocol layer thin, welcome contributors early. |
 | Unclear adoption | Real use cases still have to be collected. | Build the prototype on real use cases before the first release. |
 | Flaky, costly evals | Models are not deterministic, and every eval run costs tokens. | Thresholds, several runs per case, a separate CI job. |

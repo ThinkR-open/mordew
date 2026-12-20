@@ -17,7 +17,19 @@ ask(...)
 
 input_form(message, ...)
 
-input_sample(message, max_tokens = 1000)
+input_sample(
+  message,
+  max_tokens = 1000,
+  system_prompt = NULL,
+  hints = NULL,
+  cost_priority = NULL,
+  speed_priority = NULL,
+  intelligence_priority = NULL,
+  include_context = NULL,
+  temperature = NULL,
+  stop_sequences = NULL,
+  metadata = NULL
+)
 
 input_roots()
 
@@ -38,7 +50,39 @@ can_ask(request)
 
 - max_tokens:
 
-  The most tokens the model may write.
+  The most tokens the model may write, a whole number.
+
+- system_prompt:
+
+  A system prompt for the model, which the client may change or leave
+  out.
+
+- hints:
+
+  Names, or parts of names, of the models to prefer, in order.
+
+- cost_priority, speed_priority, intelligence_priority:
+
+  How much cost, speed and intelligence count in the choice of the
+  model, from 0 to 1.
+
+- include_context:
+
+  `"none"`, `"thisServer"` or `"allServers"`: the context of the session
+  to add to the request. The last two are deprecated, and need a client
+  that declares the `context` capability of sampling.
+
+- temperature:
+
+  The temperature of the model.
+
+- stop_sequences:
+
+  Strings that stop the text of the model.
+
+- metadata:
+
+  A named list for the provider of the model.
 
 - request:
 
@@ -47,11 +91,12 @@ can_ask(request)
 ## Value
 
 `ask()`: the answers, a named list of the results the client sent:
-`action` and `content` for a form, `role`, `content` and `model` for a
-text of the model, `roots` for the roots. It stops when the answer to a
-form has no such `action`, or when the `content` of an accepted form
-does not fit the form. `can_ask()`: `TRUE` or `FALSE`. The others: a
-request.
+`action` and `content` for a form, `role`, `content`, `model` and, when
+the client gives it, `stopReason` for a text of the model (`"maxTokens"`
+when the text is cut), `roots` for the roots. It stops when the answer
+to a form has no such `action`, or when the `content` of an accepted
+form does not fit the form. `can_ask()`: `TRUE` or `FALSE`. The others:
+a request.
 
 ## Details
 

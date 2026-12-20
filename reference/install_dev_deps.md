@@ -1,8 +1,8 @@
 # Install the development dependencies
 
-Installs the missing packages among those mordew suggests, desc,
-devtools, rsconnect and usethis: the tooling used while developing a
-mordew package, and what its `dev/` scripts call.
+Installs what the `dev/` scripts of a mordew package call: desc,
+devtools, dockerfiler, pkgload, roxygen2, rsconnect, testthat and
+usethis, when one is missing or older than the version mordew asks for.
 
 ## Usage
 
@@ -14,7 +14,8 @@ install_dev_deps(dev_deps = dev_packages())
 
 - dev_deps:
 
-  Packages to install when missing.
+  Packages to install when missing, or older than the version mordew
+  asks for.
 
 ## Value
 

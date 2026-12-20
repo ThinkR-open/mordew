@@ -42,7 +42,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmphmCwVd/file1995f94d95a/runlog
+#> Creating the directory /tmp/RtmphbxNIY/file1888717376a0/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R

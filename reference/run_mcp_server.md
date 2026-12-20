@@ -100,10 +100,10 @@ run_mcp_server(
 
 - task_requests:
 
-  Task requests (`tasks/get`, `tasks/result` and `tasks/cancel`,
-  together) answered per second to each session, counted as the
-  completions are; the others get an error asking to retry later. `Inf`
-  answers them all.
+  Task requests (`tasks/get`, `tasks/result`, `tasks/cancel` and
+  `tasks/update`, together) answered per second to each session, counted
+  as the completions are; the others get an error asking to retry later.
+  `Inf` answers them all.
 
 ## Value
 

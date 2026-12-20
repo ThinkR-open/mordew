@@ -1,5 +1,149 @@
 # Changelog
 
+## mordew 0.0.0.9172
+
+- [`install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md)
+  reads the least versions of an installed
+  [mordew](https://github.com/ThinkR-open/mordew), whose `Suggests`
+  field breaks a line inside `(>= 3.0.0)`, and htmlwidgets joins the
+  `Suggests` of [mordew](https://github.com/ThinkR-open/mordew), for the
+  test of a package with a widget.
+
+## mordew 0.0.0.9171
+
+- Eleven passages of the documentation brought in line with the code
+  ([\#218](https://github.com/ThinkR-open/mordew/issues/218)):
+  `task_requests` counts `tasks/update` too; the `run.R` of a new
+  package names the eleven options of
+  [`run_mcp_server()`](https://thinkr-open.github.io/mordew/reference/run_mcp_server.md);
+  the article on testing says that
+  [`create_mordew()`](https://thinkr-open.github.io/mordew/reference/create_mordew.md)
+  writes `dev/evals.R` without the cases of runlog and that
+  [`expect_conformance()`](https://thinkr-open.github.io/mordew/reference/expect_conformance.md)
+  does not run on Windows; the coverage article lists the `tasks/*`
+  methods; the getting started article tells
+  [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
+  and the `mordew.wd` option, and shows `.dockerignore` and
+  `runlog.json`; the README tells no more phases and its roadmap no
+  longer asks for the size of the pool. DESCRIPTION asks for ellmer
+  0.3.0, and gives its `Language` and `SystemRequirements`.
+
+## mordew 0.0.0.9170
+
+- The article on servers in a script gives the default `timeout` of
+  [`mcp_client()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md),
+  90 seconds, not 30
+  ([\#213](https://github.com/ThinkR-open/mordew/issues/213)), and the
+  article Why names the conformance suite of MCP as the client written
+  by others that tests the protocol layer, not the MCP Inspector
+  ([\#215](https://github.com/ThinkR-open/mordew/issues/215)).
+
+## mordew 0.0.0.9169
+
+- The `format-check` workflow installs Air 0.13.0, the version that
+  `.github/CONTRIBUTING.md` asks for, instead of the latest one
+  ([\#217](https://github.com/ThinkR-open/mordew/issues/217)).
+
+## mordew 0.0.0.9168
+
+- [`expect_tool_schema()`](https://thinkr-open.github.io/mordew/reference/expect_tool_schema.md),
+  [`expect_hostile_safe()`](https://thinkr-open.github.io/mordew/reference/expect_hostile_safe.md)
+  and
+  [`expect_structured_output()`](https://thinkr-open.github.io/mordew/reference/expect_structured_output.md)
+  take a server script as `package`, as
+  [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
+  does, where they stopped with “there is no package called”
+  ([\#209](https://github.com/ThinkR-open/mordew/issues/209)).
+
+## mordew 0.0.0.9167
+
+- The `evals.yaml` workflow of a new package keeps `dev/evals.csv` as
+  the artifact `evals` of its run, even when the evals fail, where the
+  file was lost with the runner
+  ([\#199](https://github.com/ThinkR-open/mordew/issues/199)).
+
+## mordew 0.0.0.9166
+
+- The registry roclet stops on a tool, a resource, a prompt or a page
+  whose title or description is still the text of the template that
+  [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
+  and the other `add_*()` functions write, such as “Title of the tool”,
+  which the server served to clients
+  ([\#198](https://github.com/ThinkR-open/mordew/issues/198)).
+
+## mordew 0.0.0.9165
+
+- [`install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md)
+  installs what the `dev/` scripts call, not the whole `Suggests` of
+  [mordew](https://github.com/ThinkR-open/mordew) with its test
+  dependencies, and installs a package older than the version
+  [mordew](https://github.com/ThinkR-open/mordew) asks for, such as a
+  dockerfiler before 1.0.1
+  ([\#197](https://github.com/ThinkR-open/mordew/issues/197)).
+
+## mordew 0.0.0.9164
+
+- The command line that
+  [`mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/mcp_client_config.md)
+  and `run_dev(client = "claude")` print escapes `"`, `$`, `` ` `` and
+  `\` in its arguments, so that a path holding them works in a shell.
+  The article on clients says that
+  [`mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/mcp_client_config.md)
+  writes for Claude Code and Claude Desktop only
+  ([\#194](https://github.com/ThinkR-open/mordew/issues/194)).
+
+## mordew 0.0.0.9163
+
+- The test that
+  [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
+  writes fails while the `TODO` of `draw()` is in the page, where it
+  passed on the page as written.
+  [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md)
+  adds htmlwidgets and htmltools to the `Imports` of the package
+  ([\#187](https://github.com/ThinkR-open/mordew/issues/187)).
+
+## mordew 0.0.0.9162
+
+- The widget page and the page of
+  [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
+  handle `ui/notifications/tool-input`, `tool-cancelled` and
+  `host-context-changed`: they show a line while the tool runs and the
+  reason of a cancel, and follow the theme and style variables of the
+  client. A result in error, or a widget result without widget, shows
+  its text instead of nothing, and the page of
+  [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
+  calls a tool of the server with `callTool()`
+  ([\#186](https://github.com/ThinkR-open/mordew/issues/186)).
+
+## mordew 0.0.0.9161
+
+- The articles say what results cannot carry: a resource has no MIME
+  type other than its five kinds, so no CSV under `text/csv` and no PDF;
+  a prompt makes `user` messages only; and only the rows of a table are
+  capped, not the size of a result
+  ([\#175](https://github.com/ThinkR-open/mordew/issues/175)).
+
+## mordew 0.0.0.9160
+
+- A `null` sent for an optional parameter of a tool or argument of a
+  prompt, as a model often sends for an argument it leaves out, counts
+  as absent: the function gets its default value, where the call got
+  “must be of type”. A required one still cannot be `null`
+  ([\#174](https://github.com/ThinkR-open/mordew/issues/174)).
+
+## mordew 0.0.0.9159
+
+- [`input_sample()`](https://thinkr-open.github.io/mordew/reference/ask.md)
+  takes every parameter of `sampling/createMessage`: `system_prompt`,
+  `hints` and the cost, speed and intelligence priorities of the model,
+  `include_context`, `temperature`, `stop_sequences` and `metadata`. It
+  checks each one, `max_tokens` and `message` included, with an error
+  that names it, and a request that includes context needs a client that
+  declares it. A text of the model cut at its token limit no longer
+  reaches an `@mcpSample` tool as a whole one: the call gets an
+  `isError` result
+  ([\#148](https://github.com/ThinkR-open/mordew/issues/148)).
+
 ## mordew 0.0.0.9158
 
 - processx moves to `Imports`: it carries the client of

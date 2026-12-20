@@ -17,7 +17,8 @@ says what a page sends and receives.
 
 `add_app("year_chart")` creates the page in `inst/app/year_chart.html`,
 the resource that serves it in `R/app_year_chart.R`, and the test that
-reads it through a client. It also gives the tag to paste on the tool,
+reads it through a client, which fails while the `TODO` of `draw()` is
+in the page. It also gives the tag to paste on the tool,
 `@mcpApp ui://runlog/year_chart`. To draw an htmlwidget without writing
 JavaScript, see [Widgets](#widgets).
 
@@ -50,8 +51,15 @@ writes already talks to the client, with the protocol of the extension,
 in JavaScript: it opens the exchange with `ui/initialize`, sends its
 size and answers the requests of the client. It shows the result of the
 tool as text; its `draw()` function, which receives that result, is the
-one to write. The `runlog` example that
-[mordew](https://github.com/ThinkR-open/mordew) ships has no page.
+one to write. It also shows a line while the tool runs
+(`ui/notifications/tool-input`), the text of a result in error, and the
+reason of a cancel (`ui/notifications/tool-cancelled`); it follows the
+theme and the style variables the client gives at `ui/initialize` and in
+`ui/notifications/host-context-changed`. Its `callTool(name, args)`
+calls a tool of the server with `tools/call`, one the page may call (see
+`@mcpVisibility` below), and gives a promise of its result:
+`callTool("get_runs", {year: 2025}).then(draw)`. The `runlog` example
+that [mordew](https://github.com/ThinkR-open/mordew) ships has no page.
 
 The function returns a character vector, sent as one
 `text/html;profile=mcp-app` text, one element per line. The roclet stops
@@ -143,7 +151,8 @@ still gets its result. Since the list then depends on the client, a
 
 `add_widget("plot_totals")` creates the function that draws the widget
 in `R/widget_plot_totals.R`, the page that shows it in
-`R/app_plot_totals_page.R`, and their tests. It gives the two tags to
+`R/app_plot_totals_page.R`, and their tests, and adds htmlwidgets and
+htmltools to the `Imports` of the package. It gives the two tags to
 paste on the tool, `@mcpApp ui://runlog/plot_totals_page` and
 `@mcpWidget plot_totals`.
 
@@ -206,11 +215,15 @@ The page sends `ui/initialize` to the client, then
 `ui/notifications/initialized` once the client answers. When
 `ui/notifications/tool-result` brings the result of the tool, it adds
 the styles and scripts of each dependency, once per name, puts the HTML
-of the widget in the page and draws it with htmlwidgets. It sends its
-size with `ui/notifications/size-changed` whenever it changes, answers
-`ping` and `ui/resource-teardown`, and answers any other request with
-the error -32601. Its scripts are inline, which the default sandbox of
-the specification allows. What a widget loads from outside, such as the
+of the widget in the page and draws it with htmlwidgets; a result in
+error, or one without widget, shows its text. As the page of
+[`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md),
+it shows a line while the tool runs and the reason of a cancel, and
+follows the theme of the client. It sends its size with
+`ui/notifications/size-changed` whenever it changes, answers `ping` and
+`ui/resource-teardown`, and answers any other request with the error
+-32601. Its scripts are inline, which the default sandbox of the
+specification allows. What a widget loads from outside, such as the
 tiles of a leaflet map, needs its domains in `@mcpCsp resource`.
 
 A widget that finds its files from the address of a file in its styles

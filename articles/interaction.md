@@ -191,10 +191,11 @@ server ask the model of the client for a text before the tool runs (a
 `sampling/createMessage` request, of 1000 tokens at most), with the
 arguments of the model in the message; the text goes to the `summary`
 parameter, a string that leaves the schema the model sees. A tool asks
-the model or the user, not both. When the client refuses, or the model
-answers without text, the tool does not run and the model gets an
-`isError` result saying why; a client that did not declare sampling gets
-such a result at once, and a 2026-07-28 one gets -32021. In tests,
+the model or the user, not both. When the client refuses, the model
+answers without text, or its text is cut at the token limit
+(`stopReason` `"maxTokens"`), the tool does not run and the model gets
+an `isError` result saying why; a client that did not declare sampling
+gets such a result at once, and a 2026-07-28 one gets -32021. In tests,
 `call_tool(sample = )` answers with the text it is given.
 
 A tool whose note is written by the model of the client:
@@ -236,7 +237,14 @@ named requests, made by
 (a text from the model of the client) and
 [`input_roots()`](https://thinkr-open.github.io/mordew/reference/ask.md)
 (the roots of the client), and returns the answers of the client by
-name. A key names one request in a call:
+name.
+[`input_sample()`](https://thinkr-open.github.io/mordew/reference/ask.md)
+takes every parameter of `sampling/createMessage`: the token limit, a
+system prompt, the models to prefer and the weight of cost, speed and
+intelligence, the context to include, the temperature, stop sequences
+and metadata, each checked before it is sent; its answer carries
+`stopReason`, `"maxTokens"` for a cut text, when the client gives it. A
+key names one request in a call:
 [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md) stops
 on the same key given to another request, whose answer would be the one
 of the first:

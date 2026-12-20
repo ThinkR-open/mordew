@@ -100,12 +100,13 @@ Two consequences for [mordew](https://github.com/ThinkR-open/mordew):
     model](https://thinkr-open.github.io/mordew/articles/security.md)
     must hold on their own.
 2.  **[`mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/mcp_client_config.md)
-    generates the most restricted configuration each client allows**,
-    and says plainly when that restriction is partial. It is a
-    development tool: it does not contain a client in production.
-    Neither can the server, which MCP never shows the client’s other
-    tools or the conversation: containing the client is the job of
-    whoever deploys it.
+    generates the most restricted configuration that Claude Code and
+    Claude Desktop allow**, the two clients it writes for, and says
+    plainly when that restriction is partial; the other clients of the
+    table are configured by hand. It is a development tool: it does not
+    contain a client in production. Neither can the server, which MCP
+    never shows the client’s other tools or the conversation: containing
+    the client is the job of whoever deploys it.
 
 ## Trying the tools
 

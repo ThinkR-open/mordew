@@ -38,12 +38,18 @@ mordew::mcp_server(
 ```
 
 `run_mcp_server("server.R")` serves it, over stdio or HTTP, and
-`call_tool(package = "server.R")` calls its tools in tests. The front
-and each worker source the script once, from its folder, so a tool sees
-what the script defines before it, such as `runs` above. What the script
-prints while it loads, with [`cat()`](https://rdrr.io/r/base/cat.html)
-or [`print()`](https://rdrr.io/r/base/print.html), goes to stderr, out
-of the stdio stream.
+`call_tool(package = "server.R")` calls its tools in tests, as do the
+`expect_*()` functions given `package = "server.R"`;
+[`expect_tool_schema()`](https://thinkr-open.github.io/mordew/reference/expect_tool_schema.md)
+and
+[`expect_hostile_safe()`](https://thinkr-open.github.io/mordew/reference/expect_hostile_safe.md)
+source the script in the session of the tests to read its tools. The
+front and each worker source the script once, from its folder, so a tool
+sees what the script defines before it, such as `runs` above. What the
+script prints while it loads, with
+[`cat()`](https://rdrr.io/r/base/cat.html) or
+[`print()`](https://rdrr.io/r/base/print.html), goes to stderr, out of
+the stdio stream.
 [`mcp_server()`](https://thinkr-open.github.io/mordew/reference/mcp_server.md)
 also takes the `title`, `description` and `website_url` of the server,
 which a package takes from its DESCRIPTION, and its `icons`, which a
@@ -92,7 +98,7 @@ mordew::mcp_close(
 )
 ```
 
-`timeout` is the number of seconds to wait for each answer, 30 by
+`timeout` is the number of seconds to wait for each answer, 90 by
 default. The client answers the questions of the server with `answer`,
 `sample` and `roots`, as
 [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)

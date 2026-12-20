@@ -119,11 +119,8 @@ runlog::run_mcp_server()
 
 ## Roadmap and task list
 
-Phases 0 to 5 are built: the proof of concept (tools over stdio and
-HTTP, the testing toolkit, deployment to Docker and Posit Connect), then
-the coverage of the specification and the SDK API, then MCP Apps and
-skills. What is left to publish the proof of concept comes first; what
-follows is a direction, not a commitment. The aim is to make
+What is left to publish the proof of concept comes first; what follows
+is a direction, not a commitment. The aim is to make
 [mordew](https://github.com/ThinkR-open/mordew) an MCP SDK as well as a
 framework.
 
@@ -148,7 +145,7 @@ tried by others.
 `inst/mordew/config.yml` in the package template: transport, port,
 workers, limits, audit log
 
-Worker pool configuration: size, memory, data loaded at start-up
+Worker pool configuration: memory, data loaded at start-up
 
 A timeout per tool (`@mcpLimit seconds`), stopping a worker that ignores
 the interrupt at its timeout (compiled code), and resource limits

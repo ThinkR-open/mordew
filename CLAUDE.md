@@ -86,5 +86,5 @@ go in.
 
 ## Versioning
 
-- Bump `Version:` in DESCRIPTION before every push. Until phase 3, bump
-  the development component only: 0.0.0.9000 → 0.0.0.9001.
+- Bump `Version:` in DESCRIPTION before every push. Until the first
+  release, bump the development component only: 0.0.0.9000 → 0.0.0.9001.

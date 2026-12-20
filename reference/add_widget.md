@@ -5,7 +5,9 @@ an htmlwidget, such as a plotly chart, the page that shows it, with the
 URI `ui://<package>/<name>_page`, and their test files. For a page of
 your own, use
 [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md).
-It stops, and writes nothing, when one of these files already exists.
+It adds htmlwidgets and htmltools to the `Imports` of the package, which
+the server needs to send the widget. It stops, and writes nothing, when
+one of these files already exists.
 
 ## Usage
 
@@ -42,7 +44,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmphmCwVd/file19957e30e5e5/runlog
+#> Creating the directory /tmp/RtmphbxNIY/file1888707bfb0a/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -50,6 +52,7 @@ add_widget(
   "plot_totals",
   mordew_wd = path
 )
+#> Added to the Imports of DESCRIPTION: htmlwidgets, htmltools.
 #> Paste on the tool that shows the page:
 #> #' @mcpApp ui://runlog/plot_totals_page
 #> #' @mcpWidget plot_totals
