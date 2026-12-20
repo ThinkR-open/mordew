@@ -6,6 +6,12 @@ function_file <- function(
   package_name(
     mordew_wd
   )
+  if (!is_string(name)) {
+    stop(
+      "`name` must be a string.",
+      call. = FALSE
+    )
+  }
   if (
     make.names(
       name

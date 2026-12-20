@@ -445,6 +445,104 @@ test_that("create_mordew() suggests what call_tool() needs", {
   )
 })
 
+test_that("create_mordew() says what to do about a name or a folder it cannot take", {
+  root <- withr::local_tempdir()
+  repository <- file.path(
+    root,
+    "runlog"
+  )
+  dir.create(
+    file.path(
+      repository,
+      ".git"
+    ),
+    recursive = TRUE
+  )
+  file <- file.path(
+    root,
+    "file"
+  )
+  writeLines(
+    "A file.",
+    file
+  )
+
+  expect_error(
+    create_mordew_quietly(
+      file.path(
+        root,
+        "my-server"
+      )
+    ),
+    "not ending with a dot. Give the name with `package_name =`: the folder keeps its own.",
+    fixed = TRUE
+  )
+  for (name in c(
+    "mordew",
+    "stats",
+    "base"
+  )) {
+    expect_error(
+      create_mordew_quietly(
+        file.path(
+          root,
+          name
+        )
+      ),
+      paste0(
+        "`",
+        name,
+        "` is the name of a package R already has: give another one with `package_name =`."
+      ),
+      fixed = TRUE
+    )
+  }
+  expect_error(
+    create_mordew_quietly(
+      file.path(
+        file,
+        "runlog"
+      )
+    ),
+    "runlog cannot be created.",
+    fixed = TRUE
+  )
+  expect_error(
+    create_mordew_quietly(
+      repository,
+      overwrite = TRUE
+    ),
+    "runlog holds a `.git` folder: `overwrite = TRUE` would delete its history. Delete the folder yourself first.",
+    fixed = TRUE
+  )
+  inner <- file.path(
+    root,
+    "outer",
+    "inner"
+  )
+  dir.create(
+    inner,
+    recursive = TRUE
+  )
+  withr::local_dir(
+    inner
+  )
+  for (path in c(
+    ".",
+    ".."
+  )) {
+    expect_error(
+      create_mordew_quietly(
+        path,
+        package_name = "runlog",
+        overwrite = TRUE
+      ),
+      "is the working directory, or a folder above it: `overwrite = TRUE` would delete it.",
+      fixed = TRUE
+    )
+  }
+})
+
 test_that("create_mordew() refuses an invalid package name before writing", {
   path <- file.path(
     tempfile(),

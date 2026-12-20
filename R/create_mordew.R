@@ -10,8 +10,11 @@
 #' workflow.
 #'
 #' @param path Directory to create.
-#' @param package_name Name of the package.
-#' @param overwrite Whether to delete and replace an existing `path`.
+#' @param package_name Name of the package, when the name of the folder is
+#'   not a valid one, or is the name of a package R already has.
+#' @param overwrite Whether to delete and replace an existing `path`. It
+#'   refuses a folder that holds a `.git`, the working directory and the
+#'   folders above it.
 #' @param open Whether to open the package: as a project in RStudio, or by
 #'   moving the working directory into it elsewhere.
 #'
@@ -47,7 +50,16 @@ create_mordew <- function(
       "`",
       package_name,
       "` is not a valid package name: it needs at least two letters, digits",
-      " or dots, starting with a letter and not ending with a dot."
+      " or dots, starting with a letter and not ending with a dot. Give the ",
+      "name with `package_name =`: the folder keeps its own."
+    )
+  }
+  if (package_name %in% r_packages) {
+    stop(
+      "`",
+      package_name,
+      "` is the name of a package R already has: give another one with ",
+      "`package_name =`."
     )
   }
   if (
@@ -61,6 +73,9 @@ create_mordew <- function(
       " already exists. Use `overwrite = TRUE` to replace it."
     )
   }
+  keep_work(
+    path
+  )
   unlink(
     path,
     recursive = TRUE
@@ -69,10 +84,18 @@ create_mordew <- function(
     "Creating the directory ",
     path
   )
-  dir.create(
-    path,
-    recursive = TRUE
+  created <- suppressWarnings(
+    dir.create(
+      path,
+      recursive = TRUE
+    )
   )
+  if (!created) {
+    stop(
+      path,
+      " cannot be created."
+    )
+  }
   message(
     "Copying the skeleton"
   )
@@ -129,6 +152,68 @@ create_mordew <- function(
   if (open) {
     open_package(
       path
+    )
+  }
+}
+
+r_packages <- c(
+  "mordew",
+  "base",
+  "compiler",
+  "datasets",
+  "graphics",
+  "grDevices",
+  "grid",
+  "methods",
+  "parallel",
+  "splines",
+  "stats",
+  "stats4",
+  "tcltk",
+  "tools",
+  "utils"
+)
+
+keep_work <- function(
+  path
+) {
+  if (
+    dir.exists(
+      file.path(
+        path,
+        ".git"
+      )
+    )
+  ) {
+    stop(
+      path,
+      " holds a `.git` folder: `overwrite = TRUE` would delete its history. ",
+      "Delete the folder yourself first."
+    )
+  }
+  if (
+    dir.exists(path) &&
+      startsWith(
+        paste0(
+          normalizePath(
+            getwd(),
+            "/"
+          ),
+          "/"
+        ),
+        paste0(
+          normalizePath(
+            path,
+            "/"
+          ),
+          "/"
+        )
+      )
+  ) {
+    stop(
+      path,
+      " is the working directory, or a folder above it: `overwrite = TRUE` ",
+      "would delete it."
     )
   }
 }

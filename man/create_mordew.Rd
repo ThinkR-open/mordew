@@ -14,9 +14,12 @@ create_mordew(
 \arguments{
 \item{path}{Directory to create.}
 
-\item{package_name}{Name of the package.}
+\item{package_name}{Name of the package, when the name of the folder is
+not a valid one, or is the name of a package R already has.}
 
-\item{overwrite}{Whether to delete and replace an existing \code{path}.}
+\item{overwrite}{Whether to delete and replace an existing \code{path}. It
+refuses a folder that holds a \code{.git}, the working directory and the
+folders above it.}
 
 \item{open}{Whether to open the package: as a project in RStudio, or by
 moving the working directory into it elsewhere.}

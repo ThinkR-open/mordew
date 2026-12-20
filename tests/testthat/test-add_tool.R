@@ -276,6 +276,28 @@ test_that("add_tool() refuses a folder that is not a package, and writes nothing
   )
 })
 
+test_that("add_tool() needs a name that is one string", {
+  path <- local_runlog()
+
+  for (name in list(
+    NULL,
+    NA,
+    c(
+      "a",
+      "b"
+    )
+  )) {
+    expect_error(
+      add_tool(
+        name,
+        mordew_wd = path
+      ),
+      "`name` must be a string.",
+      fixed = TRUE
+    )
+  }
+})
+
 test_that("add_tool() finds a function the package already has, however it is written", {
   path <- file.path(
     tempfile(),

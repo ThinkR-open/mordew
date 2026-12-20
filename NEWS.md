@@ -1,3 +1,13 @@
+# mordew 0.0.0.9146
+
+* `create_mordew()` says what to do about a name or a folder it cannot
+  take: it points to `package_name =` for a folder name that is not a
+  valid package name, refuses the name of a package R already has, says
+  when the folder cannot be created, and `overwrite = TRUE` refuses a
+  folder that holds a `.git`, the working directory and the folders above
+  it. `add_tool()` and the other `add_*()` ask for a name that is one
+  string (#196).
+
 # mordew 0.0.0.9145
 
 * `run_dev("ellmer")` asks for `chat` before it starts the server, adds the
