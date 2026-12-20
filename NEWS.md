@@ -1,3 +1,9 @@
+# mordew 0.0.0.9173
+
+* A command line keeps the backslashes of a Windows path: only a
+  backslash that the shell reads as an escape, before `"`, `$`, `` ` ``,
+  another backslash or the end, is doubled.
+
 # mordew 0.0.0.9172
 
 * `install_dev_deps()` reads the least versions of an installed `{mordew}`,

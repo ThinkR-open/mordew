@@ -159,9 +159,10 @@ command_line <- function(
       paste0(
         '"',
         gsub(
-          '(["$`\\\\])',
+          '(["$`]|\\\\(?=["$`\\\\]|$))',
           "\\\\\\1",
-          args
+          args,
+          perl = TRUE
         ),
         '"'
       )

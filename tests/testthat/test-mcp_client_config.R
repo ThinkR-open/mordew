@@ -111,7 +111,7 @@ test_that("command_line() gives a command that a shell runs with each argument a
   skip_on_os(
     "windows"
   )
-  argument <- "my \"runs\" $HOME `date` \\ 'x'"
+  argument <- "my \"runs\" $HOME `date` \\ 'x' a\\$b c\\\\d end\\"
 
   expect_identical(
     processx::run(
@@ -128,5 +128,14 @@ test_that("command_line() gives a command that a shell runs with each argument a
       )
     )$stdout,
     argument
+  )
+})
+
+test_that("command_line() keeps the backslashes of a Windows path", {
+  expect_identical(
+    command_line(
+      "C:\\Users\\RUNNER~1\\runlog.json"
+    ),
+    "\"C:\\Users\\RUNNER~1\\runlog.json\""
   )
 })
