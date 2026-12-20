@@ -296,12 +296,17 @@ Connect](https://thinkr-open.github.io/mordew/articles/deployment.html#posit-con
   executes for a package: jsonlite for the protocol, mirai, nanonext,
   promises and later for the front and its workers, digest for the
   signed state and the digests of the skills, and yaml for their
-  frontmatter. A server written as a script also needs roxygen2 where it
-  runs. The development and testing tooling (testthat, pkgload,
-  processx, dockerfiler…) lives in `Suggests`, installed on a
-  development machine with
+  frontmatter, and processx for the client that
+  [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
+  and
+  [`mcp_client()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
+  start the server with. A server written as a script also needs
+  roxygen2 where it runs. The rest of the development and testing
+  tooling (testthat, pkgload, htmltools, ellmer, dockerfiler…) lives in
+  `Suggests`, installed on a development machine with
   [`mordew::install_dev_deps()`](https://thinkr-open.github.io/mordew/reference/install_dev_deps.md),
-  the golem pattern.
+  the golem pattern: a function that needs one of them names it when it
+  is missing.
 
 - **Default architecture for HTTP: the worker pool (B).**
   `run_mcp_server(transport = "http")` runs one, and replicas of it

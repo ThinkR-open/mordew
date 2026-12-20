@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9152</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9158</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,41 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9158" id="mordew-0009158">mordew 0.0.0.9158<a class="anchor" aria-label="anchor" href="#mordew-0009158"></a></h2>
+<ul><li>processx moves to <code>Imports</code>: it carries the client of <code><a href="../reference/call_tool.html">call_tool()</a></code>, <code><a href="../reference/mcp_client.html">mcp_client()</a></code>, <code><a href="../reference/read_resource.html">read_resource()</a></code>, <code><a href="../reference/get_prompt.html">get_prompt()</a></code> and <code><a href="../reference/run_evals.html">run_evals()</a></code>. A function that needs pkgload, htmltools, ellmer or dockerfiler, which stay in <code>Suggests</code>, names the package to install when it is missing, instead of “there is no package called” (<a href="https://github.com/ThinkR-open/mordew/issues/216" class="external-link">#216</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9157" id="mordew-0009157">mordew 0.0.0.9157<a class="anchor" aria-label="anchor" href="#mordew-0009157"></a></h2>
+<ul><li>The strings of a JSON result lose their terminal codes and control characters, in the text as in <code>structuredContent</code>, as every other text sent to clients does (<a href="https://github.com/ThinkR-open/mordew/issues/214" class="external-link">#214</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9156" id="mordew-0009156">mordew 0.0.0.9156<a class="anchor" aria-label="anchor" href="#mordew-0009156"></a></h2>
+<ul><li>Four small gaps in the test helpers (<a href="https://github.com/ThinkR-open/mordew/issues/212" class="external-link">#212</a>):
+<ul><li>
+<code>stream_tool_calls()</code> skips a message whose content is a string, and keeps the tools of the package only, its prefix removed at the start.</li>
+<li>
+<code><a href="../reference/check_tools.html">check_tools()</a></code> sees <code><a href="https://rdrr.io/r/base/eval.html" class="external-link">eval.parent()</a></code>, <code>shell.exec()</code> and <code><a href="https://rdrr.io/r/base/system.html" class="external-link">base::"system"</a></code>, and leaves out the code under <code><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote()</a></code>.</li>
+<li>
+<code><a href="../reference/expect_conformance.html">expect_conformance()</a></code> asks for <code>npx</code> before it starts the server.</li>
+<li>
+<code><a href="../reference/expect_resource.html">expect_resource()</a></code> looks at every text of the resource, and says when its contents are blobs only.</li>
+</ul></li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9155" id="mordew-0009155">mordew 0.0.0.9155<a class="anchor" aria-label="anchor" href="#mordew-0009155"></a></h2>
+<ul><li>The stdio client reads a large response in time: a response of 4 MB took 20 s, it now takes well under one. <code><a href="../reference/mcp_client.html">mcp_close()</a></code> stops the processes the server started, as through <code>sh -c</code>, and <code><a href="../reference/mcp_client.html">mcp_request()</a></code> sends a <code>notifications/</code> method as a notification, without an id. <code><a href="../reference/call_tool.html">call_tool()</a></code> sends a named vector of arguments as an object, and refuses an <code>answer</code> that is not a list, <code>"decline"</code> or <code>"cancel"</code>. The help says that the client speaks 2025-11-25 only, and that one answer serves every form of a tool (<a href="https://github.com/ThinkR-open/mordew/issues/210" class="external-link">#210</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9154" id="mordew-0009154">mordew 0.0.0.9154<a class="anchor" aria-label="anchor" href="#mordew-0009154"></a></h2>
+<ul><li>
+<code><a href="../reference/expect_hostile_safe.html">expect_hostile_safe()</a></code> tries more values: strings that are not ASCII, hold a line break, quotes or <code>../</code>, the extremes of a format such as a date, and 0 and -1 for a number. A result without content no longer fails it with “subscript out of bounds”, and its help and the article say that the tool really runs, side effects included (<a href="https://github.com/ThinkR-open/mordew/issues/208" class="external-link">#208</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9153" id="mordew-0009153">mordew 0.0.0.9153<a class="anchor" aria-label="anchor" href="#mordew-0009153"></a></h2>
+<ul><li>
+<code><a href="../reference/run_evals.html">run_evals()</a></code> keeps going when the client fails on a run: that run is failed, with the error in place of the calls, and the results so far are no longer lost. The results carry the number of each <code>case</code>, which <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="../reference/assert_pass_rate.html">assert_pass_rate()</a></code> group by, so that two cases with the same question keep their own rate. <code><a href="../reference/assert_pass_rate.html">assert_pass_rate()</a></code> gives the runs that passed out of the runs of a case, rather than a rounded percentage, and lists the cases with runs that made extra calls (<a href="https://github.com/ThinkR-open/mordew/issues/211" class="external-link">#211</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9152" id="mordew-0009152">mordew 0.0.0.9152<a class="anchor" aria-label="anchor" href="#mordew-0009152"></a></h2>
 <ul><li>

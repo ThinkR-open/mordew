@@ -1,5 +1,85 @@
 # Changelog
 
+## mordew 0.0.0.9158
+
+- processx moves to `Imports`: it carries the client of
+  [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md),
+  [`mcp_client()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md),
+  [`read_resource()`](https://thinkr-open.github.io/mordew/reference/read_resource.md),
+  [`get_prompt()`](https://thinkr-open.github.io/mordew/reference/get_prompt.md)
+  and
+  [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md).
+  A function that needs pkgload, htmltools, ellmer or dockerfiler, which
+  stay in `Suggests`, names the package to install when it is missing,
+  instead of “there is no package called”
+  ([\#216](https://github.com/ThinkR-open/mordew/issues/216)).
+
+## mordew 0.0.0.9157
+
+- The strings of a JSON result lose their terminal codes and control
+  characters, in the text as in `structuredContent`, as every other text
+  sent to clients does
+  ([\#214](https://github.com/ThinkR-open/mordew/issues/214)).
+
+## mordew 0.0.0.9156
+
+- Four small gaps in the test helpers
+  ([\#212](https://github.com/ThinkR-open/mordew/issues/212)):
+  - `stream_tool_calls()` skips a message whose content is a string, and
+    keeps the tools of the package only, its prefix removed at the
+    start.
+  - [`check_tools()`](https://thinkr-open.github.io/mordew/reference/check_tools.md)
+    sees [`eval.parent()`](https://rdrr.io/r/base/eval.html),
+    `shell.exec()` and
+    [`base::"system"`](https://rdrr.io/r/base/system.html), and leaves
+    out the code under
+    [`quote()`](https://rdrr.io/r/base/substitute.html).
+  - [`expect_conformance()`](https://thinkr-open.github.io/mordew/reference/expect_conformance.md)
+    asks for `npx` before it starts the server.
+  - [`expect_resource()`](https://thinkr-open.github.io/mordew/reference/expect_resource.md)
+    looks at every text of the resource, and says when its contents are
+    blobs only.
+
+## mordew 0.0.0.9155
+
+- The stdio client reads a large response in time: a response of 4 MB
+  took 20 s, it now takes well under one.
+  [`mcp_close()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
+  stops the processes the server started, as through `sh -c`, and
+  [`mcp_request()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
+  sends a `notifications/` method as a notification, without an id.
+  [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
+  sends a named vector of arguments as an object, and refuses an
+  `answer` that is not a list, `"decline"` or `"cancel"`. The help says
+  that the client speaks 2025-11-25 only, and that one answer serves
+  every form of a tool
+  ([\#210](https://github.com/ThinkR-open/mordew/issues/210)).
+
+## mordew 0.0.0.9154
+
+- [`expect_hostile_safe()`](https://thinkr-open.github.io/mordew/reference/expect_hostile_safe.md)
+  tries more values: strings that are not ASCII, hold a line break,
+  quotes or `../`, the extremes of a format such as a date, and 0 and -1
+  for a number. A result without content no longer fails it with
+  “subscript out of bounds”, and its help and the article say that the
+  tool really runs, side effects included
+  ([\#208](https://github.com/ThinkR-open/mordew/issues/208)).
+
+## mordew 0.0.0.9153
+
+- [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md)
+  keeps going when the client fails on a run: that run is failed, with
+  the error in place of the calls, and the results so far are no longer
+  lost. The results carry the number of each `case`, which
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`assert_pass_rate()`](https://thinkr-open.github.io/mordew/reference/assert_pass_rate.md)
+  group by, so that two cases with the same question keep their own
+  rate.
+  [`assert_pass_rate()`](https://thinkr-open.github.io/mordew/reference/assert_pass_rate.md)
+  gives the runs that passed out of the runs of a case, rather than a
+  rounded percentage, and lists the cases with runs that made extra
+  calls ([\#211](https://github.com/ThinkR-open/mordew/issues/211)).
+
 ## mordew 0.0.0.9152
 
 - [`expect_tool_error()`](https://thinkr-open.github.io/mordew/reference/expect_tool_error.md)

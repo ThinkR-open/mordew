@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9152</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9158</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -480,11 +480,14 @@ the extra dependency.</p></li>
 minimal — what <code><a href="../reference/run_mcp_server.html">run_mcp_server()</a></code> executes for a package:
 jsonlite for the protocol, mirai, nanonext, promises and later for the
 front and its workers, digest for the signed state and the digests of
-the skills, and yaml for their frontmatter. A server written as a script
-also needs roxygen2 where it runs. The development and testing tooling
-(testthat, pkgload, processx, dockerfiler…) lives in
+the skills, and yaml for their frontmatter, and processx for the client
+that <code><a href="../reference/call_tool.html">call_tool()</a></code> and <code><a href="../reference/mcp_client.html">mcp_client()</a></code> start the
+server with. A server written as a script also needs roxygen2 where it
+runs. The rest of the development and testing tooling (testthat,
+pkgload, htmltools, ellmer, dockerfiler…) lives in
 <code>Suggests</code>, installed on a development machine with
-<code><a href="../reference/install_dev_deps.html">mordew::install_dev_deps()</a></code>, the golem pattern.</p></li>
+<code><a href="../reference/install_dev_deps.html">mordew::install_dev_deps()</a></code>, the golem pattern: a function
+that needs one of them names it when it is missing.</p></li>
 <li><p><strong>Default architecture for HTTP: the worker pool
 (B).</strong> <code>run_mcp_server(transport = "http")</code> runs one,
 and replicas of it behind a load balancer (A + B) stay

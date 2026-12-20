@@ -4,9 +4,11 @@ Reads, without running it, the code of every function of the package,
 tools and the helpers they call, and reports the calls through which an
 argument of the model could become code:
 [`eval()`](https://rdrr.io/r/base/eval.html),
+[`eval.parent()`](https://rdrr.io/r/base/eval.html),
 [`parse()`](https://rdrr.io/r/base/parse.html),
 [`source()`](https://rdrr.io/r/base/source.html),
-[`system()`](https://rdrr.io/r/base/system.html) and similar.
+[`system()`](https://rdrr.io/r/base/system.html), `shell.exec()` and
+similar.
 
 ## Usage
 

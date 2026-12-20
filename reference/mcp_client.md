@@ -2,10 +2,14 @@
 
 `mcp_client()` starts an MCP server as a child process, as a client
 application does, and opens an MCP 2025-11-25 session with it over
-stdio. `mcp_request()` sends it a request and returns the result;
-`mcp_close()` closes the session and stops the server. The server can be
-written in any language. The client answers the questions of the server
-with `answer`, `sample` and `roots`, as
+stdio. `mcp_request()` sends it a request and returns the result, or a
+notification, for a method that starts with `notifications/`, without an
+id; `mcp_close()` closes the session and stops the server, with the
+processes it started, as through `sh -c`, `npx` or `docker run`. The
+client speaks MCP 2025-11-25 only: the 2026-07-28 requests are tested by
+[`expect_conformance()`](https://thinkr-open.github.io/mordew/reference/expect_conformance.md).
+The server can be written in any language. The client answers the
+questions of the server with `answer`, `sample` and `roots`, as
 [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
 does, declares only the capabilities it got an answer for, and answers
 -32601 to a request for another. `mcp_close()` closes the input of the
@@ -51,8 +55,9 @@ mcp_close(client)
   accepted, [`list()`](https://rdrr.io/r/base/list.html) to accept a
   confirmation, or `"decline"` or `"cancel"`, also the answer to every
   form of
-  [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md).
-  `NULL` calls as a client that cannot ask the user.
+  [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md): one
+  answer serves every form the tool asks. `NULL` calls as a client that
+  cannot ask the user.
 
 - sample:
 

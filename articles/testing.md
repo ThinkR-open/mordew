@@ -138,17 +138,21 @@ same keys in any order, and a vector is an array. Each call of an answer
 takes one call of the model, so an answer that names the same call twice
 needs it twice. Neither the order of the calls nor the calls made
 besides those of the answer are compared. It flags a run that takes more
-calls than the longest answer.
+calls than the longest answer. A run whose client fails, as when the API
+is overloaded, counts as failed, with the error in place of the calls,
+and the other runs go on.
 [`assert_pass_rate()`](https://thinkr-open.github.io/mordew/reference/assert_pass_rate.md)
 stops when a case passes in less than 80% of its runs: a rate per case,
-so that a case that always fails cannot hide among the others. When
-`ANTHROPIC_API_KEY` is set, as in the CI workflow, the session runs with
-`--bare`, which leaves out the developer’s `CLAUDE.md`, memory, hooks
-and plugins: that run is the reference. Without it, `--bare` would
-ignore a subscription login, so a local run on a subscription still
-reads that configuration. The `claude` CLI inherits R’s environment: a
-key in `.Renviron` makes local runs use it, billed per token, even when
-the shell has none.
+two cases with the same question included, so that a case that always
+fails cannot hide among the others. It gives the runs that passed out of
+the runs of each case, and lists the cases with runs that made extra
+calls. When `ANTHROPIC_API_KEY` is set, as in the CI workflow, the
+session runs with `--bare`, which leaves out the developer’s
+`CLAUDE.md`, memory, hooks and plugins: that run is the reference.
+Without it, `--bare` would ignore a subscription login, so a local run
+on a subscription still reads that configuration. The `claude` CLI
+inherits R’s environment: a key in `.Renviron` makes local runs use it,
+billed per token, even when the shell has none.
 
 For each question, the results print how many runs did the same thing,
 their result and the tools the model called. A run is `passed`,
@@ -203,25 +207,32 @@ which
 [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
 writes in the tests of each tool, calls it with valid arguments, then
 replaces one at a time by each extreme value its schema accepts: an
-empty or a 100,000-character string, the bounds of a number, or the
-largest numbers a message carries when it has none. Its server has no
-rate limit, so that every call runs the tool. Every call must get an
-answer, success or `isError`: a server that hangs, a tool that runs past
-the timeout of the server, or one that stops the worker running it,
-fails the test. A success can still leak data, which no generic test can
-judge: paths outside the allowed scope are kept out by a `pattern` on
-the argument and by OS-level isolation in production.
+empty or a 100,000-character string, one that is not ASCII, holds a line
+break, quotes or `../`, the extremes of a date or another format; the
+bounds of a number, the largest numbers a message carries when it has
+none, 0 and -1. The tool really runs with each of them, side effects
+included: test against test data. Its server has no rate limit, so that
+every call runs the tool. Every call must get an answer, success or
+`isError`: a server that hangs, a tool that runs past the timeout of the
+server, or one that stops the worker running it, fails the test. A
+success can still leak data, which no generic test can judge: paths
+outside the allowed scope are kept out by a `pattern` on the argument
+and by OS-level isolation in production.
 [`check_tools()`](https://thinkr-open.github.io/mordew/reference/check_tools.md),
 which the package template runs in a test, reads the code of every
 function of the package and flags the calls through which an argument
 could become code ([`eval()`](https://rdrr.io/r/base/eval.html),
+[`eval.parent()`](https://rdrr.io/r/base/eval.html),
 [`parse()`](https://rdrr.io/r/base/parse.html),
 [`source()`](https://rdrr.io/r/base/source.html),
-[`system()`](https://rdrr.io/r/base/system.html) and similar). It only
-sees direct calls to these functions in the body of a function: a
-function passed as a value (`lapply(x, eval)`), a call by name
-(`do.call("system", ...)`), a call in a default argument, or another way
-to run code ([`pipe()`](https://rdrr.io/r/base/connections.html),
+[`system()`](https://rdrr.io/r/base/system.html), `shell.exec()` and
+similar, [`base::"system"`](https://rdrr.io/r/base/system.html)
+included, code under [`quote()`](https://rdrr.io/r/base/substitute.html)
+left aside). It only sees direct calls to these functions in the body of
+a function: a function passed as a value (`lapply(x, eval)`), a call by
+name (`do.call("system", ...)`), a call in a default argument, or
+another way to run code
+([`pipe()`](https://rdrr.io/r/base/connections.html),
 [`glue::glue()`](https://glue.tidyverse.org/reference/glue.html),
 [`rlang::eval_tidy()`](https://rlang.r-lib.org/reference/eval_tidy.html),
 [`processx::run()`](http://processx.r-lib.org/reference/run.md)) goes

@@ -46,8 +46,9 @@ get_prompt(
   accepted, [`list()`](https://rdrr.io/r/base/list.html) to accept a
   confirmation, or `"decline"` or `"cancel"`, also the answer to every
   form of
-  [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md).
-  `NULL` calls as a client that cannot ask the user.
+  [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md): one
+  answer serves every form the tool asks. `NULL` calls as a client that
+  cannot ask the user.
 
 - sample:
 

@@ -48,13 +48,15 @@ run_evals(
 
 ## Value
 
-A data frame with one row per run of a case: `question`, `run`,
-`passed`, the answers `expected`, the tool `calls` of the model, their
-number `n_calls`, and `too_many_calls`, `TRUE` when the model made more
-calls than the longest answer of the case. Printing it groups the
-identical runs of each question: how many they are, their result and the
-tools the model called, with the answers expected when a run failed. The
-questions with a failed run come last.
+A data frame with one row per run of a case: the number of the `case`,
+its `question`, `run`, `passed`, the answers `expected`, the tool
+`calls` of the model, their number `n_calls`, and `too_many_calls`,
+`TRUE` when the model made more calls than the longest answer of the
+case. A run whose client fails is a failed run, its `calls` the error,
+and the other runs go on. Printing it groups the identical runs of each
+case: how many they are, their result and the tools the model called,
+with the answers expected when a run failed. The questions with a failed
+run come last.
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) gives the
 full table.
 
