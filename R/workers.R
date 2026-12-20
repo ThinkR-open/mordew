@@ -388,7 +388,7 @@ in_worker <- function(
     channel = channel,
     elicited = elicited,
     inputs = inputs,
-    .timeout = if (!is.null(timeout)) timeout * 1000
+    .timeout = if (!is.null(timeout) && is.finite(timeout)) timeout * 1000
   )
 }
 

@@ -939,9 +939,22 @@ test_that("run_mcp_server() refuses a setting that is not a number, or is too sm
   expect_error(
     run_mcp_server(
       "runlog",
-      timeout = "a"
+      queue = "a"
     ),
-    "`timeout` must be a number, 0 or more.",
+    "`queue` must be a number, 0 or more.",
     fixed = TRUE
   )
+})
+
+test_that("run_mcp_server() refuses a timeout the workers cannot take", {
+  for (timeout in list("a", 0, 3e6)) {
+    expect_error(
+      run_mcp_server(
+        "runlog",
+        timeout = timeout
+      ),
+      "`timeout` must be a number of seconds above 0 and at most 2147483, or `Inf`.",
+      fixed = TRUE
+    )
+  }
 })

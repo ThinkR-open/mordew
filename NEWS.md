@@ -1,3 +1,10 @@
+# mordew 0.0.0.9088
+
+* `run_mcp_server(timeout = Inf)` sets no time limit on the calls, and
+  `run_mcp_server()` refuses a timeout its workers cannot take: 0 or less,
+  or more than 2147483 seconds. Before, `Inf`, 0 and such large values made
+  every call fail at once (#134).
+
 # mordew 0.0.0.9087
 
 * A worker stopped by a task is replaced, as one stopped by a direct call

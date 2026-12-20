@@ -36,8 +36,8 @@ machine only, as the MCP specification recommends for a local server.}
 package loaded once: 1 over stdio and 4 over HTTP by default.}
 
 \item{timeout}{Seconds a call may run before it is stopped and answered
-with an error. It counts from the start of the run, not the time spent
-in the queue.}
+with an error, at most 2147483; \code{Inf} sets no limit. It counts from the
+start of the run, not the time spent in the queue.}
 
 \item{queue}{Number of calls that may wait for a free worker. A call that
 comes when the queue is full gets a "busy, retry later" error at once.}

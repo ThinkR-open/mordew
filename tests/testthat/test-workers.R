@@ -742,6 +742,42 @@ test_that("handle_http() stops a tool call that runs too long", {
   )
 })
 
+test_that("handle_http() sets no time limit when the timeout is Inf", {
+  skip_if_not_installed(
+    "mirai"
+  )
+  local_dev_package(
+    nap_package()
+  )
+  local_workers(
+    1,
+    "runlog"
+  )
+
+  response <- wait_for(
+    handle_http(
+      http_request(
+        tool_call_body(
+          "nap",
+          list(
+            seconds = 0
+          )
+        )
+      ),
+      worker_front(
+        timeout = Inf
+      )
+    )
+  )
+
+  expect_identical(
+    tool_text(
+      response
+    ),
+    "Done."
+  )
+})
+
 test_that("handle_http() answers when the worker running a tool stops", {
   skip_if_not_installed(
     "mirai"

@@ -21,8 +21,8 @@
 #' @param workers Number of R processes that run the calls, each with the
 #'   package loaded once: 1 over stdio and 4 over HTTP by default.
 #' @param timeout Seconds a call may run before it is stopped and answered
-#'   with an error. It counts from the start of the run, not the time spent
-#'   in the queue.
+#'   with an error, at most 2147483; `Inf` sets no limit. It counts from the
+#'   start of the run, not the time spent in the queue.
 #' @param queue Number of calls that may wait for a free worker. A call that
 #'   comes when the queue is full gets a "busy, retry later" error at once.
 #' @param completions Completion requests answered per second to each
@@ -199,7 +199,6 @@ check_settings <- function(
 ) {
   least <- c(
     workers = 1,
-    timeout = 0,
     queue = 0,
     completions = 0,
     tool_calls = 0,
@@ -222,5 +221,30 @@ check_settings <- function(
         call. = FALSE
       )
     }
+  }
+  check_timeout(
+    settings$timeout
+  )
+}
+
+longest_timeout <- .Machine$integer.max %/% 1000
+
+check_timeout <- function(
+  timeout
+) {
+  if (
+    !isTRUE(
+      is.numeric(timeout) &&
+        length(timeout) == 1 &&
+        timeout > 0 &&
+        (timeout <= longest_timeout || is.infinite(timeout))
+    )
+  ) {
+    stop(
+      "`timeout` must be a number of seconds above 0 and at most ",
+      longest_timeout,
+      ", or `Inf`.",
+      call. = FALSE
+    )
   }
 }
