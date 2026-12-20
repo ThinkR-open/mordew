@@ -5,7 +5,8 @@
 #' `ui://<package>/<name>`, and its test file. The page already talks to
 #' the client, and shows the result of the tool as text: its `draw()`
 #' function is the one to write. To draw an htmlwidget without writing
-#' JavaScript, use [add_widget()].
+#' JavaScript, use [add_widget()]. It stops, and writes nothing, when one
+#' of these files already exists.
 #'
 #' @param name Name of the app.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
@@ -95,15 +96,10 @@ fill_app <- function(
   )
   fill_names(
     "test-app.R",
-    file.path(
+    test_file(
+      name,
       mordew_wd,
-      "tests",
-      "testthat",
-      paste0(
-        "test-app_",
-        name,
-        ".R"
-      )
+      "app"
     ),
     "mordewapp",
     name,

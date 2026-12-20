@@ -1,6 +1,7 @@
 #' Add a tool
 #'
-#' Creates the tool file and its test file from templates.
+#' Creates the tool file and its test file from templates. It stops, and
+#' writes nothing, when one of these files already exists.
 #'
 #' @param name Name of the tool.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
@@ -51,15 +52,10 @@ add_tool <- function(
       "test-tool.R",
       package = "mordew"
     ),
-    file.path(
+    test_file(
+      name,
       mordew_wd,
-      "tests",
-      "testthat",
-      paste0(
-        "test-tool_",
-        name,
-        ".R"
-      )
+      "tool"
     ),
     "mordewtool",
     name

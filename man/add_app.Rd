@@ -21,7 +21,8 @@ Creates, from templates, the page of an MCP App in
 \verb{ui://<package>/<name>}, and its test file. The page already talks to
 the client, and shows the result of the tool as text: its \code{draw()}
 function is the one to write. To draw an htmlwidget without writing
-JavaScript, use \code{\link[=add_widget]{add_widget()}}.
+JavaScript, use \code{\link[=add_widget]{add_widget()}}. It stops, and writes nothing, when one
+of these files already exists.
 }
 \examples{
 path <- file.path(

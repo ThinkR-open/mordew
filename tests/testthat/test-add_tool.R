@@ -123,6 +123,47 @@ test_that("add_tool() refuses an existing tool", {
   )
 })
 
+test_that("add_tool() refuses a test file that already exists, and writes nothing", {
+  path <- tempfile()
+  create_mordew_quietly(
+    path
+  )
+  test <- file.path(
+    path,
+    "tests",
+    "testthat",
+    "test-tool_summarise_runs.R"
+  )
+  writeLines(
+    "# a test written before its tool",
+    test
+  )
+
+  expect_error(
+    add_tool(
+      "summarise_runs",
+      mordew_wd = path
+    ),
+    "test-tool_summarise_runs.R already exists.",
+    fixed = TRUE
+  )
+  expect_identical(
+    readLines(
+      test
+    ),
+    "# a test written before its tool"
+  )
+  expect_false(
+    file.exists(
+      file.path(
+        path,
+        "R",
+        "tool_summarise_runs.R"
+      )
+    )
+  )
+})
+
 test_that("add_tool() adds a tool the registry roclet registers", {
   path <- file.path(
     tempfile(),

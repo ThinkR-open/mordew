@@ -33,6 +33,13 @@ function_file <- function(
   refuse_existing(
     path
   )
+  refuse_existing(
+    test_file(
+      name,
+      mordew_wd,
+      kind
+    )
+  )
   defined <- Filter(
     function(file) {
       any(
@@ -66,6 +73,25 @@ function_file <- function(
     )
   }
   path
+}
+
+test_file <- function(
+  name,
+  mordew_wd,
+  kind
+) {
+  file.path(
+    mordew_wd,
+    "tests",
+    "testthat",
+    paste0(
+      "test-",
+      kind,
+      "_",
+      name,
+      ".R"
+    )
+  )
 }
 
 refuse_existing <- function(

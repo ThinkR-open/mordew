@@ -1,3 +1,10 @@
+# mordew 0.0.0.9091
+
+* `add_tool()`, `add_prompt()`, `add_resource()`, `add_app()` and
+  `add_widget()` check every file they would write before they write any:
+  an existing test file, or the text of a prompt, is no longer replaced by
+  its template (#189).
+
 # mordew 0.0.0.9090
 
 * `completion/complete` sends the values of a completion function as an

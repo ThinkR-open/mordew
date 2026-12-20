@@ -17,7 +17,8 @@ Nothing: called to write the two files.
 \description{
 Creates the prompt file, the text of the prompt in
 \verb{inst/mordew/prompts/<name>.md}, which the prompt reads, and its test
-file, from templates.
+file, from templates. It stops, and writes nothing, when one of these
+files already exists.
 }
 \examples{
 path <- file.path(

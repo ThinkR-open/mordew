@@ -2,7 +2,8 @@
 #'
 #' Creates the prompt file, the text of the prompt in
 #' `inst/mordew/prompts/<name>.md`, which the prompt reads, and its test
-#' file, from templates.
+#' file, from templates. It stops, and writes nothing, when one of these
+#' files already exists.
 #'
 #' @param name Name of the prompt.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
@@ -37,6 +38,19 @@ add_prompt <- function(
     mordew_wd,
     "prompt"
   )
+  text <- file.path(
+    mordew_wd,
+    "inst",
+    "mordew",
+    "prompts",
+    paste0(
+      name,
+      ".md"
+    )
+  )
+  refuse_existing(
+    text
+  )
   package <- package_name(
     mordew_wd
   )
@@ -49,31 +63,17 @@ add_prompt <- function(
   )
   fill_names(
     "prompt.md",
-    file.path(
-      mordew_wd,
-      "inst",
-      "mordew",
-      "prompts",
-      paste0(
-        name,
-        ".md"
-      )
-    ),
+    text,
     "mordewprompt",
     name,
     package
   )
   fill_names(
     "test-prompt.R",
-    file.path(
+    test_file(
+      name,
       mordew_wd,
-      "tests",
-      "testthat",
-      paste0(
-        "test-prompt_",
-        name,
-        ".R"
-      )
+      "prompt"
     ),
     "mordewprompt",
     name,

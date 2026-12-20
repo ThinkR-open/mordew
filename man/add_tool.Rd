@@ -15,7 +15,8 @@ add_tool(name, mordew_wd = get_mordew_wd())
 Nothing: called to write the two files.
 }
 \description{
-Creates the tool file and its test file from templates.
+Creates the tool file and its test file from templates. It stops, and
+writes nothing, when one of these files already exists.
 }
 \examples{
 path <- file.path(

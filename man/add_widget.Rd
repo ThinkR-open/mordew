@@ -19,7 +19,8 @@ to paste on the tool that shows the widget.
 Creates, from templates, the function that draws the value of a tool as
 an htmlwidget, such as a plotly chart, the page that shows it, with the
 URI \verb{ui://<package>/<name>_page}, and their test files. For a page of
-your own, use \code{\link[=add_app]{add_app()}}.
+your own, use \code{\link[=add_app]{add_app()}}. It stops, and writes nothing, when one of
+these files already exists.
 }
 \examples{
 path <- file.path(

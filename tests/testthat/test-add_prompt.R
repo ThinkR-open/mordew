@@ -136,3 +136,51 @@ test_that("add_prompt() refuses an existing prompt", {
     "already exists"
   )
 })
+
+test_that("add_prompt() refuses a prompt text that already exists, and writes nothing", {
+  path <- tempfile()
+  create_mordew_quietly(
+    path
+  )
+  text <- file.path(
+    path,
+    "inst",
+    "mordew",
+    "prompts",
+    "review_run.md"
+  )
+  dir.create(
+    dirname(
+      text
+    ),
+    recursive = TRUE
+  )
+  writeLines(
+    "Review the run.",
+    text
+  )
+
+  expect_error(
+    add_prompt(
+      "review_run",
+      mordew_wd = path
+    ),
+    "review_run.md already exists.",
+    fixed = TRUE
+  )
+  expect_identical(
+    readLines(
+      text
+    ),
+    "Review the run."
+  )
+  expect_false(
+    file.exists(
+      file.path(
+        path,
+        "R",
+        "prompt_review_run.R"
+      )
+    )
+  )
+})

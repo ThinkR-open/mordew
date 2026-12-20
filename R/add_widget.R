@@ -3,7 +3,8 @@
 #' Creates, from templates, the function that draws the value of a tool as
 #' an htmlwidget, such as a plotly chart, the page that shows it, with the
 #' URI `ui://<package>/<name>_page`, and their test files. For a page of
-#' your own, use [add_app()].
+#' your own, use [add_app()]. It stops, and writes nothing, when one of
+#' these files already exists.
 #'
 #' @param name Name of the widget.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
@@ -60,15 +61,10 @@ add_widget <- function(
   )
   fill_names(
     "test-widget.R",
-    file.path(
+    test_file(
+      name,
       mordew_wd,
-      "tests",
-      "testthat",
-      paste0(
-        "test-widget_",
-        name,
-        ".R"
-      )
+      "widget"
     ),
     "mordewwidget",
     name,

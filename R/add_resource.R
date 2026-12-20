@@ -1,7 +1,8 @@
 #' Add a resource
 #'
 #' Creates the resource file and its test file from templates. Its URI is
-#' `<package>://<name>`.
+#' `<package>://<name>`. It stops, and writes nothing, when one of these
+#' files already exists.
 #'
 #' @param name Name of the resource.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
@@ -48,15 +49,10 @@ add_resource <- function(
   )
   fill_names(
     "test-resource.R",
-    file.path(
+    test_file(
+      name,
       mordew_wd,
-      "tests",
-      "testthat",
-      paste0(
-        "test-resource_",
-        name,
-        ".R"
-      )
+      "resource"
     ),
     "mordewresource",
     name,

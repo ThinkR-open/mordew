@@ -16,7 +16,8 @@ Nothing: called to write the two files.
 }
 \description{
 Creates the resource file and its test file from templates. Its URI is
-\verb{<package>://<name>}.
+\verb{<package>://<name>}. It stops, and writes nothing, when one of these
+files already exists.
 }
 \examples{
 path <- file.path(
