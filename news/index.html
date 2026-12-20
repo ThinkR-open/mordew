@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9130</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9134</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,36 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9134" id="mordew-0009134">mordew 0.0.0.9134<a class="anchor" aria-label="anchor" href="#mordew-0009134"></a></h2>
+<ul><li>Seven small gaps in the roclet and the definitions (<a href="https://github.com/ThinkR-open/mordew/issues/163" class="external-link">#163</a>):
+<ul><li>
+<code>@mcpSchema</code> writes a <code>required</code> given as a string as an array.</li>
+<li>The registry keeps every digit of a number: <code>1/3</code> no longer comes back as <code>0.333333333333333</code>.</li>
+<li>An explicit <code>@title</code> loses the spaces around it.</li>
+<li>
+<code>@mcpTool</code> on a block without a function gets an error that names the file and the line.</li>
+<li>“at least 1 character long”, not “1 characters”.</li>
+<li>An <code>instructions.md</code> without a final line break gives no warning.</li>
+<li>
+<code>served()</code> keeps the scripts of two folders apart, under the same relative path.</li>
+<li>The article on tools says that roxygen markup is not converted.</li>
+</ul></li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9133" id="mordew-0009133">mordew 0.0.0.9133<a class="anchor" aria-label="anchor" href="#mordew-0009133"></a></h2>
+<ul><li>
+<code>@mcpIcon</code> takes the path of an image file of the package, from its root, and embeds it as a <code>data:</code> URI. It refuses <code>https:</code> alone, an empty <code>sizes=</code>, a <code>mimeType</code> that is not an image type, and says that a data URI holds no space; <code>mcp_server(icons = "")</code> gets an error that names the icon (<a href="https://github.com/ThinkR-open/mordew/issues/162" class="external-link">#162</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9132" id="mordew-0009132">mordew 0.0.0.9132<a class="anchor" aria-label="anchor" href="#mordew-0009132"></a></h2>
+<ul><li>
+<code>@param x,y</code> describes both parameters of a tool or a prompt, as roxygen2 reads it, and a parameter left to <code>@inheritParams</code> gets an error that says a tool needs its own <code>@param</code> (<a href="https://github.com/ThinkR-open/mordew/issues/160" class="external-link">#160</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9131" id="mordew-0009131">mordew 0.0.0.9131<a class="anchor" aria-label="anchor" href="#mordew-0009131"></a></h2>
+<ul><li>The roclet refuses a tool or a prompt whose function takes <code>...</code>, which became a required property named <code>"..."</code>, or a parameter named <code>.required</code> or <code>.description</code>, which left the schema (<a href="https://github.com/ThinkR-open/mordew/issues/154" class="external-link">#154</a>, <a href="https://github.com/ThinkR-open/mordew/issues/155" class="external-link">#155</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9130" id="mordew-0009130">mordew 0.0.0.9130<a class="anchor" aria-label="anchor" href="#mordew-0009130"></a></h2>
 <ul><li>

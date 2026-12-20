@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9130</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9134</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,13 +92,16 @@
 both the R documentation and the MCP definition. <code>@mcpTool</code>
 is what makes it a tool: <code><a href="../reference/add_tool.html">add_tool()</a></code> also writes
 <code>@export</code>, so that the function is part of the R interface of
-the package, and the server serves it either way. A tag that roxygen
-does not know, such as a misspelled <code>@mcpTol</code>, only gets the
-warning of roxygen: read it, the function is then not served. The roclet
-stops, naming the function and the tag, on a known tag it cannot read,
-such as <code>@mcpTask</code> without a value, on a tag that comes once
-given twice, such as <code>@mcpReturns</code>, and on a tag of another
-kind, such as <code>@mcpCsp</code> on a tool.</p>
+the package, and the server serves it either way. The title and the
+description go to the model as they are written: roxygen markup, such as
+<code>\code{x}</code> or a link <code>[mean()]</code>, is not converted,
+so write them in plain text. A tag that roxygen does not know, such as a
+misspelled <code>@mcpTol</code>, only gets the warning of roxygen: read
+it, the function is then not served. The roclet stops, naming the
+function and the tag, on a known tag it cannot read, such as
+<code>@mcpTask</code> without a value, on a tag that comes once given
+twice, such as <code>@mcpReturns</code>, and on a tag of another kind,
+such as <code>@mcpCsp</code> on a tool.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' Year summary</span></span>
 <span><span class="co">#'</span></span>
@@ -157,10 +160,12 @@ sent as <code>structuredContent</code> and as JSON text.</td>
 </tr>
 <tr class="odd">
 <td><code>@mcpIcon &lt;src&gt; [options]</code></td>
-<td>Icons for clients: an http, https or data URI, then
-<code>mimeType=</code>, <code>sizes=</code> (<code>48x48,96x96</code> or
-<code>any</code>) and <code>theme=</code> (<code>light</code> or
-<code>dark</code>). One tag per icon.</td>
+<td>Icons for clients: an http, https or data URI, or the path of an
+image file of the package from its root, such as
+<code>inst/icons/run.svg</code>, which the roclet embeds; then
+<code>mimeType=</code> (an image type), <code>sizes=</code>
+(<code>48x48,96x96</code> or <code>any</code>) and <code>theme=</code>
+(<code>light</code> or <code>dark</code>). One tag per icon.</td>
 </tr>
 <tr class="even">
 <td><code>@mcpTask &lt;optional\|required&gt;</code></td>
@@ -399,13 +404,16 @@ line break that ends the text: <code>^[a-z]+$</code> accepts
 client, which reads the pattern as JSON Schema does, reads that one the
 same way. <code>required = FALSE</code> matches a parameter that has a
 default value in the function’s signature, and only that: the roclet
-fails on any mismatch. A parameter’s description comes from its
-<code>@param</code>, which the roclet requires; <code>description</code>
-only describes nested types (array items, object fields). The tool’s
-<code>inputSchema</code> is a <code><a href="../reference/types.html">type_object()</a></code> of the
-parameters, in the order of the signature: one property per parameter,
-the required ones listed in <code>required</code>. Every
-<code><a href="../reference/types.html">type_object()</a></code> sets
+fails on any mismatch, and on a parameter named <code>...</code>,
+<code>.required</code> or <code>.description</code>, which a schema
+cannot hold. A parameter’s description comes from its
+<code>@param</code>, which the roclet requires in the block itself,
+alone or as <code>@param x,y</code>: <code>@inheritParams</code> gives
+none to the model. <code>description</code> only describes nested types
+(array items, object fields). The tool’s <code>inputSchema</code> is a
+<code><a href="../reference/types.html">type_object()</a></code> of the parameters, in the order of the
+signature: one property per parameter, the required ones listed in
+<code>required</code>. Every <code><a href="../reference/types.html">type_object()</a></code> sets
 <code>additionalProperties: false</code>, so fields it does not describe
 are rejected, at every level.</p>
 <p>The server validates the arguments against this schema, a name given

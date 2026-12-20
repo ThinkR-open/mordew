@@ -1,5 +1,45 @@
 # Changelog
 
+## mordew 0.0.0.9134
+
+- Seven small gaps in the roclet and the definitions
+  ([\#163](https://github.com/ThinkR-open/mordew/issues/163)):
+  - `@mcpSchema` writes a `required` given as a string as an array.
+  - The registry keeps every digit of a number: `1/3` no longer comes
+    back as `0.333333333333333`.
+  - An explicit `@title` loses the spaces around it.
+  - `@mcpTool` on a block without a function gets an error that names
+    the file and the line.
+  - “at least 1 character long”, not “1 characters”.
+  - An `instructions.md` without a final line break gives no warning.
+  - `served()` keeps the scripts of two folders apart, under the same
+    relative path.
+  - The article on tools says that roxygen markup is not converted.
+
+## mordew 0.0.0.9133
+
+- `@mcpIcon` takes the path of an image file of the package, from its
+  root, and embeds it as a `data:` URI. It refuses `https:` alone, an
+  empty `sizes=`, a `mimeType` that is not an image type, and says that
+  a data URI holds no space; `mcp_server(icons = "")` gets an error that
+  names the icon
+  ([\#162](https://github.com/ThinkR-open/mordew/issues/162)).
+
+## mordew 0.0.0.9132
+
+- `@param x,y` describes both parameters of a tool or a prompt, as
+  roxygen2 reads it, and a parameter left to `@inheritParams` gets an
+  error that says a tool needs its own `@param`
+  ([\#160](https://github.com/ThinkR-open/mordew/issues/160)).
+
+## mordew 0.0.0.9131
+
+- The roclet refuses a tool or a prompt whose function takes `...`,
+  which became a required property named `"..."`, or a parameter named
+  `.required` or `.description`, which left the schema
+  ([\#154](https://github.com/ThinkR-open/mordew/issues/154),
+  [\#155](https://github.com/ThinkR-open/mordew/issues/155)).
+
 ## mordew 0.0.0.9130
 
 - [`mcp_server()`](https://thinkr-open.github.io/mordew/reference/mcp_server.md),

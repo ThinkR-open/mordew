@@ -5,13 +5,15 @@ the R documentation and the MCP definition. `@mcpTool` is what makes it
 a tool:
 [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
 also writes `@export`, so that the function is part of the R interface
-of the package, and the server serves it either way. A tag that roxygen
-does not know, such as a misspelled `@mcpTol`, only gets the warning of
-roxygen: read it, the function is then not served. The roclet stops,
-naming the function and the tag, on a known tag it cannot read, such as
-`@mcpTask` without a value, on a tag that comes once given twice, such
-as `@mcpReturns`, and on a tag of another kind, such as `@mcpCsp` on a
-tool.
+of the package, and the server serves it either way. The title and the
+description go to the model as they are written: roxygen markup, such as
+`\code{x}` or a link `[mean()]`, is not converted, so write them in
+plain text. A tag that roxygen does not know, such as a misspelled
+`@mcpTol`, only gets the warning of roxygen: read it, the function is
+then not served. The roclet stops, naming the function and the tag, on a
+known tag it cannot read, such as `@mcpTask` without a value, on a tag
+that comes once given twice, such as `@mcpReturns`, and on a tag of
+another kind, such as `@mcpCsp` on a tool.
 
 ``` r
 
@@ -45,7 +47,7 @@ Tag specification. Tag names are camelCase, as roxygen2’s own
 | `@mcpType <param> <expression>` | The parameter’s type, as an R expression (see below). Required for every parameter; naming a parameter the function does not have is an error. |
 | `@mcpReturns <kind>` | Required: `text`, `table`, `image`, `json` or `content`; drives serialisation. |
 | `@mcpOutput <expression>` | A [`type_object()`](https://thinkr-open.github.io/mordew/reference/types.md) sent as the `outputSchema`; needs `@mcpReturns json`. The result, checked against it, is sent as `structuredContent` and as JSON text. |
-| `@mcpIcon <src> [options]` | Icons for clients: an http, https or data URI, then `mimeType=`, `sizes=` (`48x48,96x96` or `any`) and `theme=` (`light` or `dark`). One tag per icon. |
+| `@mcpIcon <src> [options]` | Icons for clients: an http, https or data URI, or the path of an image file of the package from its root, such as `inst/icons/run.svg`, which the roclet embeds; then `mimeType=` (an image type), `sizes=` (`48x48,96x96` or `any`) and `theme=` (`light` or `dark`). One tag per icon. |
 | `@mcpTask <optional\|required>` | `optional` or `required`: the tool runs as a task when the client asks (2025-11-25) or supports tasks (2026-07-28), or only as one, in a background R process (see [Tasks](https://thinkr-open.github.io/mordew/articles/interaction.html#tasks)). |
 | `@mcpReadOnly` | `readOnlyHint: true`: the tool does not modify its environment. |
 | `@mcpNonDestructive` | `destructiveHint: false`. Redundant next to `@mcpReadOnly`, which already implies it. |
@@ -139,10 +141,12 @@ matches before a line break that ends the text: `^[a-z]+$` accepts
 `"abc\n"`. Write `^[a-z]+$(?!\n)` to refuse it: a client, which reads
 the pattern as JSON Schema does, reads that one the same way.
 `required = FALSE` matches a parameter that has a default value in the
-function’s signature, and only that: the roclet fails on any mismatch. A
-parameter’s description comes from its `@param`, which the roclet
-requires; `description` only describes nested types (array items, object
-fields). The tool’s `inputSchema` is a
+function’s signature, and only that: the roclet fails on any mismatch,
+and on a parameter named `...`, `.required` or `.description`, which a
+schema cannot hold. A parameter’s description comes from its `@param`,
+which the roclet requires in the block itself, alone or as `@param x,y`:
+`@inheritParams` gives none to the model. `description` only describes
+nested types (array items, object fields). The tool’s `inputSchema` is a
 [`type_object()`](https://thinkr-open.github.io/mordew/reference/types.md)
 of the parameters, in the order of the signature: one property per
 parameter, the required ones listed in `required`. Every

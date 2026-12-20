@@ -42,9 +42,10 @@ unnoticed: a clean result is not a proof.
 check_tools(
   "mordew"
 )
-#>  [1] "code_entry() calls eval()"          "code_entry() calls parse()"        
-#>  [3] "launch_workers() calls system()"    "output_schema() calls eval()"      
-#>  [5] "output_schema() calls str2lang()"   "param_type() calls eval()"         
-#>  [7] "param_type() calls str2lang()"      "schema_keywords() calls eval()"    
-#>  [9] "schema_keywords() calls str2lang()" "served() calls source()"           
+#>  [1] "as_code() calls eval()"             "as_code() calls str2lang()"        
+#>  [3] "code_entry() calls eval()"          "code_entry() calls parse()"        
+#>  [5] "launch_workers() calls system()"    "output_schema() calls eval()"      
+#>  [7] "output_schema() calls str2lang()"   "param_type() calls eval()"         
+#>  [9] "param_type() calls str2lang()"      "schema_keywords() calls eval()"    
+#> [11] "schema_keywords() calls str2lang()" "served() calls source()"           
 ```
