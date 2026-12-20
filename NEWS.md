@@ -1,3 +1,9 @@
+# mordew 0.0.0.9127
+
+* The roclet stops on an `@mcpComplete` or an `@mcpWidget` that names a
+  function the package does not have, which only failed at the call, and
+  on two `@mcpComplete` for one argument (#153).
+
 # mordew 0.0.0.9126
 
 * The roclet refuses a tag value given twice: the same parameter in two

@@ -1444,6 +1444,8 @@ test_that("@mcpWidget names the function that draws the result of a tool for its
         #' @mcpReturns html
         widget_page <- function() NULL
 
+        plot_totals <- function(value) NULL
+
         #' Year summary
         #'
         #' Returns the totals of one year.
@@ -1727,6 +1729,8 @@ test_that("@mcpComplete links an argument of a prompt to its completion function
     roxygen2::roc_proc_text(
       registry_roclet(),
       "
+      complete_run_ids <- function(value, context) NULL
+
       #' Review a run
       #'
       #' Asks for a review of one run.
@@ -1747,6 +1751,8 @@ test_that("@mcpComplete links a variable of a resource template to its completio
     roxygen2::roc_proc_text(
       registry_roclet(),
       "
+      complete_years <- function(value, context) NULL
+
       #' Runs of a year
       #'
       #' The runs of one year.
@@ -1758,6 +1764,75 @@ test_that("@mcpComplete links a variable of a resource template to its completio
     list(
       year = "complete_years"
     )
+  )
+})
+
+test_that("@mcpComplete and @mcpWidget need a function of the package, and one @mcpComplete per argument", {
+  prompt <- function(tags) {
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      paste0(
+        "
+        complete_run_ids <- function(value, context) NULL
+
+        #' Review a run
+        #'
+        #' Asks for a review of one run.
+        #' @param run_id ID of the run.
+        #' @mcpPrompt
+        ",
+        paste0(
+          "#' ",
+          tags,
+          "\n",
+          collapse = ""
+        ),
+        "review_run <- function(run_id) NULL
+        "
+      )
+    )
+  }
+
+  expect_error(
+    prompt(
+      "@mcpComplete run_id nofn"
+    ),
+    "`review_run`: `@mcpComplete` names `nofn`, which is not a function of the package.",
+    fixed = TRUE
+  )
+  expect_error(
+    prompt(
+      c(
+        "@mcpComplete run_id complete_run_ids",
+        "@mcpComplete run_id complete_run_ids"
+      )
+    ),
+    "`review_run`: `@mcpComplete run_id` is given twice.",
+    fixed = TRUE
+  )
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Year chart
+      #'
+      #' A chart of the totals of a year.
+      #' @mcpResource ui://runlog/widget
+      #' @mcpReturns html
+      widget_page <- function() NULL
+
+      #' Year summary
+      #'
+      #' Returns the totals of one year.
+      #' @mcpTool
+      #' @mcpReturns table
+      #' @mcpWidget no_such_fn
+      #' @mcpApp ui://runlog/widget
+      summarise_runs <- function() NULL
+      "
+    ),
+    "`summarise_runs`: `@mcpWidget` names `no_such_fn`, which is not a function of the package.",
+    fixed = TRUE
   )
 })
 

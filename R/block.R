@@ -148,9 +148,51 @@ completions <- function(
         "` names no argument."
       )
     }
+    if (!is.null(complete[[tag$val[[1]]]])) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpComplete ",
+        tag$val[[1]],
+        "` is given twice."
+      )
+    }
+    check_function(
+      block,
+      fun,
+      "mcpComplete",
+      tag$val[[2]]
+    )
     complete[[tag$val[[1]]]] <- tag$val[[2]]
   }
   if (length(complete) > 0) {
     complete
+  }
+}
+
+check_function <- function(
+  block,
+  fun,
+  tag,
+  name
+) {
+  if (
+    !exists(
+      name,
+      envir = environment(
+        block$object$value
+      ),
+      mode = "function"
+    )
+  ) {
+    stop(
+      "`",
+      fun,
+      "`: `@",
+      tag,
+      "` names `",
+      name,
+      "`, which is not a function of the package."
+    )
   }
 }

@@ -221,5 +221,13 @@ tool_widget <- function(
       "`: `@mcpWidget` needs `@mcpApp`, the page that shows the widget."
     )
   }
+  if (!is.null(widget)) {
+    check_function(
+      block,
+      fun,
+      "mcpWidget",
+      widget
+    )
+  }
   widget
 }
