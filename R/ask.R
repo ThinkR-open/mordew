@@ -19,13 +19,26 @@
 #'   the form, named, made by the `type_*()` functions that forms take:
 #'   strings, numbers, integers, booleans and choices.
 #' @param message The text shown to the user, or sent to the model.
-#' @param max_tokens The most tokens the model may write.
+#' @param max_tokens The most tokens the model may write, a whole number.
+#' @param system_prompt A system prompt for the model, which the client may
+#'   change or leave out.
+#' @param hints Names, or parts of names, of the models to prefer, in order.
+#' @param cost_priority,speed_priority,intelligence_priority How much cost,
+#'   speed and intelligence count in the choice of the model, from 0 to 1.
+#' @param include_context `"none"`, `"thisServer"` or `"allServers"`: the
+#'   context of the session to add to the request. The last two are
+#'   deprecated, and need a client that declares the `context` capability
+#'   of sampling.
+#' @param temperature The temperature of the model.
+#' @param stop_sequences Strings that stop the text of the model.
+#' @param metadata A named list for the provider of the model.
 #' @param request A request made by `input_form()`, `input_sample()` or
 #'   `input_roots()`.
 #'
 #' @return `ask()`: the answers, a named list of the results the client
-#'   sent: `action` and `content` for a form, `role`, `content` and `model`
-#'   for a text of the model, `roots` for the roots. It stops when the
+#'   sent: `action` and `content` for a form, `role`, `content`, `model`
+#'   and, when the client gives it, `stopReason` for a text of the model
+#'   (`"maxTokens"` when the text is cut), `roots` for the roots. It stops when the
 #'   answer to a form has no such `action`, or when the `content` of an
 #'   accepted form does not fit the form. `can_ask()`: `TRUE` or `FALSE`.
 #'   The others: a request.
@@ -245,21 +258,157 @@ input_form <- function(
 #' @export
 input_sample <- function(
   message,
-  max_tokens = 1000
+  max_tokens = 1000,
+  system_prompt = NULL,
+  hints = NULL,
+  cost_priority = NULL,
+  speed_priority = NULL,
+  intelligence_priority = NULL,
+  include_context = NULL,
+  temperature = NULL,
+  stop_sequences = NULL,
+  metadata = NULL
 ) {
+  arguments <- as.list(
+    environment()
+  )
+  for (name in names(arguments)) {
+    check <- sample_checks()[[name]]
+    if (!check$valid(arguments[[name]])) {
+      stop(
+        "`",
+        name,
+        "` must be ",
+        check$what,
+        ".",
+        call. = FALSE
+      )
+    }
+  }
   new_input(
     "sampling/createMessage",
-    list(
-      messages = list(
-        list(
-          role = "user",
-          content = list(
-            type = "text",
-            text = message
+    drop_nulls(
+      list(
+        messages = list(
+          list(
+            role = "user",
+            content = list(
+              type = "text",
+              text = message
+            )
           )
-        )
-      ),
-      maxTokens = max_tokens
+        ),
+        maxTokens = max_tokens,
+        systemPrompt = system_prompt,
+        modelPreferences = drop_nulls(
+          list(
+            hints = if (!is.null(hints)) {
+              lapply(
+                hints,
+                function(name) {
+                  list(
+                    name = name
+                  )
+                }
+              )
+            },
+            costPriority = cost_priority,
+            speedPriority = speed_priority,
+            intelligencePriority = intelligence_priority
+          )
+        ),
+        includeContext = include_context,
+        temperature = temperature,
+        stopSequences = if (!is.null(stop_sequences)) {
+          as.list(
+            stop_sequences
+          )
+        },
+        metadata = metadata
+      )
+    )
+  )
+}
+
+drop_nulls <- function(
+  x
+) {
+  kept <- Filter(
+    Negate(is.null),
+    x
+  )
+  if (length(kept) > 0) kept
+}
+
+optional <- function(
+  valid
+) {
+  function(x) {
+    is.null(x) || valid(x)
+  }
+}
+
+is_texts <- function(
+  x
+) {
+  is.character(x) && !anyNA(x)
+}
+
+is_share <- function(
+  x
+) {
+  is_finite_number(x) && x >= 0 && x <= 1
+}
+
+sample_checks <- function() {
+  list(
+    message = list(
+      valid = is_string,
+      what = "a string"
+    ),
+    max_tokens = list(
+      valid = function(x) {
+        is_finite_number(x) && x >= 1 && x == trunc(x)
+      },
+      what = "a whole number, 1 or more"
+    ),
+    system_prompt = list(
+      valid = optional(is_string),
+      what = "a string"
+    ),
+    hints = list(
+      valid = optional(is_texts),
+      what = "strings"
+    ),
+    cost_priority = list(
+      valid = optional(is_share),
+      what = "a number from 0 to 1"
+    ),
+    speed_priority = list(
+      valid = optional(is_share),
+      what = "a number from 0 to 1"
+    ),
+    intelligence_priority = list(
+      valid = optional(is_share),
+      what = "a number from 0 to 1"
+    ),
+    include_context = list(
+      valid = optional(function(x) {
+        is_string(x) && x %in% c("none", "thisServer", "allServers")
+      }),
+      what = "\"none\", \"thisServer\" or \"allServers\""
+    ),
+    temperature = list(
+      valid = optional(is_finite_number),
+      what = "a number"
+    ),
+    stop_sequences = list(
+      valid = optional(is_texts),
+      what = "strings"
+    ),
+    metadata = list(
+      valid = optional(is_object),
+      what = "a named list"
     )
   )
 }
@@ -322,10 +471,20 @@ input_supported <- function(
     ),
     "sampling/createMessage" = is.list(
       client[["sampling"]]
-    ),
+    ) &&
+      (!uses_context(request) ||
+        is.list(client[["sampling"]][["context"]])),
     "roots/list" = is.list(
       client[["roots"]]
     )
+  )
+}
+
+uses_context <- function(
+  request
+) {
+  isTRUE(
+    request$params$includeContext %in% c("thisServer", "allServers")
   )
 }
 
@@ -344,16 +503,16 @@ unmet_needs <- function(
   )
   if (!is.null(unmet)) {
     input_needs(
-      unmet$method
+      unmet
     )
   }
 }
 
 input_needs <- function(
-  method
+  request
 ) {
   switch(
-    method,
+    request$method,
     "elicitation/create" = list(
       need = "the form mode of elicitation",
       required = list(
@@ -362,12 +521,23 @@ input_needs <- function(
         )
       )
     ),
-    "sampling/createMessage" = list(
-      need = "sampling",
-      required = list(
-        sampling = empty_object()
+    "sampling/createMessage" = if (uses_context(request)) {
+      list(
+        need = "sampling with context",
+        required = list(
+          sampling = list(
+            context = empty_object()
+          )
+        )
       )
-    ),
+    } else {
+      list(
+        need = "sampling",
+        required = list(
+          sampling = empty_object()
+        )
+      )
+    },
     "roots/list" = list(
       need = "roots",
       required = list(

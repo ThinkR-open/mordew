@@ -1067,7 +1067,7 @@ test_that("the front signs the requestState with MORDEW_STATE_KEY, or a random k
 test_that("a request for roots needs the roots capability, and a state is tied to the URI of a resource", {
   expect_identical(
     input_needs(
-      "roots/list"
+      input_roots()
     ),
     list(
       need = "roots",
@@ -1086,5 +1086,157 @@ test_that("a request for roots needs the roots capability, and a state is tied t
       )
     ),
     "^resources/read runlog://latest [0-9a-f]{64}$"
+  )
+})
+
+test_that("input_sample() sends every parameter of sampling/createMessage it is given", {
+  expect_identical(
+    input_sample(
+      "Write one sentence about a long run.",
+      max_tokens = 200L,
+      system_prompt = "You coach runners.",
+      hints = "claude",
+      cost_priority = 0.2,
+      speed_priority = 0,
+      intelligence_priority = 1,
+      include_context = "none",
+      temperature = 0.5,
+      stop_sequences = "\n",
+      metadata = list(
+        team = "trail"
+      )
+    )$params,
+    list(
+      messages = list(
+        list(
+          role = "user",
+          content = list(
+            type = "text",
+            text = "Write one sentence about a long run."
+          )
+        )
+      ),
+      maxTokens = 200L,
+      systemPrompt = "You coach runners.",
+      modelPreferences = list(
+        hints = list(
+          list(
+            name = "claude"
+          )
+        ),
+        costPriority = 0.2,
+        speedPriority = 0,
+        intelligencePriority = 1
+      ),
+      includeContext = "none",
+      temperature = 0.5,
+      stopSequences = list(
+        "\n"
+      ),
+      metadata = list(
+        team = "trail"
+      )
+    )
+  )
+})
+
+test_that("input_sample() names the argument it refuses", {
+  wrong <- list(
+    list(list(message = NA), "`message` must be a string."),
+    list(
+      list(max_tokens = "x"),
+      "`max_tokens` must be a whole number, 1 or more."
+    ),
+    list(
+      list(max_tokens = NA),
+      "`max_tokens` must be a whole number, 1 or more."
+    ),
+    list(
+      list(max_tokens = c(1, 2)),
+      "`max_tokens` must be a whole number, 1 or more."
+    ),
+    list(
+      list(max_tokens = 0.5),
+      "`max_tokens` must be a whole number, 1 or more."
+    ),
+    list(list(system_prompt = 1), "`system_prompt` must be a string."),
+    list(list(hints = NA_character_), "`hints` must be strings."),
+    list(
+      list(cost_priority = 2),
+      "`cost_priority` must be a number from 0 to 1."
+    ),
+    list(
+      list(speed_priority = -1),
+      "`speed_priority` must be a number from 0 to 1."
+    ),
+    list(
+      list(intelligence_priority = "high"),
+      "`intelligence_priority` must be a number from 0 to 1."
+    ),
+    list(
+      list(include_context = "everything"),
+      "`include_context` must be \"none\", \"thisServer\" or \"allServers\"."
+    ),
+    list(list(temperature = "hot"), "`temperature` must be a number."),
+    list(list(stop_sequences = 1), "`stop_sequences` must be strings."),
+    list(list(metadata = list(1)), "`metadata` must be a named list.")
+  )
+  for (case in wrong) {
+    expect_error(
+      do.call(
+        input_sample,
+        utils::modifyList(
+          list(
+            message = "Write."
+          ),
+          case[[1]]
+        )
+      ),
+      case[[2]],
+      fixed = TRUE
+    )
+  }
+})
+
+test_that("a request that includes context needs the context capability of sampling", {
+  with_context <- input_sample(
+    "Write.",
+    include_context = "thisServer"
+  )
+
+  expect_identical(
+    c(
+      input_supported(
+        with_context,
+        list(
+          sampling = empty_object()
+        )
+      ),
+      input_supported(
+        with_context,
+        list(
+          sampling = list(
+            context = empty_object()
+          )
+        )
+      )
+    ),
+    c(
+      FALSE,
+      TRUE
+    )
+  )
+  expect_identical(
+    input_needs(
+      with_context
+    ),
+    list(
+      need = "sampling with context",
+      required = list(
+        sampling = list(
+          context = empty_object()
+        )
+      )
+    )
   )
 })

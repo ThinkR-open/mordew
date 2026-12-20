@@ -12,7 +12,19 @@ ask(...)
 
 input_form(message, ...)
 
-input_sample(message, max_tokens = 1000)
+input_sample(
+  message,
+  max_tokens = 1000,
+  system_prompt = NULL,
+  hints = NULL,
+  cost_priority = NULL,
+  speed_priority = NULL,
+  intelligence_priority = NULL,
+  include_context = NULL,
+  temperature = NULL,
+  stop_sequences = NULL,
+  metadata = NULL
+)
 
 input_roots()
 
@@ -25,15 +37,35 @@ strings, numbers, integers, booleans and choices.}
 
 \item{message}{The text shown to the user, or sent to the model.}
 
-\item{max_tokens}{The most tokens the model may write.}
+\item{max_tokens}{The most tokens the model may write, a whole number.}
+
+\item{system_prompt}{A system prompt for the model, which the client may
+change or leave out.}
+
+\item{hints}{Names, or parts of names, of the models to prefer, in order.}
+
+\item{cost_priority, speed_priority, intelligence_priority}{How much cost,
+speed and intelligence count in the choice of the model, from 0 to 1.}
+
+\item{include_context}{\code{"none"}, \code{"thisServer"} or \code{"allServers"}: the
+context of the session to add to the request. The last two are
+deprecated, and need a client that declares the \code{context} capability
+of sampling.}
+
+\item{temperature}{The temperature of the model.}
+
+\item{stop_sequences}{Strings that stop the text of the model.}
+
+\item{metadata}{A named list for the provider of the model.}
 
 \item{request}{A request made by \code{input_form()}, \code{input_sample()} or
 \code{input_roots()}.}
 }
 \value{
 \code{ask()}: the answers, a named list of the results the client
-sent: \code{action} and \code{content} for a form, \code{role}, \code{content} and \code{model}
-for a text of the model, \code{roots} for the roots. It stops when the
+sent: \code{action} and \code{content} for a form, \code{role}, \code{content}, \code{model}
+and, when the client gives it, \code{stopReason} for a text of the model
+(\code{"maxTokens"} when the text is cut), \code{roots} for the roots. It stops when the
 answer to a form has no such \code{action}, or when the \code{content} of an
 accepted form does not fit the form. \code{can_ask()}: \code{TRUE} or \code{FALSE}.
 The others: a request.

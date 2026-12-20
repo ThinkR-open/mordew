@@ -1,3 +1,14 @@
+# mordew 0.0.0.9159
+
+* `input_sample()` takes every parameter of `sampling/createMessage`:
+  `system_prompt`, `hints` and the cost, speed and intelligence
+  priorities of the model, `include_context`, `temperature`,
+  `stop_sequences` and `metadata`. It checks each one, `max_tokens` and
+  `message` included, with an error that names it, and a request that
+  includes context needs a client that declares it. A text of the model
+  cut at its token limit no longer reaches an `@mcpSample` tool as a
+  whole one: the call gets an `isError` result (#148).
+
 # mordew 0.0.0.9158
 
 * processx moves to `Imports`: it carries the client of `call_tool()`,

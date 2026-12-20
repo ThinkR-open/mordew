@@ -210,6 +210,11 @@ sample_outcome <- function(
       )
     )
   }
+  if (identical(answer$result$stopReason, "maxTokens")) {
+    return(
+      "The model of the client reached its token limit: its text is cut."
+    )
+  }
   content <- answer$result$content
   text <- unlist(
     lapply(

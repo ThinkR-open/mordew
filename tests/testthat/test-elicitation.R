@@ -1329,4 +1329,18 @@ test_that("the text of the model for @mcpSample is checked against the type of i
     ),
     "^The text of the model does not fit `note`: Field `note` must "
   )
+  expect_identical(
+    outcome(
+      list(
+        result = list(
+          content = list(
+            type = "text",
+            text = "Tir"
+          ),
+          stopReason = "maxTokens"
+        )
+      )
+    ),
+    "The model of the client reached its token limit: its text is cut."
+  )
 })
