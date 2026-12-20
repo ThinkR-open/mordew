@@ -45,7 +45,8 @@ type_array(
 type_object(..., .required = TRUE, .description = NULL)
 }
 \arguments{
-\item{pattern}{A regular expression the string must match.}
+\item{pattern}{A regular expression the string must match, which must
+compile as a Perl-compatible expression.}
 
 \item{format}{\code{"email"}, \code{"uri"}, \code{"date"} or \code{"date-time"}.}
 

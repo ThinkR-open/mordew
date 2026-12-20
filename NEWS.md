@@ -1,3 +1,9 @@
+# mordew 0.0.0.9115
+
+* `type_string()`, and so the roclet, refuses a `pattern` that does not
+  compile, and an error of the validation of the arguments comes back as
+  an `isError` result rather than as a worker that stopped (#167).
+
 # mordew 0.0.0.9114
 
 * Arguments with a name given twice, such as `{"n":1,"n":2}` or a field

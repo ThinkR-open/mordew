@@ -56,7 +56,8 @@ new_type <- function(
 #' of a form in [input_form()]. Forms take strings, numbers, integers,
 #' booleans and choices, single or as an array.
 #'
-#' @param pattern A regular expression the string must match.
+#' @param pattern A regular expression the string must match, which must
+#'   compile as a Perl-compatible expression.
 #' @param format `"email"`, `"uri"`, `"date"` or `"date-time"`.
 #' @param min_length,max_length Bounds on the number of characters.
 #' @param min,max Bounds on the value.
@@ -128,6 +129,9 @@ type_string <- function(
     ),
     count = TRUE
   )
+  check_pattern(
+    pattern
+  )
   new_type(
     required,
     type = "string",
@@ -137,6 +141,31 @@ type_string <- function(
     maxLength = max_length,
     description = description
   )
+}
+
+check_pattern <- function(
+  pattern
+) {
+  compiles <- is.null(pattern) ||
+    (is_string(pattern) &&
+      tryCatch(
+        is.logical(
+          grepl(
+            pattern,
+            "",
+            perl = TRUE
+          )
+        ),
+        condition = function(condition) {
+          FALSE
+        }
+      ))
+  if (!compiles) {
+    stop(
+      "`pattern` must be a regular expression that compiles.",
+      call. = FALSE
+    )
+  }
 }
 
 #' @rdname types

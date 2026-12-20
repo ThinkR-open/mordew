@@ -162,6 +162,21 @@ test_that("type_string() refuses a format that MCP forms do not know", {
   )
 })
 
+test_that("type_string() refuses a pattern that does not compile", {
+  for (pattern in list(
+    "(",
+    1
+  )) {
+    expect_error(
+      type_string(
+        pattern = pattern
+      ),
+      "`pattern` must be a regular expression that compiles.",
+      fixed = TRUE
+    )
+  }
+})
+
 test_that("type_enum() gives each value its title", {
   expect_equal(
     type_enum(

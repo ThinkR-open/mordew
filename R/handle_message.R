@@ -184,9 +184,12 @@ tools_call <- function(
   arguments <- as.list(
     params[["arguments"]]
   )
-  invalid <- validate_arguments(
-    arguments,
-    entry$tool$inputSchema
+  invalid <- tryCatch(
+    validate_arguments(
+      arguments,
+      entry$tool$inputSchema
+    ),
+    error = conditionMessage
   )
   if (!is.null(invalid)) {
     return(

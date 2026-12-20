@@ -2040,6 +2040,45 @@ test_that("handle_message() sends invalid arguments as an isError result", {
   )
 })
 
+test_that("handle_message() sends an error of the validation as an isError result", {
+  summarise_runs <- function(
+    surface
+  ) {
+    "12 runs."
+  }
+  registry <- summarise_runs_registry()
+  registry$summarise_runs$tool$inputSchema$properties$surface$pattern <- "("
+
+  response <- suppressWarnings(
+    handle_message(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        method = "tools/call",
+        params = list(
+          name = "summarise_runs",
+          arguments = list(
+            surface = "road"
+          )
+        )
+      ),
+      entries = list(
+        registry = registry,
+        envir = environment()
+      )
+    )
+  )
+
+  expect_true(
+    response$result$isError
+  )
+  expect_match(
+    response$result$content[[1]]$text,
+    "invalid regular expression",
+    fixed = TRUE
+  )
+})
+
 test_that("handle_message() sends a serialisation error as an isError result", {
   summarise_runs <- function(
     surface
