@@ -45,7 +45,11 @@ mordew::create_mordew(
 
 It then opens the package: as a project in RStudio, or by moving the
 working directory into it elsewhere. `open = FALSE` turns this off. The
-rest of this article runs in the folder of the package.
+rest of this article runs in the folder of the package: the functions
+that write or read it take its path in `mordew_wd`, which defaults to
+`get_mordew_wd()`, the `mordew.wd` option when it is set and the working
+directory otherwise, so `options(mordew.wd = "runlog")` works on it from
+another folder.
 
 Its `DESCRIPTION` adds `mordew::registry_roclet` to the roclets of
 roxygen, its extensions, so that `devtools::document()` writes the
@@ -169,7 +173,8 @@ question about these runs, and for nothing else.
 
 What `create_mordew()`, `add_tool()`, `add_resource()`, `add_prompt()`,
 `add_app()`, `add_widget()`, `add_skill()`,
-`add_dockerfile()` and `add_connect()` generate:
+`add_dockerfile()`, `add_connect()` and `add_mcp_client_config()`
+generate:
 
 ```
 runlog/
@@ -212,6 +217,8 @@ runlog/
 │   └── evals.R                  # behavioural evals, not run by R CMD check
 ├── .github/workflows/evals.yaml # runs dev/evals.R, started by hand, keeps dev/evals.csv
 ├── Dockerfile
+├── .dockerignore                # keeps .Renviron and .env out of the image
+├── runlog.json                  # MCP configuration for Claude Code
 └── _server.yml                  # Posit Connect
 ```
 

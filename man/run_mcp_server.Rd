@@ -65,8 +65,9 @@ for the calls: with more, the tasks may hold every worker, and the
 calls then wait for one of them to end. A task that comes beyond gets
 an error asking to retry later.}
 
-\item{task_requests}{Task requests (\code{tasks/get}, \code{tasks/result} and
-\code{tasks/cancel}, together) answered per second to each session,
+\item{task_requests}{Task requests (\code{tasks/get}, \code{tasks/result},
+\code{tasks/cancel} and \code{tasks/update}, together) answered per second to
+each session,
 counted as the completions are; the others get an error asking to
 retry later. \code{Inf} answers them all.}
 }

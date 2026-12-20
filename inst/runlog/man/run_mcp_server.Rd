@@ -8,7 +8,8 @@ run_mcp_server(...)
 }
 \arguments{
 \item{...}{Passed to \code{\link[mordew:run_mcp_server]{mordew::run_mcp_server()}}: \code{transport}, \code{host},
-\code{port}, \code{workers}, \code{timeout}, \code{queue} and \code{token}.}
+\code{port}, \code{workers}, \code{timeout}, \code{queue}, \code{token}, \code{completions},
+\code{tool_calls}, \code{tasks} and \code{task_requests}.}
 }
 \description{
 Serves the package's tools to MCP clients: over stdio by default, to the

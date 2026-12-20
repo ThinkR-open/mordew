@@ -5,7 +5,8 @@
 #' `transport = "http"`.
 #'
 #' @param ... Passed to [mordew::run_mcp_server()]: `transport`, `host`,
-#'   `port`, `workers`, `timeout`, `queue` and `token`.
+#'   `port`, `workers`, `timeout`, `queue`, `token`, `completions`,
+#'   `tool_calls`, `tasks` and `task_requests`.
 #'
 #' @export
 run_mcp_server <- function(

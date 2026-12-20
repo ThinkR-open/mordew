@@ -74,7 +74,7 @@ separate CI job started by hand, before releases and whenever a tool
 description, the system prompt or the model changes.
 
 ```r
-# dev/evals.R, created by create_mordew(), with the cases of runlog
+# dev/evals.R of runlog: create_mordew() writes the file, the cases are to write
 cases <- list(
   mordew::eval_case(
     "Show me my long runs in 2024.",
@@ -211,7 +211,7 @@ the official conformance suite against it, through `npx`: by default the
 twelve that need no tool of the suite, such as `server-initialize`,
 `tools-list` or `dns-rebinding-protection`. It stops, naming them, on the
 scenarios that ran no check, as when `npx` fails without network or a
-scenario is not one the suite knows. The server and
+scenario is not one the suite knows, and does not run on Windows yet. The server and
 `{mordew}`'s client share one reading of the protocol, so a mistake in it
 would pass unnoticed between them: the suite, written by others, catches
 it. `mcp_client()`, `mcp_request()` and `mcp_close()` talk to any MCP

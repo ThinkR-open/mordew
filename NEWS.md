@@ -1,3 +1,16 @@
+# mordew 0.0.0.9171
+
+* Eleven passages of the documentation brought in line with the code
+  (#218): `task_requests` counts `tasks/update` too; the `run.R` of a new
+  package names the eleven options of `run_mcp_server()`; the article on
+  testing says that `create_mordew()` writes `dev/evals.R` without the
+  cases of runlog and that `expect_conformance()` does not run on Windows;
+  the coverage article lists the `tasks/*` methods; the getting started
+  article tells `get_mordew_wd()` and the `mordew.wd` option, and shows
+  `.dockerignore` and `runlog.json`; the README tells no more phases and
+  its roadmap no longer asks for the size of the pool. DESCRIPTION asks
+  for ellmer 0.3.0, and gives its `Language` and `SystemRequirements`.
+
 # mordew 0.0.0.9170
 
 * The article on servers in a script gives the default `timeout` of

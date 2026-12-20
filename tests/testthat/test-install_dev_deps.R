@@ -51,12 +51,12 @@ test_that("suggested_versions() gives the least version mordew asks for each pac
     suggested_versions()[c(
       "dockerfiler",
       "testthat",
-      "ellmer"
+      "ggplot2"
     )],
     c(
       dockerfiler = "1.0.1",
       testthat = "3.0.0",
-      ellmer = "0"
+      ggplot2 = "0"
     )
   )
 })

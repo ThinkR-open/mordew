@@ -39,8 +39,9 @@
 #'   for the calls: with more, the tasks may hold every worker, and the
 #'   calls then wait for one of them to end. A task that comes beyond gets
 #'   an error asking to retry later.
-#' @param task_requests Task requests (`tasks/get`, `tasks/result` and
-#'   `tasks/cancel`, together) answered per second to each session,
+#' @param task_requests Task requests (`tasks/get`, `tasks/result`,
+#'   `tasks/cancel` and `tasks/update`, together) answered per second to
+#'   each session,
 #'   counted as the completions are; the others get an error asking to
 #'   retry later. `Inf` answers them all.
 #' @param token Secret that every HTTP request but `GET /health` must send

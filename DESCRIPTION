@@ -1,6 +1,6 @@
 Package: mordew
 Title: Build, Test and Ship 'MCP' Servers as R Packages
-Version: 0.0.0.9170
+Version: 0.0.0.9171
 Authors@R: c(
     person("Colin", "Fay", , "contact@colinfay.me", role = c("cre", "aut"),
            comment = c(ORCID = "0000-0001-7343-1846")),
@@ -28,12 +28,13 @@ Imports:
     utils,
     yaml
 Encoding: UTF-8
+Language: en-US
 Roxygen: list(markdown = TRUE)
 Suggests: 
     codetools,
     curl,
     dockerfiler (>= 1.0.1),
-    ellmer,
+    ellmer (>= 0.3.0),
     ggplot2,
     htmltools,
     knitr,
@@ -44,6 +45,8 @@ Suggests:
     roxygen2,
     withr
 VignetteBuilder: knitr
+SystemRequirements: Node.js, for expect_conformance(); the Claude Code
+    CLI, for run_evals() and claude_tool_calls()
 Config/testthat/edition: 3
 Config/Needs/website: ThinkR-open/golemversetemplate
 RoxygenNote: 7.3.3
