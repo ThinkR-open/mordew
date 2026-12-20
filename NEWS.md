@@ -1,3 +1,10 @@
+# mordew 0.0.0.9092
+
+* `add_tool()`, `add_prompt()`, `add_resource()`, `add_app()` and
+  `add_widget()` refuse a name R already uses, in base R or a package R
+  attaches by default, such as `print` or `lm`, and `...` or `..1`: the
+  function of the package would hide it (#188).
+
 # mordew 0.0.0.9091
 
 * `add_tool()`, `add_prompt()`, `add_resource()`, `add_app()` and

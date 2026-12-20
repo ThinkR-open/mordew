@@ -5,7 +5,8 @@
 #' file, from templates. It stops, and writes nothing, when one of these
 #' files already exists.
 #'
-#' @param name Name of the prompt.
+#' @param name Name of the prompt: a syntactic name that R does not already
+#'   use, unlike `print` or `lm`.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
 #' @return Nothing: called to write the two files.

@@ -8,7 +8,8 @@
 #' JavaScript, use [add_widget()]. It stops, and writes nothing, when one
 #' of these files already exists.
 #'
-#' @param name Name of the app.
+#' @param name Name of the app: a syntactic name that R does not already
+#'   use, unlike `print` or `lm`.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
 #' @return Nothing: called to write the three files. A message gives the tag

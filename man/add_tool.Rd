@@ -7,7 +7,8 @@
 add_tool(name, mordew_wd = get_mordew_wd())
 }
 \arguments{
-\item{name}{Name of the tool.}
+\item{name}{Name of the tool: a syntactic name that R does not already
+use, unlike \code{print} or \code{lm}.}
 
 \item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }

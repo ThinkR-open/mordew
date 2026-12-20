@@ -198,6 +198,38 @@ test_that("add_tool() adds a tool the registry roclet registers", {
   )
 })
 
+test_that("add_tool() refuses a name R already uses", {
+  path <- file.path(
+    tempfile(),
+    "runlog"
+  )
+  create_mordew_quietly(
+    path
+  )
+
+  for (name in c(
+    "print",
+    "list",
+    "T",
+    "lm",
+    "...",
+    "..1"
+  )) {
+    expect_error(
+      add_tool(
+        name,
+        mordew_wd = path
+      ),
+      paste0(
+        "`",
+        name,
+        "` is a name R already uses: the tool's function would hide it."
+      ),
+      fixed = TRUE
+    )
+  }
+})
+
 test_that("add_tool() refuses a name that is not syntactic before writing", {
   path <- file.path(
     tempfile(),

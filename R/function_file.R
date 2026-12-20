@@ -20,6 +20,19 @@ function_file <- function(
       "'s function."
     )
   }
+  if (
+    used_by_r(
+      name
+    )
+  ) {
+    stop(
+      "`",
+      name,
+      "` is a name R already uses: the ",
+      kind,
+      "'s function would hide it."
+    )
+  }
   path <- file.path(
     mordew_wd,
     "R",
@@ -73,6 +86,30 @@ function_file <- function(
     )
   }
   path
+}
+
+used_by_r <- function(
+  name
+) {
+  grepl(
+    "^[.][.]([.]|[0-9]+)$",
+    name
+  ) ||
+    name %in%
+      unlist(
+        lapply(
+          c(
+            "base",
+            "stats",
+            "utils",
+            "graphics",
+            "grDevices",
+            "methods",
+            "datasets"
+          ),
+          getNamespaceExports
+        )
+      )
 }
 
 test_file <- function(

@@ -6,7 +6,8 @@
 #' your own, use [add_app()]. It stops, and writes nothing, when one of
 #' these files already exists.
 #'
-#' @param name Name of the widget.
+#' @param name Name of the widget: a syntactic name that R does not already
+#'   use, unlike `print` or `lm`.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
 #' @return Nothing: called to write the four files. A message gives the tags
