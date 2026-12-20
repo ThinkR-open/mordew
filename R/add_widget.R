@@ -3,8 +3,9 @@
 #' Creates, from templates, the function that draws the value of a tool as
 #' an htmlwidget, such as a plotly chart, the page that shows it, with the
 #' URI `ui://<package>/<name>_page`, and their test files. For a page of
-#' your own, use [add_app()]. It stops, and writes nothing, when one of
-#' these files already exists.
+#' your own, use [add_app()]. It adds htmlwidgets and htmltools to the
+#' `Imports` of the package, which the server needs to send the widget. It
+#' stops, and writes nothing, when one of these files already exists.
 #'
 #' @param name Name of the widget: a syntactic name that R does not already
 #'   use, unlike `print` or `lm`.
@@ -77,6 +78,13 @@ add_widget <- function(
     page_name,
     mordew_wd
   )
+  add_imports(
+    mordew_wd,
+    c(
+      "htmlwidgets",
+      "htmltools"
+    )
+  )
   show_tags(
     c(
       app_tag(
@@ -88,5 +96,76 @@ add_widget <- function(
         name
       )
     )
+  )
+}
+
+add_imports <- function(
+  mordew_wd,
+  packages
+) {
+  file <- file.path(
+    mordew_wd,
+    "DESCRIPTION"
+  )
+  fields <- colnames(
+    read.dcf(
+      file
+    )
+  )
+  description <- read.dcf(
+    file,
+    keep.white = fields
+  )
+  imports <- trimws(
+    strsplit(
+      description[1, "Imports"],
+      ","
+    )[[1]]
+  )
+  missing <- setdiff(
+    packages,
+    sub(
+      "[ (].*",
+      "",
+      imports
+    )
+  )
+  if (length(missing) == 0) {
+    return(
+      invisible()
+    )
+  }
+  description[1, "Imports"] <- paste0(
+    "\n    ",
+    paste(
+      c(
+        imports,
+        missing
+      ),
+      collapse = ",\n    "
+    )
+  )
+  write.dcf(
+    description,
+    file,
+    keep.white = fields
+  )
+  writeLines(
+    sub(
+      " +$",
+      "",
+      readLines(
+        file
+      )
+    ),
+    file
+  )
+  message(
+    "Added to the Imports of DESCRIPTION: ",
+    paste(
+      missing,
+      collapse = ", "
+    ),
+    "."
   )
 }

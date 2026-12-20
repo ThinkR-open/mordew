@@ -140,3 +140,48 @@ test_that("add_widget() refuses the name of a page that is already there, and wr
     )
   )
 })
+
+test_that("add_widget() adds htmlwidgets and htmltools to the Imports of the package, once", {
+  path <- local_runlog()
+  for (name in c(
+    "plot_totals",
+    "map_runs"
+  )) {
+    suppressMessages(
+      add_widget(
+        name,
+        mordew_wd = path
+      )
+    )
+  }
+  description <- readLines(
+    file.path(
+      path,
+      "DESCRIPTION"
+    )
+  )
+
+  expect_identical(
+    description[seq(
+      grep(
+        "^Imports:",
+        description
+      ),
+      length.out = 4
+    )],
+    c(
+      "Imports:",
+      "    mordew,",
+      "    htmlwidgets,",
+      "    htmltools"
+    )
+  )
+  expect_false(
+    any(
+      grepl(
+        " $",
+        description
+      )
+    )
+  )
+})

@@ -1,3 +1,9 @@
+# mordew 0.0.0.9163
+
+* The test that `add_app()` writes fails while the `TODO` of `draw()` is
+  in the page, where it passed on the page as written. `add_widget()` adds
+  htmlwidgets and htmltools to the `Imports` of the package (#187).
+
 # mordew 0.0.0.9162
 
 * The widget page and the page of `add_app()` handle

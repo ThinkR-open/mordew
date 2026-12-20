@@ -103,6 +103,18 @@ test_that("add_app() writes the test that reads the page through an MCP client",
     ),
     'mordew::expect_resource\\(\\s*"ui://runlog/year_chart"'
   )
+  expect_match(
+    read_text(
+      file.path(
+        path,
+        "tests",
+        "testthat",
+        "test-app_year_chart.R"
+      )
+    ),
+    "Write draw() in inst/app/year_chart.html, and remove its TODO.",
+    fixed = TRUE
+  )
 })
 
 test_that("add_app() gives the tag to paste on the tool", {

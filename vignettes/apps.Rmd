@@ -23,7 +23,8 @@ says what a page sends and receives.
 
 `add_app("year_chart")` creates the page in `inst/app/year_chart.html`,
 the resource that serves it in `R/app_year_chart.R`, and the test that
-reads it through a client. It also gives the tag to paste on the tool,
+reads it through a client, which fails while the `TODO` of `draw()` is
+in the page. It also gives the tag to paste on the tool,
 `@mcpApp ui://runlog/year_chart`. To draw an htmlwidget without writing
 JavaScript, see [Widgets](#widgets).
 
@@ -148,7 +149,8 @@ still gets its result. Since the list then depends on the client, a
 
 `add_widget("plot_totals")` creates the function that draws the widget in
 `R/widget_plot_totals.R`, the page that shows it in
-`R/app_plot_totals_page.R`, and their tests. It gives the two tags to
+`R/app_plot_totals_page.R`, and their tests, and adds htmlwidgets and
+htmltools to the `Imports` of the package. It gives the two tags to
 paste on the tool, `@mcpApp ui://runlog/plot_totals_page` and
 `@mcpWidget plot_totals`.
 
