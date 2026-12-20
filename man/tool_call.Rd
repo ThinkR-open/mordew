@@ -4,13 +4,12 @@
 \alias{tool_call}
 \title{Describe a tool call}
 \usage{
-tool_call(tool, ...)
+tool_call(...)
 }
 \arguments{
-\item{tool}{Name of the tool.}
-
-\item{...}{Arguments of the call, named: the model must pass exactly
-these. Wrap a value in \code{\link[=partial]{partial()}} to accept part of it.}
+\item{...}{The name of the tool, first and without a name, then the
+arguments of the call, named: the model must pass exactly these. Wrap
+a value in \code{\link[=partial]{partial()}} to accept part of it.}
 }
 \value{
 A list with elements \code{tool} and \code{args}.

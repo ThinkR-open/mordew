@@ -1,3 +1,10 @@
+# mordew 0.0.0.9150
+
+* `tool_call()` takes a parameter named `to`, `t` or `tool`: R matched
+  these to its `tool` argument, and `tool_call("convert", to = "pdf")`
+  stopped. The name of the tool is its first argument without a name
+  (#206).
+
 # mordew 0.0.0.9149
 
 * The evals compare the arguments of a call as JSON holds them: `"2024"`
