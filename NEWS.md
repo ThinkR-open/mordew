@@ -1,3 +1,9 @@
+# mordew 0.0.0.9144
+
+* The Dockerfile of `add_dockerfile()` installs `{mordew}` from GitHub
+  where dockerfiler wrote `remotes::install_version("mordew", ...)`, which
+  cannot work while the package is not on CRAN (#193).
+
 # mordew 0.0.0.9143
 
 * `run_mcp_server()` checks `host`, `port` and the settings that are whole

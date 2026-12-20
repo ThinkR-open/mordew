@@ -68,6 +68,23 @@ test_that("add_dockerfile() refuses a folder that is not a package, and keeps an
   )
 })
 
+test_that("install_from_github() installs mordew from GitHub where the Dockerfile asks CRAN for a version", {
+  expect_identical(
+    install_from_github(
+      c(
+        "RUN Rscript -e 'remotes::install_version(\"mordew\",upgrade=\"never\", version = \"0.0.0.9084\")'",
+        "RUN Rscript -e 'remotes::install_version(\"jsonlite\",upgrade=\"never\", version = \"2.0.0\")'",
+        "RUN Rscript -e 'remotes::install_github(\"thinkr-open/mordew@abc\")'"
+      )
+    ),
+    c(
+      "RUN Rscript -e 'remotes::install_github(\"ThinkR-open/mordew\")'",
+      "RUN Rscript -e 'remotes::install_version(\"jsonlite\",upgrade=\"never\", version = \"2.0.0\")'",
+      "RUN Rscript -e 'remotes::install_github(\"thinkr-open/mordew@abc\")'"
+    )
+  )
+})
+
 test_that("add_dockerfile() keeps the Dockerfile out of the build", {
   skip_if_not_installed(
     "dockerfiler"

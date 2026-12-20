@@ -214,8 +214,12 @@ docker build -t runlog .
 docker run -e MORDEW_TOKEN=... -p 8080:8080 runlog
 ```
 
-Two things to know:
+Three things to know:
 
+- **`{mordew}` is installed from GitHub**, since it is not on CRAN yet:
+  where dockerfiler writes `remotes::install_version("mordew", ...)`,
+  for a `{mordew}` installed from a folder, `add_dockerfile()` writes
+  `remotes::install_github("ThinkR-open/mordew")` in its place.
 - **`add_dockerfile()` needs dockerfiler 1.0.1 or later**. It computes
   the system requirements with pak, `{mordew}` from `Remotes` included,
   and runs every install with `options(warn = 2)`, so a failed install

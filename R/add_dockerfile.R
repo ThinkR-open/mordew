@@ -56,6 +56,9 @@ add_dockerfile <- function(
     ),
     ...
   )
+  dockerfile$Dockerfile <- install_from_github(
+    dockerfile$Dockerfile
+  )
   dockerfile$RUN(
     "useradd --create-home mordew"
   )
@@ -105,4 +108,14 @@ add_dockerfile <- function(
       secrets
     )
   }
+}
+
+install_from_github <- function(
+  lines
+) {
+  sub(
+    "remotes::install_version\\(\"mordew\"[^)]*\\)",
+    "remotes::install_github(\"ThinkR-open/mordew\")",
+    lines
+  )
 }
