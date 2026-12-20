@@ -567,6 +567,22 @@ test_that("fill_arguments() puts the arguments of the model in the question", {
   )
 })
 
+test_that("fill_arguments() writes numbers without scientific notation", {
+  expect_identical(
+    fill_arguments(
+      "Delete runs {run_ids} of {km} km?",
+      list(
+        run_ids = list(
+          12,
+          100000
+        ),
+        km = 0.5
+      )
+    ),
+    "Delete runs 12, 100000 of 0.5 km?"
+  )
+})
+
 test_that("fill_arguments() leaves the braces of an argument as they are", {
   expect_identical(
     fill_arguments(

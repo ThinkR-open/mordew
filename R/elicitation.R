@@ -19,7 +19,9 @@
 #' received what it needs.
 #'
 #' @param url The `http` or `https` URL of the page, without credentials or
-#'   personal data in it. Use `https` outside development.
+#'   personal data in it. Use `https` outside development. The server only
+#'   checks its scheme, the credentials and control characters: it cannot
+#'   tell a token in the query, which must not be there either.
 #' @param message A sentence telling the user why the page must be opened.
 #' @param id The ID of this elicitation, unique, which the page uses to
 #'   find the call it completes.
@@ -40,13 +42,16 @@ elicit_url <- function(
   message,
   id
 ) {
-  if (!is_string(url) || !grepl("^https?://[^[:space:]]+$", url)) {
+  if (
+    !is_string(url) ||
+      !grepl("^https?://[^[:space:][:cntrl:]]+$", url, ignore.case = TRUE)
+  ) {
     stop(
       "`url` must be an http or https URL.",
       call. = FALSE
     )
   }
-  if (grepl("^https?://[^/?#]*@", url)) {
+  if (grepl("^https?://[^/?#]*@", url, ignore.case = TRUE)) {
     stop(
       "`url` must not carry credentials.",
       call. = FALSE
@@ -78,7 +83,9 @@ elicit_url <- function(
           mode = "url",
           elicitationId = id,
           url = url,
-          message = message
+          message = sanitize_text(
+            message
+          )
         )
       )
     )
@@ -269,8 +276,13 @@ fill_arguments <- function(
           )
         } else {
           paste(
-            unlist(
-              value
+            vapply(
+              as.list(
+                value
+              ),
+              format,
+              "",
+              scientific = FALSE
             ),
             collapse = ", "
           )

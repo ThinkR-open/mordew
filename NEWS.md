@@ -1,3 +1,17 @@
+# mordew 0.0.0.9113
+
+* Eight small gaps in the questions to the client (#149):
+  - The arguments in the question of `@mcpConfirm` are written without
+    scientific notation: "Delete run 100000?", not "Delete run 1e+05?".
+  - `elicit_url()` takes a scheme in capitals, refuses a URL with control
+    characters, and cleans its `message` as `@mcpConfirm` does.
+  - `resources/unsubscribe` takes a URI the server no longer knows.
+  - The articles say what stays as it is: the answers to `input_sample()`
+    and `input_roots()` come unchecked, `requestState` has no size limit,
+    an answer that does not fit ends a 2026-07-28 task with no second try,
+    a default of several items stays out of the form, a template is a URI
+    it matches, and the server cannot tell a token in the query of a URL.
+
 # mordew 0.0.0.9112
 
 * `ask()` stops on a key that a call already gave to another request,

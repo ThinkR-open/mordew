@@ -204,7 +204,10 @@ subscribe <- function(
         -32602,
         "Invalid params"
       )
-    } else if (is.null(find_resource(uri, front$resources))) {
+    } else if (
+      identical(message[["method"]], "resources/subscribe") &&
+        is.null(find_resource(uri, front$resources))
+    ) {
       rpc_error(
         -32002,
         paste0(

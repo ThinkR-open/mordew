@@ -140,7 +140,7 @@ test_that("resources/subscribe answers an error for bad params, an unknown resou
           "runlog://surfaces"
         ),
         subscription(
-          "unsubscribe",
+          "subscribe",
           list(
             uri = "runlog://shoes"
           )
@@ -175,6 +175,18 @@ test_that("resources/subscribe answers an error for bad params, an unknown resou
         message = "The server keeps the subscriptions of a session, and this request has none."
       )
     )
+  )
+})
+
+test_that("resources/unsubscribe takes a URI the server no longer knows", {
+  expect_identical(
+    subscription(
+      "unsubscribe",
+      list(
+        uri = "runlog://shoes"
+      )
+    )$result,
+    empty_object()
   )
 })
 

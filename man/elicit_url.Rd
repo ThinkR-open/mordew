@@ -8,7 +8,9 @@ elicit_url(url, message, id)
 }
 \arguments{
 \item{url}{The \code{http} or \code{https} URL of the page, without credentials or
-personal data in it. Use \code{https} outside development.}
+personal data in it. Use \code{https} outside development. The server only
+checks its scheme, the credentials and control characters: it cannot
+tell a token in the query, which must not be there either.}
 
 \item{message}{A sentence telling the user why the page must be opened.}
 

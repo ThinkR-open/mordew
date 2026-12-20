@@ -2478,6 +2478,36 @@ test_that("elicit_url() refuses a URL that carries credentials", {
   )
 })
 
+test_that("elicit_url() takes a scheme in capitals, refuses control characters, and cleans its message", {
+  expect_identical(
+    tryCatch(
+      elicit_url(
+        "HTTPS://RUNLOG.EXAMPLE/connect",
+        "Connect\033[31m now.",
+        "abc"
+      ),
+      mordew_url_elicitation = function(condition) {
+        condition$elicitation
+      }
+    ),
+    list(
+      mode = "url",
+      elicitationId = "abc",
+      url = "HTTPS://RUNLOG.EXAMPLE/connect",
+      message = "Connect now."
+    )
+  )
+  expect_error(
+    elicit_url(
+      "https://example.com/\a",
+      "Connect.",
+      "abc"
+    ),
+    "`url` must be an http or https URL.",
+    fixed = TRUE
+  )
+})
+
 test_that("elicit_url() takes an http or https URL, a message and an ID", {
   expect_error(
     elicit_url(
