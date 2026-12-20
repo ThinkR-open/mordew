@@ -1,3 +1,9 @@
+# mordew 0.0.0.9106
+
+* `run_mcp_server()` starts its workers without `MORDEW_STATE_KEY`, as
+  without `MORDEW_TOKEN`: a tool can no longer read the key that signs the
+  `requestState` of 2026-07-28 (#140).
+
 # mordew 0.0.0.9105
 
 * A call that times out keeps its place in the pool until a worker is free

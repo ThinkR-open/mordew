@@ -152,7 +152,8 @@ local_http_mocks <- function(
       completions,
       tool_calls,
       tasks,
-      task_requests
+      task_requests,
+      key
     ) {
       list(
         package = package,
@@ -281,6 +282,61 @@ test_that("run_mcp_server() starts its workers without MORDEW_TOKEN, and puts it
     c(
       NA,
       "s3cret"
+    )
+  )
+})
+
+test_that("run_mcp_server() starts its workers without MORDEW_STATE_KEY, gives the key to the front, and puts it back when it ends", {
+  local_http_mocks(
+    function(
+      host,
+      port,
+      front,
+      token
+    ) {
+      front
+    }
+  )
+  seen <- "not started"
+  local_mocked_bindings(
+    package_front = function(
+      package,
+      ...,
+      key
+    ) {
+      key
+    },
+    start_workers = function(
+      workers,
+      package
+    ) {
+      seen <<- Sys.getenv(
+        "MORDEW_STATE_KEY",
+        NA
+      )
+    }
+  )
+  withr::local_envvar(
+    MORDEW_STATE_KEY = "state-secret"
+  )
+
+  expect_identical(
+    run_mcp_server(
+      "mordew",
+      transport = "http"
+    ),
+    "state-secret"
+  )
+  expect_identical(
+    c(
+      seen,
+      Sys.getenv(
+        "MORDEW_STATE_KEY"
+      )
+    ),
+    c(
+      NA,
+      "state-secret"
     )
   )
 })

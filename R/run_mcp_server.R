@@ -127,17 +127,27 @@ run_mcp_server <- function(
   force(
     token
   )
+  key <- state_key()
   kept <- Sys.getenv(
-    "MORDEW_TOKEN",
-    NA
+    c(
+      "MORDEW_TOKEN",
+      "MORDEW_STATE_KEY"
+    ),
+    NA,
+    names = TRUE
   )
   Sys.unsetenv(
-    "MORDEW_TOKEN"
+    names(
+      kept
+    )
   )
   on.exit(
-    if (!is.na(kept)) {
-      Sys.setenv(
-        MORDEW_TOKEN = kept
+    for (name in names(kept)[!is.na(kept)]) {
+      do.call(
+        Sys.setenv,
+        as.list(
+          kept[name]
+        )
       )
     }
   )
@@ -175,7 +185,8 @@ run_mcp_server <- function(
     completions,
     tool_calls,
     tasks,
-    task_requests
+    task_requests,
+    key = key
   )
   if (transport == "http") {
     return(

@@ -251,7 +251,9 @@ signed with HMAC-SHA256 together with the method, the name or URI, a
 digest of the arguments and an expiry an hour later: a retry with a
 `requestState` the server did not give for that call, or that has
 expired, gets -32602. The key is
-`MORDEW_STATE_KEY`, or a random one per process. A 2025-11-25 client gets
+`MORDEW_STATE_KEY`, or a random one per process; the workers run
+without this variable, as without `MORDEW_TOKEN`, so a tool cannot read
+it. A 2025-11-25 client gets
 each request as `elicitation/create`, `sampling/createMessage` or
 `roots/list`, and the server runs the function again with the answers.
 `ask()` checks the answer to a form before it gives it to the function:
