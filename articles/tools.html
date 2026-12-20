@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9112</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9122</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -388,13 +388,14 @@ and <code>maxItems</code>; titled choices as <code>anyOf</code>
 <code>.description</code> for <code><a href="../reference/types.html">type_object()</a></code>, as in
 ellmer).</p>
 <p>The server checks a <code>pattern</code> with the Perl-compatible
-expressions of R, where <code>$</code> also matches before a line break
-that ends the text: <code>^[a-z]+$</code> accepts <code>"abc\n"</code>.
-Write <code>^[a-z]+$(?!\n)</code> to refuse it: a client, which reads
-the pattern as JSON Schema does, reads that one the same way.
-<code>required = FALSE</code> matches a parameter that has a default
-value in the function’s signature, and only that: the roclet fails on
-any mismatch. A parameter’s description comes from its
+expressions of R, and <code><a href="../reference/types.html">type_string()</a></code>, so the roclet, refuses
+one that does not compile. There, <code>$</code> also matches before a
+line break that ends the text: <code>^[a-z]+$</code> accepts
+<code>"abc\n"</code>. Write <code>^[a-z]+$(?!\n)</code> to refuse it: a
+client, which reads the pattern as JSON Schema does, reads that one the
+same way. <code>required = FALSE</code> matches a parameter that has a
+default value in the function’s signature, and only that: the roclet
+fails on any mismatch. A parameter’s description comes from its
 <code>@param</code>, which the roclet requires; <code>description</code>
 only describes nested types (array items, object fields). The tool’s
 <code>inputSchema</code> is a <code><a href="../reference/types.html">type_object()</a></code> of the
@@ -403,17 +404,17 @@ the required ones listed in <code>required</code>. Every
 <code><a href="../reference/types.html">type_object()</a></code> sets
 <code>additionalProperties: false</code>, so fields it does not describe
 are rejected, at every level.</p>
-<p>The server validates the arguments against this schema, then converts
-them before calling the function, so a type always reaches the tool as
-the same R type: an <code>integer</code> becomes an R integer, a
-<code>number</code> a double, an array of scalars a vector of their type
-(an empty array included, as <code>character(0)</code> for strings), an
-object a named list, and an array of objects or arrays a list. An
-integer beyond R’s integer range, -2147483647 to 2147483647, is rejected
-with an error that gives this range, rather than turned into
-<code>NA</code>. The published schema does not carry the range: give
-<code>min</code> and <code>max</code> to <code><a href="../reference/types.html">type_integer()</a></code> to
-publish bounds.</p>
+<p>The server validates the arguments against this schema, a name given
+twice included, at any depth, then converts them before calling the
+function, so a type always reaches the tool as the same R type: an
+<code>integer</code> becomes an R integer, a <code>number</code> a
+double, an array of scalars a vector of their type (an empty array
+included, as <code>character(0)</code> for strings), an object a named
+list, and an array of objects or arrays a list. An integer beyond R’s
+integer range, -2147483647 to 2147483647, is rejected with an error that
+gives this range, rather than turned into <code>NA</code>. The published
+schema does not carry the range: give <code>min</code> and
+<code>max</code> to <code><a href="../reference/types.html">type_integer()</a></code> to publish bounds.</p>
 <p>Single-word tags (<code>@mcpReturns table</code>,
 <code>@mcpReadOnly</code>) stay words: one word from a closed set is not
 a language.</p>
@@ -451,15 +452,16 @@ stops on a tool without title or description, and on
 <tr class="odd">
 <td>
 <code>ggplot</code> or recorded plot</td>
-<td>PNG image content, 800×600 at 96 dpi</td>
+<td>PNG image content, 800×600 at 96 dpi; record a base plot after
+<code>grDevices::dev.control("enable")</code>, or it is empty</td>
 </tr>
 <tr class="even">
 <td><code>list</code></td>
 <td>JSON</td>
 </tr>
 <tr class="odd">
-<td>list of <code>content_*()</code>
-</td>
+<td>
+<code>content_*()</code>, or a list of them</td>
 <td>the blocks as they are, with <code>@mcpReturns content</code>
 </td>
 </tr>
@@ -472,7 +474,10 @@ on</td>
 </table>
 <p>A value that does not match the tool’s <code>@mcpReturns</code> comes
 back as an <code>isError</code> result naming the declared kind and the
-received one.</p>
+received one. A table writes its numbers in full, <code>100000</code>
+rather than <code>1e+05</code>, its times with their hour and time zone,
+a matrix column as the values of each row joined by commas, and a line
+break in a cell as a space.</p>
 <p>With <code>@mcpReturns content</code>, a tool returns a list of
 blocks made by <code><a href="../reference/content_blocks.html">content_text()</a></code>, <code><a href="../reference/content_blocks.html">content_image()</a></code>
 (a plot or an image file), <code><a href="../reference/content_blocks.html">content_audio()</a></code> (an audio file,
@@ -497,7 +502,13 @@ and so does a result that is not an object, such as an empty list or a
 list without names: the server never sends structured content that
 breaks its schema. A vector of one value is written as a JSON scalar:
 for a field that is an array, return <code>I(x)</code> or
-<code>as.list(x)</code>, so that one value stays an array.</p>
+<code>as.list(x)</code>, so that one value stays an array. A
+<code><a href="../reference/types.html">type_integer()</a></code> field keeps R’s integer range, -2147483647
+to 2147483647, as for the arguments: a larger whole number, such as a
+timestamp in milliseconds or a file size, goes in a
+<code><a href="../reference/types.html">type_number()</a></code> field. An optional field without a value is
+left out of the list, not set to <code>NULL</code>, which JSON writes as
+an empty object.</p>
 <p>A tool with a structured result, and an icon:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' Totals of a year</span></span>

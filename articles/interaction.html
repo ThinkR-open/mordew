@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9112</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9122</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -211,10 +211,11 @@ arguments of the model in the message; each
 <code>@mcpElicit &lt;param&gt;</code> adds a field to that form, which
 the user fills instead of the model: the parameter leaves the schema the
 model sees, and its default value in the signature becomes the default
-of the field. A field takes a string (with a <code>format</code>, a
-length), a number, an integer, a boolean, or choices
-(<code><a href="../reference/types.html">type_enum()</a></code>, titled or not, or an array of them for
-several; <code>enum_names = TRUE</code> writes the titles in the
+of the field, unless JSON cannot write it as one value, such as a vector
+of several items, which the form then leaves out. A field takes a string
+(with a <code>format</code>, a length), a number, an integer, a boolean,
+or choices (<code><a href="../reference/types.html">type_enum()</a></code>, titled or not, or an array of them
+for several; <code>enum_names = TRUE</code> writes the titles in the
 deprecated <code>enumNames</code> rather than <code>oneOf</code>, for
 the clients that read only it). The server checks the answer against the
 form, then runs the tool with it; when the user declines or dismisses
@@ -353,15 +354,22 @@ fields of the form, ends the call with an <code>isError</code> result
 that says so. <code><a href="../reference/ask.html">input_form()</a></code> takes the types of an MCP form
 only: strings, numbers, integers, booleans and choices. A
 <code>pattern</code> goes in the form, where a client may ignore it: the
-server applies it to the answer. <code><a href="../reference/ask.html">can_ask()</a></code> tells whether
-the client declared what a request needs; a request it did not declare
-gets -32021 for 2026-07-28 and an <code>isError</code> result for
-2025-11-25. A completion cannot ask. A task of a 2026-07-28 client that
-asks waits in <code>input_required</code>, its requests in the
+server applies it to the answer. The answers to
+<code><a href="../reference/ask.html">input_sample()</a></code> and <code><a href="../reference/ask.html">input_roots()</a></code> come as the
+client sends them, unchecked: a sample may be an image rather than a
+text, and a root any URI, not only <code>file://</code>, so the function
+checks them before use. The server sets no size limit on the answers it
+carries in <code>requestState</code>, which go back and forth at each
+round. <code><a href="../reference/ask.html">can_ask()</a></code> tells whether the client declared what a
+request needs; a request it did not declare gets -32021 for 2026-07-28
+and an <code>isError</code> result for 2025-11-25. A completion cannot
+ask. A task of a 2026-07-28 client that asks waits in
+<code>input_required</code>, its requests in the
 <code>inputRequests</code> of <code>tasks/get</code>, until
 <code>tasks/update</code> has answered them all, then runs the tool
-again with the answers; a task of a 2025-11-25 client that asks fails.
-In tests, <code><a href="../reference/call_tool.html">call_tool()</a></code>, <code><a href="../reference/get_prompt.html">get_prompt()</a></code> and
+again with the answers; an answer that does not fit ends the task in
+error, with no second try. A task of a 2025-11-25 client that asks
+fails. In tests, <code><a href="../reference/call_tool.html">call_tool()</a></code>, <code><a href="../reference/get_prompt.html">get_prompt()</a></code> and
 <code><a href="../reference/read_resource.html">read_resource()</a></code> answer every form with <code>answer</code>,
 every text of the model with <code>sample</code> and the roots with
 <code>roots</code>, a character vector of URIs; a client given none of

@@ -20,7 +20,8 @@ log_message(data, level = "info", logger = NULL)
 - data:
 
   What to log: a string, a number, a logical, or a list, which the
-  client gets as JSON.
+  client gets as JSON. A list that JSON cannot write, such as one that
+  holds an environment, is dropped, and the call goes on.
 
 - level:
 

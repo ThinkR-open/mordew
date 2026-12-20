@@ -1,5 +1,99 @@
 # Changelog
 
+## mordew 0.0.0.9122
+
+- A tool tagged `@mcpReturns image` that returns an empty recorded plot
+  gets an error that says so and how to record it, instead of “cannot
+  open the connection”
+  ([\#173](https://github.com/ThinkR-open/mordew/issues/173)).
+
+## mordew 0.0.0.9121
+
+- `format = "date-time"` refuses a time or an offset that does not
+  exist, such as `T99:99:99` or `+99:99`; it takes the leap second `:60`
+  ([\#169](https://github.com/ThinkR-open/mordew/issues/169)).
+
+## mordew 0.0.0.9120
+
+- The `content_*()` functions check their required fields and name the
+  argument at fault: a `uri` or `name` that is not a string, a
+  `last_modified` that is not a date-time, a `Date` or an ISO 8601
+  string, `annotations` not made by
+  [`content_annotations()`](https://thinkr-open.github.io/mordew/reference/content_blocks.md),
+  a file that does not exist, a text that holds `NA`. A `Date` goes as
+  its midnight UTC, and a tool tagged `@mcpReturns content` may return
+  one block without [`list()`](https://rdrr.io/r/base/list.html)
+  ([\#172](https://github.com/ThinkR-open/mordew/issues/172)).
+
+## mordew 0.0.0.9119
+
+- Tables and the bounds in validation messages write numbers in full:
+  `100000`, not `1e+05`. A table also writes its times with their hour
+  and time zone, a matrix column on one line per row, and a `\r\n` in a
+  cell as a space
+  ([\#170](https://github.com/ThinkR-open/mordew/issues/170)).
+
+## mordew 0.0.0.9118
+
+- The article on tools says that a
+  [`type_integer()`](https://thinkr-open.github.io/mordew/reference/types.md)
+  field of a structured result keeps R’s integer range, so that a larger
+  whole number goes in a
+  [`type_number()`](https://thinkr-open.github.io/mordew/reference/types.md),
+  and that an optional field without a value is left out rather than set
+  to `NULL` ([\#171](https://github.com/ThinkR-open/mordew/issues/171)).
+
+## mordew 0.0.0.9117
+
+- [`log_message()`](https://thinkr-open.github.io/mordew/reference/log_message.md)
+  drops a log that JSON cannot write, such as a list that holds an
+  environment, rather than failing the tool that logs it
+  ([\#166](https://github.com/ThinkR-open/mordew/issues/166)).
+
+## mordew 0.0.0.9116
+
+- A text that is not UTF-8, in an error or a result, reaches the client
+  with its odd bytes shown as `<e9>`, rather than losing the error to
+  “input string 1 is invalid UTF-8”. An error always sends one text: an
+  empty message says that the tool failed without saying why, and a
+  message of several lines is joined
+  ([\#168](https://github.com/ThinkR-open/mordew/issues/168)).
+
+## mordew 0.0.0.9115
+
+- [`type_string()`](https://thinkr-open.github.io/mordew/reference/types.md),
+  and so the roclet, refuses a `pattern` that does not compile, and an
+  error of the validation of the arguments comes back as an `isError`
+  result rather than as a worker that stopped
+  ([\#167](https://github.com/ThinkR-open/mordew/issues/167)).
+
+## mordew 0.0.0.9114
+
+- Arguments with a name given twice, such as `{"n":1,"n":2}` or a field
+  repeated in an object, are refused before the function runs: the
+  second value is no longer left unchecked, and the client no longer
+  gets a raw R error
+  ([\#165](https://github.com/ThinkR-open/mordew/issues/165)).
+
+## mordew 0.0.0.9113
+
+- Eight small gaps in the questions to the client
+  ([\#149](https://github.com/ThinkR-open/mordew/issues/149)):
+  - The arguments in the question of `@mcpConfirm` are written without
+    scientific notation: “Delete run 100000?”, not “Delete run 1e+05?”.
+  - [`elicit_url()`](https://thinkr-open.github.io/mordew/reference/elicit_url.md)
+    takes a scheme in capitals, refuses a URL with control characters,
+    and cleans its `message` as `@mcpConfirm` does.
+  - `resources/unsubscribe` takes a URI the server no longer knows.
+  - The articles say what stays as it is: the answers to
+    [`input_sample()`](https://thinkr-open.github.io/mordew/reference/ask.md)
+    and
+    [`input_roots()`](https://thinkr-open.github.io/mordew/reference/ask.md)
+    come unchecked, `requestState` has no size limit, an answer that
+    does not fit ends a 2026-07-28 task with no second try, a default of
+    several items stays out of the form, a template is a URI it matches,
+    and the server cannot tell a token in the query of a URL.
+
 ## mordew 0.0.0.9112
 
 - [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md) stops

@@ -128,14 +128,17 @@ Every constructor also takes `required = TRUE` and `description = NULL`
 as in ellmer).
 
 The server checks a `pattern` with the Perl-compatible expressions of R,
-where `$` also matches before a line break that ends the text:
-`^[a-z]+$` accepts `"abc\n"`. Write `^[a-z]+$(?!\n)` to refuse it: a
-client, which reads the pattern as JSON Schema does, reads that one the
-same way. `required = FALSE` matches a parameter that has a default
-value in the function’s signature, and only that: the roclet fails on
-any mismatch. A parameter’s description comes from its `@param`, which
-the roclet requires; `description` only describes nested types (array
-items, object fields). The tool’s `inputSchema` is a
+and
+[`type_string()`](https://thinkr-open.github.io/mordew/reference/types.md),
+so the roclet, refuses one that does not compile. There, `$` also
+matches before a line break that ends the text: `^[a-z]+$` accepts
+`"abc\n"`. Write `^[a-z]+$(?!\n)` to refuse it: a client, which reads
+the pattern as JSON Schema does, reads that one the same way.
+`required = FALSE` matches a parameter that has a default value in the
+function’s signature, and only that: the roclet fails on any mismatch. A
+parameter’s description comes from its `@param`, which the roclet
+requires; `description` only describes nested types (array items, object
+fields). The tool’s `inputSchema` is a
 [`type_object()`](https://thinkr-open.github.io/mordew/reference/types.md)
 of the parameters, in the order of the signature: one property per
 parameter, the required ones listed in `required`. Every
@@ -143,15 +146,16 @@ parameter, the required ones listed in `required`. Every
 sets `additionalProperties: false`, so fields it does not describe are
 rejected, at every level.
 
-The server validates the arguments against this schema, then converts
-them before calling the function, so a type always reaches the tool as
-the same R type: an `integer` becomes an R integer, a `number` a double,
-an array of scalars a vector of their type (an empty array included, as
-`character(0)` for strings), an object a named list, and an array of
-objects or arrays a list. An integer beyond R’s integer range,
--2147483647 to 2147483647, is rejected with an error that gives this
-range, rather than turned into `NA`. The published schema does not carry
-the range: give `min` and `max` to
+The server validates the arguments against this schema, a name given
+twice included, at any depth, then converts them before calling the
+function, so a type always reaches the tool as the same R type: an
+`integer` becomes an R integer, a `number` a double, an array of scalars
+a vector of their type (an empty array included, as `character(0)` for
+strings), an object a named list, and an array of objects or arrays a
+list. An integer beyond R’s integer range, -2147483647 to 2147483647, is
+rejected with an error that gives this range, rather than turned into
+`NA`. The published schema does not carry the range: give `min` and
+`max` to
 [`type_integer()`](https://thinkr-open.github.io/mordew/reference/types.md)
 to publish bounds.
 
@@ -175,13 +179,16 @@ The roclet stops on a tool without title or description, and on
 |----|----|
 | `character` | text content, one element per line |
 | `data.frame` | markdown table with dimensions, truncated to `@mcpLimit rows` (default 50) |
-| `ggplot` or recorded plot | PNG image content, 800×600 at 96 dpi |
+| `ggplot` or recorded plot | PNG image content, 800×600 at 96 dpi; record a base plot after `grDevices::dev.control("enable")`, or it is empty |
 | `list` | JSON |
-| list of `content_*()` | the blocks as they are, with `@mcpReturns content` |
+| `content_*()`, or a list of them | the blocks as they are, with `@mcpReturns content` |
 | condition (error) | an `isError` result with a message the model can act on |
 
 A value that does not match the tool’s `@mcpReturns` comes back as an
-`isError` result naming the declared kind and the received one.
+`isError` result naming the declared kind and the received one. A table
+writes its numbers in full, `100000` rather than `1e+05`, its times with
+their hour and time zone, a matrix column as the values of each row
+joined by commas, and a line break in a cell as a space.
 
 With `@mcpReturns content`, a tool returns a list of blocks made by
 [`content_text()`](https://thinkr-open.github.io/mordew/reference/content_blocks.md),
@@ -208,7 +215,14 @@ block. A result that does not match the schema comes back as an
 object, such as an empty list or a list without names: the server never
 sends structured content that breaks its schema. A vector of one value
 is written as a JSON scalar: for a field that is an array, return `I(x)`
-or `as.list(x)`, so that one value stays an array.
+or `as.list(x)`, so that one value stays an array. A
+[`type_integer()`](https://thinkr-open.github.io/mordew/reference/types.md)
+field keeps R’s integer range, -2147483647 to 2147483647, as for the
+arguments: a larger whole number, such as a timestamp in milliseconds or
+a file size, goes in a
+[`type_number()`](https://thinkr-open.github.io/mordew/reference/types.md)
+field. An optional field without a value is left out of the list, not
+set to `NULL`, which JSON writes as an empty object.
 
 A tool with a structured result, and an icon:
 

@@ -29,7 +29,9 @@ elicit_url(url, message, id)
 - url:
 
   The `http` or `https` URL of the page, without credentials or personal
-  data in it. Use `https` outside development.
+  data in it. Use `https` outside development. The server only checks
+  its scheme, the credentials and control characters: it cannot tell a
+  token in the query, which must not be there either.
 
 - message:
 

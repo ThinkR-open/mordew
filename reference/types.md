@@ -48,7 +48,8 @@ type_object(..., .required = TRUE, .description = NULL)
 
 - pattern:
 
-  A regular expression the string must match.
+  A regular expression the string must match, which must compile as a
+  Perl-compatible expression.
 
 - format:
 

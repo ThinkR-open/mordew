@@ -78,9 +78,12 @@ worker sends it to the front, which sends
 `notifications/resources/updated` to every session subscribed to that
 exact URI, whoever made the change, and the client reads the resource
 again. The subscriptions are kept for the stdio connection or the HTTP
-session: a request without a session gets -32603, an unknown URI -32002.
-Over HTTP, the notification goes on the stream that the client opens
-with a GET (see
+session: a request without a session gets -32603, a subscription to an
+unknown URI -32002, while `resources/unsubscribe` takes any URI, so that
+a client can drop a resource the server no longer serves. A template
+itself, such as `runlog://runs/{year}`, is a URI that it matches, as for
+`resources/read`. Over HTTP, the notification goes on the stream that
+the client opens with a GET (see
 [Listening](https://thinkr-open.github.io/mordew/articles/http.html#listening)),
 and a session without one does not get it. The server sees no change
 made outside its functions, such as a file edited by hand. Outside a

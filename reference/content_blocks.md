@@ -83,7 +83,8 @@ content_annotations(audience = NULL, priority = NULL, last_modified = NULL)
 
 - last_modified:
 
-  When it last changed: a date-time, or an ISO 8601 string.
+  When it last changed: a date-time, a `Date`, taken at midnight UTC, or
+  an ISO 8601 string.
 
 ## Value
 

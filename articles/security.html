@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9112</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9122</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -163,8 +163,8 @@ workers, so that a worker stays free for the calls).</td>
 <tr class="odd">
 <td>Terminal codes in outputs</td>
 <td>Every text sent to clients loses its terminal colours (ANSI escape
-sequences) and the control characters other than tab and line
-breaks.</td>
+sequences) and the control characters other than tab and line breaks; a
+byte that is not UTF-8 is shown as <code>&lt;e9&gt;</code>.</td>
 </tr>
 <tr class="even">
 <td>Data leakage to the model provider</td>

@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9112</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9122</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -190,8 +190,12 @@ to the front, which sends <code>notifications/resources/updated</code>
 to every session subscribed to that exact URI, whoever made the change,
 and the client reads the resource again. The subscriptions are kept for
 the stdio connection or the HTTP session: a request without a session
-gets -32603, an unknown URI -32002. Over HTTP, the notification goes on
-the stream that the client opens with a GET (see <a href="http.html#listening">Listening</a>), and a session without one
+gets -32603, a subscription to an unknown URI -32002, while
+<code>resources/unsubscribe</code> takes any URI, so that a client can
+drop a resource the server no longer serves. A template itself, such as
+<code>runlog://runs/{year}</code>, is a URI that it matches, as for
+<code>resources/read</code>. Over HTTP, the notification goes on the
+stream that the client opens with a GET (see <a href="http.html#listening">Listening</a>), and a session without one
 does not get it. The server sees no change made outside its functions,
 such as a file edited by hand. Outside a server,
 <code><a href="../reference/notify_resource_updated.html">notify_resource_updated()</a></code> only checks its argument.</p>

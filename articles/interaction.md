@@ -119,9 +119,10 @@ the tool runs, through the client (an `elicitation/create` request, in
 form mode), with the arguments of the model in the message; each
 `@mcpElicit <param>` adds a field to that form, which the user fills
 instead of the model: the parameter leaves the schema the model sees,
-and its default value in the signature becomes the default of the field.
-A field takes a string (with a `format`, a length), a number, an
-integer, a boolean, or choices
+and its default value in the signature becomes the default of the field,
+unless JSON cannot write it as one value, such as a vector of several
+items, which the form then leaves out. A field takes a string (with a
+`format`, a length), a number, an integer, a boolean, or choices
 ([`type_enum()`](https://thinkr-open.github.io/mordew/reference/types.md),
 titled or not, or an array of them for several; `enum_names = TRUE`
 writes the titles in the deprecated `enumNames` rather than `oneOf`, for
@@ -275,14 +276,23 @@ call with an `isError` result that says so.
 [`input_form()`](https://thinkr-open.github.io/mordew/reference/ask.md)
 takes the types of an MCP form only: strings, numbers, integers,
 booleans and choices. A `pattern` goes in the form, where a client may
-ignore it: the server applies it to the answer.
+ignore it: the server applies it to the answer. The answers to
+[`input_sample()`](https://thinkr-open.github.io/mordew/reference/ask.md)
+and
+[`input_roots()`](https://thinkr-open.github.io/mordew/reference/ask.md)
+come as the client sends them, unchecked: a sample may be an image
+rather than a text, and a root any URI, not only `file://`, so the
+function checks them before use. The server sets no size limit on the
+answers it carries in `requestState`, which go back and forth at each
+round.
 [`can_ask()`](https://thinkr-open.github.io/mordew/reference/ask.md)
 tells whether the client declared what a request needs; a request it did
 not declare gets -32021 for 2026-07-28 and an `isError` result for
 2025-11-25. A completion cannot ask. A task of a 2026-07-28 client that
 asks waits in `input_required`, its requests in the `inputRequests` of
 `tasks/get`, until `tasks/update` has answered them all, then runs the
-tool again with the answers; a task of a 2025-11-25 client that asks
+tool again with the answers; an answer that does not fit ends the task
+in error, with no second try. A task of a 2025-11-25 client that asks
 fails. In tests,
 [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md),
 [`get_prompt()`](https://thinkr-open.github.io/mordew/reference/get_prompt.md)

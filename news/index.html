@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9112</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9122</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,56 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9122" id="mordew-0009122">mordew 0.0.0.9122<a class="anchor" aria-label="anchor" href="#mordew-0009122"></a></h2>
+<ul><li>A tool tagged <code>@mcpReturns image</code> that returns an empty recorded plot gets an error that says so and how to record it, instead of “cannot open the connection” (<a href="https://github.com/ThinkR-open/mordew/issues/173" class="external-link">#173</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9121" id="mordew-0009121">mordew 0.0.0.9121<a class="anchor" aria-label="anchor" href="#mordew-0009121"></a></h2>
+<ul><li>
+<code>format = "date-time"</code> refuses a time or an offset that does not exist, such as <code>T99:99:99</code> or <code>+99:99</code>; it takes the leap second <code>:60</code> (<a href="https://github.com/ThinkR-open/mordew/issues/169" class="external-link">#169</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9120" id="mordew-0009120">mordew 0.0.0.9120<a class="anchor" aria-label="anchor" href="#mordew-0009120"></a></h2>
+<ul><li>The <code>content_*()</code> functions check their required fields and name the argument at fault: a <code>uri</code> or <code>name</code> that is not a string, a <code>last_modified</code> that is not a date-time, a <code>Date</code> or an ISO 8601 string, <code>annotations</code> not made by <code><a href="../reference/content_blocks.html">content_annotations()</a></code>, a file that does not exist, a text that holds <code>NA</code>. A <code>Date</code> goes as its midnight UTC, and a tool tagged <code>@mcpReturns content</code> may return one block without <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> (<a href="https://github.com/ThinkR-open/mordew/issues/172" class="external-link">#172</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9119" id="mordew-0009119">mordew 0.0.0.9119<a class="anchor" aria-label="anchor" href="#mordew-0009119"></a></h2>
+<ul><li>Tables and the bounds in validation messages write numbers in full: <code>100000</code>, not <code>1e+05</code>. A table also writes its times with their hour and time zone, a matrix column on one line per row, and a <code>\r\n</code> in a cell as a space (<a href="https://github.com/ThinkR-open/mordew/issues/170" class="external-link">#170</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9118" id="mordew-0009118">mordew 0.0.0.9118<a class="anchor" aria-label="anchor" href="#mordew-0009118"></a></h2>
+<ul><li>The article on tools says that a <code><a href="../reference/types.html">type_integer()</a></code> field of a structured result keeps R’s integer range, so that a larger whole number goes in a <code><a href="../reference/types.html">type_number()</a></code>, and that an optional field without a value is left out rather than set to <code>NULL</code> (<a href="https://github.com/ThinkR-open/mordew/issues/171" class="external-link">#171</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9117" id="mordew-0009117">mordew 0.0.0.9117<a class="anchor" aria-label="anchor" href="#mordew-0009117"></a></h2>
+<ul><li>
+<code><a href="../reference/log_message.html">log_message()</a></code> drops a log that JSON cannot write, such as a list that holds an environment, rather than failing the tool that logs it (<a href="https://github.com/ThinkR-open/mordew/issues/166" class="external-link">#166</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9116" id="mordew-0009116">mordew 0.0.0.9116<a class="anchor" aria-label="anchor" href="#mordew-0009116"></a></h2>
+<ul><li>A text that is not UTF-8, in an error or a result, reaches the client with its odd bytes shown as <code>&lt;e9&gt;</code>, rather than losing the error to “input string 1 is invalid UTF-8”. An error always sends one text: an empty message says that the tool failed without saying why, and a message of several lines is joined (<a href="https://github.com/ThinkR-open/mordew/issues/168" class="external-link">#168</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9115" id="mordew-0009115">mordew 0.0.0.9115<a class="anchor" aria-label="anchor" href="#mordew-0009115"></a></h2>
+<ul><li>
+<code><a href="../reference/types.html">type_string()</a></code>, and so the roclet, refuses a <code>pattern</code> that does not compile, and an error of the validation of the arguments comes back as an <code>isError</code> result rather than as a worker that stopped (<a href="https://github.com/ThinkR-open/mordew/issues/167" class="external-link">#167</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9114" id="mordew-0009114">mordew 0.0.0.9114<a class="anchor" aria-label="anchor" href="#mordew-0009114"></a></h2>
+<ul><li>Arguments with a name given twice, such as <code>{"n":1,"n":2}</code> or a field repeated in an object, are refused before the function runs: the second value is no longer left unchecked, and the client no longer gets a raw R error (<a href="https://github.com/ThinkR-open/mordew/issues/165" class="external-link">#165</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9113" id="mordew-0009113">mordew 0.0.0.9113<a class="anchor" aria-label="anchor" href="#mordew-0009113"></a></h2>
+<ul><li>Eight small gaps in the questions to the client (<a href="https://github.com/ThinkR-open/mordew/issues/149" class="external-link">#149</a>):
+<ul><li>The arguments in the question of <code>@mcpConfirm</code> are written without scientific notation: “Delete run 100000?”, not “Delete run 1e+05?”.</li>
+<li>
+<code><a href="../reference/elicit_url.html">elicit_url()</a></code> takes a scheme in capitals, refuses a URL with control characters, and cleans its <code>message</code> as <code>@mcpConfirm</code> does.</li>
+<li>
+<code>resources/unsubscribe</code> takes a URI the server no longer knows.</li>
+<li>The articles say what stays as it is: the answers to <code><a href="../reference/ask.html">input_sample()</a></code> and <code><a href="../reference/ask.html">input_roots()</a></code> come unchecked, <code>requestState</code> has no size limit, an answer that does not fit ends a 2026-07-28 task with no second try, a default of several items stays out of the form, a template is a URI it matches, and the server cannot tell a token in the query of a URL.</li>
+</ul></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9112" id="mordew-0009112">mordew 0.0.0.9112<a class="anchor" aria-label="anchor" href="#mordew-0009112"></a></h2>
 <ul><li>
