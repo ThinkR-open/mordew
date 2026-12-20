@@ -61,6 +61,13 @@ send_end <- function(
   call
 ) {
   if (!is.null(call)) {
+    if (!is.null(call$pending)) {
+      send_front(
+        call,
+        "notifications/progress",
+        call$pending
+      )
+    }
     send_front(
       call,
       "end",

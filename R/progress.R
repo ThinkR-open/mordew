@@ -5,7 +5,8 @@
 #' progress of that call. Outside a server, or when the client did not ask,
 #' it only checks its arguments, so the function stays callable anywhere.
 #' The server sends at most ten notifications per second for a call and
-#' drops the others, and stops once the call has answered.
+#' drops the others, but for the last, which it sends before the answer,
+#' and stops once the call has answered.
 #'
 #' @param progress Progress so far: a number, greater at each call.
 #' @param total Total that `progress` reaches at the end, or `NULL` when it
@@ -49,28 +50,31 @@ report_progress <- function(
     )
   }
   call$last <- progress
+  params <- Filter(
+    Negate(
+      is.null
+    ),
+    list(
+      progress = progress,
+      total = total,
+      message = message
+    )
+  )
   now <- as.numeric(
     Sys.time()
   )
   if (now - call$sent < 0.1) {
+    call$pending <- params
     return(
       invisible()
     )
   }
   call$sent <- now
+  call$pending <- NULL
   send_front(
     call,
     "notifications/progress",
-    Filter(
-      Negate(
-        is.null
-      ),
-      list(
-        progress = progress,
-        total = total,
-        message = message
-      )
-    )
+    params
   )
   invisible()
 }

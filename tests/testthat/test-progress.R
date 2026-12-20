@@ -111,6 +111,45 @@ test_that("report_progress() sends at most ten progress notifications per second
   )
 })
 
+test_that("send_end() sends the last progress the limit held back, then the end marker", {
+  socket <- local_worker_call()
+
+  report_progress(
+    1,
+    3
+  )
+  report_progress(
+    2,
+    3
+  )
+  report_progress(
+    3,
+    3
+  )
+  send_end(
+    the$call
+  )
+
+  expect_identical(
+    c(
+      received(
+        socket
+      ),
+      received(
+        socket
+      ),
+      received(
+        socket
+      )
+    ),
+    c(
+      '{"key":"k1","method":"notifications/progress","params":{"progress":1,"total":3}}',
+      '{"key":"k1","method":"notifications/progress","params":{"progress":3,"total":3}}',
+      '{"key":"k1","method":"end","params":null}'
+    )
+  )
+})
+
 test_that("send_end() gives up after one second, when no front reads the channel", {
   call <- list(
     url = paste0(

@@ -1,3 +1,10 @@
+# mordew 0.0.0.9107
+
+* The last progress a function reports reaches the client before its
+  answer, even when the limit of ten notifications per second held it
+  back: a progress bar no longer stays at 1/300 when the tool has finished
+  (#141).
+
 # mordew 0.0.0.9106
 
 * `run_mcp_server()` starts its workers without `MORDEW_STATE_KEY`, as

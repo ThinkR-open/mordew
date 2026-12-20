@@ -72,7 +72,8 @@ when the client asked for the progress of the call (a `progressToken` in
 `notifications/progress` with that token: a line over stdio, an event
 of the SSE stream that the answer to the POST becomes over HTTP.
 `progress` must increase at each call; the server sends at most ten
-notifications per second for a call, and none after its answer. What
+notifications per second for a call, the last one always, and none
+after its answer. What
 the function sent before it returned reaches the client before that
 answer: the worker ends the notifications of a call with a marker, and
 the front holds the answer until that marker, one second at most. A task

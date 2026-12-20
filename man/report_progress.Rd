@@ -24,7 +24,8 @@ a prompt or a completion function runs, when the client asked for the
 progress of that call. Outside a server, or when the client did not ask,
 it only checks its arguments, so the function stays callable anywhere.
 The server sends at most ten notifications per second for a call and
-drops the others, and stops once the call has answered.
+drops the others, but for the last, which it sends before the answer,
+and stops once the call has answered.
 }
 \examples{
 # Outside a server, it only checks its arguments.
