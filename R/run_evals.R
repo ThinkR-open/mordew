@@ -19,11 +19,13 @@
 #'   name of the tool, and `args`, the named list of its arguments.
 #'
 #' @return A data frame with one row per run of a case: `question`, `run`,
-#'   `passed`, the tool `calls` of the model, their number `n_calls`, and
-#'   `too_many_calls`, `TRUE` when the model made more calls than the longest
-#'   answer of the case. It prints one line per question, with its score. The
-#'   questions with a failed run or too many calls come last, with the calls
-#'   of the model. `as.data.frame()` gives the full table.
+#'   `passed`, the answers `expected`, the tool `calls` of the model, their
+#'   number `n_calls`, and `too_many_calls`, `TRUE` when the model made more
+#'   calls than the longest answer of the case. Printing it groups the
+#'   identical runs of each question: how many they are, their result and the
+#'   tools the model called, with the answers expected when a run failed. The
+#'   questions with a failed run come last. `as.data.frame()` gives the full
+#'   table.
 #'
 #' @examples
 #' \dontrun{
@@ -94,6 +96,16 @@ eval_run <- function(
       case$answers,
       calls
     ),
+    expected = paste(
+      vapply(
+        case$answers,
+        describe_calls,
+        character(
+          1
+        )
+      ),
+      collapse = " or "
+    ),
     calls = describe_calls(
       calls
     ),
@@ -126,9 +138,8 @@ describe_calls <- function(
       function(call) {
         paste(
           call$tool,
-          jsonlite::toJSON(
-            call$args,
-            auto_unbox = TRUE
+          describe_args(
+            call$args
           )
         )
       },
@@ -140,6 +151,37 @@ describe_calls <- function(
   )
 }
 
+describe_args <- function(
+  args
+) {
+  args <- lapply(
+    args,
+    function(arg) {
+      if (inherits(arg, "partial")) {
+        arg <- structure(
+          sprintf(
+            'partial("%s")',
+            arg
+          ),
+          class = "json"
+        )
+      }
+      arg
+    }
+  )
+  # With names, a call without arguments is written {}, as the model sends it
+  names(args) <- as.character(
+    names(
+      args
+    )
+  )
+  jsonlite::toJSON(
+    args,
+    auto_unbox = TRUE,
+    json_verbatim = TRUE
+  )
+}
+
 #' @export
 print.mordew_evals <- function(
   x,
@@ -148,6 +190,7 @@ print.mordew_evals <- function(
   columns <- c(
     "question",
     "passed",
+    "expected",
     "calls",
     "too_many_calls"
   )
@@ -156,41 +199,94 @@ print.mordew_evals <- function(
       NextMethod()
     )
   }
-  question <- factor(
-    x$question,
-    unique(
-      x$question
+  results <- c(
+    "passed",
+    "passed with extra call(s)",
+    "failed"
+  )
+  runs <- data.frame(
+    question = factor(
+      x$question,
+      unique(
+        x$question
+      )
+    ),
+    result = factor(
+      ifelse(
+        x$passed,
+        results[1 + x$too_many_calls],
+        "failed"
+      ),
+      results
+    ),
+    expected = sub(
+      "^$",
+      "no tool called",
+      x$expected
+    ),
+    calls = sub(
+      "^$",
+      "no tool called",
+      x$calls
+    )
+  )
+  width <- max(
+    nchar(
+      c(
+        "expected",
+        as.character(
+          runs$result
+        )
+      )
     )
   )
   failures_last <- order(
     tapply(
-      !x$passed,
-      question,
-      any
-    ),
-    tapply(
-      x$too_many_calls,
-      question,
-      any
+      as.integer(
+        runs$result
+      ),
+      runs$question,
+      max
     )
+  )
+  extra <- sum(
+    runs$result == "passed with extra call(s)"
   )
   writeLines(
     c(
+      result_line(
+        "runs",
+        "result",
+        "tools the model called",
+        width
+      ),
+      "",
       unlist(
         lapply(
           split(
-            x,
-            question
+            runs,
+            runs$question
           )[failures_last],
-          question_lines
+          question_lines,
+          width = width
         )
       ),
-      "",
-      paste(
-        score(
+      paste0(
+        sum(
           x$passed
         ),
-        "passed"
+        "/",
+        nrow(
+          x
+        ),
+        " runs passed",
+        if (extra > 0) {
+          paste0(
+            ", ",
+            extra,
+            " with extra call(s)"
+          )
+        }
       )
     )
   )
@@ -200,58 +296,90 @@ print.mordew_evals <- function(
 }
 
 question_lines <- function(
-  runs
+  runs,
+  width
 ) {
-  passed <- all(
-    runs$passed
+  identical_runs <- split(
+    runs,
+    list(
+      runs$calls,
+      runs$result
+    ),
+    drop = TRUE
   )
   c(
-    paste0(
-      if (passed) "\u2714 " else "\u2716 ",
-      score(
-        runs$passed
-      ),
-      "  ",
+    as.character(
       runs$question[1]
     ),
-    if (!passed || any(runs$too_many_calls)) {
-      count_calls(
-        runs$calls
+    vapply(
+      identical_runs,
+      function(same) {
+        result_line(
+          paste0(
+            nrow(
+              same
+            ),
+            "/",
+            nrow(
+              runs
+            )
+          ),
+          same$result[1],
+          one_call_per_line(
+            same$calls[1],
+            width
+          ),
+          width
+        )
+      },
+      character(
+        1
       )
-    }
+    ),
+    if (any(runs$result == "failed")) {
+      result_line(
+        "",
+        "expected",
+        runs$expected[1],
+        width
+      )
+    },
+    ""
   )
 }
 
-count_calls <- function(
-  calls
+# Splits after the arguments of a call, which can hold a " + " of their own
+one_call_per_line <- function(
+  calls,
+  width
 ) {
-  calls[calls == ""] <- "no call"
-  counts <- sort(
-    table(
-      calls
+  gsub(
+    "(?<=}) [+] ",
+    paste0(
+      "\n",
+      result_line(
+        "",
+        "",
+        "",
+        width
+      )
     ),
-    decreasing = TRUE
-  )
-  paste0(
-    "       ",
-    counts,
-    "\u00d7 ",
-    names(
-      counts
-    )
+    calls,
+    perl = TRUE
   )
 }
 
-score <- function(
-  passed
+result_line <- function(
+  runs,
+  result,
+  calls,
+  width
 ) {
-  paste0(
-    sum(
-      passed
-    ),
-    "/",
-    length(
-      passed
-    )
+  sprintf(
+    "  %5s  %-*s  %s",
+    runs,
+    width,
+    result,
+    calls
   )
 }

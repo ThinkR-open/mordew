@@ -1,3 +1,10 @@
+# mordew 0.0.0.9085
+
+* The results of `run_evals()` print, for each question, how many runs did
+  the same thing, their result and the tools the model called. When a run
+  failed, they also print the answers expected, from a new `expected`
+  column.
+
 # mordew 0.0.0.9083
 
 * The `dev/evals.R` of a new package writes the results of the evals to

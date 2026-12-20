@@ -26,6 +26,7 @@ test_that("run_evals() reports each case with the calls of the model", {
       question = "Mes 3 séances de fractionné les plus rapides.",
       run = 1L,
       passed = TRUE,
+      expected = 'fastest_runs {"n":3,"type":"interval"}',
       calls = 'fastest_runs {"n":3,"type":"interval"}',
       n_calls = 1L,
       too_many_calls = FALSE
@@ -247,23 +248,22 @@ test_that("the results of run_evals() print by question, failures last", {
       )
     ),
     c(
-      "✔ 3/3  Fastest runs?",
-      "✖ 2/3  Longest runs?",
-      '       2× longest_runs {"n":5}',
-      '       1× fastest_runs {"n":5}',
+      "   runs  result    tools the model called",
       "",
-      "5/6 passed"
+      "Fastest runs?",
+      '    3/3  passed    fastest_runs {"n":5}',
+      "",
+      "Longest runs?",
+      '    2/3  passed    longest_runs {"n":5}',
+      '    1/3  failed    fastest_runs {"n":5}',
+      '         expected  longest_runs {"n":5}',
+      "",
+      "5/6 runs passed"
     )
   )
 })
 
-test_that("the results of run_evals() print too many calls and no call", {
-  longest <- list(
-    tool = "longest_runs",
-    args = list(
-      n = 5
-    )
-  )
+test_that("the results of run_evals() print extra calls and no call", {
   results <- run_evals(
     list(
       eval_case(
@@ -288,8 +288,18 @@ test_that("the results of run_evals() print too many calls and no call", {
     client = function(question, mordew_wd) {
       if (question == "Longest runs?") {
         list(
-          longest,
-          longest
+          list(
+            tool = "longest_runs",
+            args = list(
+              n = 5
+            )
+          ),
+          list(
+            tool = "search_notes",
+            args = list(
+              text = "10 km + 5 km"
+            )
+          )
         )
       }
     }
@@ -302,13 +312,20 @@ test_that("the results of run_evals() print too many calls and no call", {
       )
     ),
     c(
-      "✔ 1/1  Weather tomorrow?",
-      "✔ 1/1  Longest runs?",
-      '       1× longest_runs {"n":5} + longest_runs {"n":5}',
-      "✖ 0/1  Fastest runs?",
-      "       1× no call",
+      "   runs  result                     tools the model called",
       "",
-      "2/3 passed"
+      "Weather tomorrow?",
+      "    1/1  passed                     no tool called",
+      "",
+      "Longest runs?",
+      '    1/1  passed with extra call(s)  longest_runs {"n":5}',
+      '                                    search_notes {"text":"10 km + 5 km"}',
+      "",
+      "Fastest runs?",
+      "    1/1  failed                     no tool called",
+      '         expected                   fastest_runs {"n":5}',
+      "",
+      "2/3 runs passed, 1 with extra call(s)"
     )
   )
 })
@@ -344,6 +361,43 @@ test_that("some columns of the results of run_evals() print as a table", {
           "calls"
         )]
       )
+    )
+  )
+})
+
+test_that("run_evals() describes the answers expected", {
+  results <- run_evals(
+    list(
+      eval_case(
+        "Weather in Brussels?",
+        tool_call(
+          "weather",
+          city = partial(
+            "Brussels, Belgium"
+          )
+        ),
+        list(
+          tool_call(
+            "cities"
+          ),
+          tool_call(
+            "weather",
+            city = "Brussels"
+          )
+        )
+      )
+    ),
+    mordew_wd = "runlog",
+    client = function(question, mordew_wd) {
+      list()
+    }
+  )
+
+  expect_identical(
+    results$expected,
+    paste(
+      'weather {"city":partial("Brussels, Belgium")}',
+      'or cities {} + weather {"city":"Brussels"}'
     )
   )
 })
