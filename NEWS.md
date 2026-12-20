@@ -1,3 +1,10 @@
+# mordew 0.0.0.9160
+
+* A `null` sent for an optional parameter of a tool or argument of a
+  prompt, as a model often sends for an argument it leaves out, counts as
+  absent: the function gets its default value, where the call got "must
+  be of type". A required one still cannot be `null` (#174).
+
 # mordew 0.0.0.9159
 
 * `input_sample()` takes every parameter of `sampling/createMessage`:

@@ -181,8 +181,9 @@ tools_call <- function(
       )
     )
   }
-  arguments <- as.list(
-    params[["arguments"]]
+  arguments <- present_arguments(
+    params,
+    entry$tool$inputSchema
   )
   invalid <- tryCatch(
     validate_arguments(
@@ -465,14 +466,16 @@ prompts_get <- function(
       )
     )
   }
-  arguments <- as.list(
-    params[["arguments"]]
+  schema <- prompt_schema(
+    entry$prompt$arguments
+  )
+  arguments <- present_arguments(
+    params,
+    schema
   )
   invalid <- validate_arguments(
     arguments,
-    prompt_schema(
-      entry$prompt$arguments
-    )
+    schema
   )
   if (!is.null(invalid)) {
     return(

@@ -2587,3 +2587,80 @@ test_that("handle_message() runs a 2026-07-28 call to a tool that requires a tas
     "12 runs"
   )
 })
+
+test_that("handle_message() reads null for an optional argument as absent, and refuses it for a required one", {
+  count_runs <- function(
+    surface,
+    year = 2025L
+  ) {
+    paste(
+      surface,
+      year
+    )
+  }
+  call_count <- function(
+    arguments
+  ) {
+    handle_message(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        method = "tools/call",
+        params = list(
+          name = "count_runs",
+          arguments = arguments
+        )
+      ),
+      entries = list(
+        registry = list(
+          count_runs = list(
+            fun = "count_runs",
+            tool = list(
+              name = "count_runs",
+              inputSchema = type_object(
+                surface = type_string(),
+                year = type_integer(
+                  required = FALSE
+                )
+              )$schema
+            ),
+            returns = "text"
+          )
+        ),
+        envir = environment()
+      )
+    )$result
+  }
+
+  expect_identical(
+    list(
+      call_count(
+        list(
+          surface = "trail",
+          year = NULL
+        )
+      )$content[[1]]$text,
+      call_count(
+        list(
+          surface = NULL
+        )
+      )$content[[1]]$text
+    ),
+    list(
+      "trail 2025",
+      "Argument `surface` must be of type string."
+    )
+  )
+  expect_identical(
+    get_review(
+      params = list(
+        name = "review_run",
+        arguments = list(
+          run_id = "42",
+          tone = NULL
+        )
+      )
+    )$result$messages[[1]]$content$text,
+    "Review run 42 in a kind tone."
+  )
+})

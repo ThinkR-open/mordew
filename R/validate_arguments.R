@@ -435,3 +435,16 @@ has_type <- function(
       )
   )
 }
+
+present_arguments <- function(
+  params,
+  schema
+) {
+  arguments <- as.list(
+    params[["arguments"]]
+  )
+  arguments[
+    !vapply(arguments, is.null, logical(1)) |
+      names(arguments) %in% schema$required
+  ]
+}

@@ -153,7 +153,10 @@ ones listed in `required`. Every `type_object()` sets
 rejected, at every level.
 
 The server validates the arguments against this schema, a name given
-twice included, at any depth, then converts
+twice included, at any depth: a `null` sent for an optional parameter,
+as a model often sends for an argument it leaves out, counts as absent,
+so the function gets its default value, while a required one cannot be
+`null`. It then converts
 them before calling the function, so a type always reaches the tool as
 the same R type: an `integer` becomes an R integer, a `number` a double,
 an array of scalars a vector of their type (an empty array included, as

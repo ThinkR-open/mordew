@@ -122,7 +122,8 @@ The roclet writes it in `mordew_prompts`, keyed by its name, with its
 title, description and arguments: each argument needs an `@param`, its
 description, and is required when it has no default value. Arguments
 always come as strings, as MCP sends them: an unknown or missing
-argument, or one that is not a string, gets a JSON-RPC error -32602,
+argument, or one that is not a string, gets a JSON-RPC error -32602
+(`null` for an optional argument counts as absent),
 as an unknown prompt does; a function that fails, or returns neither a
 character vector nor a list of blocks, gets -32603. Over HTTP, the workers get the prompts,
 as they run the tools.

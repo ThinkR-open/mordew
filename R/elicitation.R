@@ -122,8 +122,9 @@ elicitation_question <- function(
     front$registry,
     params[["name"]]
   )
-  arguments <- as.list(
-    params[["arguments"]]
+  arguments <- present_arguments(
+    params,
+    entry$tool$inputSchema
   )
   valid <- !is.null(entry$elicit) &&
     is_named_call(
