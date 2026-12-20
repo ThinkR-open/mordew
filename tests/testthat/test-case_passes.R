@@ -114,3 +114,53 @@ test_that("case_passes() expects no call when there is no answer", {
     )
   )
 })
+
+test_that("case_passes() takes an empty answer as no call expected, alone or among others", {
+  called <- list(
+    tool_call(
+      "get_runs",
+      year = 2025
+    )
+  )
+  no_call_or_runs <- eval_case(
+    "Hello!",
+    list(),
+    tool_call(
+      "get_runs",
+      year = 2025
+    )
+  )$answers
+
+  expect_identical(
+    c(
+      case_passes(
+        eval_case(
+          "Hello!",
+          list()
+        )$answers,
+        called
+      ),
+      case_passes(
+        eval_case(
+          "Hello!",
+          list()
+        )$answers,
+        list()
+      ),
+      case_passes(
+        no_call_or_runs,
+        called
+      ),
+      case_passes(
+        no_call_or_runs,
+        list()
+      )
+    ),
+    c(
+      FALSE,
+      TRUE,
+      TRUE,
+      TRUE
+    )
+  )
+})

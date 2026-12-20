@@ -111,7 +111,8 @@ to the package's server, in its development version, stops when the
 session did not load that server, and checks every call
 the model makes: each argument on its own terms (`partial()` accepts part
 of a name), any of the answers of the case, all the calls of an answer, and
-no call for a case without an answer. A call matches a `tool_call()` when
+no call for a case without an answer, or for the answer `list()`, which
+a case accepts next to others. A call matches a `tool_call()` when
 it has its tool and exactly its arguments: an argument the model adds,
 even an optional one, makes it another call. Neither the order of the
 calls nor the calls made besides those of the answer are compared. It

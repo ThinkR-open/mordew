@@ -26,6 +26,14 @@ answer_given <- function(
   answer,
   calls
 ) {
+  if (length(answer) == 0) {
+    return(
+      length(
+        calls
+      ) ==
+        0
+    )
+  }
   all(
     vapply(
       answer,

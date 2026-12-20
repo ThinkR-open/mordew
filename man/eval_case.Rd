@@ -11,7 +11,8 @@ eval_case(question, ...)
 
 \item{...}{Answers to accept, each a \code{\link[=tool_call]{tool_call()}}, or a list of
 \code{\link[=tool_call]{tool_call()}} when the answer takes several calls, in any order and
-among others. With no answer, the model must call no tool.}
+among others. With no answer, the model must call no tool; \code{list()}
+is the answer that takes no call, to accept among others.}
 }
 \value{
 A list with elements \code{question} and \code{answers}.

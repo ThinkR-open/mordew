@@ -1,3 +1,9 @@
+# mordew 0.0.0.9148
+
+* `eval_case("q", list())` passes only when the model called no tool: the
+  answer `list()` takes no call, alone or next to other answers. It used
+  to pass whatever the model called (#203).
+
 # mordew 0.0.0.9147
 
 * An empty recorded plot is told by its empty display list, not by the
