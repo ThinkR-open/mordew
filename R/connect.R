@@ -7,6 +7,7 @@
 #' Connect authenticates the clients itself, with its API keys.
 #'
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
+#' @param overwrite Whether to replace an existing file.
 #'
 #' @return Nothing: called to write `_server.yml`.
 #' @examples
@@ -29,14 +30,23 @@
 #' )
 #' @export
 add_connect <- function(
-  mordew_wd = get_mordew_wd()
+  mordew_wd = get_mordew_wd(),
+  overwrite = FALSE
 ) {
+  package_name(
+    mordew_wd
+  )
+  settings <- file.path(
+    mordew_wd,
+    "_server.yml"
+  )
+  keep_existing(
+    settings,
+    overwrite
+  )
   writeLines(
     "engine: mordew",
-    file.path(
-      mordew_wd,
-      "_server.yml"
-    )
+    settings
   )
   add_line(
     file.path(

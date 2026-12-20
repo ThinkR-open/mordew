@@ -45,7 +45,8 @@ standard, as it serves mcptools: the file's first line names the engine
 package, and Connect calls that package's `launch_server(settings, host,
 port)`, which serves until the process stops. `add_connect()` writes
 `_server.yml` with `engine: mordew` at the package root and keeps it out
-of the build; `mordew:::launch_server()` installs the deployed package
+of the build; like `add_dockerfile()`, it keeps a file that is already
+there unless `overwrite = TRUE`. `mordew:::launch_server()` installs the deployed package
 into a library of the session's temporary directory, which it adds to
 the library paths while it serves, then serves it over HTTP on the host
 and port Connect gives, with its worker pool:

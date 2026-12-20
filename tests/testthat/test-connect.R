@@ -25,6 +25,55 @@ test_that("add_connect() declares mordew as the engine and keeps the file out of
   )
 })
 
+test_that("add_connect() refuses a folder that is not a package, and keeps an existing file unless asked", {
+  empty <- withr::local_tempdir()
+  path <- local_runlog()
+  settings <- file.path(
+    path,
+    "_server.yml"
+  )
+  writeLines(
+    c(
+      "engine: mordew",
+      "port: 1"
+    ),
+    settings
+  )
+
+  expect_error(
+    add_connect(
+      empty
+    ),
+    "is not a package: it has no DESCRIPTION.",
+    fixed = TRUE
+  )
+  expect_identical(
+    list.files(
+      empty,
+      all.files = TRUE,
+      no.. = TRUE
+    ),
+    character()
+  )
+  expect_error(
+    add_connect(
+      path
+    ),
+    "_server.yml already exists. Use `overwrite = TRUE` to replace it.",
+    fixed = TRUE
+  )
+  add_connect(
+    path,
+    overwrite = TRUE
+  )
+  expect_identical(
+    readLines(
+      settings
+    ),
+    "engine: mordew"
+  )
+})
+
 test_that("launch_server() refuses another engine", {
   settings <- withr::local_tempfile(
     lines = "engine: plumber2"

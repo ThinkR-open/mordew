@@ -4,10 +4,12 @@
 \alias{add_connect}
 \title{Add the Posit Connect file}
 \usage{
-add_connect(mordew_wd = get_mordew_wd())
+add_connect(mordew_wd = get_mordew_wd(), overwrite = FALSE)
 }
 \arguments{
 \item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
+
+\item{overwrite}{Whether to replace an existing file.}
 }
 \value{
 Nothing: called to write \verb{_server.yml}.

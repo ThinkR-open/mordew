@@ -10,6 +10,7 @@
 #'
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #' @param port Port the server listens on in the container.
+#' @param overwrite Whether to replace an existing file.
 #' @param ... Passed to `dockerfiler::dock_from_desc()`.
 #'
 #' @return Nothing: called to write the `Dockerfile`.
@@ -22,6 +23,7 @@
 add_dockerfile <- function(
   mordew_wd = get_mordew_wd(),
   port = 8080,
+  overwrite = FALSE,
   ...
 ) {
   if (
@@ -37,6 +39,16 @@ add_dockerfile <- function(
       "with `install.packages(\"dockerfiler\")`."
     )
   }
+  package_name(
+    mordew_wd
+  )
+  keep_existing(
+    file.path(
+      mordew_wd,
+      "Dockerfile"
+    ),
+    overwrite
+  )
   dockerfile <- dockerfiler::dock_from_desc(
     file.path(
       mordew_wd,

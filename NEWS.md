@@ -1,3 +1,9 @@
+# mordew 0.0.0.9141
+
+* `add_connect()` and `add_dockerfile()` refuse a folder that is not a
+  package, as the other `add_*()` do, and keep an existing `_server.yml` or
+  `Dockerfile` unless `overwrite = TRUE`, a new argument (#192).
+
 # mordew 0.0.0.9140
 
 * The article on MCP Apps says that a font a widget embeds as a `data:`

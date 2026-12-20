@@ -26,6 +26,48 @@ test_that("add_dockerfile() writes a Dockerfile that serves the package over HTT
   )
 })
 
+test_that("add_dockerfile() refuses a folder that is not a package, and keeps an existing file unless asked", {
+  skip_if_not_installed(
+    "dockerfiler"
+  )
+  path <- local_runlog()
+  dockerfile <- file.path(
+    path,
+    "Dockerfile"
+  )
+  writeLines(
+    "FROM scratch",
+    dockerfile
+  )
+
+  expect_error(
+    add_dockerfile(
+      withr::local_tempdir()
+    ),
+    "is not a package: it has no DESCRIPTION.",
+    fixed = TRUE
+  )
+  expect_error(
+    add_dockerfile(
+      path,
+      sysreqs = FALSE
+    ),
+    "Dockerfile already exists. Use `overwrite = TRUE` to replace it.",
+    fixed = TRUE
+  )
+  add_dockerfile(
+    path,
+    overwrite = TRUE,
+    sysreqs = FALSE
+  )
+  expect_contains(
+    readLines(
+      dockerfile
+    ),
+    "USER mordew"
+  )
+})
+
 test_that("add_dockerfile() keeps the Dockerfile out of the build", {
   skip_if_not_installed(
     "dockerfiler"

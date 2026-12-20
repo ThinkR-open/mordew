@@ -37,17 +37,10 @@ add_mcp_client_config <- function(
       ".json"
     )
   )
-  if (
-    file.exists(
-      file
-    ) &&
-      !overwrite
-  ) {
-    stop(
-      file,
-      " already exists. Use `overwrite = TRUE` to replace it."
-    )
-  }
+  keep_existing(
+    file,
+    overwrite
+  )
   writeLines(
     server_config(
       package

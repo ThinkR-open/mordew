@@ -131,6 +131,23 @@ test_file <- function(
   )
 }
 
+keep_existing <- function(
+  file,
+  overwrite
+) {
+  if (
+    file.exists(
+      file
+    ) &&
+      !overwrite
+  ) {
+    stop(
+      file,
+      " already exists. Use `overwrite = TRUE` to replace it."
+    )
+  }
+}
+
 refuse_existing <- function(
   path
 ) {
