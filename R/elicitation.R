@@ -416,7 +416,7 @@ ask_in_result <- function(
   message,
   then
 ) {
-  answer <- message[["params"]][["inputResponses"]][["mordew-question"]]
+  answer <- call$answers[["mordew-question"]]
   if (!is.null(answer)) {
     return(
       follow_answer(

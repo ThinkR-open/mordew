@@ -860,6 +860,54 @@ test_that("a 2026-07-28 tool that asks the user answers input_required with the 
   )
 })
 
+test_that("a 2026-07-28 tool reads the confirmation that the requestState carries, and does not ask it again", {
+  front <- local_note_front()
+  message <- json_message(
+    modern_note_body()
+  )
+  message$params$requestState <- seal_inputs(
+    list(
+      result = list(
+        resultType = "input_required",
+        inputRequests = list(
+          year = list(
+            method = "elicitation/create",
+            params = empty_object()
+          )
+        )
+      )
+    ),
+    front,
+    message,
+    list(
+      "mordew-question" = list(
+        action = "accept",
+        content = list(
+          note = "Tired."
+        )
+      )
+    ),
+    message$params[["_meta"]][["io.modelcontextprotocol/clientCapabilities"]]
+  )$result$requestState
+
+  expect_identical(
+    result_text(
+      settle(
+        front_respond(
+          as.character(
+            json_line(
+              message
+            )
+          ),
+          front,
+          asking_peer()
+        )
+      )
+    ),
+    "Noted: Tired."
+  )
+})
+
 test_that("a 2026-07-28 tool that asks the user does not run unless the retry accepts with a fitting answer", {
   front <- local_note_front()
   outcome <- function(answer) {

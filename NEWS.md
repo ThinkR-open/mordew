@@ -1,3 +1,9 @@
+# mordew 0.0.0.9111
+
+* In 2026-07-28, the user confirms a tool tagged `@mcpConfirm` once, even
+  when the tool then calls `ask()`: the confirmation that the
+  `requestState` carries is no longer asked again (#145).
+
 # mordew 0.0.0.9110
 
 * A cancellation whose `requestId` is the same JSON number as the id of a
