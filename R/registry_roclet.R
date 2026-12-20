@@ -89,20 +89,22 @@ roclet_process.roclet_registry <- function(
         "Two prompts are named"
       )
     }
-    if (
-      roxygen2::block_has_tags(
-        block,
-        c(
-          "mcpTool",
-          "mcpResource",
-          "mcpPrompt"
+    for (kind in c(
+      "mcpTool",
+      "mcpResource",
+      "mcpPrompt"
+    )) {
+      if (
+        roxygen2::block_has_tags(
+          block,
+          kind
         )
-      )
-    ) {
-      functions <- add_function(
-        functions,
-        block$object$alias
-      )
+      ) {
+        functions <- add_function(
+          functions,
+          block$object$alias
+        )
+      }
     }
   }
   check_app_pages(

@@ -1,3 +1,8 @@
+# mordew 0.0.0.9124
+
+* The roclet refuses one block that is both a tool and a prompt, or any
+  two kinds, as it refuses two blocks on the same function (#158).
+
 # mordew 0.0.0.9123
 
 * The roclet refuses `@mcpLimit rows` beyond 2147483647, which R reads as

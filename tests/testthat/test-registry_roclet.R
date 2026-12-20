@@ -95,6 +95,25 @@ test_that("a function without @mcpTool is not a tool", {
   )
 })
 
+test_that("one block that is both a tool and a prompt is an error", {
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Review a run
+      #'
+      #' Reviews one run.
+      #' @mcpTool
+      #' @mcpReturns text
+      #' @mcpPrompt
+      review_run <- function() NULL
+      "
+    ),
+    "Two functions are named `review_run`: a tool, a resource and a prompt each need their own function.",
+    fixed = TRUE
+  )
+})
+
 test_that("a tool and a resource of two functions with the same name are an error", {
   expect_error(
     roxygen2::roc_proc_text(
