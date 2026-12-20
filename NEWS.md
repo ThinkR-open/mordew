@@ -1,3 +1,10 @@
+# mordew 0.0.0.9168
+
+* `expect_tool_schema()`, `expect_hostile_safe()` and
+  `expect_structured_output()` take a server script as `package`, as
+  `call_tool()` does, where they stopped with "there is no package called"
+  (#209).
+
 # mordew 0.0.0.9167
 
 * The `evals.yaml` workflow of a new package keeps `dev/evals.csv` as the

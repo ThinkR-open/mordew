@@ -465,6 +465,31 @@ test_that("call_tool() calls a tool of a script served over stdio", {
   )
 })
 
+test_that("the expectations take a script, as call_tool() does", {
+  skip_if_not_installed(
+    "processx"
+  )
+  local_mordew_lib()
+  script <- local_greeter()
+
+  expect_identical(
+    tool_definition(
+      "greet",
+      script
+    )$name,
+    "greet"
+  )
+  expect_success(
+    expect_hostile_safe(
+      "greet",
+      list(
+        name = "Ada"
+      ),
+      package = script
+    )
+  )
+})
+
 test_that("mcp_client() talks to an MCP server over stdio, as the client of the user", {
   skip_if_not_installed(
     "processx"

@@ -52,9 +52,9 @@ tool_definition <- function(
   stop_without_package(
     package
   )
-  definition <- asNamespace(
+  definition <- served(
     package
-  )$mordew_registry[[tool]]$tool
+  )$registry[[tool]]$tool
   if (is.null(definition)) {
     stop(
       "`",

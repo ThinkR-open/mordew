@@ -39,7 +39,10 @@ mordew::mcp_server(
 ```
 
 `run_mcp_server("server.R")` serves it, over stdio or HTTP, and
-`call_tool(package = "server.R")` calls its tools in tests. The front and
+`call_tool(package = "server.R")` calls its tools in tests, as do the
+`expect_*()` functions given `package = "server.R"`;
+`expect_tool_schema()` and `expect_hostile_safe()` source the script in
+the session of the tests to read its tools. The front and
 each worker source the script once, from its folder, so a tool sees what
 the script defines before it, such as `runs` above. What the script
 prints while it loads, with `cat()` or `print()`, goes to stderr, out of
