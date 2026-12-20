@@ -1,3 +1,9 @@
+# mordew 0.0.0.9099
+
+* An accepted answer to a form whose `content` is not an object, such as
+  `42` or `"pwned"`, does not fit the form: it no longer gets round the
+  validation, which let it reach the tool as positional arguments (#144).
+
 # mordew 0.0.0.9098
 
 * The workers run with their stdout discarded: over stdio, what a process

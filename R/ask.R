@@ -127,12 +127,9 @@ check_answer <- function(
     )
   }
   if (answer[["action"]] == "accept") {
-    problem <- validate_arguments(
-      as.list(
-        answer[["content"]]
-      ),
-      request$params$requestedSchema,
-      "field"
+    problem <- content_problem(
+      answer[["content"]],
+      request$params$requestedSchema
     )
     if (!is.null(problem)) {
       stop(
@@ -144,6 +141,24 @@ check_answer <- function(
       )
     }
   }
+}
+
+content_problem <- function(
+  content,
+  schema
+) {
+  if (!is.null(content) && !is_object(content)) {
+    return(
+      "Its content is not an object."
+    )
+  }
+  validate_arguments(
+    as.list(
+      content
+    ),
+    schema,
+    "field"
+  )
 }
 
 #' @rdname ask

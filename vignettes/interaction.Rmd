@@ -255,9 +255,10 @@ each request as `elicitation/create`, `sampling/createMessage` or
 `roots/list`, and the server runs the function again with the answers.
 `ask()` checks the answer to a form before it gives it to the function:
 an `action` other than `accept`, `decline` or `cancel`, or an accepted
-`content` that does not fit the fields of the form, ends the call with
-an `isError` result naming the field. `input_form()` takes the types of
-an MCP form only: strings, numbers, integers, booleans and choices. A
+`content` that is not an object or does not fit the fields of the form,
+ends the call with an `isError` result that says so. `input_form()`
+takes the types of an MCP form only: strings, numbers, integers,
+booleans and choices. A
 `pattern` goes in the form, where a client may ignore it: the server
 applies it to the answer.
 `can_ask()` tells whether the client declared what a request needs; a

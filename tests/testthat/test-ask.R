@@ -192,6 +192,30 @@ test_that("ask() stops on an accepted form whose content does not fit the form",
   )
 })
 
+test_that("ask() stops on an accepted form whose content is not an object", {
+  local_inputs(
+    list(
+      note = list(
+        action = "accept",
+        content = "abc"
+      )
+    )
+  )
+
+  expect_error(
+    ask(
+      note = input_form(
+        "Any note on the run?",
+        note = type_string(
+          required = FALSE
+        )
+      )
+    ),
+    "The answer to `note` does not fit its form: Its content is not an object.",
+    fixed = TRUE
+  )
+})
+
 test_that("ask() stops on the answer to a form that is not accept, decline or cancel", {
   for (answer in list(
     list(

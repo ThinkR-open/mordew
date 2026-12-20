@@ -498,13 +498,9 @@ answer_outcome <- function(
       "The user dismissed the question, so the tool did not run."
     )
   }
-  content <- as.list(
-    answer$result$content
-  )
-  problem <- validate_arguments(
-    content,
-    schema,
-    "field"
+  problem <- content_problem(
+    answer$result$content,
+    schema
   )
   if (!is.null(problem)) {
     return(
@@ -515,7 +511,9 @@ answer_outcome <- function(
     )
   }
   list(
-    content = content
+    content = as.list(
+      answer$result$content
+    )
   )
 }
 

@@ -221,6 +221,34 @@ test_that("a tool that asks the user does not run unless the user accepts with a
             )
           )
         )
+      ),
+      outcome(
+        list(
+          result = list(
+            action = "accept",
+            content = 42
+          )
+        )
+      ),
+      outcome(
+        list(
+          result = list(
+            action = "accept",
+            content = "pwned"
+          )
+        )
+      ),
+      outcome(
+        list(
+          result = list(
+            action = "accept",
+            content = list(
+              1,
+              2,
+              3
+            )
+          )
+        )
       )
     ),
     list(
@@ -238,6 +266,18 @@ test_that("a tool that asks the user does not run unless the user accepts with a
       ),
       c(
         "The answer of the user does not fit the form: Field `note` must be at most 10 characters long.",
+        "TRUE"
+      ),
+      c(
+        "The answer of the user does not fit the form: Its content is not an object.",
+        "TRUE"
+      ),
+      c(
+        "The answer of the user does not fit the form: Its content is not an object.",
+        "TRUE"
+      ),
+      c(
+        "The answer of the user does not fit the form: Its content is not an object.",
         "TRUE"
       )
     )
