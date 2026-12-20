@@ -100,6 +100,39 @@ embed_dependency <- function(
       package = dependency$package
     )
   }
+  unsent <- c(
+    names(
+      Filter(
+        Negate(
+          is.null
+        ),
+        dependency[c(
+          "head",
+          "meta",
+          "attachment"
+        )]
+      )
+    ),
+    sprintf(
+      "a script of type %s",
+      as.character(
+        file_names(
+          dependency$script,
+          "type"
+        )
+      )
+    )
+  )
+  if (length(unsent) > 0) {
+    stop(
+      "The dependency `",
+      dependency$name,
+      "` of the widget has ",
+      unsent[[1]],
+      ", which the page of a widget cannot take.",
+      call. = FALSE
+    )
+  }
   files <- c(
     file_names(
       dependency$script,
@@ -163,13 +196,17 @@ file_names <- function(
       files
     )
   }
-  vapply(
-    files,
-    function(file) {
-      if (is.list(file)) file[[field]] else file
-    },
-    "",
-    USE.NAMES = FALSE
+  unlist(
+    lapply(
+      files,
+      function(file) {
+        if (is.list(file)) {
+          file[[field]]
+        } else if (field != "type") {
+          file
+        }
+      }
+    )
   )
 }
 

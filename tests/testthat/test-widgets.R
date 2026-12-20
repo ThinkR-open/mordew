@@ -188,6 +188,72 @@ test_that("embed_style() embeds every form of url() and @import, and logs a file
   )
 })
 
+test_that("widget_parts() refuses the fields of a dependency that the page of a widget cannot take, and names them", {
+  dir <- local_widget_files()
+  widget <- function(...) {
+    htmltools::attachDependencies(
+      htmltools::div(),
+      htmltools::htmlDependency(
+        "runchart",
+        "1.0.0",
+        src = c(
+          file = dir
+        ),
+        ...
+      )
+    )
+  }
+  cases <- list(
+    list(
+      widget(
+        script = "runchart.js",
+        head = "<meta name=\"x\">"
+      ),
+      "head"
+    ),
+    list(
+      widget(
+        script = "runchart.js",
+        attachment = "dot.png"
+      ),
+      "attachment"
+    ),
+    list(
+      widget(
+        script = list(
+          src = "runchart.js",
+          type = "module"
+        )
+      ),
+      "a script of type module"
+    )
+  )
+
+  for (case in cases) {
+    expect_error(
+      widget_parts(
+        case[[1]]
+      ),
+      paste0(
+        "The dependency `runchart` of the widget has ",
+        case[[2]],
+        ", which the page of a widget cannot take."
+      ),
+      fixed = TRUE
+    )
+  }
+  expect_no_error(
+    widget_parts(
+      widget(
+        script = list(
+          src = "runchart.js",
+          defer = NA
+        )
+      )
+    )
+  )
+})
+
 test_that("widget_parts() embeds the scripts and the styles of a widget, with the files they use", {
   dir <- local_widget_files()
   chart <- htmltools::attachDependencies(

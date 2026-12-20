@@ -1,3 +1,10 @@
+# mordew 0.0.0.9138
+
+* A widget whose dependency has `head`, `meta`, an `attachment` or a script
+  of a `type` such as `module` gets an error that names the dependency and
+  the field: these were dropped, and an ES module ran as a classic script
+  (#182).
+
 # mordew 0.0.0.9137
 
 * The styles of a widget embed every form of `url()` and `@import`: with

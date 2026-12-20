@@ -172,7 +172,9 @@ outside. A file that a style names and that is not there stays as it is
 written, and the server sends a `warning` log that names it. A plotly
 chart carries about 3.7 MB of scripts, a leaflet map about 450 KB. A
 dependency that names a URL in place of local files is refused, since
-nothing of it could be sent. A widget function that fails, or that
+nothing of it could be sent, and so is one with `head`, `meta`, an
+`attachment` or a script of a `type` such as `module`, which the page
+cannot take; plotly, leaflet and DT have none. A widget function that fails, or that
 returns `NULL`, leaves the result of the tool without its widget.
 
 `widget_page()` gives the page that draws it, the same for every
