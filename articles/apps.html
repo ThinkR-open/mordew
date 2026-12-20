@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9094</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9104</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -275,7 +275,10 @@ plotly chart or a leaflet map, drawn from that value; the tool needs
 converted as <code>@mcpReturns</code> says, and the result carries the
 widget in <code>_meta["mordew/widget"]</code>, which the client passes
 to the page and the specification keeps out of the context of the model.
-A client that did not declare the extension gets the value alone:</p>
+A client that did not declare the extension gets the value alone, and so
+does any client when the widget function fails: the server then sends
+the client an <code>error</code> log that names the widget. For
+example:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' @mcpTool</span></span>
 <span><span class="co">#' @mcpReturns table</span></span>

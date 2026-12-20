@@ -215,10 +215,12 @@ description: Review one year of the training log, compared with the year before.
 
 The `name` is the name of the folder, 1 to 64 lowercase letters, digits
 and single hyphens, and the `description` a text of 1 to 1024
-characters. The other fields of the frontmatter are sent as they are.
-The server reads the skills when it starts, and stops on a skill without
-frontmatter, with a wrong `name` or `description`, or with more than 512
-files or 16 MiB.
+characters. The other fields of the frontmatter are sent as they are,
+their values read as text: a name such as `yes` or `123` stays a name,
+where YAML would read a boolean or a number. The server reads the skills
+when it starts, and stops on a skill without frontmatter, with a wrong
+`name` or `description`, with a file it cannot read, such as a broken
+link, or with more than 512 files or 16 MiB.
 
 Each file of a skill is a resource whose URI follows its path in the
 folder: `skill://year-review/SKILL.md` and
@@ -235,10 +237,10 @@ entry of one skill from the URI of its `SKILL.md`. The client then reads
 the files with `resources/read`: a text file comes as it is,
 `text/markdown` for a `.md` file, `application/json`, `text/csv` and
 `text/html` for these extensions and `text/plain` otherwise, and any
-other file as base64. The segments of a URI are percent-encoded, so
-`my week.md` is read at `my%20week.md`. Skills do not show in
-`resources/list`. The client can also list a folder of a skill, such as
-`skill://year-review` or `skill://year-review/examples`, with
-`resources/directory/read`: it gets the files and the folders right
-inside it, a folder with the type `inode/directory`. The folders above a
-skill are not listed.
+other file as base64. The segments of a URI are percent-encoded, their
+`%` too, so `my week.md` is read at `my%20week.md` and `%41.md` at
+`%2541.md`. Skills do not show in `resources/list`. The client can also
+list a folder of a skill, such as `skill://year-review` or
+`skill://year-review/examples`, with `resources/directory/read`: it gets
+the files and the folders right inside it, a folder with the type
+`inode/directory`. The folders above a skill are not listed.

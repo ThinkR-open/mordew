@@ -19,10 +19,11 @@ behind it. The client follows it with `tasks/get`, gets its result with
 asks, at most an hour; at most `run_mcp_server(tasks = )` tasks run at
 once, one less than the workers by default so that a worker stays free
 for the calls, and the task that comes beyond gets an error asking to
-retry later. `timeout` does not stop a task: its time to live does. The
-server answers each session at most `task_requests =` task requests per
-second, 20 by default. A task belongs to the HTTP session that created
-it, or to the stdio client: another session gets “Task not found”, and
+retry later. `timeout` does not stop a task: its time to live does, as
+soon as it ends, and the server then forgets the task. The server
+answers each session at most `task_requests =` task requests per second,
+20 by default. A task belongs to the HTTP session that created it, or to
+the stdio client: another session gets “Task not found”, and
 `tasks/list` lists the tasks of the session, oldest first, by pages of
 100, with the ID of the last task as cursor. Without a session, a task
 is reached by its ID alone, and `tasks/list` gets -32603, since it would
@@ -265,8 +266,8 @@ server runs the function again with the answers.
 [`ask()`](https://thinkr-open.github.io/mordew/reference/ask.md) checks
 the answer to a form before it gives it to the function: an `action`
 other than `accept`, `decline` or `cancel`, or an accepted `content`
-that does not fit the fields of the form, ends the call with an
-`isError` result naming the field.
+that is not an object or does not fit the fields of the form, ends the
+call with an `isError` result that says so.
 [`input_form()`](https://thinkr-open.github.io/mordew/reference/ask.md)
 takes the types of an MCP form only: strings, numbers, integers,
 booleans and choices. A `pattern` goes in the form, where a client may

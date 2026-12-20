@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9094</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9104</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -316,9 +316,12 @@ the skill and its <code>description</code>, then the instructions:</p>
 <p>The <code>name</code> is the name of the folder, 1 to 64 lowercase
 letters, digits and single hyphens, and the <code>description</code> a
 text of 1 to 1024 characters. The other fields of the frontmatter are
-sent as they are. The server reads the skills when it starts, and stops
-on a skill without frontmatter, with a wrong <code>name</code> or
-<code>description</code>, or with more than 512 files or 16 MiB.</p>
+sent as they are, their values read as text: a name such as
+<code>yes</code> or <code>123</code> stays a name, where YAML would read
+a boolean or a number. The server reads the skills when it starts, and
+stops on a skill without frontmatter, with a wrong <code>name</code> or
+<code>description</code>, with a file it cannot read, such as a broken
+link, or with more than 512 files or 16 MiB.</p>
 <p>Each file of a skill is a resource whose URI follows its path in the
 folder: <code>skill://year-review/SKILL.md</code> and
 <code>skill://year-review/examples/2024.md</code>. The folders above a
@@ -338,8 +341,9 @@ with <code>resources/read</code>: a text file comes as it is,
 <code>application/json</code>, <code>text/csv</code> and
 <code>text/html</code> for these extensions and <code>text/plain</code>
 otherwise, and any other file as base64. The segments of a URI are
-percent-encoded, so <code>my week.md</code> is read at
-<code>my%20week.md</code>. Skills do not show in
+percent-encoded, their <code>%</code> too, so <code>my week.md</code> is
+read at <code>my%20week.md</code> and <code>%41.md</code> at
+<code>%2541.md</code>. Skills do not show in
 <code>resources/list</code>. The client can also list a folder of a
 skill, such as <code>skill://year-review</code> or
 <code>skill://year-review/examples</code>, with

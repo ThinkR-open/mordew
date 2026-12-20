@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9094</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9104</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,46 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9104" id="mordew-0009104">mordew 0.0.0.9104<a class="anchor" aria-label="anchor" href="#mordew-0009104"></a></h2>
+<ul><li>The tasks of an HTTP session stop with it, when the client ends it or it expires: they used to run on, keeping their workers, though nobody could read or cancel them any more (<a href="https://github.com/ThinkR-open/mordew/issues/137" class="external-link">#137</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9103" id="mordew-0009103">mordew 0.0.0.9103<a class="anchor" aria-label="anchor" href="#mordew-0009103"></a></h2>
+<ul><li>A task is stopped as soon as its time to live ends: it used to run on until the next request about tasks, keeping its worker (<a href="https://github.com/ThinkR-open/mordew/issues/136" class="external-link">#136</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9102" id="mordew-0009102">mordew 0.0.0.9102<a class="anchor" aria-label="anchor" href="#mordew-0009102"></a></h2>
+<ul><li>The URI of a file of a skill encodes its <code>%</code> too: a file named <code>%41.md</code> no longer gets the URI of <code>A.md</code>, and a name such as <code>a b%20c.md</code> can be read (<a href="https://github.com/ThinkR-open/mordew/issues/176" class="external-link">#176</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9101" id="mordew-0009101">mordew 0.0.0.9101<a class="anchor" aria-label="anchor" href="#mordew-0009101"></a></h2>
+<ul><li>A skill with a file the server cannot read, such as a broken link, stops the server with an error that names the skill and the file, instead of “missing value where TRUE/FALSE needed” (<a href="https://github.com/ThinkR-open/mordew/issues/177" class="external-link">#177</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9100" id="mordew-0009100">mordew 0.0.0.9100<a class="anchor" aria-label="anchor" href="#mordew-0009100"></a></h2>
+<ul><li>The frontmatter of a skill is read as text: a name such as <code>yes</code>, <code>123</code> or <code>0x1f</code>, which YAML reads as a boolean or a number, no longer stops the server, and <code><a href="../reference/add_skill.html">add_skill()</a></code> writes the name between quotes (<a href="https://github.com/ThinkR-open/mordew/issues/178" class="external-link">#178</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9099" id="mordew-0009099">mordew 0.0.0.9099<a class="anchor" aria-label="anchor" href="#mordew-0009099"></a></h2>
+<ul><li>An accepted answer to a form whose <code>content</code> is not an object, such as <code>42</code> or <code>"pwned"</code>, does not fit the form: it no longer gets round the validation, which let it reach the tool as positional arguments (<a href="https://github.com/ThinkR-open/mordew/issues/144" class="external-link">#144</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9098" id="mordew-0009098">mordew 0.0.0.9098<a class="anchor" aria-label="anchor" href="#mordew-0009098"></a></h2>
+<ul><li>The workers run with their stdout discarded: over stdio, what a process started by a tool writes to stdout no longer reaches the JSON-RPC stream of the server. <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> launches them itself, through <code><a href="https://mirai.r-lib.org/reference/launch_local.html" class="external-link">mirai::launch_remote()</a></code> (<a href="https://github.com/ThinkR-open/mordew/issues/131" class="external-link">#131</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9097" id="mordew-0009097">mordew 0.0.0.9097<a class="anchor" aria-label="anchor" href="#mordew-0009097"></a></h2>
+<ul><li>The registry roclet writes a name that is not ASCII, such as a parameter <code>année</code> or a URI <code>runlog://café/x</code>, as a quoted key: <code>R/mordew_registry.R</code> parses again, and <code>document()</code> no longer fails on it (<a href="https://github.com/ThinkR-open/mordew/issues/150" class="external-link">#150</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9096" id="mordew-0009096">mordew 0.0.0.9096<a class="anchor" aria-label="anchor" href="#mordew-0009096"></a></h2>
+<ul><li>A widget function that fails no longer turns the result of its tool into an error: the client gets the result without its widget, and an <code>error</code> log that names the widget (<a href="https://github.com/ThinkR-open/mordew/issues/179" class="external-link">#179</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9095" id="mordew-0009095">mordew 0.0.0.9095<a class="anchor" aria-label="anchor" href="#mordew-0009095"></a></h2>
+<ul><li>Over stdio, when the input closes, the server ends the calls that wait for an answer of the client, such as the confirmation of <code>@mcpConfirm</code>, then stops: it used to wait for that answer for ever, with its workers (<a href="https://github.com/ThinkR-open/mordew/issues/133" class="external-link">#133</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9094" id="mordew-0009094">mordew 0.0.0.9094<a class="anchor" aria-label="anchor" href="#mordew-0009094"></a></h2>
 <ul><li>

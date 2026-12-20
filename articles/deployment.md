@@ -17,7 +17,9 @@
   resource reads, prompt gets and completions run in a pool of mirai
   workers, one R process each, 1 over stdio and 4 over HTTP by default.
   Over stdio, a thread of nanonext reads stdin in the background, so the
-  front keeps reading while a tool runs. See [Scaling an HTTP
+  front keeps reading while a tool runs. When stdin closes, the server
+  answers the calls that run, ends those that wait for an answer of the
+  client, which can no longer come, then stops. See [Scaling an HTTP
   deployment](https://thinkr-open.github.io/mordew/articles/deployment.html#scaling-an-http-deployment).
 - **State.** Tools must be stateless, so that any process can answer any
   call.
@@ -245,9 +247,10 @@ Two things to know:
   [`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
   puts `.Renviron` and `.env` in the `.dockerignore`.
 - **Configuration** through environment variables: `MORDEW_TOKEN`.
-- **stdout is reserved for the protocol in stdio mode.** The server
-  diverts what a tool prints to stderr, but anything written to stdout
-  before it starts (a `.Rprofile`, a noisy `.onLoad()`) corrupts the
+- **stdout is reserved for the protocol in stdio mode.** What a tool
+  writes to stdout, or a process it starts, goes nowhere: the workers
+  run with their stdout discarded. Anything written to stdout before the
+  server starts (a `.Rprofile`, a noisy `.onLoad()`) still corrupts the
   JSON-RPC stream; logs go to stderr or to a file.
 - **Pinned versions**: R version, `renv.lock`, base image digest.
 - **Resource limits** (CPU, memory) per container, sized to the worker

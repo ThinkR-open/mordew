@@ -1,5 +1,80 @@
 # Changelog
 
+## mordew 0.0.0.9104
+
+- The tasks of an HTTP session stop with it, when the client ends it or
+  it expires: they used to run on, keeping their workers, though nobody
+  could read or cancel them any more
+  ([\#137](https://github.com/ThinkR-open/mordew/issues/137)).
+
+## mordew 0.0.0.9103
+
+- A task is stopped as soon as its time to live ends: it used to run on
+  until the next request about tasks, keeping its worker
+  ([\#136](https://github.com/ThinkR-open/mordew/issues/136)).
+
+## mordew 0.0.0.9102
+
+- The URI of a file of a skill encodes its `%` too: a file named
+  `%41.md` no longer gets the URI of `A.md`, and a name such as
+  `a b%20c.md` can be read
+  ([\#176](https://github.com/ThinkR-open/mordew/issues/176)).
+
+## mordew 0.0.0.9101
+
+- A skill with a file the server cannot read, such as a broken link,
+  stops the server with an error that names the skill and the file,
+  instead of “missing value where TRUE/FALSE needed”
+  ([\#177](https://github.com/ThinkR-open/mordew/issues/177)).
+
+## mordew 0.0.0.9100
+
+- The frontmatter of a skill is read as text: a name such as `yes`,
+  `123` or `0x1f`, which YAML reads as a boolean or a number, no longer
+  stops the server, and
+  [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md)
+  writes the name between quotes
+  ([\#178](https://github.com/ThinkR-open/mordew/issues/178)).
+
+## mordew 0.0.0.9099
+
+- An accepted answer to a form whose `content` is not an object, such as
+  `42` or `"pwned"`, does not fit the form: it no longer gets round the
+  validation, which let it reach the tool as positional arguments
+  ([\#144](https://github.com/ThinkR-open/mordew/issues/144)).
+
+## mordew 0.0.0.9098
+
+- The workers run with their stdout discarded: over stdio, what a
+  process started by a tool writes to stdout no longer reaches the
+  JSON-RPC stream of the server.
+  [mordew](https://github.com/ThinkR-open/mordew) launches them itself,
+  through
+  [`mirai::launch_remote()`](https://mirai.r-lib.org/reference/launch_local.html)
+  ([\#131](https://github.com/ThinkR-open/mordew/issues/131)).
+
+## mordew 0.0.0.9097
+
+- The registry roclet writes a name that is not ASCII, such as a
+  parameter `année` or a URI `runlog://café/x`, as a quoted key:
+  `R/mordew_registry.R` parses again, and `document()` no longer fails
+  on it ([\#150](https://github.com/ThinkR-open/mordew/issues/150)).
+
+## mordew 0.0.0.9096
+
+- A widget function that fails no longer turns the result of its tool
+  into an error: the client gets the result without its widget, and an
+  `error` log that names the widget
+  ([\#179](https://github.com/ThinkR-open/mordew/issues/179)).
+
+## mordew 0.0.0.9095
+
+- Over stdio, when the input closes, the server ends the calls that wait
+  for an answer of the client, such as the confirmation of
+  `@mcpConfirm`, then stops: it used to wait for that answer for ever,
+  with its workers
+  ([\#133](https://github.com/ThinkR-open/mordew/issues/133)).
+
 ## mordew 0.0.0.9094
 
 - [`expect_conformance()`](https://thinkr-open.github.io/mordew/reference/expect_conformance.md)

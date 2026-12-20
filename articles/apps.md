@@ -154,7 +154,8 @@ still gets the value of the tool, converted as `@mcpReturns` says, and
 the result carries the widget in `_meta["mordew/widget"]`, which the
 client passes to the page and the specification keeps out of the context
 of the model. A client that did not declare the extension gets the value
-alone:
+alone, and so does any client when the widget function fails: the server
+then sends the client an `error` log that names the widget. For example:
 
 ``` r
 

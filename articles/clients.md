@@ -214,10 +214,10 @@ Things to keep in mind:
 - In stdio mode, nothing but protocol messages may reach stdout:
   `Rscript` runs with `--no-init-file` (a user `.Rprofile` may print)
   and package loading must stay quiet. Tools run in a worker, whose
-  output never reaches the stream, so a
-  [`cat()`](https://rdrr.io/r/base/cat.html) or
-  [`print()`](https://rdrr.io/r/base/print.html) left in a tool goes
-  nowhere; the front writes the messages to the C-level stdout.
+  stdout is discarded, so a [`cat()`](https://rdrr.io/r/base/cat.html)
+  or [`print()`](https://rdrr.io/r/base/print.html) left in a tool, or
+  the output of a process it starts, goes nowhere; the front writes the
+  messages to the C-level stdout.
 - [`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md)
   is a manual version of the level 3 tests: evals automate the same loop
   over a set of questions.

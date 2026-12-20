@@ -78,9 +78,10 @@ session, and the server forgets a session idle for an hour. It keeps at
 most 1024 sessions: the one that comes beyond ends the session seen
 least recently, whose client gets that 404 and opens a new one. A
 session that ends has its listening stream closed and its calls stopped,
-among them those that wait for an answer of the user. A request without
-a session is still served, but can be neither cancelled nor asked a
-question.
+among them those that wait for an answer of the user; its tasks are
+stopped and forgotten, since nobody can read them any more. A request
+without a session is still served, but can be neither cancelled nor
+asked a question.
 
 ## Resuming a stream
 

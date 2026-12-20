@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9094</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9104</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,7 +112,9 @@ answers <code>initialize</code>, <code>ping</code> and the lists; tool
 calls, resource reads, prompt gets and completions run in a pool of
 mirai workers, one R process each, 1 over stdio and 4 over HTTP by
 default. Over stdio, a thread of nanonext reads stdin in the background,
-so the front keeps reading while a tool runs. See <a href="deployment.html#scaling-an-http-deployment">Scaling an HTTP
+so the front keeps reading while a tool runs. When stdin closes, the
+server answers the calls that run, ends those that wait for an answer of
+the client, which can no longer come, then stops. See <a href="deployment.html#scaling-an-http-deployment">Scaling an HTTP
 deployment</a>.</li>
 <li>
 <strong>State.</strong> Tools must be stateless, so that any process
@@ -372,10 +374,11 @@ variables or a secret store, never baked into the image:
 <code>MORDEW_TOKEN</code>.</li>
 <li>
 <strong>stdout is reserved for the protocol in stdio mode.</strong>
-The server diverts what a tool prints to stderr, but anything written to
-stdout before it starts (a <code>.Rprofile</code>, a noisy
-<code>.onLoad()</code>) corrupts the JSON-RPC stream; logs go to stderr
-or to a file.</li>
+What a tool writes to stdout, or a process it starts, goes nowhere: the
+workers run with their stdout discarded. Anything written to stdout
+before the server starts (a <code>.Rprofile</code>, a noisy
+<code>.onLoad()</code>) still corrupts the JSON-RPC stream; logs go to
+stderr or to a file.</li>
 <li>
 <strong>Pinned versions</strong>: R version, <code>renv.lock</code>,
 base image digest.</li>

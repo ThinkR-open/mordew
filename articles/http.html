@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9094</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9104</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -168,9 +168,10 @@ a session, and the server forgets a session idle for an hour. It keeps
 at most 1024 sessions: the one that comes beyond ends the session seen
 least recently, whose client gets that 404 and opens a new one. A
 session that ends has its listening stream closed and its calls stopped,
-among them those that wait for an answer of the user. A request without
-a session is still served, but can be neither cancelled nor asked a
-question.</p>
+among them those that wait for an answer of the user; its tasks are
+stopped and forgotten, since nobody can read them any more. A request
+without a session is still served, but can be neither cancelled nor
+asked a question.</p>
 </div>
 <div class="section level2">
 <h2 id="resuming-a-stream">Resuming a stream<a class="anchor" aria-label="anchor" href="#resuming-a-stream"></a>

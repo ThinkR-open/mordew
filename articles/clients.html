@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9094</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9104</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -468,9 +468,10 @@ roxygen tags changed, since the registry comes from them.</li>
 <li>In stdio mode, nothing but protocol messages may reach stdout:
 <code>Rscript</code> runs with <code>--no-init-file</code> (a user
 <code>.Rprofile</code> may print) and package loading must stay quiet.
-Tools run in a worker, whose output never reaches the stream, so a
-<code><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat()</a></code> or <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> left in a tool goes nowhere;
-the front writes the messages to the C-level stdout.</li>
+Tools run in a worker, whose stdout is discarded, so a
+<code><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat()</a></code> or <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> left in a tool, or the output
+of a process it starts, goes nowhere; the front writes the messages to
+the C-level stdout.</li>
 <li>
 <code><a href="../reference/run_dev.html">run_dev()</a></code> is a manual version of the level 3 tests:
 evals automate the same loop over a set of questions.</li>
