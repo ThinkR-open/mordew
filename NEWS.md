@@ -1,3 +1,10 @@
+# mordew 0.0.0.9161
+
+* The articles say what results cannot carry: a resource has no MIME type
+  other than its five kinds, so no CSV under `text/csv` and no PDF; a
+  prompt makes `user` messages only; and only the rows of a table are
+  capped, not the size of a result (#175).
+
 # mordew 0.0.0.9160
 
 * A `null` sent for an optional parameter of a tool or argument of a
