@@ -1,3 +1,9 @@
+# mordew 0.0.0.9101
+
+* A skill with a file the server cannot read, such as a broken link, stops
+  the server with an error that names the skill and the file, instead of
+  "missing value where TRUE/FALSE needed" (#177).
+
 # mordew 0.0.0.9100
 
 * The frontmatter of a skill is read as text: a name such as `yes`, `123`

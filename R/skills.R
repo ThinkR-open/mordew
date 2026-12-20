@@ -39,6 +39,17 @@ skill_entry <- function(
       files
     )
   )
+  unreadable <- files[is.na(sizes)]
+  if (length(unreadable) > 0) {
+    stop_skill(
+      path,
+      paste0(
+        "the file `",
+        unreadable[[1]],
+        "` cannot be read."
+      )
+    )
+  }
   if (length(files) > 512 || sum(sizes) > 16 * 1024^2) {
     stop_skill(
       path,

@@ -217,8 +217,8 @@ characters. The other fields of the frontmatter are sent as they are,
 their values read as text: a name such as `yes` or `123` stays a name,
 where YAML would read a boolean or a number. The
 server reads the skills when it starts, and stops on a skill without
-frontmatter, with a wrong `name` or `description`, or with more than 512
-files or 16 MiB.
+frontmatter, with a wrong `name` or `description`, with a file it cannot
+read, such as a broken link, or with more than 512 files or 16 MiB.
 
 Each file of a skill is a resource whose URI follows its path in the
 folder: `skill://year-review/SKILL.md` and

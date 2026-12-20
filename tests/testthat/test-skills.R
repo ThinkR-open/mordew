@@ -211,6 +211,33 @@ test_that("read_skills() stops on a skill without frontmatter, name or descripti
   )
 })
 
+test_that("read_skills() stops on a file of a skill it cannot read, and names it", {
+  skip_on_os(
+    "windows"
+  )
+  dir <- local_skills(
+    "weekly-review/SKILL.md" = skill_md(
+      "weekly-review"
+    )
+  )
+  file.symlink(
+    "/nonexistent/zzz",
+    file.path(
+      dir,
+      "weekly-review",
+      "broken.txt"
+    )
+  )
+
+  expect_error(
+    read_skills(
+      dir
+    ),
+    "`skill://weekly-review`: the file `broken.txt` cannot be read.",
+    fixed = TRUE
+  )
+})
+
 test_that("read_skills() stops on a skill over the limits of the extension: 512 files or 16 MiB", {
   many <- local_skills(
     "weekly-review/SKILL.md" = skill_md(
