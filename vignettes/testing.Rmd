@@ -140,7 +140,8 @@ call(s)` when the model made more calls than the longest answer of the case,
 or `failed`: the answers `expected` are then printed under the calls. The
 questions with a failed run come last, just above the total. To see every
 run, open `dev/evals.csv`: the script writes there the results of the last
-evals, failed or not, one row per run.
+evals, failed or not, one row per run. The workflow `evals.yaml` keeps
+it as the artifact `evals` of its run, even when the evals fail.
 
 Claude Code is the default client of `run_evals()`, and the only one
 `{mordew}` ships. To measure another model, pass a function as `client`: it

@@ -227,6 +227,37 @@ test_that("create_mordew() adds a CI workflow that runs the evals", {
   )
 })
 
+test_that("the evals workflow keeps dev/evals.csv as an artifact, even when the evals fail", {
+  path <- tempfile()
+  create_mordew_quietly(
+    path
+  )
+  steps <- yaml::read_yaml(
+    file.path(
+      path,
+      ".github",
+      "workflows",
+      "evals.yaml"
+    )
+  )$jobs$evals$steps
+
+  expect_identical(
+    steps[[length(steps)]][c(
+      "if",
+      "uses",
+      "with"
+    )],
+    list(
+      "if" = "always()",
+      uses = "actions/upload-artifact@v7",
+      with = list(
+        name = "evals",
+        path = "dev/evals.csv"
+      )
+    )
+  )
+})
+
 test_that("create_mordew() opens the evals in the dev script", {
   path <- tempfile()
 

@@ -210,7 +210,7 @@ runlog/
 │   ├── 02_dev.R
 │   ├── 03_deploy.R
 │   └── evals.R                  # behavioural evals, not run by R CMD check
-├── .github/workflows/evals.yaml # runs dev/evals.R, started by hand
+├── .github/workflows/evals.yaml # runs dev/evals.R, started by hand, keeps dev/evals.csv
 ├── Dockerfile
 └── _server.yml                  # Posit Connect
 ```

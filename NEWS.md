@@ -1,3 +1,9 @@
+# mordew 0.0.0.9167
+
+* The `evals.yaml` workflow of a new package keeps `dev/evals.csv` as the
+  artifact `evals` of its run, even when the evals fail, where the file
+  was lost with the runner (#199).
+
 # mordew 0.0.0.9166
 
 * The registry roclet stops on a tool, a resource, a prompt or a page

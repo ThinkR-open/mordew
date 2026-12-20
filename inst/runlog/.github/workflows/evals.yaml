@@ -32,3 +32,10 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: 1
+
+      - name: Keep the results of the evals
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: evals
+          path: dev/evals.csv
