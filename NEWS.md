@@ -1,3 +1,8 @@
+# mordew 0.0.0.9117
+
+* `log_message()` drops a log that JSON cannot write, such as a list that
+  holds an environment, rather than failing the tool that logs it (#166).
+
 # mordew 0.0.0.9116
 
 * A text that is not UTF-8, in an error or a result, reaches the client

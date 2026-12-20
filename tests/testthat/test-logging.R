@@ -65,6 +65,30 @@ test_that("log_message() sends the log of the call to the front, named after the
   )
 })
 
+test_that("log_message() drops a log it cannot write as JSON, and the call goes on", {
+  socket <- local_worker_call(
+    progress = FALSE
+  )
+
+  expect_no_error(
+    log_message(
+      list(
+        e = new.env()
+      )
+    )
+  )
+  log_message(
+    "Next."
+  )
+
+  expect_identical(
+    received(
+      socket
+    ),
+    '{"key":"k1","method":"notifications/message","params":{"level":"info","logger":"runlog","data":"Next."}}'
+  )
+})
+
 test_that("log_message() sends at most ten logs per second", {
   socket <- local_worker_call()
 

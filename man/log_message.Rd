@@ -8,7 +8,8 @@ log_message(data, level = "info", logger = NULL)
 }
 \arguments{
 \item{data}{What to log: a string, a number, a logical, or a list, which
-the client gets as JSON.}
+the client gets as JSON. A list that JSON cannot write, such as one
+that holds an environment, is dropped, and the call goes on.}
 
 \item{level}{The severity, from the least to the most severe: \code{"debug"},
 \code{"info"}, \code{"notice"}, \code{"warning"}, \code{"error"}, \code{"critical"}, \code{"alert"}

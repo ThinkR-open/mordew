@@ -10,7 +10,8 @@
 #' attack: the server only removes control characters from its text.
 #'
 #' @param data What to log: a string, a number, a logical, or a list, which
-#'   the client gets as JSON.
+#'   the client gets as JSON. A list that JSON cannot write, such as one
+#'   that holds an environment, is dropped, and the call goes on.
 #' @param level The severity, from the least to the most severe: `"debug"`,
 #'   `"info"`, `"notice"`, `"warning"`, `"error"`, `"critical"`, `"alert"`
 #'   or `"emergency"`.
@@ -54,21 +55,26 @@ log_message <- function(
     call$logged,
     now
   )
-  send_front(
-    call,
-    "notifications/message",
-    list(
-      level = level,
-      logger = if (is.null(logger)) call$package else logger,
-      data = rapply(
-        list(
-          data
-        ),
-        sanitize_text,
-        classes = "character",
-        how = "replace"
-      )[[1]]
-    )
+  tryCatch(
+    send_front(
+      call,
+      "notifications/message",
+      list(
+        level = level,
+        logger = if (is.null(logger)) call$package else logger,
+        data = rapply(
+          list(
+            data
+          ),
+          sanitize_text,
+          classes = "character",
+          how = "replace"
+        )[[1]]
+      )
+    ),
+    error = function(error) {
+      NULL
+    }
   )
   invisible()
 }
