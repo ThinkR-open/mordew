@@ -1,3 +1,10 @@
+# mordew 0.0.0.9118
+
+* The article on tools says that a `type_integer()` field of a structured
+  result keeps R's integer range, so that a larger whole number goes in a
+  `type_number()`, and that an optional field without a value is left out
+  rather than set to `NULL` (#171).
+
 # mordew 0.0.0.9117
 
 * `log_message()` drops a log that JSON cannot write, such as a list that
