@@ -18,8 +18,9 @@
 #' @param answer What the user answers when the tool asks before it runs
 #'   (`@mcpConfirm`, `@mcpElicit`): a named list of the fields of the form,
 #'   accepted, `list()` to accept a confirmation, or `"decline"` or
-#'   `"cancel"`, also the answer to every form of [ask()]. `NULL` calls as a
-#'   client that cannot ask the user.
+#'   `"cancel"`, also the answer to every form of [ask()]: one answer
+#'   serves every form the tool asks. `NULL` calls as a client that cannot
+#'   ask the user.
 #' @param sample The text the model of the client writes when the tool asks
 #'   for one (`@mcpSample`, [input_sample()]). `NULL` calls as a client that
 #'   cannot sample.

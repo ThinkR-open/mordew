@@ -702,3 +702,153 @@ test_that("client_stop() asks a server that does not stop with its input to term
     -15L
   )
 })
+
+test_that("client_request() reads a response of 4 MB well within the timeout", {
+  client <- fake_server(
+    answer_initialize,
+    "readLines(input, n = 1)",
+    "reply(paste0('{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"text\":\"', strrep('a', 4e6), '\"}}'))",
+    "readLines(input)",
+    timeout = 10
+  )
+
+  expect_identical(
+    nchar(
+      client_request(
+        client,
+        "ping"
+      )$result$text
+    ),
+    4000000L
+  )
+})
+
+test_that("client_stop() stops the processes the server started, as a server started through sh -c", {
+  skip_on_os(
+    "windows"
+  )
+  skip_if_not_installed(
+    "processx"
+  )
+  script <- withr::local_tempfile(
+    fileext = ".R"
+  )
+  pid <- withr::local_tempfile()
+  writeLines(
+    c(
+      sprintf(
+        "writeLines(as.character(Sys.getpid()), %s)",
+        deparse(
+          pid
+        )
+      ),
+      'input <- file("stdin", open = "r")',
+      "readLines(input, n = 1)",
+      sprintf(
+        "writeLines(%s)",
+        deparse(
+          initialized
+        )
+      ),
+      "flush(stdout())",
+      "readLines(input, n = 1)",
+      "tools::pskill(Sys.getpid(), 0)",
+      "repeat Sys.sleep(1)"
+    ),
+    script
+  )
+  client <- stdio_client(
+    "sh",
+    c(
+      "-c",
+      paste(
+        shQuote(
+          file.path(
+            R.home(
+              "bin"
+            ),
+            "Rscript"
+          )
+        ),
+        "--no-init-file",
+        shQuote(
+          script
+        ),
+        "; sleep 60"
+      )
+    ),
+    timeout = 1
+  )
+
+  client_stop(
+    client
+  )
+  Sys.sleep(
+    0.5
+  )
+
+  expect_false(
+    tools::pskill(
+      as.integer(
+        readLines(
+          pid
+        )
+      ),
+      0
+    )
+  )
+})
+
+test_that("mcp_request() sends a notification without an id", {
+  received <- withr::local_tempfile()
+  client <- fake_server(
+    answer_initialize,
+    sprintf(
+      "writeLines(readLines(input, n = 1), %s)",
+      deparse(
+        received
+      )
+    ),
+    "readLines(input)"
+  )
+
+  expect_null(
+    mcp_request(
+      client,
+      "notifications/roots/list_changed"
+    )
+  )
+  client_stop(
+    client
+  )
+  expect_identical(
+    readLines(
+      received
+    ),
+    '{"jsonrpc":"2.0","method":"notifications/roots/list_changed"}'
+  )
+})
+
+test_that("named_call() sends a named vector as an object, and stdio_client() refuses an answer that is not one", {
+  expect_identical(
+    as.character(
+      json_line(
+        named_call(
+          "get_runs",
+          c(
+            year = 2025
+          )
+        )
+      )
+    ),
+    '{"name":"get_runs","arguments":{"year":2025}}'
+  )
+  expect_error(
+    stdio_client(
+      "nothing",
+      answer = "accept"
+    ),
+    "`answer` must be a named list of the fields of the form, `list()`, \"decline\" or \"cancel\".",
+    fixed = TRUE
+  )
+})

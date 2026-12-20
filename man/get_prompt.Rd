@@ -29,8 +29,9 @@ long gets the error of the server.}
 \item{answer}{What the user answers when the tool asks before it runs
 (\verb{@mcpConfirm}, \verb{@mcpElicit}): a named list of the fields of the form,
 accepted, \code{list()} to accept a confirmation, or \code{"decline"} or
-\code{"cancel"}, also the answer to every form of \code{\link[=ask]{ask()}}. \code{NULL} calls as a
-client that cannot ask the user.}
+\code{"cancel"}, also the answer to every form of \code{\link[=ask]{ask()}}: one answer
+serves every form the tool asks. \code{NULL} calls as a client that cannot
+ask the user.}
 
 \item{sample}{The text the model of the client writes when the tool asks
 for one (\verb{@mcpSample}, \code{\link[=input_sample]{input_sample()}}). \code{NULL} calls as a client that

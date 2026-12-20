@@ -1,3 +1,14 @@
+# mordew 0.0.0.9155
+
+* The stdio client reads a large response in time: a response of 4 MB
+  took 20 s, it now takes well under one. `mcp_close()` stops the
+  processes the server started, as through `sh -c`, and `mcp_request()`
+  sends a `notifications/` method as a notification, without an id.
+  `call_tool()` sends a named vector of arguments as an object, and
+  refuses an `answer` that is not a list, `"decline"` or `"cancel"`. The
+  help says that the client speaks 2025-11-25 only, and that one answer
+  serves every form of a tool (#210).
+
 # mordew 0.0.0.9154
 
 * `expect_hostile_safe()` tries more values: strings that are not ASCII,

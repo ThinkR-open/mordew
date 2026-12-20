@@ -30,8 +30,9 @@ that gets none is cancelled with \code{notifications/cancelled}.}
 \item{answer}{What the user answers when the tool asks before it runs
 (\verb{@mcpConfirm}, \verb{@mcpElicit}): a named list of the fields of the form,
 accepted, \code{list()} to accept a confirmation, or \code{"decline"} or
-\code{"cancel"}, also the answer to every form of \code{\link[=ask]{ask()}}. \code{NULL} calls as a
-client that cannot ask the user.}
+\code{"cancel"}, also the answer to every form of \code{\link[=ask]{ask()}}: one answer
+serves every form the tool asks. \code{NULL} calls as a client that cannot
+ask the user.}
 
 \item{sample}{The text the model of the client writes when the tool asks
 for one (\verb{@mcpSample}, \code{\link[=input_sample]{input_sample()}}). \code{NULL} calls as a client that
@@ -55,8 +56,12 @@ request, a list; an error of the server stops with its message.
 \description{
 \code{mcp_client()} starts an MCP server as a child process, as a client
 application does, and opens an MCP 2025-11-25 session with it over
-stdio. \code{mcp_request()} sends it a request and returns the result;
-\code{mcp_close()} closes the session and stops the server. The server can be
+stdio. \code{mcp_request()} sends it a request and returns the result, or a
+notification, for a method that starts with \verb{notifications/}, without an
+id; \code{mcp_close()} closes the session and stops the server, with the
+processes it started, as through \code{sh -c}, \code{npx} or \verb{docker run}. The
+client speaks MCP 2025-11-25 only: the 2026-07-28 requests are tested by
+\code{\link[=expect_conformance]{expect_conformance()}}. The server can be
 written in any language. The client answers the questions of the server
 with \code{answer}, \code{sample} and \code{roots}, as \code{\link[=call_tool]{call_tool()}} does, declares
 only the capabilities it got an answer for, and answers -32601 to a

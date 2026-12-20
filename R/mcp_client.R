@@ -2,8 +2,12 @@
 #'
 #' `mcp_client()` starts an MCP server as a child process, as a client
 #' application does, and opens an MCP 2025-11-25 session with it over
-#' stdio. `mcp_request()` sends it a request and returns the result;
-#' `mcp_close()` closes the session and stops the server. The server can be
+#' stdio. `mcp_request()` sends it a request and returns the result, or a
+#' notification, for a method that starts with `notifications/`, without an
+#' id; `mcp_close()` closes the session and stops the server, with the
+#' processes it started, as through `sh -c`, `npx` or `docker run`. The
+#' client speaks MCP 2025-11-25 only: the 2026-07-28 requests are tested by
+#' [expect_conformance()]. The server can be
 #' written in any language. The client answers the questions of the server
 #' with `answer`, `sample` and `roots`, as [call_tool()] does, declares
 #' only the capabilities it got an answer for, and answers -32601 to a
@@ -66,6 +70,20 @@ mcp_request <- function(
   method,
   params = NULL
 ) {
+  if (startsWith(method, "notifications/")) {
+    notification <- list(
+      jsonrpc = "2.0",
+      method = method
+    )
+    notification$params <- params
+    client_send(
+      client,
+      notification
+    )
+    return(
+      invisible()
+    )
+  }
   request_result(
     client,
     method,

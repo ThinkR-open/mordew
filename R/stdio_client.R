@@ -6,6 +6,18 @@ stdio_client <- function(
   sample = NULL,
   roots = NULL
 ) {
+  if (
+    !(is.null(answer) ||
+      is.list(answer) ||
+      identical(answer, "decline") ||
+      identical(answer, "cancel"))
+  ) {
+    stop(
+      "`answer` must be a named list of the fields of the form, `list()`, ",
+      "\"decline\" or \"cancel\".",
+      call. = FALSE
+    )
+  }
   client <- new.env(
     parent = emptyenv()
   )
@@ -14,7 +26,7 @@ stdio_client <- function(
   client$sample <- sample
   client$roots <- roots
   client$last_id <- 0L
-  client$buffer <- ""
+  client$pending <- character()
   client$errors <- tempfile()
   client$process <- processx::process$new(
     command,
@@ -22,7 +34,8 @@ stdio_client <- function(
     stdin = "|",
     stdout = "|",
     stderr = client$errors,
-    encoding = "UTF-8"
+    encoding = "UTF-8",
+    cleanup_tree = TRUE
   )
   response <- tryCatch(
     client_request(
@@ -228,8 +241,8 @@ client_receive <- function(
         client
       )
     }
-    client$buffer <- paste0(
-      client$buffer,
+    client$pending <- c(
+      client$pending,
       chunk
     )
   }
@@ -238,29 +251,32 @@ client_receive <- function(
 take_lines <- function(
   client
 ) {
-  newline <- regexpr(
-    "\n[^\n]*$",
-    client$buffer
+  last <- utils::tail(
+    client$pending,
+    1
   )
-  if (newline < 0) {
+  if (!isTRUE(grepl("\n", last, fixed = TRUE))) {
     return(
       character()
     )
   }
+  text <- paste(
+    client$pending,
+    collapse = ""
+  )
   lines <- strsplit(
-    substr(
-      client$buffer,
-      1,
-      newline - 1
-    ),
+    text,
     "\n",
     fixed = TRUE
   )[[1]]
-  client$buffer <- substring(
-    client$buffer,
-    newline + 1
-  )
-  lines
+  if (endsWith(text, "\n")) {
+    client$pending <- character()
+    return(
+      lines
+    )
+  }
+  client$pending <- lines[length(lines)]
+  lines[-length(lines)]
 }
 
 give_up <- function(
@@ -348,7 +364,7 @@ client_stop <- function(
   client$process$wait(
     1000
   )
-  client$process$kill()
+  client$process$kill_tree()
   invisible()
 }
 
