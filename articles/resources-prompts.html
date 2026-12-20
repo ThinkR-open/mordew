@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9089</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9090</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -238,11 +238,11 @@ package that suggests its values: clients call it through
 <code>completion/complete</code> while the user types. It gets
 <code>value</code>, the text typed so far, and <code>context</code>, a
 named list of the arguments already filled, empty when the client sends
-none, and returns the suggestions as a character vector. The first 100
-are sent, with their total; an argument without
-<code>@mcpComplete</code> gets none, and a context that is not strings
-by name gets -32602. The server answers at most
-<code>run_mcp_server(completions = )</code> completion requests per
+none, and returns the suggestions as a character vector, whose names and
+<code>NA</code> values are dropped. The first 100 are sent, with their
+total; an argument without <code>@mcpComplete</code> gets none, and a
+context that is not strings by name gets -32602. The server answers at
+most <code>run_mcp_server(completions = )</code> completion requests per
 second, 10 by default, as the specification asks: the others get a
 “retry later” error -32603 without calling the function. The
 specification leaves to this function sorting by relevance, fuzzy

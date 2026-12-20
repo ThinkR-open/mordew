@@ -133,19 +133,19 @@ workers get the prompts, as they run the tools.
 suggests its values: clients call it through `completion/complete` while
 the user types. It gets `value`, the text typed so far, and `context`, a
 named list of the arguments already filled, empty when the client sends
-none, and returns the suggestions as a character vector. The first 100
-are sent, with their total; an argument without `@mcpComplete` gets
-none, and a context that is not strings by name gets -32602. The server
-answers at most `run_mcp_server(completions = )` completion requests per
-second, 10 by default, as the specification asks: the others get a
-“retry later” error -32603 without calling the function. The
-specification leaves to this function sorting by relevance, fuzzy
-matching, and keeping sensitive values out of the suggestions. The same
-tag completes a variable of a resource template, such as
-`@mcpComplete year complete_years` for `runlog://runs/{year}`. The
-roclet stops on an `@mcpComplete` that names no argument of the prompt
-or variable of the template. The prompt above with its completion, here
-from three IDs written in the function:
+none, and returns the suggestions as a character vector, whose names and
+`NA` values are dropped. The first 100 are sent, with their total; an
+argument without `@mcpComplete` gets none, and a context that is not
+strings by name gets -32602. The server answers at most
+`run_mcp_server(completions = )` completion requests per second, 10 by
+default, as the specification asks: the others get a “retry later” error
+-32603 without calling the function. The specification leaves to this
+function sorting by relevance, fuzzy matching, and keeping sensitive
+values out of the suggestions. The same tag completes a variable of a
+resource template, such as `@mcpComplete year complete_years` for
+`runlog://runs/{year}`. The roclet stops on an `@mcpComplete` that names
+no argument of the prompt or variable of the template. The prompt above
+with its completion, here from three IDs written in the function:
 
 ``` r
 
