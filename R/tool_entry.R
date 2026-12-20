@@ -219,12 +219,15 @@ tool_limit <- function(
       !grepl(
         "^[1-9][0-9]*$",
         words[[2]]
-      )
+      ) ||
+      as.numeric(words[[2]]) > .Machine$integer.max
   ) {
     stop(
       "`",
       fun,
-      "` needs `@mcpLimit rows <n>`, with n a positive integer."
+      "` needs `@mcpLimit rows <n>`, with n a positive integer up to ",
+      .Machine$integer.max,
+      "."
     )
   }
   if (returns != "table") {

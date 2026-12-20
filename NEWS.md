@@ -1,3 +1,8 @@
+# mordew 0.0.0.9123
+
+* The roclet refuses `@mcpLimit rows` beyond 2147483647, which R reads as
+  `NA` and which removed the cap on the rows of the table (#152).
+
 # mordew 0.0.0.9122
 
 * A tool tagged `@mcpReturns image` that returns an empty recorded plot

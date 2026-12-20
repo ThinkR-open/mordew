@@ -464,7 +464,7 @@ test_that("a limit other than rows is an error", {
 })
 
 test_that("a row limit that is not a positive integer is an error", {
-  for (n in c("0", "many")) {
+  for (n in c("0", "many", "99999999999")) {
     expect_error(
       roxygen2::roc_proc_text(
         registry_roclet(),
@@ -482,7 +482,8 @@ test_that("a row limit that is not a positive integer is an error", {
           "
         )
       ),
-      "`summarise_runs` needs `@mcpLimit rows <n>`, with n a positive integer."
+      "`summarise_runs` needs `@mcpLimit rows <n>`, with n a positive integer up to 2147483647.",
+      fixed = TRUE
     )
   }
 })
