@@ -10,11 +10,15 @@ tool_result <- function(
       "error"
     )
   ) {
+    message <- paste(
+      conditionMessage(
+        value
+      ),
+      collapse = "\n"
+    )
     return(
       error_result(
-        conditionMessage(
-          value
-        )
+        if (nzchar(message)) message else "The tool failed without saying why."
       )
     )
   }
@@ -351,7 +355,10 @@ text_content <- function(
     list(
       type = "text",
       text = sanitize_text(
-        text
+        paste(
+          text,
+          collapse = "\n"
+        )
       )
     )
   )
@@ -366,7 +373,12 @@ sanitize_text <- function(
     gsub(
       "\\x1B\\[[0-9;?]*[ -/]*[@-~]",
       "",
-      text,
+      iconv(
+        text,
+        "UTF-8",
+        "UTF-8",
+        sub = "byte"
+      ),
       perl = TRUE
     ),
     perl = TRUE

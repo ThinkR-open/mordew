@@ -1,3 +1,91 @@
+test_that("tool_result() writes a text that is not UTF-8 with its bytes shown, error or not", {
+  expect_identical(
+    list(
+      tool_result(
+        simpleError(
+          "caf\xe9 bad"
+        ),
+        "text"
+      ),
+      tool_result(
+        "caf\xe9",
+        "text"
+      )$content[[1]]$text
+    ),
+    list(
+      list(
+        content = list(
+          list(
+            type = "text",
+            text = "caf<e9> bad"
+          )
+        ),
+        isError = TRUE
+      ),
+      "caf<e9>"
+    )
+  )
+})
+
+test_that("tool_result() converts a text declared Latin-1 to UTF-8", {
+  text <- "caf\xe9"
+  Encoding(text) <- "latin1"
+
+  expect_identical(
+    tool_result(
+      text,
+      "text"
+    )$content[[1]]$text,
+    "café"
+  )
+})
+
+test_that("tool_result() sends one text for an error, whatever its message", {
+  error <- function(message) {
+    structure(
+      class = c(
+        "error",
+        "condition"
+      ),
+      list(
+        message = message,
+        call = NULL
+      )
+    )
+  }
+
+  expect_identical(
+    vapply(
+      list(
+        error(
+          ""
+        ),
+        error(
+          NULL
+        ),
+        error(
+          c(
+            "Bad",
+            "input."
+          )
+        )
+      ),
+      function(condition) {
+        tool_result(
+          condition,
+          "text"
+        )$content[[1]]$text
+      },
+      ""
+    ),
+    c(
+      "The tool failed without saying why.",
+      "The tool failed without saying why.",
+      "Bad\ninput."
+    )
+  )
+})
+
 test_that("tool_result() sends a text value as text content", {
   expect_equal(
     tool_result(

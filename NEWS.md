@@ -1,3 +1,11 @@
+# mordew 0.0.0.9116
+
+* A text that is not UTF-8, in an error or a result, reaches the client
+  with its odd bytes shown as `<e9>`, rather than losing the error to
+  "input string 1 is invalid UTF-8". An error always sends one text: an
+  empty message says that the tool failed without saying why, and a
+  message of several lines is joined (#168).
+
 # mordew 0.0.0.9115
 
 * `type_string()`, and so the roclet, refuses a `pattern` that does not
