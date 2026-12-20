@@ -1,3 +1,8 @@
+# mordew 0.0.0.9121
+
+* `format = "date-time"` refuses a time or an offset that does not exist,
+  such as `T99:99:99` or `+99:99`; it takes the leap second `:60` (#169).
+
 # mordew 0.0.0.9120
 
 * The `content_*()` functions check their required fields and name the

@@ -67,6 +67,31 @@ test_that("validate_arguments() writes the bounds of a number in full", {
   )
 })
 
+test_that("valid_format() refuses a time or an offset that does not exist", {
+  expect_identical(
+    vapply(
+      c(
+        "2024-01-02T99:99:99Z",
+        "2024-01-02T03:04:05+99:99",
+        "2024-01-02T24:00:00Z",
+        "2024-01-02T23:59:60Z",
+        "2024-01-02T03:04:05.123+05:30"
+      ),
+      valid_format,
+      logical(1),
+      "date-time",
+      USE.NAMES = FALSE
+    ),
+    c(
+      FALSE,
+      FALSE,
+      FALSE,
+      TRUE,
+      TRUE
+    )
+  )
+})
+
 test_that("validate_arguments() rejects a missing required argument", {
   expect_identical(
     validate_arguments(
