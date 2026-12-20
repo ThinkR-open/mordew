@@ -1,3 +1,9 @@
+# mordew 0.0.0.9140
+
+* The article on MCP Apps says that a font a widget embeds as a `data:`
+  URI may be blocked by the default content security policy of MCP Apps,
+  which was seen in a browser and not checked in a real host (#180).
+
 # mordew 0.0.0.9139
 
 * The roclet refuses `@mcpDomain` with more than one domain, an `@mcpCsp`

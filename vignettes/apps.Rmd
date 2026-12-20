@@ -168,7 +168,12 @@ dependencies in `dependencies`, each with its `name`, its `version`, its
 `scripts` and its `styles` as text: the files that the styles use, such
 as images and fonts, become `data:` URIs, and a style that another one
 imports is written in its place, so that the page loads nothing from
-outside. A file that a style names and that is not there stays as it is
+outside. A font embedded this way may still be blocked: the default
+content security policy of the MCP Apps specification of 2026-01-26 has
+no `font-src` that allows `data:`, and a browser given that policy blocks
+the font; this was not checked in a real host, and `@mcpCsp resource`
+takes origins only. A widget whose icons are a font may then lose them.
+A file that a style names and that is not there stays as it is
 written, and the server sends a `warning` log that names it. A plotly
 chart carries about 3.7 MB of scripts, a leaflet map about 450 KB. A
 dependency that names a URL in place of local files is refused, since
