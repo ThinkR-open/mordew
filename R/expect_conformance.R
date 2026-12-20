@@ -4,7 +4,8 @@
 #' of the official MCP conformance suite against it, through `npx`, which
 #' needs Node.js. The default scenarios need no tool of the package; the
 #' others call tools, resources and prompts with the names of the suite.
-#' Not supported on Windows yet.
+#' It stops, naming them, on the scenarios that ran no check: `npx` failed,
+#' or the suite does not know them. Not supported on Windows yet.
 #'
 #' @param scenarios The scenarios to run, as `npx
 #'   @modelcontextprotocol/conformance list --server` names them.
@@ -111,31 +112,40 @@ expect_conformance <- function(
         "--scenario",
         scenario,
         "-o",
-        results
+        file.path(
+          results,
+          scenario
+        )
       ),
       error_on_status = FALSE
     )
   }
-  checks <- unlist(
-    lapply(
-      list.files(
-        results,
-        "checks[.]json$",
-        recursive = TRUE,
-        full.names = TRUE
-      ),
-      jsonlite::fromJSON,
-      simplifyVector = FALSE
+  checks <- lapply(
+    file.path(
+      results,
+      scenarios
     ),
-    recursive = FALSE
+    read_checks
   )
-  if (length(checks) == 0) {
+  silent <- scenarios[lengths(checks) == 0]
+  if (length(silent) > 0) {
     stop(
-      "The conformance suite ran no check: `npx` failed, or it knows none ",
-      "of the scenarios.",
+      "The conformance suite ran no check for these scenarios, which `npx` ",
+      "failed to run or the suite does not know: ",
+      paste0(
+        "`",
+        silent,
+        "`",
+        collapse = ", "
+      ),
+      ".",
       call. = FALSE
     )
   }
+  checks <- unlist(
+    checks,
+    recursive = FALSE
+  )
   failed <- Filter(
     function(check) {
       identical(check$status, "FAILURE")
@@ -164,6 +174,24 @@ expect_conformance <- function(
   )
   invisible(
     checks
+  )
+}
+
+read_checks <- function(
+  folder
+) {
+  unlist(
+    lapply(
+      list.files(
+        folder,
+        "checks[.]json$",
+        recursive = TRUE,
+        full.names = TRUE
+      ),
+      jsonlite::fromJSON,
+      simplifyVector = FALSE
+    ),
+    recursive = FALSE
   )
 }
 

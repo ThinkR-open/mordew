@@ -1,3 +1,9 @@
+# mordew 0.0.0.9094
+
+* `expect_conformance()` stops on every scenario that ran no check, and
+  names it: a scenario that crashes, or a typo in its name, no longer
+  passes as long as another scenario ran (#202).
+
 # mordew 0.0.0.9093
 
 * `expect_hostile_safe()` starts its server without a rate limit on the

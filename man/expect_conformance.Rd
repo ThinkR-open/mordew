@@ -32,7 +32,8 @@ Serves the package over HTTP in a separate R process and runs scenarios
 of the official MCP conformance suite against it, through \code{npx}, which
 needs Node.js. The default scenarios need no tool of the package; the
 others call tools, resources and prompts with the names of the suite.
-Not supported on Windows yet.
+It stops, naming them, on the scenarios that ran no check: \code{npx} failed,
+or the suite does not know them. Not supported on Windows yet.
 }
 \examples{
 \dontrun{
