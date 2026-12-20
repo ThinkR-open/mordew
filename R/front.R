@@ -195,7 +195,7 @@ is_request_id <- function(
   is_string(
     id
   ) ||
-    (is.numeric(id) && length(id) == 1 && id %% 1 == 0)
+    (is.numeric(id) && length(id) == 1 && abs(id) < 2^53 && id == trunc(id))
 }
 
 internal_error <- function(

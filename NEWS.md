@@ -1,3 +1,10 @@
+# mordew 0.0.0.9109
+
+* A response carries the id of its request digit for digit: an id of 16
+  digits such as `1700000000000001` no longer comes back as `1.7e+15`. An
+  id beyond 2^53, which R cannot hold exactly, gets an invalid request
+  error (#135).
+
 # mordew 0.0.0.9108
 
 * What a server script prints while it loads, with `cat()` or `print()`,

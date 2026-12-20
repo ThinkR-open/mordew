@@ -106,11 +106,26 @@ entry_of <- function(
 json_line <- function(
   message
 ) {
+  if (
+    is.list(message) &&
+      is_whole_double(
+        message[["id"]]
+      )
+  ) {
+    message[["id"]] <- structure(
+      sprintf(
+        "%.0f",
+        message[["id"]]
+      ),
+      class = "json"
+    )
+  }
   jsonlite::toJSON(
     message,
     auto_unbox = TRUE,
     digits = NA,
-    null = "null"
+    null = "null",
+    json_verbatim = TRUE
   )
 }
 
@@ -125,6 +140,12 @@ json_message <- function(
       NULL
     }
   )
+}
+
+is_whole_double <- function(
+  x
+) {
+  is.double(x) && length(x) == 1 && is.finite(x) && x == trunc(x)
 }
 
 is_object <- function(

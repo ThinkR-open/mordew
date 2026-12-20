@@ -51,6 +51,71 @@ test_that("front_respond() answers nothing to a notification whose handling fail
   )
 })
 
+test_that("front_respond() answers with the id of the request, digit for digit, and refuses an id it cannot keep", {
+  answer <- function(id) {
+    front_text(
+      paste0(
+        '{"jsonrpc":"2.0","id":',
+        id,
+        ',"method":"ping"}'
+      ),
+      new_front()
+    )
+  }
+
+  expect_no_warning(
+    answers <- vapply(
+      c(
+        "1700000000000001",
+        "-9007199254740991",
+        "9007199254740993",
+        "1e100"
+      ),
+      answer,
+      "",
+      USE.NAMES = FALSE
+    )
+  )
+  expect_identical(
+    answers,
+    c(
+      '{"jsonrpc":"2.0","id":1700000000000001,"result":{}}',
+      '{"jsonrpc":"2.0","id":-9007199254740991,"result":{}}',
+      '{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Request"}}',
+      '{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Request"}}'
+    )
+  )
+})
+
+test_that("json_line() writes a whole id with all its digits, and leaves the other values as they are", {
+  expect_identical(
+    as.character(
+      c(
+        json_line(
+          list(
+            id = 1700000000000001
+          )
+        ),
+        json_line(
+          list(
+            id = 2.5
+          )
+        ),
+        json_line(
+          list(
+            id = "1"
+          )
+        )
+      )
+    ),
+    c(
+      '{"id":1700000000000001}',
+      '{"id":2.5}',
+      '{"id":"1"}'
+    )
+  )
+})
+
 test_that("front_respond() answers -32600 to an object that is not a JSON-RPC 2.0 message", {
   answer <- function(text) {
     front_text(
