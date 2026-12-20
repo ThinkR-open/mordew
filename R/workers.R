@@ -173,16 +173,9 @@ run_in_pool <- function(
       if (call$cancelled) {
         return()
       }
-      if (
-        stopped_with(
-          handle,
-          connection_reset
-        )
-      ) {
-        mirai::launch_local(
-          1
-        )
-      }
+      replace_stopped_worker(
+        handle
+      )
       failure_response(
         message,
         worker_failure(
@@ -278,7 +271,9 @@ pool_task <- function(
         )
       },
       onRejected = function(error) {
-        NULL
+        replace_stopped_worker(
+          handle
+        )
       }
     ),
     function() {
@@ -311,6 +306,21 @@ release_worker <- function(
 timed_out <- 5L
 
 connection_reset <- 19L
+
+replace_stopped_worker <- function(
+  handle
+) {
+  if (
+    stopped_with(
+      handle,
+      connection_reset
+    )
+  ) {
+    mirai::launch_local(
+      1
+    )
+  }
+}
 
 stopped_with <- function(
   handle,

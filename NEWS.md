@@ -1,3 +1,9 @@
+# mordew 0.0.0.9087
+
+* A worker stopped by a task is replaced, as one stopped by a direct call
+  is: the pool no longer loses a worker for each task that kills its own
+  (#132).
+
 # mordew 0.0.0.9086
 
 * `devtools::test()` passes on the sources again: no test helper has the

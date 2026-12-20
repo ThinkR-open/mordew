@@ -941,6 +941,76 @@ test_that("handle_http() replaces a worker that stops", {
   )
 })
 
+test_that("handle_http() replaces a worker that a task stops", {
+  skip_if_not_installed(
+    "mirai"
+  )
+  local_install(
+    local_tool_package(
+      tools = c(
+        "#' Quit",
+        "#'",
+        "#' Stops R.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpTask optional",
+        "#' @mcpReturns text",
+        "stop_r <- function() {",
+        "  quit(save = \"no\", status = 1)",
+        "}",
+        "",
+        "#' Who am I",
+        "#'",
+        "#' Gives the process ID of the R process that runs the tool.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpReturns text",
+        "whoami <- function() {",
+        "  as.character(Sys.getpid())",
+        "}"
+      )
+    )
+  )
+  withr::defer(
+    unloadNamespace(
+      "runlog"
+    )
+  )
+  local_workers(
+    1,
+    "runlog"
+  )
+  front <- worker_front(
+    timeout = 10,
+    queue = 1
+  )
+
+  front_respond(
+    '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stop_r","task":{}}}',
+    front,
+    new_peer(
+      "s1"
+    )
+  )
+  response <- wait_for(
+    handle_http(
+      http_request(
+        tool_call_body(
+          "whoami"
+        )
+      ),
+      front
+    )
+  )
+
+  expect_match(
+    tool_text(
+      response
+    ),
+    "^[0-9]+$"
+  )
+})
+
 test_that("the worker pool reads the fields of a message by their exact names", {
   pool <- new_pool(
     "runlog",
