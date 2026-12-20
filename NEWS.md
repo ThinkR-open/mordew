@@ -1,3 +1,9 @@
+# mordew 0.0.0.9147
+
+* An empty recorded plot is told by its empty display list, not by the
+  file the PNG device leaves: on Windows, the device writes a file for an
+  empty plot too, and the error of 0.0.0.9122 did not come.
+
 # mordew 0.0.0.9146
 
 * `create_mordew()` says what to do about a name or a folder it cannot
