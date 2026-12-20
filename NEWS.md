@@ -1,3 +1,12 @@
+# mordew 0.0.0.9130
+
+* `mcp_server()`, `mcp_tool()`, `mcp_resource()` and `mcp_prompt()` check
+  their arguments as the roclet does, with errors that name the argument:
+  a `name`, `version` or `instructions` that is not a string, `skills` that
+  is not a folder, entries given without `list()`, a name that is not
+  syntactic, a title of several lines, an empty description of a
+  parameter. A description of several paragraphs is kept whole (#161).
+
 # mordew 0.0.0.9129
 
 * The `type_*()` functions refuse the arguments that gave a wrong schema,

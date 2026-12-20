@@ -149,6 +149,99 @@ test_that("mcp_tool() takes a name, a function and roxygen tags", {
   )
 })
 
+test_that("mcp_server() and the entries written in code check their arguments as the roclet does", {
+  echo <- function(...) {
+    mcp_tool(
+      "echo",
+      function(text) text,
+      ...,
+      params = c(
+        text = "Text to send back."
+      ),
+      tags = c(
+        "@mcpType text type_string()",
+        "@mcpReturns text"
+      )
+    )
+  }
+  wrong <- list(
+    list(
+      quote(mcp_server(NULL, "1.0.0", "Greets.")),
+      "`name` must be a string."
+    ),
+    list(
+      quote(mcp_server("greeter", 1, "Greets.")),
+      "`version` must be a string."
+    ),
+    list(
+      quote(mcp_server("greeter", "1.0.0", NULL)),
+      "`instructions` must be a string."
+    ),
+    list(
+      quote(mcp_server("greeter", "1.0.0", "Greets.", skills = "nonexistent")),
+      "`skills` must be the path of a folder."
+    ),
+    list(
+      quote(mcp_server(
+        "greeter",
+        "1.0.0",
+        "Greets.",
+        tools = echo("Echo", "Sends the text back.")
+      )),
+      "`tools` must be a list of entries made by `mcp_tool()`."
+    ),
+    list(
+      quote(echo("Echo\n\nsecond", "Sends the text back.")),
+      "`title` must be one line of text."
+    ),
+    list(
+      quote(mcp_prompt(
+        "a b",
+        function() "Review.",
+        "Review",
+        "Asks for a review."
+      )),
+      "`name` must be a syntactic name, as the name of a function is."
+    ),
+    list(
+      quote(mcp_prompt(
+        "",
+        function() "Review.",
+        "Review",
+        "Asks for a review."
+      )),
+      "`name` must be a syntactic name, as the name of a function is."
+    ),
+    list(
+      quote(mcp_prompt(
+        "review",
+        function(x) "Review.",
+        "Review",
+        "Asks for a review.",
+        params = c(x = "")
+      )),
+      "`params` must be a named character vector of descriptions, none empty."
+    )
+  )
+
+  for (case in wrong) {
+    expect_error(
+      eval(
+        case[[1]]
+      ),
+      case[[2]],
+      fixed = TRUE
+    )
+  }
+  expect_identical(
+    echo(
+      "Echo",
+      "Sends the text back.\n\nAs it came."
+    )$tool$description,
+    "Sends the text back.\n\nAs it came."
+  )
+})
+
 test_that("mcp_server() gathers the tools, resources and prompts of a server written in code", {
   tool <- mcp_tool(
     "echo",

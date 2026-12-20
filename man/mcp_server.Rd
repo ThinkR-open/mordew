@@ -51,7 +51,8 @@ mcp_prompt(
 }
 \arguments{
 \item{name}{The name of the server, of the tool, of the resource or of
-the prompt.}
+the prompt: for these three, a syntactic name, as the name of a
+function is.}
 
 \item{version}{The version of the server.}
 
@@ -82,7 +83,7 @@ of \verb{inst/mordew/skills/}.}
 prompt.}
 
 \item{params}{The descriptions of the arguments of \code{fun}, named, as
-\verb{@param} tags.}
+\verb{@param} tags, none empty.}
 
 \item{tags}{Other roxygen tags, each a string that starts with \code{@}.}
 

@@ -10,7 +10,8 @@
 #' refuses stops with the same error.
 #'
 #' @param name The name of the server, of the tool, of the resource or of
-#'   the prompt.
+#'   the prompt: for these three, a syntactic name, as the name of a
+#'   function is.
 #' @param version The version of the server.
 #' @param instructions What the server does, and when the model should use
 #'   its tools.
@@ -32,7 +33,7 @@
 #'   `Description` of its DESCRIPTION; of a tool, a resource or a prompt, as
 #'   the first lines of its roxygen block.
 #' @param params The descriptions of the arguments of `fun`, named, as
-#'   `@param` tags.
+#'   `@param` tags, none empty.
 #' @param tags Other roxygen tags, each a string that starts with `@`.
 #' @param uri The URI of the resource, or its URI template.
 #'
@@ -75,6 +76,38 @@ mcp_server <- function(
   icons = character(),
   skills = NULL
 ) {
+  for (argument in c(
+    "name",
+    "version",
+    "instructions"
+  )) {
+    if (!is_string(get(argument))) {
+      stop(
+        "`",
+        argument,
+        "` must be a string.",
+        call. = FALSE
+      )
+    }
+  }
+  if (!is.null(skills) && !(is_string(skills) && dir.exists(skills))) {
+    stop(
+      "`skills` must be the path of a folder.",
+      call. = FALSE
+    )
+  }
+  check_entries(
+    tools,
+    "tool"
+  )
+  check_entries(
+    resources,
+    "resource"
+  )
+  check_entries(
+    prompts,
+    "prompt"
+  )
   gather <- function(entries, key, duplicate) {
     gathered <- list()
     for (entry in entries) {
@@ -241,6 +274,29 @@ code_entry <- function(
       call. = FALSE
     )
   }
+  if (make.names(name) != name) {
+    stop(
+      "`name` must be a syntactic name, as the name of a function is.",
+      call. = FALSE
+    )
+  }
+  if (!is_string(title) || grepl("\n", title, fixed = TRUE)) {
+    stop(
+      "`title` must be one line of text.",
+      call. = FALSE
+    )
+  }
+  if (
+    length(params) > 0 &&
+      !(is.character(params) &&
+        sum(nzchar(names(params))) == length(params) &&
+        all(nzchar(trimws(params))))
+  ) {
+    stop(
+      "`params` must be a named character vector of descriptions, none empty.",
+      call. = FALSE
+    )
+  }
   if (!is.function(fun)) {
     stop(
       "`fun` must be a function.",
@@ -263,8 +319,10 @@ code_entry <- function(
           c(
             title,
             "",
-            description,
-            "",
+            paste(
+              "@description",
+              description
+            ),
             paste(
               "@param",
               names(params),
@@ -300,4 +358,30 @@ code_entry <- function(
   )
   made$fun <- fun
   made
+}
+
+check_entries <- function(
+  entries,
+  kind
+) {
+  made <- is.list(entries) &&
+    all(
+      vapply(
+        entries,
+        function(entry) {
+          is.list(entry) && !is.null(entry[[kind]])
+        },
+        logical(1)
+      )
+    )
+  if (!made) {
+    stop(
+      "`",
+      kind,
+      "s` must be a list of entries made by `mcp_",
+      kind,
+      "()`.",
+      call. = FALSE
+    )
+  }
 }
