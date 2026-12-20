@@ -103,7 +103,12 @@ kind_content <- function(
     json = text_content(
       as.character(
         jsonlite::toJSON(
-          value,
+          rapply(
+            value,
+            sanitize_text,
+            classes = "character",
+            how = "replace"
+          ),
           auto_unbox = TRUE,
           digits = NA,
           na = "null",

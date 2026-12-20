@@ -593,3 +593,37 @@ test_that("base64() encodes on one line", {
     bytes
   )
 })
+
+test_that("tool_result() cleans the strings of a JSON result, structured content included", {
+  result <- tool_result(
+    list(
+      a = "x\033[31mred\033[0m\001",
+      b = list(
+        c = "\033[1mbold"
+      )
+    ),
+    "json",
+    output = type_object(
+      a = type_string(),
+      b = type_object(
+        c = type_string()
+      )
+    )$schema
+  )
+
+  expect_identical(
+    list(
+      result$content[[1]]$text,
+      result$structuredContent
+    ),
+    list(
+      '{"a":"xred","b":{"c":"bold"}}',
+      list(
+        a = "xred",
+        b = list(
+          c = "bold"
+        )
+      )
+    )
+  )
+})

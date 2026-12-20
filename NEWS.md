@@ -1,3 +1,9 @@
+# mordew 0.0.0.9157
+
+* The strings of a JSON result lose their terminal codes and control
+  characters, in the text as in `structuredContent`, as every other text
+  sent to clients does (#214).
+
 # mordew 0.0.0.9156
 
 * Four small gaps in the test helpers (#212):
