@@ -82,7 +82,7 @@ mordew::mcp_close(
 )
 ```
 
-`timeout` is the number of seconds to wait for each answer, 30 by
+`timeout` is the number of seconds to wait for each answer, 90 by
 default. The client answers the questions of the server with `answer`,
 `sample` and `roots`, as `call_tool()` does, and declares only the
 capabilities it got an answer for.

@@ -1,3 +1,10 @@
+# mordew 0.0.0.9170
+
+* The article on servers in a script gives the default `timeout` of
+  `mcp_client()`, 90 seconds, not 30 (#213), and the article Why names the
+  conformance suite of MCP as the client written by others that tests the
+  protocol layer, not the MCP Inspector (#215).
+
 # mordew 0.0.0.9169
 
 * The `format-check` workflow installs Air 0.13.0, the version that
