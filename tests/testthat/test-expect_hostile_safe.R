@@ -102,6 +102,94 @@ test_that("expect_hostile_safe() fails on a tool that stops its worker", {
   )
 })
 
+test_that("expect_hostile_safe() runs the tool for every call, beyond the rate limit of the server", {
+  skip_if_not_installed(
+    "processx"
+  )
+  local_dev_package(
+    local_tool_package(
+      tools = c(
+        "#' Note a run",
+        "#'",
+        "#' Notes six fields of a run.",
+        "#'",
+        "#' @param a Field of the run.",
+        "#' @param b Field of the run.",
+        "#' @param c Field of the run.",
+        "#' @param d Field of the run.",
+        "#' @param e Field of the run.",
+        "#' @param f Field of the run.",
+        "#'",
+        "#' @mcpTool",
+        "#' @mcpType a type_string()",
+        "#' @mcpType b type_string()",
+        "#' @mcpType c type_string()",
+        "#' @mcpType d type_string()",
+        "#' @mcpType e type_string()",
+        "#' @mcpType f type_string()",
+        "#' @mcpReturns text",
+        "note_run <- function(a, b, c, d, e, f) {",
+        "  if (f == \"\") quit(save = \"no\", status = 1)",
+        "  \"Noted.\"",
+        "}"
+      )
+    )
+  )
+
+  expect_failure(
+    expect_hostile_safe(
+      "note_run",
+      list(
+        a = "x",
+        b = "x",
+        c = "x",
+        d = "x",
+        e = "x",
+        f = "x"
+      ),
+      package = "runlog"
+    ),
+    "Tool `note_run` failed with `f` = a string of 0 characters:\nThe worker running the tool stopped",
+    fixed = TRUE
+  )
+})
+
+test_that("unsafe_answer() keeps a tool that stops its worker or runs past the timeout", {
+  answer <- function(text) {
+    list(
+      content = list(
+        list(
+          type = "text",
+          text = text
+        )
+      ),
+      isError = TRUE
+    )
+  }
+
+  expect_identical(
+    lapply(
+      c(
+        "The worker running the tool stopped: 19",
+        "The tool did not finish within 60 seconds.",
+        "`f` must be a string."
+      ),
+      function(text) {
+        unsafe_answer(
+          answer(
+            text
+          )
+        )
+      }
+    ),
+    list(
+      "The worker running the tool stopped: 19",
+      "The tool did not finish within 60 seconds.",
+      NULL
+    )
+  )
+})
+
 test_that("expect_hostile_safe() calls a tool that takes nothing extreme, with its arguments as given", {
   skip_if_not_installed(
     "processx"

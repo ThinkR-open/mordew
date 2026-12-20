@@ -5,9 +5,10 @@
 #' a huge string, the bounds or the largest numbers. A boolean, an
 #' enumeration, an array or an object has no extreme value yet: a tool
 #' that takes only those is called once, with `args`. Expects an answer, success or
-#' `isError`, to every call: not a server that hangs, nor a tool that stops
-#' the worker running it. A success can still leak data, which this does not
-#' check.
+#' `isError`, to every call: not a server that hangs, nor a tool that runs
+#' past the timeout of the server or stops the worker running it. The
+#' server has no rate limit, so that every call runs the tool. A success can
+#' still leak data, which this does not check.
 #'
 #' @inheritParams call_tool
 #' @param args Named list of valid arguments, the base of every call. Invalid
@@ -38,7 +39,8 @@ expect_hostile_safe <- function(
     package
   )
   client <- start_server(
-    package
+    package,
+    options = "tool_calls = Inf"
   )
   on.exit(
     client_stop(
@@ -143,7 +145,7 @@ call_failure <- function(
   args
 ) {
   tryCatch(
-    worker_stop(
+    unsafe_answer(
       request_tool(
         client,
         tool,
@@ -154,15 +156,20 @@ call_failure <- function(
   )
 }
 
-worker_stop <- function(
+unsafe_answer <- function(
   result
 ) {
   text <- result$content[[1]]$text
   if (
     isTRUE(result$isError) &&
-      startsWith(
-        text,
-        "The worker running the tool stopped"
+      any(
+        startsWith(
+          text,
+          c(
+            "The worker running the tool stopped",
+            "The tool did not finish within"
+          )
+        )
       )
   ) {
     text

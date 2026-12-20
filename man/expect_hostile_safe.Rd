@@ -32,9 +32,10 @@ argument at a time by each extreme value its schema accepts: an empty or
 a huge string, the bounds or the largest numbers. A boolean, an
 enumeration, an array or an object has no extreme value yet: a tool
 that takes only those is called once, with \code{args}. Expects an answer, success or
-\code{isError}, to every call: not a server that hangs, nor a tool that stops
-the worker running it. A success can still leak data, which this does not
-check.
+\code{isError}, to every call: not a server that hangs, nor a tool that runs
+past the timeout of the server or stops the worker running it. The
+server has no rate limit, so that every call runs the tool. A success can
+still leak data, which this does not check.
 }
 \examples{
 \dontrun{

@@ -1,3 +1,10 @@
+# mordew 0.0.0.9093
+
+* `expect_hostile_safe()` starts its server without a rate limit on the
+  tool calls, so that every call runs the tool: beyond 10 calls a second,
+  the server answered in its place and the expectation passed. A tool that
+  runs past the timeout of the server now fails it too (#201).
+
 # mordew 0.0.0.9092
 
 * `add_tool()`, `add_prompt()`, `add_resource()`, `add_app()` and

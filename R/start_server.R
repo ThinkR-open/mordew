@@ -6,13 +6,15 @@ start_server <- function(
   timeout = 90,
   answer = NULL,
   sample = NULL,
-  roots = NULL
+  roots = NULL,
+  options = ""
 ) {
   stdio_client(
     rscript(),
     server_args(
       package,
-      path
+      path,
+      options
     ),
     timeout,
     answer,
