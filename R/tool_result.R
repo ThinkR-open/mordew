@@ -144,6 +144,17 @@ image_content <- function(
     plot,
     file
   )
+  if (
+    !file.exists(
+      file
+    )
+  ) {
+    stop(
+      "The plot is empty: call grDevices::dev.control(\"enable\") before ",
+      "drawing it, then grDevices::recordPlot().",
+      call. = FALSE
+    )
+  }
   list(
     list(
       type = "image",

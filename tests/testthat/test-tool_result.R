@@ -271,6 +271,26 @@ test_that("tool_result() writes the cells of a table in full: numbers, matrices,
   )
 })
 
+test_that("tool_result() says how to record a plot that it finds empty", {
+  grDevices::pdf(
+    NULL
+  )
+  graphics::plot(
+    1:3
+  )
+  empty <- grDevices::recordPlot()
+  grDevices::dev.off()
+
+  expect_error(
+    tool_result(
+      empty,
+      "image"
+    ),
+    "The plot is empty: call grDevices::dev.control(\"enable\") before drawing it, then grDevices::recordPlot().",
+    fixed = TRUE
+  )
+})
+
 test_that("tool_result() truncates a table to its row limit", {
   expect_equal(
     tool_result(

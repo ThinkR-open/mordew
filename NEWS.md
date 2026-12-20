@@ -1,3 +1,9 @@
+# mordew 0.0.0.9122
+
+* A tool tagged `@mcpReturns image` that returns an empty recorded plot
+  gets an error that says so and how to record it, instead of "cannot open
+  the connection" (#173).
+
 # mordew 0.0.0.9121
 
 * `format = "date-time"` refuses a time or an offset that does not exist,

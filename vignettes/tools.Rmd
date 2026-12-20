@@ -173,7 +173,7 @@ object that is not a function.
 | ------------------------- | ---------------------------------------------------------------------------- |
 | `character`               | text content, one element per line                                           |
 | `data.frame`              | markdown table with dimensions, truncated to `@mcpLimit rows` (default 50)   |
-| `ggplot` or recorded plot | PNG image content, 800×600 at 96 dpi                                         |
+| `ggplot` or recorded plot | PNG image content, 800×600 at 96 dpi; record a base plot after `grDevices::dev.control("enable")`, or it is empty |
 | `list`                    | JSON                                                                         |
 | `content_*()`, or a list of them | the blocks as they are, with `@mcpReturns content`                    |
 | condition (error)         | an `isError` result with a message the model can act on                      |
