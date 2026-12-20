@@ -7,7 +7,7 @@ local_runlog <- function(
     ),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   path

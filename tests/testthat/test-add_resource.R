@@ -1,6 +1,6 @@
 test_that("add_resource() creates a file defining the resource", {
   path <- tempfile()
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -30,7 +30,7 @@ test_that("add_resource() adds a resource under the package's name that the rocl
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   add_resource(
@@ -61,7 +61,7 @@ test_that("add_resource() adds a resource under the package's name that the rocl
 
 test_that("add_resource() creates the test file of the resource", {
   path <- tempfile()
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -89,7 +89,7 @@ test_that("add_resource() reads the resource through an MCP client in its tests"
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -116,7 +116,7 @@ test_that("add_resource() reads the resource through an MCP client in its tests"
 
 test_that("add_resource() refuses an existing resource", {
   path <- tempfile()
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   add_resource(
@@ -138,7 +138,7 @@ test_that("add_resource() refuses a name that is not syntactic before writing", 
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 

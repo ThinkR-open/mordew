@@ -3,7 +3,7 @@ test_that("run_mcp_server() serves the tools of an installed package", {
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   dir.create(

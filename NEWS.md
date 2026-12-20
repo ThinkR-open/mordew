@@ -1,3 +1,8 @@
+# mordew 0.0.0.9086
+
+* `devtools::test()` passes on the sources again: no test helper has the
+  name of a function of the package, and a test checks it (#200).
+
 # mordew 0.0.0.9085
 
 * The results of `run_evals()` print, for each question, how many runs did

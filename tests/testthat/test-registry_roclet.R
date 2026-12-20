@@ -2440,7 +2440,7 @@ test_that("@mcpIcon in the documentation of the package gives the server its ico
     withr::local_tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     package
   )
   package_block <- function(tags) {

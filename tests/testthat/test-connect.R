@@ -132,7 +132,7 @@ test_that("launch_server() stops when the package next to the settings does not 
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   writeLines(

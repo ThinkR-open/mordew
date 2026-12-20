@@ -775,7 +775,7 @@ test_that("add_skill() writes a SKILL.md that the server reads", {
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -805,7 +805,7 @@ test_that("add_skill() refuses a name that is not the name of a skill, and write
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   files <- list.files(
@@ -837,7 +837,7 @@ test_that("add_skill() refuses a skill that already exists", {
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   add_skill(
@@ -858,7 +858,7 @@ test_that("add_skill() refuses a skill that already exists", {
 test_that("create_mordew() adds a skill in the dev script", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 

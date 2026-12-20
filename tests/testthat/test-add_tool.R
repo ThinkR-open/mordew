@@ -1,6 +1,6 @@
 test_that("add_tool() creates a file defining the tool", {
   path <- tempfile()
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -27,7 +27,7 @@ test_that("add_tool() creates a file defining the tool", {
 
 test_that("add_tool() creates the test file of the tool", {
   path <- tempfile()
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -52,7 +52,7 @@ test_that("add_tool() creates the test file of the tool", {
 
 test_that("add_tool() snapshots the schema of the tool in its tests", {
   path <- tempfile()
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -79,7 +79,7 @@ test_that("add_tool() snapshots the schema of the tool in its tests", {
 
 test_that("add_tool() tests the tool against extreme arguments", {
   path <- tempfile()
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -106,7 +106,7 @@ test_that("add_tool() tests the tool against extreme arguments", {
 
 test_that("add_tool() refuses an existing tool", {
   path <- tempfile()
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   add_tool(
@@ -128,7 +128,7 @@ test_that("add_tool() adds a tool the registry roclet registers", {
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   add_tool(
@@ -162,7 +162,7 @@ test_that("add_tool() refuses a name that is not syntactic before writing", {
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -208,7 +208,7 @@ test_that("add_tool() and add_resource() refuse the name of a function the packa
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   add_tool(

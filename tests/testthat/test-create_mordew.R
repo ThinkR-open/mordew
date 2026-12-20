@@ -4,7 +4,7 @@ test_that("create_mordew() names the package after the path", {
     "runlog"
   )
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -27,7 +27,7 @@ test_that("create_mordew() refuses an existing path", {
   )
 
   expect_error(
-    create_mordew(
+    create_mordew_quietly(
       path
     ),
     "already exists"
@@ -42,7 +42,7 @@ test_that("create_mordew() refuses a path that is a file, and keeps the file", {
   )
 
   expect_error(
-    create_mordew(
+    create_mordew_quietly(
       path
     ),
     "already exists"
@@ -67,7 +67,7 @@ test_that("create_mordew(overwrite = TRUE) replaces an existing path", {
     )
   )
 
-  create_mordew(
+  create_mordew_quietly(
     path,
     overwrite = TRUE
   )
@@ -85,7 +85,7 @@ test_that("create_mordew(overwrite = TRUE) replaces an existing path", {
 test_that("create_mordew() adds the server instructions", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -104,7 +104,7 @@ test_that("create_mordew() adds the server instructions", {
 test_that("create_mordew() adds the dev scripts", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -127,7 +127,7 @@ test_that("create_mordew() adds the dev scripts", {
 test_that("create_mordew() adds a script that runs the evals of the package", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -148,7 +148,7 @@ test_that("create_mordew() adds a script that runs the evals of the package", {
 test_that("create_mordew() adds a script that prints the results as they are", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -177,7 +177,7 @@ test_that("create_mordew() adds a script that keeps the results of failed evals"
     calls = 'longest_runs {"n":3}'
   )
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   withr::local_dir(
@@ -208,7 +208,7 @@ test_that("create_mordew() adds a script that keeps the results of failed evals"
 test_that("create_mordew() adds a CI workflow that runs the evals", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -230,7 +230,7 @@ test_that("create_mordew() adds a CI workflow that runs the evals", {
 test_that("create_mordew() opens the evals in the dev script", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -249,7 +249,7 @@ test_that("create_mordew() opens the evals in the dev script", {
 test_that("create_mordew() checks the package before deploying it", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -289,7 +289,7 @@ test_that("create_mordew() checks the package before deploying it", {
 test_that("create_mordew() keeps dev/ out of the build", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -307,7 +307,7 @@ test_that("create_mordew() keeps dev/ out of the build", {
 test_that("create_mordew() keeps .github/ out of the build", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -325,7 +325,7 @@ test_that("create_mordew() keeps .github/ out of the build", {
 test_that("create_mordew() checks the tools in the tests", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -347,7 +347,7 @@ test_that("create_mordew() checks the tools in the tests", {
 test_that("create_mordew() sets up testthat", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -375,7 +375,7 @@ test_that("create_mordew() sets up testthat", {
 test_that("create_mordew() leaves no placeholder behind", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -403,7 +403,7 @@ test_that("create_mordew() leaves no placeholder behind", {
 test_that("create_mordew() adds a NAMESPACE managed by roxygen2", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -421,7 +421,7 @@ test_that("create_mordew() adds a NAMESPACE managed by roxygen2", {
 test_that("create_mordew() suggests what call_tool() needs", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -452,7 +452,7 @@ test_that("create_mordew() refuses an invalid package name before writing", {
   )
 
   expect_error(
-    create_mordew(
+    create_mordew_quietly(
       path
     ),
     "`my-server` is not a valid package name",
@@ -468,7 +468,7 @@ test_that("create_mordew() refuses an invalid package name before writing", {
 test_that("create_mordew() says where to install mordew from", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -489,7 +489,7 @@ test_that("create_mordew() says where to install mordew from", {
 test_that("create_mordew() adds a resource in the dev script", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -524,7 +524,7 @@ test_that("create_mordew() adds a resource in the dev script", {
 test_that("create_mordew() adds an app in the dev script", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -559,7 +559,7 @@ test_that("create_mordew() adds an app in the dev script", {
 test_that("create_mordew() adds a widget in the dev script", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -594,7 +594,7 @@ test_that("create_mordew() adds a widget in the dev script", {
 test_that("create_mordew() adds a prompt in the dev script", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -666,7 +666,7 @@ test_that("create_mordew() opens the package, unless told not to", {
   )
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     tempfile(),
     open = FALSE
   )
@@ -738,7 +738,7 @@ test_that("open_package() moves into the package without RStudio", {
 test_that("create_mordew() keeps the files of RStudio out of the build", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -759,7 +759,7 @@ test_that("create_mordew() keeps the files of RStudio out of the build", {
 test_that("create_mordew() lists the first steps in dev/01_start.R", {
   path <- tempfile()
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -798,7 +798,7 @@ test_that("create_mordew() adds a NEWS.md that R can read", {
     "runlog"
   )
 
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 

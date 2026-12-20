@@ -1,6 +1,6 @@
 test_that("add_prompt() creates a file defining the prompt", {
   path <- tempfile()
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -30,7 +30,7 @@ test_that("add_prompt() adds a prompt that the roclet registers", {
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   add_prompt(
@@ -64,7 +64,7 @@ test_that("add_prompt() writes the text of the prompt, which the prompt reads", 
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   add_prompt(
@@ -93,7 +93,7 @@ test_that("add_prompt() writes the text of the prompt, which the prompt reads", 
 
 test_that("add_prompt() gets the prompt through an MCP client in its tests", {
   path <- tempfile()
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 
@@ -120,7 +120,7 @@ test_that("add_prompt() gets the prompt through an MCP client in its tests", {
 
 test_that("add_prompt() refuses an existing prompt", {
   path <- tempfile()
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   add_prompt(

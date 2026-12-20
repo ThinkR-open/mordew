@@ -3,7 +3,7 @@ test_that("server_identity() reads the identity of an installed package", {
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   writeLines(
@@ -109,7 +109,7 @@ test_that("server_identity() reads the instructions as UTF-8", {
     tempfile(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   writeLines(

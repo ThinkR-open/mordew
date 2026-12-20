@@ -1,5 +1,5 @@
 # the tests stay in their folder, and quiet
-create_mordew <- function(
+create_mordew_quietly <- function(
   ...,
   open = FALSE
 ) {

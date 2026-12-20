@@ -633,7 +633,7 @@ test_that("handle_http() tells the session that got an elicitation ID that the u
       version = "1"
     )
   )
-  id <- open_session(
+  id <- start_session(
     front
   )
   session <- front$sessions[[id]]

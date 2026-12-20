@@ -61,7 +61,7 @@ http_request <- function(
 
 initialize_body <- '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"elicitation":{}},"clientInfo":{"name":"test","version":"1"}}}'
 
-open_session <- function(
+start_session <- function(
   front
 ) {
   handle_http(

@@ -21,7 +21,7 @@ test_that("add_tool() writes in the folder of get_mordew_wd() by default", {
     withr::local_tempdir(),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   withr::local_options(

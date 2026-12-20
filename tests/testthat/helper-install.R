@@ -125,7 +125,7 @@ local_tool_package <- function(
     ),
     "runlog"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
   writeLines(

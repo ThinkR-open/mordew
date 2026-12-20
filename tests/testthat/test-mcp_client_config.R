@@ -93,7 +93,7 @@ test_that("mcp_client_config() allows the tools of a package with a dot in its n
     withr::local_tempfile(),
     "run.log"
   )
-  create_mordew(
+  create_mordew_quietly(
     path
   )
 

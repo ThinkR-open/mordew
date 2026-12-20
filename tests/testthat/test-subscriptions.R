@@ -302,7 +302,7 @@ test_that("handle_http() keeps the subscriptions for the session, and drops thei
     ),
     resources = subscription_resources
   )
-  id <- open_session(
+  id <- start_session(
     front
   )
   handle_http(

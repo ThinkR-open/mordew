@@ -92,7 +92,7 @@ test_that("handle_http() keeps a GET of a session open to send it the messages o
       version = "1"
     )
   )
-  id <- open_session(
+  id <- start_session(
     front
   )
   listen <- function(headers) {
@@ -1026,7 +1026,7 @@ test_that("handle_http() opens a session on initialize, with its id in a header"
     )
   )
 
-  id <- open_session(
+  id <- start_session(
     front
   )
 
@@ -1062,7 +1062,7 @@ test_that("handle_http() ends a session on DELETE", {
       version = "1"
     )
   )
-  id <- open_session(
+  id <- start_session(
     front
   )
   in_session <- function(method) {
@@ -1111,7 +1111,7 @@ test_that("handle_http() forgets a session idle for an hour", {
       version = "1"
     )
   )
-  id <- open_session(
+  id <- start_session(
     front
   )
   front$sessions[[id]]$seen <- Sys.time() - 3601
@@ -1136,7 +1136,7 @@ test_that("handle_http() hands the front the session and the stream of the reque
       version = "1"
     )
   )
-  id <- open_session(
+  id <- start_session(
     front
   )
   front$sessions[[id]]$seen <- Sys.time() - 60
@@ -1212,7 +1212,7 @@ test_that("handle_http() hands a GET with Last-Event-ID the stream of the sessio
       version = "1"
     )
   )
-  id <- open_session(
+  id <- start_session(
     front
   )
   stream <- new.env()
@@ -1273,7 +1273,7 @@ test_that("handle_http() keeps the log level for the session", {
       version = "1"
     )
   )
-  id <- open_session(
+  id <- start_session(
     front
   )
   body <- '{"jsonrpc":"2.0","id":2,"method":"logging/setLevel","params":{"level":"error"}}'
@@ -1457,7 +1457,7 @@ test_that("handle_http() keeps at most 1024 sessions, and ends the one seen leas
     )
   )
 
-  id <- open_session(
+  id <- start_session(
     front
   )
 
@@ -1516,7 +1516,7 @@ test_that("handle_http() closes the stream of a session that ends, and stops its
   ended <- function(
     end
   ) {
-    id <- open_session(
+    id <- start_session(
       front
     )
     conn <- fake_conn()
