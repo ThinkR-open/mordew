@@ -48,6 +48,9 @@ expect_text <- function(
   regexp,
   what
 ) {
+  check_regexp(
+    regexp
+  )
   testthat::expect(
     is.null(
       regexp
@@ -67,4 +70,15 @@ expect_text <- function(
       text
     )
   )
+}
+
+check_regexp <- function(
+  regexp
+) {
+  if (!is.null(regexp) && !is_string(regexp)) {
+    stop(
+      "`regexp` must be one string or NULL.",
+      call. = FALSE
+    )
+  }
 }

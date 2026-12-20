@@ -156,26 +156,6 @@ call_failure <- function(
   )
 }
 
-unsafe_answer <- function(
-  result
-) {
-  text <- result$content[[1]]$text
-  if (
-    isTRUE(result$isError) &&
-      any(
-        startsWith(
-          text,
-          c(
-            "The worker running the tool stopped",
-            "The tool did not finish within"
-          )
-        )
-      )
-  ) {
-    text
-  }
-}
-
 describe_value <- function(
   value
 ) {

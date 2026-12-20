@@ -69,3 +69,65 @@ test_that("expect_tool_error() fails on a result without content", {
     )
   }
 })
+
+test_that("expect_tool_error() fails on a worker that stopped or a timeout, which are not errors of the tool", {
+  for (text in c(
+    "The worker running the tool stopped: 19",
+    "The tool did not finish within 60 seconds."
+  )) {
+    local_mocked_bindings(
+      call_tool = function(
+        ...
+      ) {
+        list(
+          content = list(
+            list(
+              type = "text",
+              text = text
+            )
+          ),
+          isError = TRUE
+        )
+      }
+    )
+
+    expect_failure(
+      expect_tool_error(
+        "echo",
+        package = "runlog"
+      ),
+      paste0(
+        "Tool `echo` did not return an error of its own:\n",
+        text
+      ),
+      fixed = TRUE
+    )
+  }
+})
+
+test_that("expect_tool_error() and expect_text() take a regexp that is one string", {
+  expect_error(
+    expect_tool_error(
+      "echo",
+      regexp = c(
+        "Missing",
+        "argument"
+      ),
+      package = "runlog"
+    ),
+    "`regexp` must be one string or NULL.",
+    fixed = TRUE
+  )
+  expect_error(
+    expect_text(
+      "The surfaces.",
+      c(
+        "The",
+        "surfaces"
+      ),
+      "resource `runlog://surfaces`"
+    ),
+    "`regexp` must be one string or NULL.",
+    fixed = TRUE
+  )
+})

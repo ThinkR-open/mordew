@@ -27,6 +27,9 @@ expect_tool_error <- function(
   regexp = NULL,
   ...
 ) {
+  check_regexp(
+    regexp
+  )
   result <- call_tool(
     tool,
     args,
@@ -35,8 +38,12 @@ expect_tool_error <- function(
   error <- first_text(
     result
   )
+  unsafe <- unsafe_answer(
+    result
+  )
   testthat::expect(
     result$isError &&
+      is.null(unsafe) &&
       (is.null(
         regexp
       ) ||
@@ -46,7 +53,14 @@ expect_tool_error <- function(
             error
           )
         )),
-    if (result$isError) {
+    if (!is.null(unsafe)) {
+      paste0(
+        "Tool `",
+        tool,
+        "` did not return an error of its own:\n",
+        unsafe
+      )
+    } else if (result$isError) {
       paste0(
         "The error of tool `",
         tool,
@@ -73,5 +87,28 @@ first_text <- function(
 ) {
   if (length(result$content) > 0) {
     result$content[[1]]$text
+  }
+}
+
+unsafe_answer <- function(
+  result
+) {
+  text <- first_text(
+    result
+  )
+  if (
+    isTRUE(result$isError) &&
+      is.character(text) &&
+      any(
+        startsWith(
+          text,
+          c(
+            "The worker running the tool stopped",
+            "The tool did not finish within"
+          )
+        )
+      )
+  ) {
+    text
   }
 }

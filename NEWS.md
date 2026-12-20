@@ -1,3 +1,9 @@
+# mordew 0.0.0.9152
+
+* `expect_tool_error()` fails on a worker that stopped or a timeout, which
+  are not errors of the tool, and it refuses, as `expect_resource()` and
+  `expect_prompt()` do, a `regexp` that is not one string (#207).
+
 # mordew 0.0.0.9151
 
 * `claude_tool_calls()` stops on a result of the CLI that is an error, such
