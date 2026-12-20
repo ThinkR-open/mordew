@@ -146,6 +146,37 @@ test_that("read_skills() keeps a list of one item of the frontmatter a list", {
   )
 })
 
+test_that("read_skills() reads the name of a skill as text, whatever YAML makes of it", {
+  dir <- local_skills(
+    "yes/SKILL.md" = skill_md(
+      "yes"
+    ),
+    "123/SKILL.md" = skill_md(
+      "123"
+    ),
+    "0x1f/SKILL.md" = skill_md(
+      "0x1f"
+    )
+  )
+
+  expect_identical(
+    vapply(
+      read_skills(
+        dir
+      ),
+      function(skill) {
+        skill$frontmatter$name
+      },
+      ""
+    ),
+    c(
+      "skill://0x1f/SKILL.md" = "0x1f",
+      "skill://123/SKILL.md" = "123",
+      "skill://yes/SKILL.md" = "yes"
+    )
+  )
+})
+
 test_that("read_skills() stops on a skill without frontmatter, name or description", {
   expect_error(
     read_skills(
@@ -797,6 +828,35 @@ test_that("add_skill() writes a SKILL.md that the server reads", {
       name = "weekly-review",
       description = "What the skill does, and when the model should use it."
     )
+  )
+})
+
+test_that("add_skill() writes the name of the skill between quotes", {
+  path <- file.path(
+    tempfile(),
+    "runlog"
+  )
+  create_mordew_quietly(
+    path
+  )
+
+  add_skill(
+    "yes",
+    mordew_wd = path
+  )
+
+  expect_identical(
+    readLines(
+      file.path(
+        path,
+        "inst",
+        "mordew",
+        "skills",
+        "yes",
+        "SKILL.md"
+      )
+    )[[2]],
+    'name: "yes"'
   )
 })
 

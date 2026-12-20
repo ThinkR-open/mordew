@@ -1,5 +1,5 @@
 ---
-name: mordewskill
+name: "mordewskill"
 description: What the skill does, and when the model should use it.
 ---
 

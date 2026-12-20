@@ -213,7 +213,9 @@ description: Review one year of the training log, compared with the year before.
 
 The `name` is the name of the folder, 1 to 64 lowercase letters, digits
 and single hyphens, and the `description` a text of 1 to 1024
-characters. The other fields of the frontmatter are sent as they are. The
+characters. The other fields of the frontmatter are sent as they are,
+their values read as text: a name such as `yes` or `123` stays a name,
+where YAML would read a boolean or a number. The
 server reads the skills when it starts, and stops on a skill without
 frontmatter, with a wrong `name` or `description`, or with more than 512
 files or 16 MiB.

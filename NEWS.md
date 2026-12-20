@@ -1,3 +1,9 @@
+# mordew 0.0.0.9100
+
+* The frontmatter of a skill is read as text: a name such as `yes`, `123`
+  or `0x1f`, which YAML reads as a boolean or a number, no longer stops
+  the server, and `add_skill()` writes the name between quotes (#178).
+
 # mordew 0.0.0.9099
 
 * An accepted answer to a form whose `content` is not an object, such as

@@ -141,8 +141,11 @@ skill_frontmatter <- function(
       lines[seq_len(fences[2] - 2) + 1],
       collapse = "\n"
     ),
-    handlers = list(
-      seq = as.list
+    handlers = c(
+      list(
+        seq = as.list
+      ),
+      text_handlers()
     )
   )
   name <- frontmatter$name
@@ -167,6 +170,36 @@ skill_frontmatter <- function(
     )
   }
   frontmatter
+}
+
+text_handlers <- function() {
+  scalars <- c(
+    "bool#yes",
+    "bool#no",
+    "int",
+    "int#hex",
+    "int#oct",
+    "int#base60",
+    "float",
+    "float#fix",
+    "float#exp",
+    "float#base60",
+    "float#inf",
+    "float#neginf",
+    "float#nan",
+    "null"
+  )
+  stats::setNames(
+    rep(
+      list(
+        identity
+      ),
+      length(
+        scalars
+      )
+    ),
+    scalars
+  )
 }
 
 is_skill_name <- function(
