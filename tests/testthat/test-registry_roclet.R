@@ -2271,6 +2271,58 @@ test_that("mcp_server() refuses an empty icon", {
   )
 })
 
+test_that("the tags of an app refuse what the documentation says they refuse, quoting what was written", {
+  page <- function(tag) {
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      paste0(
+        "
+        #' Year chart
+        #'
+        #' A chart of the totals of a year.
+        #' @mcpResource ui://runlog/year-chart
+        #' @mcpReturns html
+        #' ",
+        tag,
+        "
+        year_chart <- function() NULL
+        "
+      )
+    )
+  }
+
+  expect_error(
+    page(
+      "@mcpDomain a.example b.example"
+    ),
+    "`year_chart`: `@mcpDomain` takes one domain, not `a.example b.example`.",
+    fixed = TRUE
+  )
+  expect_error(
+    page(
+      "@mcpCsp connect https://api.example.com/v1"
+    ),
+    "`year_chart`: `@mcpCsp` takes origins, such as `https://cdn.example.com`, not `https://api.example.com/v1`.",
+    fixed = TRUE
+  )
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Year summary
+      #'
+      #' Totals of one year.
+      #' @mcpTool
+      #' @mcpReturns text
+      #' @mcpApp ui://runlog/page ui://runlog/page
+      summarise_runs <- function() NULL
+      "
+    ),
+    "`summarise_runs`: `@mcpApp` takes the `ui://` URI of one page, not `ui://runlog/page ui://runlog/page`.",
+    fixed = TRUE
+  )
+})
+
 test_that("@mcpReturns content is a kind of tools only", {
   expect_equal(
     roxygen2::roc_proc_text(

@@ -50,9 +50,9 @@ page_meta <- function(
         block,
         fun
       ),
-      domain = roxygen2::block_get_tag_value(
+      domain = page_domain(
         block,
-        "mcpDomain"
+        fun
       ),
       prefersBorder = page_border(
         block,
@@ -106,7 +106,7 @@ page_csp <- function(
       )
     }
     wrong <- grep(
-      "^[a-z][a-z0-9+.-]*://[^;,'\"]+$",
+      "^[a-z][a-z0-9+.-]*://[^/;,'\"]+$",
       words[-1],
       invert = TRUE,
       value = TRUE
@@ -132,6 +132,26 @@ page_csp <- function(
     )
   }
   csp
+}
+
+page_domain <- function(
+  block,
+  fun
+) {
+  domain <- roxygen2::block_get_tag_value(
+    block,
+    "mcpDomain"
+  )
+  if (!is.null(domain) && grepl("[[:space:]]", domain)) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpDomain` takes one domain, not `",
+      domain,
+      "`."
+    )
+  }
+  domain
 }
 
 page_permissions <- function(

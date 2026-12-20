@@ -143,6 +143,15 @@ tool_app <- function(
         "`: `@mcpApp` takes the `ui://` URI of a page."
       )
     }
+    if (grepl("[[:space:]]", page)) {
+      stop(
+        "`",
+        fun,
+        "`: `@mcpApp` takes the `ui://` URI of one page, not `",
+        page,
+        "`."
+      )
+    }
     ui$resourceUri <- page
   }
   visibility <- roxygen2::block_get_tag_value(

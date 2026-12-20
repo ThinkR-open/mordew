@@ -1,3 +1,9 @@
+# mordew 0.0.0.9139
+
+* The roclet refuses `@mcpDomain` with more than one domain, an `@mcpCsp`
+  origin that carries a path, and `@mcpApp` with more than one page, each
+  with a message that quotes what was written (#185).
+
 # mordew 0.0.0.9138
 
 * A widget whose dependency has `head`, `meta`, an `attachment` or a script
