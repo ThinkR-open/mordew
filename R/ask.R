@@ -155,6 +155,12 @@ input_form <- function(
   fields <- list(
     ...
   )
+  if (sum(nzchar(names(fields))) < length(fields)) {
+    stop(
+      "Every field of `input_form()` needs a name.",
+      call. = FALSE
+    )
+  }
   for (name in names(fields)) {
     if (
       !is_form_type(
@@ -177,10 +183,12 @@ input_form <- function(
       message = message,
       requestedSchema = list(
         type = "object",
-        properties = lapply(
-          fields,
-          `[[`,
-          "schema"
+        properties = as_object(
+          lapply(
+            fields,
+            `[[`,
+            "schema"
+          )
         ),
         required = as.list(
           names(fields)[vapply(

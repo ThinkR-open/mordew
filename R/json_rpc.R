@@ -5,6 +5,14 @@ empty_object <- function() {
   )
 }
 
+as_object <- function(
+  fields
+) {
+  object <- empty_object()
+  object[names(fields)] <- fields
+  object
+}
+
 rpc_response <- function(
   id,
   body

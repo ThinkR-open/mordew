@@ -1,3 +1,10 @@
+# mordew 0.0.0.9089
+
+* A form without fields, from `@mcpConfirm` on a tool without parameters or
+  from `input_form()`, sends `"properties":{}`, an object as the MCP schema
+  wants, not `null` or `[]`. `input_form()` refuses a field without a name
+  (#143).
+
 # mordew 0.0.0.9088
 
 * `run_mcp_server(timeout = Inf)` sets no time limit on the calls, and

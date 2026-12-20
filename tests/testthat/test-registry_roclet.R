@@ -2103,6 +2103,30 @@ test_that("@mcpConfirm alone asks the user to confirm, with an empty form", {
   )
 })
 
+test_that("@mcpConfirm on a tool without parameters asks with an empty form", {
+  entry <- roxygen2::roc_proc_text(
+    registry_roclet(),
+    "
+    #' Wipe the log
+    #'
+    #' Removes every run of the log.
+    #' @mcpTool
+    #' @mcpConfirm Remove every run?
+    #' @mcpReturns text
+    wipe_runs <- function() NULL
+    "
+  )$tools$wipe_runs
+
+  expect_identical(
+    as.character(
+      json_line(
+        entry$elicit$requestedSchema
+      )
+    ),
+    '{"type":"object","properties":{},"required":[]}'
+  )
+})
+
 test_that("the registry file keeps the properties an object when the user fills every parameter", {
   path <- tempfile()
   dir.create(

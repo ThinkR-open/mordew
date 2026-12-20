@@ -78,6 +78,30 @@ test_that("input_form(), input_sample() and input_roots() build the requests of 
   )
 })
 
+test_that("input_form() without fields asks with an empty form", {
+  expect_identical(
+    as.character(
+      json_line(
+        input_form(
+          "Remove every run?"
+        )$params$requestedSchema
+      )
+    ),
+    '{"type":"object","properties":{},"required":[]}'
+  )
+})
+
+test_that("input_form() refuses a field without a name", {
+  expect_error(
+    input_form(
+      "What is your name?",
+      type_string()
+    ),
+    "Every field of `input_form()` needs a name.",
+    fixed = TRUE
+  )
+})
+
 test_that("input_form() takes the types of an MCP form only", {
   for (field in list(
     type_object(

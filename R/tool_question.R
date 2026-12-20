@@ -42,7 +42,9 @@ tool_elicitation <- function(
     fun,
     "@mcpConfirm"
   )
-  properties <- schema$properties[asked]
+  properties <- as_object(
+    schema$properties[asked]
+  )
   defaults <- formals(
     block$object$value
   )[asked]
