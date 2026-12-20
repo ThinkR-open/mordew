@@ -757,6 +757,44 @@ test_that("a default value that its type refuses is an error", {
   )
 })
 
+test_that("a negative default is checked against its type, and offered in the form of @mcpElicit", {
+  tool <- function(type) {
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      paste0(
+        "
+        #' Shift a run
+        #'
+        #' Moves a run by some days.
+        #' @param days Days to move the run by.
+        #' @mcpTool
+        #' @mcpType days ",
+        type,
+        "
+        #' @mcpConfirm Move the run?
+        #' @mcpElicit days
+        #' @mcpReturns text
+        shift_run <- function(days = -5L) NULL
+        "
+      )
+    )$tools$shift_run
+  }
+
+  expect_error(
+    tool(
+      "type_integer(min = 1, required = FALSE)"
+    ),
+    "`shift_run`: the default of `days` does not fit its `@mcpType`: it must be at least 1.",
+    fixed = TRUE
+  )
+  expect_identical(
+    tool(
+      "type_integer(required = FALSE)"
+    )$elicit$requestedSchema$properties$days$default,
+    -5L
+  )
+})
+
 test_that("a resource whose URI is not one is an error", {
   expect_error(
     roxygen2::roc_proc_text(

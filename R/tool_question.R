@@ -54,9 +54,12 @@ tool_elicitation <- function(
   properties <- as_object(
     schema$properties[asked]
   )
-  defaults <- formals(
-    block$object$value
-  )[asked]
+  defaults <- lapply(
+    formals(
+      block$object$value
+    )[asked],
+    default_value
+  )
   for (name in asked) {
     if (
       is.atomic(defaults[[name]]) &&

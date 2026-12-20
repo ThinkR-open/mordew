@@ -196,3 +196,19 @@ check_function <- function(
     )
   }
 }
+
+default_value <- function(
+  default
+) {
+  if (
+    is.call(default) &&
+      length(default) == 2 &&
+      identical(default[[1]], as.name("-")) &&
+      is.numeric(default[[2]])
+  ) {
+    return(
+      -default[[2]]
+    )
+  }
+  default
+}

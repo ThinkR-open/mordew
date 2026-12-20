@@ -56,14 +56,17 @@ tool_input_schema <- function(
         "` needs `required = FALSE` if and only if it has a default value."
       )
     }
+    default <- default_value(
+      params[[param]]
+    )
     if (
       !no_default[[param]] &&
-        is.atomic(params[[param]]) &&
-        length(params[[param]]) == 1 &&
-        !is.na(params[[param]])
+        is.atomic(default) &&
+        length(default) == 1 &&
+        !is.na(default)
     ) {
       problem <- argument_problem(
-        params[[param]],
+        default,
         types[[param]]$schema
       )
       if (!is.null(problem)) {

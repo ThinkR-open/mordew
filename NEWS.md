@@ -1,3 +1,9 @@
+# mordew 0.0.0.9128
+
+* A negative default, such as `days = -5`, is checked against its
+  `@mcpType` and offered in the form of `@mcpElicit`, as a positive one
+  is: R reads it as a call, which the roclet skipped (#157).
+
 # mordew 0.0.0.9127
 
 * The roclet stops on an `@mcpComplete` or an `@mcpWidget` that names a
