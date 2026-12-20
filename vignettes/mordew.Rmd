@@ -93,9 +93,10 @@ usethis::use_git_remote(
 usethis::edit_file("dev/02_dev.R")
 ```
 
-`install_dev_deps()` installs the packages `{mordew}` suggests, with
-desc, devtools, rsconnect and usethis, which the `dev/` scripts call, and
-says which ones it installs. The next calls replace the placeholders of
+`install_dev_deps()` installs what the `dev/` scripts call: desc,
+devtools, dockerfiler, pkgload, roxygen2, rsconnect, testthat and
+usethis, when one is missing or older than the version `{mordew}` asks
+for, and says which ones it installs. The next calls replace the placeholders of
 the `DESCRIPTION`, which the first `devtools::check()` needs: the title,
 the description, the author and the license.
 

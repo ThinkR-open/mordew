@@ -1,10 +1,11 @@
 #' Install the development dependencies
 #'
-#' Installs the missing packages among those mordew suggests, desc, devtools,
-#' rsconnect and usethis: the tooling used while developing a mordew package,
-#' and what its `dev/` scripts call.
+#' Installs what the `dev/` scripts of a mordew package call: desc,
+#' devtools, dockerfiler, pkgload, roxygen2, rsconnect, testthat and usethis,
+#' when one is missing or older than the version mordew asks for.
 #'
-#' @param dev_deps Packages to install when missing.
+#' @param dev_deps Packages to install when missing, or older than the
+#'   version mordew asks for.
 #'
 #' @return Nothing: called to install the packages.
 #' @examples
@@ -15,14 +16,9 @@
 install_dev_deps <- function(
   dev_deps = dev_packages()
 ) {
-  missing_deps <- setdiff(
-    dev_deps,
-    basename(
-      find.package(
-        dev_deps,
-        quiet = TRUE
-      )
-    )
+  missing_deps <- Filter(
+    needs_install,
+    dev_deps
   )
   if (length(missing_deps) == 0) {
     message(
@@ -46,27 +42,53 @@ install_dev_deps <- function(
 
 dev_packages <- function() {
   c(
-    suggested_packages(),
     "desc",
     "devtools",
+    "dockerfiler",
+    "pkgload",
+    "roxygen2",
     "rsconnect",
+    "testthat",
     "usethis"
   )
 }
 
-suggested_packages <- function() {
-  suggests <- utils::packageDescription(
-    "mordew",
-    fields = "Suggests"
+needs_install <- function(
+  package
+) {
+  installed <- suppressWarnings(
+    utils::packageDescription(
+      package,
+      fields = "Version"
+    )
   )
-  trimws(
+  least <- suggested_versions()[package]
+  is.na(installed) ||
+    (!is.na(least) && package_version(installed) < least)
+}
+
+suggested_versions <- function() {
+  suggests <- trimws(
+    strsplit(
+      utils::packageDescription(
+        "mordew",
+        fields = "Suggests"
+      ),
+      ","
+    )[[1]]
+  )
+  versions <- sub(
+    "^[^(]*(\\(>= *([^)]+)\\))?$",
+    "\\2",
+    suggests
+  )
+  versions[!nzchar(versions)] <- "0"
+  stats::setNames(
+    versions,
     sub(
-      "\\(.*",
+      " .*",
       "",
-      strsplit(
-        suggests,
-        ","
-      )[[1]]
+      suggests
     )
   )
 }

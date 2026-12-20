@@ -1,3 +1,10 @@
+# mordew 0.0.0.9165
+
+* `install_dev_deps()` installs what the `dev/` scripts call, not the
+  whole `Suggests` of `{mordew}` with its test dependencies, and installs a
+  package older than the version `{mordew}` asks for, such as a dockerfiler
+  before 1.0.1 (#197).
+
 # mordew 0.0.0.9164
 
 * The command line that `mcp_client_config()` and `run_dev(client =

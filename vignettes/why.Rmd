@@ -256,9 +256,10 @@ than mcptools' `engine: mcptools` (see [Posit Connect](deployment.html#posit-con
   and `mcp_client()` start the server with. A server written as a script
   also needs roxygen2 where it runs. The rest of the development and
   testing tooling (testthat, pkgload, htmltools, ellmer, dockerfiler…)
-  lives in `Suggests`, installed on a development machine with
-  `mordew::install_dev_deps()`, the golem pattern: a function that needs
-  one of them names it when it is missing.
+  lives in `Suggests`; `mordew::install_dev_deps()` installs on a
+  development machine what the `dev/` scripts call, the golem pattern,
+  and a function that needs one of the others names it when it is
+  missing.
 - **Default architecture for HTTP: the worker pool (B).**
   `run_mcp_server(transport = "http")` runs one, and replicas of it
   behind a load balancer (A + B) stay possible.

@@ -7,15 +7,16 @@
 install_dev_deps(dev_deps = dev_packages())
 }
 \arguments{
-\item{dev_deps}{Packages to install when missing.}
+\item{dev_deps}{Packages to install when missing, or older than the
+version mordew asks for.}
 }
 \value{
 Nothing: called to install the packages.
 }
 \description{
-Installs the missing packages among those mordew suggests, desc, devtools,
-rsconnect and usethis: the tooling used while developing a mordew package,
-and what its \verb{dev/} scripts call.
+Installs what the \verb{dev/} scripts of a mordew package call: desc,
+devtools, dockerfiler, pkgload, roxygen2, rsconnect, testthat and usethis,
+when one is missing or older than the version mordew asks for.
 }
 \examples{
 \dontrun{

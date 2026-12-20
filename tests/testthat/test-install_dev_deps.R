@@ -46,23 +46,67 @@ test_that("install_dev_deps() defaults to the development packages", {
   )
 })
 
-test_that("suggested_packages() lists the Suggests without versions", {
-  expect_contains(
-    suggested_packages(),
-    "testthat"
+test_that("suggested_versions() gives the least version mordew asks for each package it suggests", {
+  expect_identical(
+    suggested_versions()[c(
+      "dockerfiler",
+      "testthat",
+      "ellmer"
+    )],
+    c(
+      dockerfiler = "1.0.1",
+      testthat = "3.0.0",
+      ellmer = "0"
+    )
   )
 })
 
-test_that("dev_packages() lists the Suggests of mordew and what the dev scripts call", {
-  expect_contains(
+test_that("dev_packages() lists what the dev scripts call, not the test dependencies of mordew", {
+  expect_setequal(
     dev_packages(),
     c(
-      "testthat",
       "desc",
       "devtools",
+      "dockerfiler",
+      "pkgload",
+      "roxygen2",
       "rsconnect",
+      "testthat",
       "usethis"
     )
+  )
+})
+
+test_that("install_dev_deps() installs a package older than the version mordew asks for", {
+  installed <- NULL
+  local_mocked_bindings(
+    install.packages = function(
+      pkgs,
+      ...
+    ) {
+      installed <<- pkgs
+    },
+    .package = "utils"
+  )
+  local_mocked_bindings(
+    suggested_versions = function() {
+      c(
+        testthat = "999.0.0",
+        withr = "0"
+      )
+    }
+  )
+
+  install_dev_deps(
+    c(
+      "testthat",
+      "withr"
+    )
+  )
+
+  expect_identical(
+    installed,
+    "testthat"
   )
 })
 
