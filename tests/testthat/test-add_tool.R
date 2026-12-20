@@ -276,6 +276,61 @@ test_that("add_tool() refuses a folder that is not a package, and writes nothing
   )
 })
 
+test_that("add_tool() finds a function the package already has, however it is written", {
+  path <- file.path(
+    tempfile(),
+    "runlog"
+  )
+  create_mordew_quietly(
+    path
+  )
+  writeLines(
+    c(
+      "laps = function() 1",
+      "`paces` <- function() 2",
+      "  splits <- function() 3"
+    ),
+    file.path(
+      path,
+      "R",
+      "helpers.R"
+    )
+  )
+
+  for (name in c(
+    "laps",
+    "paces",
+    "splits"
+  )) {
+    expect_error(
+      add_tool(
+        name,
+        mordew_wd = path
+      ),
+      paste0(
+        "`",
+        name,
+        "` is already a function of the package, in "
+      ),
+      fixed = TRUE
+    )
+  }
+  writeLines(
+    "broken <- function( {",
+    file.path(
+      path,
+      "R",
+      "broken.R"
+    )
+  )
+  expect_no_error(
+    add_tool(
+      "tempo",
+      mordew_wd = path
+    )
+  )
+})
+
 test_that("add_tool() and add_resource() refuse the name of a function the package already has", {
   path <- file.path(
     tempfile(),

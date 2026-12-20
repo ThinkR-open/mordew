@@ -55,18 +55,10 @@ function_file <- function(
   )
   defined <- Filter(
     function(file) {
-      any(
-        startsWith(
-          readLines(
-            file,
-            warn = FALSE
-          ),
-          paste0(
-            name,
-            " <- function"
-          )
+      name %in%
+        defined_names(
+          file
         )
-      )
     },
     list.files(
       file.path(
@@ -86,6 +78,36 @@ function_file <- function(
     )
   }
   path
+}
+
+defined_names <- function(
+  file
+) {
+  calls <- tryCatch(
+    parse(
+      file,
+      keep.source = FALSE
+    ),
+    error = function(error) {
+      expression()
+    }
+  )
+  unlist(
+    lapply(
+      calls,
+      function(call) {
+        if (
+          is.call(call) &&
+            as.character(call[[1]]) %in% c("<-", "=") &&
+            is.name(call[[2]])
+        ) {
+          as.character(
+            call[[2]]
+          )
+        }
+      }
+    )
+  )
 }
 
 used_by_r <- function(

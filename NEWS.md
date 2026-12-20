@@ -1,3 +1,9 @@
+# mordew 0.0.0.9142
+
+* `add_tool()` and the other `add_*()` find a function the package already
+  has by parsing the files of `R/`: a definition written with `=`, between
+  backticks or indented no longer gets a second definition (#190).
+
 # mordew 0.0.0.9141
 
 * `add_connect()` and `add_dockerfile()` refuse a folder that is not a
