@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9122</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9130</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,7 +94,11 @@ is what makes it a tool: <code><a href="../reference/add_tool.html">add_tool()</
 <code>@export</code>, so that the function is part of the R interface of
 the package, and the server serves it either way. A tag that roxygen
 does not know, such as a misspelled <code>@mcpTol</code>, only gets the
-warning of roxygen: read it, the function is then not served.</p>
+warning of roxygen: read it, the function is then not served. The roclet
+stops, naming the function and the tag, on a known tag it cannot read,
+such as <code>@mcpTask</code> without a value, on a tag that comes once
+given twice, such as <code>@mcpReturns</code>, and on a tag of another
+kind, such as <code>@mcpCsp</code> on a tool.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' Year summary</span></span>
 <span><span class="co">#'</span></span>
@@ -192,8 +196,8 @@ entities.</td>
 </tr>
 <tr class="odd">
 <td><code>@mcpLimit rows &lt;n&gt;</code></td>
-<td>Maximum number of rows a <code>table</code> returns, and an error on
-any other kind; the default is 50.
+<td>Maximum number of rows a <code>table</code> returns, from 1 to
+2147483647, and an error on any other kind; the default is 50.
 <code>run_mcp_server(timeout = )</code> caps the duration of every call
 that does not run as a task.</td>
 </tr>

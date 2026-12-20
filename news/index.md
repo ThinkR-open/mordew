@@ -1,5 +1,75 @@
 # Changelog
 
+## mordew 0.0.0.9130
+
+- [`mcp_server()`](https://thinkr-open.github.io/mordew/reference/mcp_server.md),
+  [`mcp_tool()`](https://thinkr-open.github.io/mordew/reference/mcp_server.md),
+  [`mcp_resource()`](https://thinkr-open.github.io/mordew/reference/mcp_server.md)
+  and
+  [`mcp_prompt()`](https://thinkr-open.github.io/mordew/reference/mcp_server.md)
+  check their arguments as the roclet does, with errors that name the
+  argument: a `name`, `version` or `instructions` that is not a string,
+  `skills` that is not a folder, entries given without
+  [`list()`](https://rdrr.io/r/base/list.html), a name that is not
+  syntactic, a title of several lines, an empty description of a
+  parameter. A description of several paragraphs is kept whole
+  ([\#161](https://github.com/ThinkR-open/mordew/issues/161)).
+
+## mordew 0.0.0.9129
+
+- The `type_*()` functions refuse the arguments that gave a wrong
+  schema, with an error that names the argument: values of
+  [`type_enum()`](https://thinkr-open.github.io/mordew/reference/types.md)
+  that are not distinct strings, a bound that is `NA`, infinite, or not
+  whole for an integer, a field of
+  [`type_object()`](https://thinkr-open.github.io/mordew/reference/types.md)
+  without a name or that is not a type, items of
+  [`type_array()`](https://thinkr-open.github.io/mordew/reference/types.md)
+  that are not a type, and a `required`, `description` or `format` of
+  the wrong kind
+  ([\#156](https://github.com/ThinkR-open/mordew/issues/156)).
+
+## mordew 0.0.0.9128
+
+- A negative default, such as `days = -5`, is checked against its
+  `@mcpType` and offered in the form of `@mcpElicit`, as a positive one
+  is: R reads it as a call, which the roclet skipped
+  ([\#157](https://github.com/ThinkR-open/mordew/issues/157)).
+
+## mordew 0.0.0.9127
+
+- The roclet stops on an `@mcpComplete` or an `@mcpWidget` that names a
+  function the package does not have, which only failed at the call, and
+  on two `@mcpComplete` for one argument
+  ([\#153](https://github.com/ThinkR-open/mordew/issues/153)).
+
+## mordew 0.0.0.9126
+
+- The roclet refuses a tag value given twice: the same parameter in two
+  `@mcpElicit`, the same permission twice in `@mcpPermission`, and a
+  variable that comes twice in a URI template
+  ([\#159](https://github.com/ThinkR-open/mordew/issues/159)).
+
+## mordew 0.0.0.9125
+
+- The roclet stops, naming the function and the tag, on a known `@mcp*`
+  tag it cannot read, such as `@mcpTask` without a value, on a tag that
+  comes once given twice, and on a tag of another kind, such as
+  `@mcpCsp` on a tool: the function used to be served with a property
+  less ([\#151](https://github.com/ThinkR-open/mordew/issues/151)).
+
+## mordew 0.0.0.9124
+
+- The roclet refuses one block that is both a tool and a prompt, or any
+  two kinds, as it refuses two blocks on the same function
+  ([\#158](https://github.com/ThinkR-open/mordew/issues/158)).
+
+## mordew 0.0.0.9123
+
+- The roclet refuses `@mcpLimit rows` beyond 2147483647, which R reads
+  as `NA` and which removed the cap on the rows of the table
+  ([\#152](https://github.com/ThinkR-open/mordew/issues/152)).
+
 ## mordew 0.0.0.9122
 
 - A tool tagged `@mcpReturns image` that returns an empty recorded plot

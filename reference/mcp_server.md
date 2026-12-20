@@ -60,7 +60,8 @@ mcp_prompt(
 
 - name:
 
-  The name of the server, of the tool, of the resource or of the prompt.
+  The name of the server, of the tool, of the resource or of the prompt:
+  for these three, a syntactic name, as the name of a function is.
 
 - version:
 
@@ -107,7 +108,8 @@ mcp_prompt(
 
 - params:
 
-  The descriptions of the arguments of `fun`, named, as `@param` tags.
+  The descriptions of the arguments of `fun`, named, as `@param` tags,
+  none empty.
 
 - tags:
 

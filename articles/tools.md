@@ -7,7 +7,11 @@ a tool:
 also writes `@export`, so that the function is part of the R interface
 of the package, and the server serves it either way. A tag that roxygen
 does not know, such as a misspelled `@mcpTol`, only gets the warning of
-roxygen: read it, the function is then not served.
+roxygen: read it, the function is then not served. The roclet stops,
+naming the function and the tag, on a known tag it cannot read, such as
+`@mcpTask` without a value, on a tag that comes once given twice, such
+as `@mcpReturns`, and on a tag of another kind, such as `@mcpCsp` on a
+tool.
 
 ``` r
 
@@ -47,7 +51,7 @@ Tag specification. Tag names are camelCase, as roxygen2’s own
 | `@mcpNonDestructive` | `destructiveHint: false`. Redundant next to `@mcpReadOnly`, which already implies it. |
 | `@mcpIdempotent` | `idempotentHint: true`: a second call with the same arguments has no further effect. Redundant next to `@mcpReadOnly`, which already implies it. |
 | `@mcpClosedWorld` | `openWorldHint: false`: the tool does not reach external entities. |
-| `@mcpLimit rows <n>` | Maximum number of rows a `table` returns, and an error on any other kind; the default is 50. `run_mcp_server(timeout = )` caps the duration of every call that does not run as a task. |
+| `@mcpLimit rows <n>` | Maximum number of rows a `table` returns, from 1 to 2147483647, and an error on any other kind; the default is 50. `run_mcp_server(timeout = )` caps the duration of every call that does not run as a task. |
 | `@mcpConfirm <message>` | Before the tool runs, the server asks the user `<message>`, where `{param}` stands for an argument of the model; the tool runs only if the user accepts (see [Asking the user](https://thinkr-open.github.io/mordew/articles/interaction.html#asking-the-user)). |
 | `@mcpElicit <param>` | The user, not the model, gives the parameter: it leaves the schema the model sees and goes in the form of `@mcpConfirm`, which it needs. One tag per parameter. |
 | `@mcpApp <ui://uri>` | The page of an MCP App that the client shows with the result of the tool, a resource of the server (see [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.md)). |

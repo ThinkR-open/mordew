@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9122</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9130</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,39 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9130" id="mordew-0009130">mordew 0.0.0.9130<a class="anchor" aria-label="anchor" href="#mordew-0009130"></a></h2>
+<ul><li>
+<code><a href="../reference/mcp_server.html">mcp_server()</a></code>, <code><a href="../reference/mcp_server.html">mcp_tool()</a></code>, <code><a href="../reference/mcp_server.html">mcp_resource()</a></code> and <code><a href="../reference/mcp_server.html">mcp_prompt()</a></code> check their arguments as the roclet does, with errors that name the argument: a <code>name</code>, <code>version</code> or <code>instructions</code> that is not a string, <code>skills</code> that is not a folder, entries given without <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>, a name that is not syntactic, a title of several lines, an empty description of a parameter. A description of several paragraphs is kept whole (<a href="https://github.com/ThinkR-open/mordew/issues/161" class="external-link">#161</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9129" id="mordew-0009129">mordew 0.0.0.9129<a class="anchor" aria-label="anchor" href="#mordew-0009129"></a></h2>
+<ul><li>The <code>type_*()</code> functions refuse the arguments that gave a wrong schema, with an error that names the argument: values of <code><a href="../reference/types.html">type_enum()</a></code> that are not distinct strings, a bound that is <code>NA</code>, infinite, or not whole for an integer, a field of <code><a href="../reference/types.html">type_object()</a></code> without a name or that is not a type, items of <code><a href="../reference/types.html">type_array()</a></code> that are not a type, and a <code>required</code>, <code>description</code> or <code>format</code> of the wrong kind (<a href="https://github.com/ThinkR-open/mordew/issues/156" class="external-link">#156</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9128" id="mordew-0009128">mordew 0.0.0.9128<a class="anchor" aria-label="anchor" href="#mordew-0009128"></a></h2>
+<ul><li>A negative default, such as <code>days = -5</code>, is checked against its <code>@mcpType</code> and offered in the form of <code>@mcpElicit</code>, as a positive one is: R reads it as a call, which the roclet skipped (<a href="https://github.com/ThinkR-open/mordew/issues/157" class="external-link">#157</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9127" id="mordew-0009127">mordew 0.0.0.9127<a class="anchor" aria-label="anchor" href="#mordew-0009127"></a></h2>
+<ul><li>The roclet stops on an <code>@mcpComplete</code> or an <code>@mcpWidget</code> that names a function the package does not have, which only failed at the call, and on two <code>@mcpComplete</code> for one argument (<a href="https://github.com/ThinkR-open/mordew/issues/153" class="external-link">#153</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9126" id="mordew-0009126">mordew 0.0.0.9126<a class="anchor" aria-label="anchor" href="#mordew-0009126"></a></h2>
+<ul><li>The roclet refuses a tag value given twice: the same parameter in two <code>@mcpElicit</code>, the same permission twice in <code>@mcpPermission</code>, and a variable that comes twice in a URI template (<a href="https://github.com/ThinkR-open/mordew/issues/159" class="external-link">#159</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9125" id="mordew-0009125">mordew 0.0.0.9125<a class="anchor" aria-label="anchor" href="#mordew-0009125"></a></h2>
+<ul><li>The roclet stops, naming the function and the tag, on a known <code>@mcp*</code> tag it cannot read, such as <code>@mcpTask</code> without a value, on a tag that comes once given twice, and on a tag of another kind, such as <code>@mcpCsp</code> on a tool: the function used to be served with a property less (<a href="https://github.com/ThinkR-open/mordew/issues/151" class="external-link">#151</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9124" id="mordew-0009124">mordew 0.0.0.9124<a class="anchor" aria-label="anchor" href="#mordew-0009124"></a></h2>
+<ul><li>The roclet refuses one block that is both a tool and a prompt, or any two kinds, as it refuses two blocks on the same function (<a href="https://github.com/ThinkR-open/mordew/issues/158" class="external-link">#158</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9123" id="mordew-0009123">mordew 0.0.0.9123<a class="anchor" aria-label="anchor" href="#mordew-0009123"></a></h2>
+<ul><li>The roclet refuses <code>@mcpLimit rows</code> beyond 2147483647, which R reads as <code>NA</code> and which removed the cap on the rows of the table (<a href="https://github.com/ThinkR-open/mordew/issues/152" class="external-link">#152</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9122" id="mordew-0009122">mordew 0.0.0.9122<a class="anchor" aria-label="anchor" href="#mordew-0009122"></a></h2>
 <ul><li>A tool tagged <code>@mcpReturns image</code> that returns an empty recorded plot gets an error that says so and how to record it, instead of “cannot open the connection” (<a href="https://github.com/ThinkR-open/mordew/issues/173" class="external-link">#173</a>).</li>

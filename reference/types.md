@@ -69,11 +69,11 @@ type_object(..., .required = TRUE, .description = NULL)
 
 - min, max:
 
-  Bounds on the value.
+  Bounds on the value: finite numbers, whole ones for an integer.
 
 - values:
 
-  The values to choose from.
+  The values to choose from: distinct strings, without `NA`.
 
 - titles:
 

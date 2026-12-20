@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9122</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9130</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -255,8 +255,9 @@ tag completes a variable of a resource template, such as
 <code>@mcpComplete year complete_years</code> for
 <code>runlog://runs/{year}</code>. The roclet stops on an
 <code>@mcpComplete</code> that names no argument of the prompt or
-variable of the template. The prompt above with its completion, here
-from three IDs written in the function:</p>
+variable of the template, that names a function the package does not
+have, or that comes twice for one argument. The prompt above with its
+completion, here from three IDs written in the function:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' Review a run</span></span>
 <span><span class="co">#'</span></span>

@@ -147,8 +147,10 @@ function sorting by relevance, fuzzy matching, and keeping sensitive
 values out of the suggestions. The same tag completes a variable of a
 resource template, such as `@mcpComplete year complete_years` for
 `runlog://runs/{year}`. The roclet stops on an `@mcpComplete` that names
-no argument of the prompt or variable of the template. The prompt above
-with its completion, here from three IDs written in the function:
+no argument of the prompt or variable of the template, that names a
+function the package does not have, or that comes twice for one
+argument. The prompt above with its completion, here from three IDs
+written in the function:
 
 ``` r
 
