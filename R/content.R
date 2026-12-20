@@ -31,6 +31,12 @@ content_text <- function(
   text,
   annotations = NULL
 ) {
+  if (anyNA(text)) {
+    stop(
+      "`text` must not hold NA.",
+      call. = FALSE
+    )
+  }
   content_block(
     text_content(
       paste(
@@ -51,6 +57,12 @@ content_image <- function(
   mime_type = NULL,
   annotations = NULL
 ) {
+  if (is.character(x) && !is_file(x)) {
+    stop(
+      "`x` must be a plot or the path of an existing file.",
+      call. = FALSE
+    )
+  }
   content_block(
     if (is.character(x)) {
       file_block(
@@ -76,6 +88,12 @@ content_audio <- function(
   mime_type = NULL,
   annotations = NULL
 ) {
+  if (!is_file(path)) {
+    stop(
+      "`path` must be the path of an existing file.",
+      call. = FALSE
+    )
+  }
   content_block(
     file_block(
       "audio",
@@ -102,6 +120,19 @@ content_resource_link <- function(
   size = NULL,
   annotations = NULL
 ) {
+  for (argument in c(
+    "uri",
+    "name"
+  )) {
+    if (!is_string(get(argument))) {
+      stop(
+        "`",
+        argument,
+        "` must be a string.",
+        call. = FALSE
+      )
+    }
+  }
   content_block(
     Filter(
       Negate(
@@ -170,8 +201,8 @@ content_resource <- function(
 #' @rdname content_blocks
 #' @param audience Who the block is for: `"user"`, `"assistant"` or both.
 #' @param priority How important the block is, from 0 to 1.
-#' @param last_modified When it last changed: a date-time, or an ISO 8601
-#'   string.
+#' @param last_modified When it last changed: a date-time, a `Date`, taken
+#'   at midnight UTC, or an ISO 8601 string.
 #' @export
 content_annotations <- function(
   audience = NULL,
@@ -211,9 +242,23 @@ content_annotations <- function(
       call. = FALSE
     )
   }
+  if (inherits(last_modified, "Date")) {
+    last_modified <- as.POSIXct(
+      last_modified
+    )
+  }
   if (inherits(last_modified, "POSIXt")) {
     last_modified <- iso_time(
       last_modified
+    )
+  }
+  if (
+    !is.null(last_modified) &&
+      !(is_string(last_modified) && valid_format(last_modified, "date-time"))
+  ) {
+    stop(
+      "`last_modified` must be a date-time, a Date or an ISO 8601 string.",
+      call. = FALSE
     )
   }
   Filter(
@@ -236,6 +281,16 @@ content_block <- function(
   block,
   annotations
 ) {
+  if (
+    !is.null(annotations) &&
+      !(is.list(annotations) &&
+        all(names(annotations) %in% c("audience", "priority", "lastModified")))
+  ) {
+    stop(
+      "`annotations` must be made by content_annotations().",
+      call. = FALSE
+    )
+  }
   if (length(annotations) > 0) {
     block$annotations <- annotations
   }
@@ -281,6 +336,12 @@ file_block <- function(
       mime_type
     )
   )
+}
+
+is_file <- function(
+  path
+) {
+  is_string(path) && file.exists(path) && !dir.exists(path)
 }
 
 image_types <- c(

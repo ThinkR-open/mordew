@@ -4,6 +4,11 @@ tool_result <- function(
   rows = NULL,
   output = NULL
 ) {
+  if (identical(returns, "content") && inherits(value, "mordew_content")) {
+    value <- list(
+      value
+    )
+  }
   if (
     inherits(
       value,

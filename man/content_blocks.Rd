@@ -60,8 +60,8 @@ resource.}
 
 \item{priority}{How important the block is, from 0 to 1.}
 
-\item{last_modified}{When it last changed: a date-time, or an ISO 8601
-string.}
+\item{last_modified}{When it last changed: a date-time, a \code{Date}, taken
+at midnight UTC, or an ISO 8601 string.}
 }
 \value{
 A content block, or for \code{content_annotations()} the annotations

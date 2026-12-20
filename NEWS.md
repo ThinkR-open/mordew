@@ -1,3 +1,13 @@
+# mordew 0.0.0.9120
+
+* The `content_*()` functions check their required fields and name the
+  argument at fault: a `uri` or `name` that is not a string, a
+  `last_modified` that is not a date-time, a `Date` or an ISO 8601 string,
+  `annotations` not made by `content_annotations()`, a file that does not
+  exist, a text that holds `NA`. A `Date` goes as its midnight UTC, and a
+  tool tagged `@mcpReturns content` may return one block without `list()`
+  (#172).
+
 # mordew 0.0.0.9119
 
 * Tables and the bounds in validation messages write numbers in full:

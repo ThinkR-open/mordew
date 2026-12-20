@@ -259,6 +259,124 @@ test_that("tool_result() sends the content blocks of a content tool", {
   )
 })
 
+test_that("content blocks refuse an argument they cannot send, and name it", {
+  path <- withr::local_tempfile(
+    fileext = ".wav"
+  )
+  writeBin(
+    raw(
+      4
+    ),
+    path
+  )
+
+  expect_error(
+    content_resource_link(
+      NULL,
+      "runs"
+    ),
+    "`uri` must be a string.",
+    fixed = TRUE
+  )
+  expect_error(
+    content_resource_link(
+      "runlog://runs",
+      1
+    ),
+    "`name` must be a string.",
+    fixed = TRUE
+  )
+  for (last_modified in list(
+    1700000000,
+    "yesterday"
+  )) {
+    expect_error(
+      content_annotations(
+        last_modified = last_modified
+      ),
+      "`last_modified` must be a date-time, a Date or an ISO 8601 string.",
+      fixed = TRUE
+    )
+  }
+  for (annotations in list(
+    list(
+      foo = "bar"
+    ),
+    "user"
+  )) {
+    expect_error(
+      content_text(
+        "road",
+        annotations = annotations
+      ),
+      "`annotations` must be made by content_annotations().",
+      fixed = TRUE
+    )
+  }
+  expect_error(
+    content_audio(
+      c(
+        path,
+        path
+      )
+    ),
+    "`path` must be the path of an existing file.",
+    fixed = TRUE
+  )
+  expect_error(
+    content_image(
+      "/nonexistent/x.png"
+    ),
+    "`x` must be a plot or the path of an existing file.",
+    fixed = TRUE
+  )
+  expect_error(
+    content_text(
+      NA
+    ),
+    "`text` must not hold NA.",
+    fixed = TRUE
+  )
+})
+
+test_that("content_annotations() writes a Date as its midnight, and takes an ISO 8601 string", {
+  expect_identical(
+    c(
+      content_annotations(
+        last_modified = as.Date(
+          "2026-12-19"
+        )
+      )$lastModified,
+      content_annotations(
+        last_modified = "2026-12-19T10:00:00Z"
+      )$lastModified
+    ),
+    c(
+      "2026-12-19T00:00:00Z",
+      "2026-12-19T10:00:00Z"
+    )
+  )
+})
+
+test_that("tool_result() takes one content block where it takes a list of them", {
+  expect_equal(
+    tool_result(
+      content_text(
+        "Runs of 2024"
+      ),
+      "content"
+    ),
+    list(
+      content = list(
+        list(
+          type = "text",
+          text = "Runs of 2024"
+        )
+      )
+    )
+  )
+})
+
 test_that("content_image() and content_resource() encode in base64 on one line", {
   bytes <- as.raw(
     rep(
