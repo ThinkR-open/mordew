@@ -36,6 +36,9 @@ serve_stdio <- function(
           for (subscription in front$listeners) {
             subscription$cancel()
           }
+          stop_waiting_calls(
+            front
+          )
           return()
         }
         receive()
@@ -83,6 +86,19 @@ serve_stdio <- function(
     later::run_now(
       0.1
     )
+  }
+}
+
+stop_waiting_calls <- function(
+  front
+) {
+  for (waiting in front$elicitations) {
+    if (!waiting$call$cancelled) {
+      stop_request(
+        waiting$call,
+        "the client closed its stream"
+      )
+    }
   }
 }
 

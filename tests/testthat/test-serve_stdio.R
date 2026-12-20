@@ -313,6 +313,56 @@ test_that("serve_stdio() writes an answer that comes later, before it stops", {
   )
 })
 
+test_that("serve_stdio() stops the calls that wait for an answer of the client when its input closes", {
+  front <- new_front()
+  call <- list2env(
+    list(
+      id = 1,
+      cancelled = FALSE
+    )
+  )
+  local_mocked_bindings(
+    front_respond = function(
+      text,
+      front,
+      peer
+    ) {
+      promises::promise(
+        function(resolve, reject) {
+          call$cancel <- function() {
+            resolve(
+              NULL
+            )
+          }
+          front$elicitations[["mordew-1"]] <- list(
+            call = call
+          )
+          later::later(
+            function() {
+              resolve(
+                NULL
+              )
+            },
+            5
+          )
+        }
+      )
+    }
+  )
+
+  expect_message(
+    serve_lines(
+      '{"jsonrpc":"2.0","id":1,"method":"tools/call"}',
+      front
+    ),
+    "Request 1 cancelled: the client closed its stream",
+    fixed = TRUE
+  )
+  expect_true(
+    call$cancelled
+  )
+})
+
 test_that("serve_stdio() reads the next request after one it fails to handle", {
   local_mocked_bindings(
     front_respond = function(

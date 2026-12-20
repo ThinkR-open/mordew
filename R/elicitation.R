@@ -306,7 +306,8 @@ ask_client <- function(
         function(resolve, reject) {
           front$elicitations[[id]] <- list(
             scope = call$scope,
-            resolve = resolve
+            resolve = resolve,
+            call = call
           )
         }
       )

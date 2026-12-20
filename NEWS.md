@@ -1,3 +1,10 @@
+# mordew 0.0.0.9095
+
+* Over stdio, when the input closes, the server ends the calls that wait
+  for an answer of the client, such as the confirmation of `@mcpConfirm`,
+  then stops: it used to wait for that answer for ever, with its workers
+  (#133).
+
 # mordew 0.0.0.9094
 
 * `expect_conformance()` stops on every scenario that ran no check, and
