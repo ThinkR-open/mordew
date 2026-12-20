@@ -252,11 +252,13 @@ than mcptools' `engine: mcptools` (see [Posit Connect](deployment.html#posit-con
   `run_mcp_server()` executes for a package: jsonlite for the protocol,
   mirai, nanonext, promises and later for the front and its workers,
   digest for the signed state and the digests of the skills, and yaml
-  for their frontmatter. A server written as a script also needs
-  roxygen2 where it runs. The development and testing tooling (testthat,
-  pkgload, processx, dockerfiler…) lives in `Suggests`, installed on a
-  development machine with `mordew::install_dev_deps()`, the golem
-  pattern.
+  for their frontmatter, and processx for the client that `call_tool()`
+  and `mcp_client()` start the server with. A server written as a script
+  also needs roxygen2 where it runs. The rest of the development and
+  testing tooling (testthat, pkgload, htmltools, ellmer, dockerfiler…)
+  lives in `Suggests`, installed on a development machine with
+  `mordew::install_dev_deps()`, the golem pattern: a function that needs
+  one of them names it when it is missing.
 - **Default architecture for HTTP: the worker pool (B).**
   `run_mcp_server(transport = "http")` runs one, and replicas of it
   behind a load balancer (A + B) stay possible.

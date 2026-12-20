@@ -26,6 +26,10 @@ add_dockerfile <- function(
   overwrite = FALSE,
   ...
 ) {
+  need_package(
+    "dockerfiler",
+    "add_dockerfile()"
+  )
   if (
     utils::packageVersion(
       "dockerfiler"

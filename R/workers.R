@@ -66,6 +66,10 @@ package_load <- function(
       path
     )
   ) {
+    need_package(
+      "pkgload",
+      "Serving a package from its sources"
+    )
     return(
       bquote(
         pkgload::load_all(

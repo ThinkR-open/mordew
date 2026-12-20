@@ -1,3 +1,11 @@
+# mordew 0.0.0.9158
+
+* processx moves to `Imports`: it carries the client of `call_tool()`,
+  `mcp_client()`, `read_resource()`, `get_prompt()` and `run_evals()`. A
+  function that needs pkgload, htmltools, ellmer or dockerfiler, which stay
+  in `Suggests`, names the package to install when it is missing, instead
+  of "there is no package called" (#216).
+
 # mordew 0.0.0.9157
 
 * The strings of a JSON result lose their terminal codes and control

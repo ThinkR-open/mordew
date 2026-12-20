@@ -66,6 +66,10 @@ widget_parts <- function(
       call. = FALSE
     )
   }
+  need_package(
+    "htmltools",
+    "A tool tagged `@mcpWidget`"
+  )
   rendered <- htmltools::renderTags(
     widget
   )

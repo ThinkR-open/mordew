@@ -53,6 +53,10 @@ run_dev <- function(
   ui <- match.arg(
     ui
   )
+  need_package(
+    "ellmer",
+    "run_dev(\"ellmer\")"
+  )
   if (missing(chat)) {
     stop(
       "`chat` is needed with the ellmer client: an ellmer chat, such as ",

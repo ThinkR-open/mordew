@@ -70,6 +70,10 @@ server_args <- function(
               path
             )
           ) {
+            need_package(
+              "pkgload",
+              "Serving a package from its sources"
+            )
             paste0(
               "pkgload::load_all(",
               deparse(
