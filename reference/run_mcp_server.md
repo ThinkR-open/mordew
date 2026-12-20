@@ -59,8 +59,8 @@ run_mcp_server(
 - timeout:
 
   Seconds a call may run before it is stopped and answered with an
-  error. It counts from the start of the run, not the time spent in the
-  queue.
+  error, at most 2147483; `Inf` sets no limit. It counts from the start
+  of the run, not the time spent in the queue.
 
 - queue:
 

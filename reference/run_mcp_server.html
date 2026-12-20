@@ -23,7 +23,7 @@ that it keeps reading requests while tools run."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9087</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9088</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -135,8 +135,8 @@ package loaded once: 1 over stdio and 4 over HTTP by default.</p></dd>
 
 <dt id="arg-timeout">timeout<a class="anchor" aria-label="anchor" href="#arg-timeout"></a></dt>
 <dd><p>Seconds a call may run before it is stopped and answered
-with an error. It counts from the start of the run, not the time spent
-in the queue.</p></dd>
+with an error, at most 2147483; <code>Inf</code> sets no limit. It counts from the
+start of the run, not the time spent in the queue.</p></dd>
 
 
 <dt id="arg-queue">queue<a class="anchor" aria-label="anchor" href="#arg-queue"></a></dt>

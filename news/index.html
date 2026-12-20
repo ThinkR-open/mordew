@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9087</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9088</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,11 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9088" id="mordew-0009088">mordew 0.0.0.9088<a class="anchor" aria-label="anchor" href="#mordew-0009088"></a></h2>
+<ul><li>
+<code>run_mcp_server(timeout = Inf)</code> sets no time limit on the calls, and <code><a href="../reference/run_mcp_server.html">run_mcp_server()</a></code> refuses a timeout its workers cannot take: 0 or less, or more than 2147483 seconds. Before, <code>Inf</code>, 0 and such large values made every call fail at once (<a href="https://github.com/ThinkR-open/mordew/issues/134" class="external-link">#134</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9087" id="mordew-0009087">mordew 0.0.0.9087<a class="anchor" aria-label="anchor" href="#mordew-0009087"></a></h2>
 <ul><li>A worker stopped by a task is replaced, as one stopped by a direct call is: the pool no longer loses a worker for each task that kills its own (<a href="https://github.com/ThinkR-open/mordew/issues/132" class="external-link">#132</a>).</li>
