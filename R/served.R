@@ -18,7 +18,10 @@ served <- function(
       )
     )
   }
-  if (is.null(the$scripts[[package]])) {
+  key <- normalizePath(
+    package
+  )
+  if (is.null(the$scripts[[key]])) {
     envir <- new.env(
       parent = globalenv()
     )
@@ -42,7 +45,7 @@ served <- function(
         call. = FALSE
       )
     }
-    the$scripts[[package]] <- c(
+    the$scripts[[key]] <- c(
       unclass(
         definition
       ),
@@ -51,7 +54,7 @@ served <- function(
       )
     )
   }
-  the$scripts[[package]]
+  the$scripts[[key]]
 }
 
 stdout_to_stderr <- function(

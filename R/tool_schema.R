@@ -246,7 +246,29 @@ schema_keywords <- function(
       "`: `@mcpSchema` cannot set type, properties, required or additionalProperties, which the `@mcpType` tags write."
     )
   }
-  keywords
+  required_arrays(
+    keywords
+  )
+}
+
+required_arrays <- function(
+  schema
+) {
+  if (!is.list(schema)) {
+    return(
+      schema
+    )
+  }
+  schema <- lapply(
+    schema,
+    required_arrays
+  )
+  if (is.character(schema[["required"]])) {
+    schema[["required"]] <- as.list(
+      schema[["required"]]
+    )
+  }
+  schema
 }
 
 output_schema <- function(

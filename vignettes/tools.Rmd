@@ -11,6 +11,9 @@ A tool is a regular function of the package. Its roxygen block is both
 the R documentation and the MCP definition. `@mcpTool` is what makes it
 a tool: `add_tool()` also writes `@export`, so that the function is part
 of the R interface of the package, and the server serves it either way.
+The title and the description go to the model as they are written:
+roxygen markup, such as `\code{x}` or a link `[mean()]`, is not
+converted, so write them in plain text.
 A tag that roxygen does not know, such as a misspelled `@mcpTol`, only
 gets the warning of roxygen: read it, the function is then not served.
 The roclet stops, naming the function and the tag, on a known tag it

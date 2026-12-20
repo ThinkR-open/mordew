@@ -3,6 +3,19 @@ block_fun <- function(
   kind
 ) {
   fun <- block$object$alias
+  if (is.null(fun)) {
+    stop(
+      "The block at ",
+      basename(
+        block$file
+      ),
+      ":",
+      block$line,
+      " documents no function: only a function can be a ",
+      kind,
+      "."
+    )
+  }
   if (
     !is.function(
       block$object$value
@@ -62,7 +75,9 @@ required_tag <- function(
       reason
     )
   }
-  value
+  trimws(
+    value
+  )
 }
 
 param_description <- function(

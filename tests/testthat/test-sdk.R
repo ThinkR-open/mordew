@@ -409,6 +409,44 @@ test_that("served() sends what a script prints while it loads to stderr, not std
   )
 })
 
+test_that("served() keeps the scripts of two folders apart, under the same relative path", {
+  served_name <- function(name) {
+    dir <- withr::local_tempdir()
+    writeLines(
+      paste0(
+        "mordew::mcp_server(\"",
+        name,
+        "\", \"1.0.0\", \"Greets people.\")"
+      ),
+      file.path(
+        dir,
+        "server.R"
+      )
+    )
+    withr::with_dir(
+      dir,
+      served(
+        "server.R"
+      )$server$name
+    )
+  }
+
+  expect_identical(
+    c(
+      served_name(
+        "first"
+      ),
+      served_name(
+        "second"
+      )
+    ),
+    c(
+      "first",
+      "second"
+    )
+  )
+})
+
 test_that("call_tool() calls a tool of a script served over stdio", {
   skip_if_not_installed(
     "processx"

@@ -6,12 +6,9 @@ test_that("server_identity() reads the identity of an installed package", {
   create_mordew_quietly(
     path
   )
-  writeLines(
-    c(
-      "Answers questions about a running log.",
-      "Use summarise_runs for yearly volume."
-    ),
-    file.path(
+  cat(
+    "Answers questions about a running log.\nUse summarise_runs for yearly volume.",
+    file = file.path(
       path,
       "inst",
       "mordew",
@@ -35,10 +32,13 @@ test_that("server_identity() reads the identity of an installed package", {
     )
   )
 
-  expect_equal(
-    server_identity(
+  expect_no_warning(
+    identity <- server_identity(
       "runlog"
-    ),
+    )
+  )
+  expect_equal(
+    identity,
     list(
       name = "runlog",
       version = read.dcf(

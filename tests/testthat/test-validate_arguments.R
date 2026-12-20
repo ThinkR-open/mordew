@@ -464,6 +464,12 @@ test_that("validate_arguments() rejects a string shorter or longer than its boun
         )
       ),
       validation_error(
+        "",
+        type_string(
+          min_length = 1
+        )
+      ),
+      validation_error(
         "abcd",
         type_string(
           max_length = 3
@@ -472,6 +478,7 @@ test_that("validate_arguments() rejects a string shorter or longer than its boun
     ),
     c(
       "Argument `x` must be at least 2 characters long.",
+      "Argument `x` must be at least 1 character long.",
       "Argument `x` must be at most 3 characters long."
     )
   )

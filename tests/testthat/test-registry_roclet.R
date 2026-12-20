@@ -2796,6 +2796,84 @@ test_that("@mcpSchema adds JSON Schema keywords to the root of the input schema"
   )
 })
 
+test_that("@mcpSchema writes a required keyword given as a string as an array", {
+  expect_identical(
+    schema_tool(
+      "@mcpSchema list(anyOf = list(list(required = \"name\")))"
+    )$tool$inputSchema$anyOf,
+    list(
+      list(
+        required = list(
+          "name"
+        )
+      )
+    )
+  )
+})
+
+test_that("the registry keeps every digit of a number", {
+  registry <- list(
+    share_runs = list(
+      maximum = 1 / 3,
+      minimum = 0.1
+    )
+  )
+  file <- write_registry(
+    registry
+  )
+  env <- new.env()
+  sys.source(
+    file,
+    envir = env
+  )
+
+  expect_identical(
+    env$mordew_registry,
+    registry
+  )
+  expect_match(
+    paste(
+      readLines(
+        file
+      ),
+      collapse = "\n"
+    ),
+    "minimum = 0.1\n",
+    fixed = TRUE
+  )
+})
+
+test_that("an explicit @title loses the spaces around it, and a block without a function says so", {
+  expect_identical(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' @title   Year summary  
+      #' @description Totals of one year.
+      #' @mcpTool
+      #' @mcpReturns text
+      summarise_runs <- function() NULL
+      "
+    )$tools$summarise_runs$tool$title,
+    "Year summary"
+  )
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Year summary
+      #'
+      #' Totals of one year.
+      #' @mcpTool
+      #' @mcpReturns text
+      NULL
+      "
+    ),
+    "The block at <text>:7 documents no function: only a function can be a tool.",
+    fixed = TRUE
+  )
+})
+
 test_that("@mcpSchema takes named keywords, and leaves the ones of @mcpType alone", {
   expect_error(
     schema_tool(

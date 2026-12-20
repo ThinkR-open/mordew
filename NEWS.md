@@ -1,3 +1,18 @@
+# mordew 0.0.0.9134
+
+* Seven small gaps in the roclet and the definitions (#163):
+  - `@mcpSchema` writes a `required` given as a string as an array.
+  - The registry keeps every digit of a number: `1/3` no longer comes back
+    as `0.333333333333333`.
+  - An explicit `@title` loses the spaces around it.
+  - `@mcpTool` on a block without a function gets an error that names the
+    file and the line.
+  - "at least 1 character long", not "1 characters".
+  - An `instructions.md` without a final line break gives no warning.
+  - `served()` keeps the scripts of two folders apart, under the same
+    relative path.
+  - The article on tools says that roxygen markup is not converted.
+
 # mordew 0.0.0.9133
 
 * `@mcpIcon` takes the path of an image file of the package, from its

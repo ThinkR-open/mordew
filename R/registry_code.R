@@ -38,10 +38,17 @@ as_code <- function(
   indent = ""
 ) {
   if (!is.list(x)) {
-    return(
-      deparse(
-        x
+    code <- deparse(
+      x
+    )
+    if (is.double(x) && !identical(eval(str2lang(code)), x)) {
+      code <- deparse(
+        x,
+        control = "digits17"
       )
+    }
+    return(
+      code
     )
   }
   if (length(x) == 0) {

@@ -275,8 +275,11 @@ argument_rules <- function() {
       says = function(limit) {
         paste(
           "be at least",
-          limit,
-          "characters long"
+          count_items(
+            limit,
+            "character"
+          ),
+          "long"
         )
       }
     ),
@@ -285,8 +288,11 @@ argument_rules <- function() {
       says = function(limit) {
         paste(
           "be at most",
-          limit,
-          "characters long"
+          count_items(
+            limit,
+            "character"
+          ),
+          "long"
         )
       }
     ),
@@ -371,11 +377,14 @@ valid_format <- function(
 }
 
 count_items <- function(
-  n
+  n,
+  item = "item"
 ) {
-  paste(
+  paste0(
     n,
-    if (n == 1) "item" else "items"
+    " ",
+    item,
+    if (n != 1) "s"
   )
 }
 
