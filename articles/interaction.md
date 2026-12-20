@@ -228,8 +228,8 @@ add_note <- function(date, note) {
 asks the client while a tool, a resource or a prompt runs. It takes
 named requests, made by
 [`input_form()`](https://thinkr-open.github.io/mordew/reference/ask.md)
-(a form for the user, its fields made by the exported `type_*()`
-functions),
+(a form for the user, its fields named and made by the exported
+`type_*()` functions),
 [`input_sample()`](https://thinkr-open.github.io/mordew/reference/ask.md)
 (a text from the model of the client) and
 [`input_roots()`](https://thinkr-open.github.io/mordew/reference/ask.md)

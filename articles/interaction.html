@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9088</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9089</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -313,11 +313,11 @@ with the text it is given.</p>
 </h2>
 <p><code><a href="../reference/ask.html">mordew::ask()</a></code> asks the client while a tool, a resource
 or a prompt runs. It takes named requests, made by
-<code><a href="../reference/ask.html">input_form()</a></code> (a form for the user, its fields made by the
-exported <code>type_*()</code> functions), <code><a href="../reference/ask.html">input_sample()</a></code>
-(a text from the model of the client) and <code><a href="../reference/ask.html">input_roots()</a></code>
-(the roots of the client), and returns the answers of the client by
-name:</p>
+<code><a href="../reference/ask.html">input_form()</a></code> (a form for the user, its fields named and
+made by the exported <code>type_*()</code> functions),
+<code><a href="../reference/ask.html">input_sample()</a></code> (a text from the model of the client) and
+<code><a href="../reference/ask.html">input_roots()</a></code> (the roots of the client), and returns the
+answers of the client by name:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pick_shoes</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">run_id</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/ask.html">ask</a></span><span class="op">(</span></span>

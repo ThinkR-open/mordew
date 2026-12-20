@@ -1,5 +1,16 @@
 # Changelog
 
+## mordew 0.0.0.9089
+
+- A form without fields, from `@mcpConfirm` on a tool without parameters
+  or from
+  [`input_form()`](https://thinkr-open.github.io/mordew/reference/ask.md),
+  sends `"properties":{}`, an object as the MCP schema wants, not `null`
+  or `[]`.
+  [`input_form()`](https://thinkr-open.github.io/mordew/reference/ask.md)
+  refuses a field without a name
+  ([\#143](https://github.com/ThinkR-open/mordew/issues/143)).
+
 ## mordew 0.0.0.9088
 
 - `run_mcp_server(timeout = Inf)` sets no time limit on the calls, and
