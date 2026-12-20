@@ -13,6 +13,44 @@ test_that("validate_arguments() rejects an unknown argument", {
   )
 })
 
+test_that("validate_arguments() rejects a name given twice, at any depth", {
+  schema <- type_object(
+    n = type_integer(),
+    o = type_object(
+      a = type_integer()
+    )
+  )$schema
+
+  expect_identical(
+    c(
+      validate_arguments(
+        list(
+          n = 1L,
+          n = 2L,
+          o = list(
+            a = 1L
+          )
+        ),
+        schema
+      ),
+      validate_arguments(
+        list(
+          n = 1L,
+          o = list(
+            a = 1L,
+            a = "notint"
+          )
+        ),
+        schema
+      )
+    ),
+    c(
+      "Repeated argument `n`.",
+      "Repeated argument `o.a`."
+    )
+  )
+})
+
 test_that("validate_arguments() rejects a missing required argument", {
   expect_identical(
     validate_arguments(

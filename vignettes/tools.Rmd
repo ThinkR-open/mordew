@@ -141,7 +141,8 @@ ones listed in `required`. Every `type_object()` sets
 `additionalProperties: false`, so fields it does not describe are
 rejected, at every level.
 
-The server validates the arguments against this schema, then converts
+The server validates the arguments against this schema, a name given
+twice included, at any depth, then converts
 them before calling the function, so a type always reaches the tool as
 the same R type: an `integer` becomes an R integer, a `number` a double,
 an array of scalars a vector of their type (an empty array included, as

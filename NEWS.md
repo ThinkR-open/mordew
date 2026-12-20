@@ -1,3 +1,10 @@
+# mordew 0.0.0.9114
+
+* Arguments with a name given twice, such as `{"n":1,"n":2}` or a field
+  repeated in an object, are refused before the function runs: the second
+  value is no longer left unchecked, and the client no longer gets a raw R
+  error (#165).
+
 # mordew 0.0.0.9113
 
 * Eight small gaps in the questions to the client (#149):

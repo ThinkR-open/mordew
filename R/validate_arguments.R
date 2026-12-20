@@ -6,6 +6,12 @@ validate_arguments <- function(
 ) {
   misnamed <- c(
     name_problem(
+      "Repeated",
+      names(arguments)[duplicated(names(arguments))],
+      label,
+      path
+    ),
+    name_problem(
       "Unknown",
       setdiff(
         names(arguments),
