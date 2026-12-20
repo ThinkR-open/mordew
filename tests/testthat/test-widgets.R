@@ -38,6 +38,58 @@ local_widget_files <- function(
   dir
 }
 
+test_that("widget_parts() names the file of a dependency that is missing or not UTF-8, and refuses NULL", {
+  dir <- local_widget_files()
+  writeBin(
+    charToRaw(
+      "var caf\xe9 = 1;"
+    ),
+    file.path(
+      dir,
+      "latin.js"
+    )
+  )
+  widget <- function(script) {
+    htmltools::attachDependencies(
+      htmltools::div(),
+      htmltools::htmlDependency(
+        "runchart",
+        "1.0.0",
+        src = c(
+          file = dir
+        ),
+        script = script
+      )
+    )
+  }
+
+  expect_error(
+    widget_parts(
+      widget(
+        "missing.js"
+      )
+    ),
+    "The dependency `runchart` of the widget has no file `missing.js`.",
+    fixed = TRUE
+  )
+  expect_error(
+    widget_parts(
+      widget(
+        "latin.js"
+      )
+    ),
+    "The file `latin.js` of a widget is not UTF-8.",
+    fixed = TRUE
+  )
+  expect_error(
+    widget_parts(
+      NULL
+    ),
+    "A widget function returns an htmlwidget or HTML tags, not NULL.",
+    fixed = TRUE
+  )
+})
+
 test_that("widget_parts() embeds the scripts and the styles of a widget, with the files they use", {
   dir <- local_widget_files()
   chart <- htmltools::attachDependencies(

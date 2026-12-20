@@ -1,3 +1,10 @@
+# mordew 0.0.0.9136
+
+* A widget whose dependency names a file that is missing, or not UTF-8,
+  gets an error that names the dependency and the file, and a widget
+  function that returns `NULL` gets an error instead of a blank page
+  (#183).
+
 # mordew 0.0.0.9135
 
 * Eight unexpected parameters and files of the skills get an error of the

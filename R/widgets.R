@@ -60,6 +60,12 @@ widget_meta <- function(
 widget_parts <- function(
   widget
 ) {
+  if (is.null(widget)) {
+    stop(
+      "A widget function returns an htmlwidget or HTML tags, not NULL.",
+      call. = FALSE
+    )
+  }
   rendered <- htmltools::renderTags(
     widget
   )
@@ -92,6 +98,34 @@ embed_dependency <- function(
     dir <- system.file(
       dir,
       package = dependency$package
+    )
+  }
+  files <- c(
+    file_names(
+      dependency$script,
+      "src"
+    ),
+    file_names(
+      dependency$stylesheet,
+      "href"
+    )
+  )
+  missing <- files[
+    !file.exists(
+      file.path(
+        dir,
+        files
+      )
+    )
+  ]
+  if (length(missing) > 0) {
+    stop(
+      "The dependency `",
+      dependency$name,
+      "` of the widget has no file `",
+      missing[[1]],
+      "`.",
+      call. = FALSE
     )
   }
   list(
@@ -142,7 +176,7 @@ file_names <- function(
 read_text <- function(
   path
 ) {
-  paste(
+  text <- paste(
     readLines(
       path,
       warn = FALSE,
@@ -150,6 +184,17 @@ read_text <- function(
     ),
     collapse = "\n"
   )
+  if (!validUTF8(text)) {
+    stop(
+      "The file `",
+      basename(
+        path
+      ),
+      "` of a widget is not UTF-8.",
+      call. = FALSE
+    )
+  }
+  text
 }
 
 css_url <- "url\\((['\"]?)([^'\")]+)\\1\\)"
