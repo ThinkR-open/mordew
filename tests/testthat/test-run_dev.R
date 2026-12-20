@@ -165,6 +165,90 @@ test_that("tool_text() tells the model about an image it cannot see", {
   )
 })
 
+test_that("tool_text() names each kind of block for what it is", {
+  expect_identical(
+    tool_text(
+      list(
+        content = list(
+          list(
+            type = "audio",
+            data = "UklGRg==",
+            mimeType = "audio/wav"
+          ),
+          list(
+            type = "resource_link",
+            uri = "runlog://runs/2024",
+            name = "runs"
+          ),
+          list(
+            type = "resource",
+            resource = list(
+              uri = "runlog://notes",
+              text = "Tired."
+            )
+          ),
+          list(
+            type = "resource",
+            resource = list(
+              uri = "runlog://chart",
+              blob = "iVBORw=="
+            )
+          )
+        )
+      )
+    ),
+    paste(
+      "[The tool returned audio/wav audio, which ellmer sends to the model as text only.]",
+      "[The tool returned a link to the resource runlog://runs/2024.]",
+      "Tired.",
+      "[The tool returned the resource runlog://chart, which ellmer sends to the model as text only.]",
+      sep = "\n"
+    )
+  )
+})
+
+test_that("run_dev() needs a chat before it starts the server, and adds the instructions once", {
+  started <- FALSE
+  local_mocked_bindings(
+    start_server = function(...) {
+      started <<- TRUE
+    }
+  )
+  chat <- new.env()
+  chat$get_system_prompt <- function() {
+    chat$system_prompt
+  }
+  chat$set_system_prompt <- function(value) {
+    chat$system_prompt <- paste(
+      value,
+      collapse = "\n\n"
+    )
+  }
+
+  expect_error(
+    run_dev(
+      mordew_wd = local_runlog()
+    ),
+    "`chat` is needed with the ellmer client: an ellmer chat, such as `ellmer::chat_anthropic()`.",
+    fixed = TRUE
+  )
+  expect_false(
+    started
+  )
+  add_instructions(
+    chat,
+    "Answers about runs."
+  )
+  add_instructions(
+    chat,
+    "Answers about runs."
+  )
+  expect_identical(
+    chat$system_prompt,
+    "Answers about runs."
+  )
+})
+
 test_that("run_dev() chats with the development version of the package", {
   skip_if_not_installed(
     "ellmer"

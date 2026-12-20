@@ -53,6 +53,13 @@ run_dev <- function(
   ui <- match.arg(
     ui
   )
+  if (missing(chat)) {
+    stop(
+      "`chat` is needed with the ellmer client: an ellmer chat, such as ",
+      "`ellmer::chat_anthropic()`.",
+      call. = FALSE
+    )
+  }
   connection <- start_server(
     package_name(
       mordew_wd
@@ -67,11 +74,9 @@ run_dev <- function(
       connection
     )
   )
-  chat$set_system_prompt(
-    c(
-      chat$get_system_prompt(),
-      connection$server$instructions
-    )
+  add_instructions(
+    chat,
+    connection$server$instructions
   )
   chat$set_tools(
     ellmer_tools(
@@ -90,6 +95,21 @@ run_dev <- function(
   invisible(
     chat
   )
+}
+
+add_instructions <- function(
+  chat,
+  instructions
+) {
+  prompt <- chat$get_system_prompt()
+  if (!any(grepl(instructions, prompt, fixed = TRUE))) {
+    chat$set_system_prompt(
+      c(
+        prompt,
+        instructions
+      )
+    )
+  }
 }
 
 run_claude <- function(
@@ -224,15 +244,37 @@ tool_text <- function(
       function(
         item
       ) {
-        if (item$type == "text") {
-          return(
-            item$text
-          )
-        }
-        paste0(
-          "[The tool returned an ",
-          item$mimeType,
-          " image, which ellmer sends to the model as text only.]"
+        unseen <- " which ellmer sends to the model as text only.]"
+        switch(
+          item$type,
+          text = item$text,
+          image = paste0(
+            "[The tool returned an ",
+            item$mimeType,
+            " image,",
+            unseen
+          ),
+          audio = paste0(
+            "[The tool returned ",
+            item$mimeType,
+            " audio,",
+            unseen
+          ),
+          resource_link = paste0(
+            "[The tool returned a link to the resource ",
+            item$uri,
+            ".]"
+          ),
+          resource = if (!is.null(item$resource$text)) {
+            item$resource$text
+          } else {
+            paste0(
+              "[The tool returned the resource ",
+              item$resource$uri,
+              ",",
+              unseen
+            )
+          }
         )
       },
       character(1)

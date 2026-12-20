@@ -1,3 +1,11 @@
+# mordew 0.0.0.9145
+
+* `run_dev("ellmer")` asks for `chat` before it starts the server, adds the
+  instructions of the server once to a chat given again, and tells the
+  model about each block for what it is: audio, a link to a resource or a
+  resource, where every block that is not text was called an image
+  (#195).
+
 # mordew 0.0.0.9144
 
 * The Dockerfile of `add_dockerfile()` installs `{mordew}` from GitHub
