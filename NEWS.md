@@ -1,3 +1,8 @@
+# mordew 0.0.0.9169
+
+* The `format-check` workflow installs Air 0.13.0, the version that
+  `.github/CONTRIBUTING.md` asks for, instead of the latest one (#217).
+
 # mordew 0.0.0.9168
 
 * `expect_tool_schema()`, `expect_hostile_safe()` and
