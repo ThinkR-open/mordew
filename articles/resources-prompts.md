@@ -225,7 +225,12 @@ their values read as text: a name such as `yes` or `123` stays a name,
 where YAML would read a boolean or a number. The server reads the skills
 when it starts, and stops on a skill without frontmatter, with a wrong
 `name` or `description`, with a file it cannot read, such as a broken
-link, or with more than 512 files or 16 MiB.
+link, or with more than 512 files or 16 MiB. A file changed after that
+keeps the size and the digest of the start in `skills/list`, and a file
+removed is no longer found: restart the server after a change. Hidden
+files and folders are not served, and a folder is a skill only with a
+`SKILL.md` in capitals. A resource of the package cannot take the URI of
+a file of a skill.
 
 Each file of a skill is a resource whose URI follows its path in the
 folder: `skill://year-review/SKILL.md` and
@@ -240,12 +245,14 @@ frontmatter, and each of its files with its size and a SHA-256 digest of
 its bytes, so the client can check what it reads. `skills/get` gives the
 entry of one skill from the URI of its `SKILL.md`. The client then reads
 the files with `resources/read`: a text file comes as it is,
-`text/markdown` for a `.md` file, `application/json`, `text/csv` and
-`text/html` for these extensions and `text/plain` otherwise, and any
-other file as base64. The segments of a URI are percent-encoded, their
-`%` too, so `my week.md` is read at `my%20week.md` and `%41.md` at
-`%2541.md`. Skills do not show in `resources/list`. The client can also
-list a folder of a skill, such as `skill://year-review` or
-`skill://year-review/examples`, with `resources/directory/read`: it gets
-the files and the folders right inside it, a folder with the type
-`inode/directory`. The folders above a skill are not listed.
+`text/markdown` for a `.md` file, `application/json`, `text/csv`,
+`text/html`, `image/svg+xml`, `text/javascript`, `text/css` and
+`application/yaml` for these extensions, whatever their case, and
+`text/plain` otherwise, and any other file as base64. The segments of a
+URI are percent-encoded, their `%` too, so `my week.md` is read at
+`my%20week.md` and `%41.md` at `%2541.md`. Skills do not show in
+`resources/list`. The client can also list a folder of a skill, such as
+`skill://year-review` or `skill://year-review/examples`, with
+`resources/directory/read`: it gets the files and the folders right
+inside it, a folder with the type `inode/directory`. The folders above a
+skill are not listed.

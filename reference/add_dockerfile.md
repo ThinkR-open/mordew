@@ -11,7 +11,12 @@ front authenticates the clients: without one, it warns at start-up. The
 ## Usage
 
 ``` r
-add_dockerfile(mordew_wd = get_mordew_wd(), port = 8080, ...)
+add_dockerfile(
+  mordew_wd = get_mordew_wd(),
+  port = 8080,
+  overwrite = FALSE,
+  ...
+)
 ```
 
 ## Arguments
@@ -25,6 +30,10 @@ add_dockerfile(mordew_wd = get_mordew_wd(), port = 8080, ...)
 - port:
 
   Port the server listens on in the container.
+
+- overwrite:
+
+  Whether to replace an existing file.
 
 - ...:
 

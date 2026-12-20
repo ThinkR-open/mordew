@@ -21,11 +21,13 @@ create_mordew(
 
 - package_name:
 
-  Name of the package.
+  Name of the package, when the name of the folder is not a valid one,
+  or is the name of a package R already has.
 
 - overwrite:
 
-  Whether to delete and replace an existing `path`.
+  Whether to delete and replace an existing `path`. It refuses a folder
+  that holds a `.git`, the working directory and the folders above it.
 
 - open:
 
@@ -56,7 +58,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/Rtmp4fTu93/file188c5d352d5c/runlog
+#> Creating the directory /tmp/RtmpfQT2a6/file187c2484163/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R

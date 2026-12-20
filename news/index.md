@@ -1,5 +1,123 @@
 # Changelog
 
+## mordew 0.0.0.9147
+
+- An empty recorded plot is told by its empty display list, not by the
+  file the PNG device leaves: on Windows, the device writes a file for
+  an empty plot too, and the error of 0.0.0.9122 did not come.
+
+## mordew 0.0.0.9146
+
+- [`create_mordew()`](https://thinkr-open.github.io/mordew/reference/create_mordew.md)
+  says what to do about a name or a folder it cannot take: it points to
+  `package_name =` for a folder name that is not a valid package name,
+  refuses the name of a package R already has, says when the folder
+  cannot be created, and `overwrite = TRUE` refuses a folder that holds
+  a `.git`, the working directory and the folders above it.
+  [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
+  and the other `add_*()` ask for a name that is one string
+  ([\#196](https://github.com/ThinkR-open/mordew/issues/196)).
+
+## mordew 0.0.0.9145
+
+- `run_dev("ellmer")` asks for `chat` before it starts the server, adds
+  the instructions of the server once to a chat given again, and tells
+  the model about each block for what it is: audio, a link to a resource
+  or a resource, where every block that is not text was called an image
+  ([\#195](https://github.com/ThinkR-open/mordew/issues/195)).
+
+## mordew 0.0.0.9144
+
+- The Dockerfile of
+  [`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
+  installs [mordew](https://github.com/ThinkR-open/mordew) from GitHub
+  where dockerfiler wrote `remotes::install_version("mordew", ...)`,
+  which cannot work while the package is not on CRAN
+  ([\#193](https://github.com/ThinkR-open/mordew/issues/193)).
+
+## mordew 0.0.0.9143
+
+- [`run_mcp_server()`](https://thinkr-open.github.io/mordew/reference/run_mcp_server.md)
+  checks `host`, `port` and the settings that are whole numbers
+  (`workers`, `queue`, `tasks`) before it starts the workers, with an
+  error that names the argument
+  ([\#191](https://github.com/ThinkR-open/mordew/issues/191)).
+
+## mordew 0.0.0.9142
+
+- [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
+  and the other `add_*()` find a function the package already has by
+  parsing the files of `R/`: a definition written with `=`, between
+  backticks or indented no longer gets a second definition
+  ([\#190](https://github.com/ThinkR-open/mordew/issues/190)).
+
+## mordew 0.0.0.9141
+
+- [`add_connect()`](https://thinkr-open.github.io/mordew/reference/add_connect.md)
+  and
+  [`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
+  refuse a folder that is not a package, as the other `add_*()` do, and
+  keep an existing `_server.yml` or `Dockerfile` unless
+  `overwrite = TRUE`, a new argument
+  ([\#192](https://github.com/ThinkR-open/mordew/issues/192)).
+
+## mordew 0.0.0.9140
+
+- The article on MCP Apps says that a font a widget embeds as a `data:`
+  URI may be blocked by the default content security policy of MCP Apps,
+  which was seen in a browser and not checked in a real host
+  ([\#180](https://github.com/ThinkR-open/mordew/issues/180)).
+
+## mordew 0.0.0.9139
+
+- The roclet refuses `@mcpDomain` with more than one domain, an
+  `@mcpCsp` origin that carries a path, and `@mcpApp` with more than one
+  page, each with a message that quotes what was written
+  ([\#185](https://github.com/ThinkR-open/mordew/issues/185)).
+
+## mordew 0.0.0.9138
+
+- A widget whose dependency has `head`, `meta`, an `attachment` or a
+  script of a `type` such as `module` gets an error that names the
+  dependency and the field: these were dropped, and an ES module ran as
+  a classic script
+  ([\#182](https://github.com/ThinkR-open/mordew/issues/182)).
+
+## mordew 0.0.0.9137
+
+- The styles of a widget embed every form of
+  [`url()`](https://rdrr.io/r/base/connections.html) and `@import`: with
+  spaces, percent-encoded, with a fragment, an `.otf` font, and a style
+  imported by another one, written in its place. A file that a style
+  names and that is not found gets a `warning` log
+  ([\#181](https://github.com/ThinkR-open/mordew/issues/181)).
+
+## mordew 0.0.0.9136
+
+- A widget whose dependency names a file that is missing, or not UTF-8,
+  gets an error that names the dependency and the file, and a widget
+  function that returns `NULL` gets an error instead of a blank page
+  ([\#183](https://github.com/ThinkR-open/mordew/issues/183)).
+
+## mordew 0.0.0.9135
+
+- Eight unexpected parameters and files of the skills get an error of
+  the protocol or a message that names the skill
+  ([\#184](https://github.com/ThinkR-open/mordew/issues/184)):
+  - `resources/directory/read` on a server without skills, and a `uri`
+    that is an array, answer -32602.
+  - A file removed after the start is not found, and no longer breaks
+    the listing of its folder.
+  - A file is read at a URI that encodes it another way, such as
+    `%c3%a9`.
+  - A resource of the package cannot take the URI of a file of a skill.
+  - A frontmatter that is not valid YAML, or not fields, names its
+    skill.
+  - `.svg`, `.js`, `.css` and `.yaml` files get their type, whatever the
+    case of the extension.
+  - The article says that a change needs a restart, and that hidden
+    files and a lowercase `skill.md` are not served.
+
 ## mordew 0.0.0.9134
 
 - Seven small gaps in the roclet and the definitions

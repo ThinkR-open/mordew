@@ -10,7 +10,7 @@ authenticates the clients itself, with its API keys.
 ## Usage
 
 ``` r
-add_connect(mordew_wd = get_mordew_wd())
+add_connect(mordew_wd = get_mordew_wd(), overwrite = FALSE)
 ```
 
 ## Arguments
@@ -20,6 +20,10 @@ add_connect(mordew_wd = get_mordew_wd())
   Path to the package,
   [`get_mordew_wd()`](https://thinkr-open.github.io/mordew/reference/get_mordew_wd.md)
   by default.
+
+- overwrite:
+
+  Whether to replace an existing file.
 
 ## Value
 
@@ -36,7 +40,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/Rtmp4fTu93/file188c3dd6fdde/runlog
+#> Creating the directory /tmp/RtmpfQT2a6/file187cf2da4a2/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R

@@ -49,7 +49,7 @@ run_mcp_server(
 
 - port:
 
-  Port to listen on over HTTP.
+  Port to listen on over HTTP, from 1 to 65535.
 
 - workers:
 

@@ -168,11 +168,22 @@ then sends the client an `error` log that names the widget. For example:
 `_meta["mordew/widget"]` holds the HTML of the widget in `html`, and its
 dependencies in `dependencies`, each with its `name`, its `version`, its
 `scripts` and its `styles` as text: the files that the styles use, such
-as images and fonts, become `data:` URIs, so that the page loads nothing
-from outside. A plotly chart carries about 3.7 MB of scripts, a leaflet
-map about 450 KB. A dependency that names a URL in place of local files
-is refused, since nothing of it could be sent. A widget function that
-fails gives an `isError` result.
+as images and fonts, become `data:` URIs, and a style that another one
+imports is written in its place, so that the page loads nothing from
+outside. A font embedded this way may still be blocked: the default
+content security policy of the MCP Apps specification of 2026-01-26 has
+no `font-src` that allows `data:`, and a browser given that policy
+blocks the font; this was not checked in a real host, and
+`@mcpCsp resource` takes origins only. A widget whose icons are a font
+may then lose them. A file that a style names and that is not there
+stays as it is written, and the server sends a `warning` log that names
+it. A plotly chart carries about 3.7 MB of scripts, a leaflet map about
+450 KB. A dependency that names a URL in place of local files is
+refused, since nothing of it could be sent, and so is one with `head`,
+`meta`, an `attachment` or a script of a `type` such as `module`, which
+the page cannot take; plotly, leaflet and DT have none. A widget
+function that fails, or that returns `NULL`, leaves the result of the
+tool without its widget.
 
 [`widget_page()`](https://thinkr-open.github.io/mordew/reference/widget_page.md)
 gives the page that draws it, the same for every widget:

@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9134</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9147</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -289,11 +289,23 @@ example:</p>
 each with its <code>name</code>, its <code>version</code>, its
 <code>scripts</code> and its <code>styles</code> as text: the files that
 the styles use, such as images and fonts, become <code>data:</code>
-URIs, so that the page loads nothing from outside. A plotly chart
-carries about 3.7 MB of scripts, a leaflet map about 450 KB. A
+URIs, and a style that another one imports is written in its place, so
+that the page loads nothing from outside. A font embedded this way may
+still be blocked: the default content security policy of the MCP Apps
+specification of 2026-01-26 has no <code>font-src</code> that allows
+<code>data:</code>, and a browser given that policy blocks the font;
+this was not checked in a real host, and <code>@mcpCsp resource</code>
+takes origins only. A widget whose icons are a font may then lose them.
+A file that a style names and that is not there stays as it is written,
+and the server sends a <code>warning</code> log that names it. A plotly
+chart carries about 3.7 MB of scripts, a leaflet map about 450 KB. A
 dependency that names a URL in place of local files is refused, since
-nothing of it could be sent. A widget function that fails gives an
-<code>isError</code> result.</p>
+nothing of it could be sent, and so is one with <code>head</code>,
+<code>meta</code>, an <code>attachment</code> or a script of a
+<code>type</code> such as <code>module</code>, which the page cannot
+take; plotly, leaflet and DT have none. A widget function that fails, or
+that returns <code>NULL</code>, leaves the result of the tool without
+its widget.</p>
 <p><code><a href="../reference/widget_page.html">widget_page()</a></code> gives the page that draws it, the same for
 every widget:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">

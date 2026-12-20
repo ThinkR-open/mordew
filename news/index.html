@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9134</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9147</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,73 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9147" id="mordew-0009147">mordew 0.0.0.9147<a class="anchor" aria-label="anchor" href="#mordew-0009147"></a></h2>
+<ul><li>An empty recorded plot is told by its empty display list, not by the file the PNG device leaves: on Windows, the device writes a file for an empty plot too, and the error of 0.0.0.9122 did not come.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9146" id="mordew-0009146">mordew 0.0.0.9146<a class="anchor" aria-label="anchor" href="#mordew-0009146"></a></h2>
+<ul><li>
+<code><a href="../reference/create_mordew.html">create_mordew()</a></code> says what to do about a name or a folder it cannot take: it points to <code>package_name =</code> for a folder name that is not a valid package name, refuses the name of a package R already has, says when the folder cannot be created, and <code>overwrite = TRUE</code> refuses a folder that holds a <code>.git</code>, the working directory and the folders above it. <code><a href="../reference/add_tool.html">add_tool()</a></code> and the other <code>add_*()</code> ask for a name that is one string (<a href="https://github.com/ThinkR-open/mordew/issues/196" class="external-link">#196</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9145" id="mordew-0009145">mordew 0.0.0.9145<a class="anchor" aria-label="anchor" href="#mordew-0009145"></a></h2>
+<ul><li>
+<code>run_dev("ellmer")</code> asks for <code>chat</code> before it starts the server, adds the instructions of the server once to a chat given again, and tells the model about each block for what it is: audio, a link to a resource or a resource, where every block that is not text was called an image (<a href="https://github.com/ThinkR-open/mordew/issues/195" class="external-link">#195</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9144" id="mordew-0009144">mordew 0.0.0.9144<a class="anchor" aria-label="anchor" href="#mordew-0009144"></a></h2>
+<ul><li>The Dockerfile of <code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> installs <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> from GitHub where dockerfiler wrote <code>remotes::install_version("mordew", ...)</code>, which cannot work while the package is not on CRAN (<a href="https://github.com/ThinkR-open/mordew/issues/193" class="external-link">#193</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9143" id="mordew-0009143">mordew 0.0.0.9143<a class="anchor" aria-label="anchor" href="#mordew-0009143"></a></h2>
+<ul><li>
+<code><a href="../reference/run_mcp_server.html">run_mcp_server()</a></code> checks <code>host</code>, <code>port</code> and the settings that are whole numbers (<code>workers</code>, <code>queue</code>, <code>tasks</code>) before it starts the workers, with an error that names the argument (<a href="https://github.com/ThinkR-open/mordew/issues/191" class="external-link">#191</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9142" id="mordew-0009142">mordew 0.0.0.9142<a class="anchor" aria-label="anchor" href="#mordew-0009142"></a></h2>
+<ul><li>
+<code><a href="../reference/add_tool.html">add_tool()</a></code> and the other <code>add_*()</code> find a function the package already has by parsing the files of <code>R/</code>: a definition written with <code>=</code>, between backticks or indented no longer gets a second definition (<a href="https://github.com/ThinkR-open/mordew/issues/190" class="external-link">#190</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9141" id="mordew-0009141">mordew 0.0.0.9141<a class="anchor" aria-label="anchor" href="#mordew-0009141"></a></h2>
+<ul><li>
+<code><a href="../reference/add_connect.html">add_connect()</a></code> and <code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> refuse a folder that is not a package, as the other <code>add_*()</code> do, and keep an existing <code>_server.yml</code> or <code>Dockerfile</code> unless <code>overwrite = TRUE</code>, a new argument (<a href="https://github.com/ThinkR-open/mordew/issues/192" class="external-link">#192</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9140" id="mordew-0009140">mordew 0.0.0.9140<a class="anchor" aria-label="anchor" href="#mordew-0009140"></a></h2>
+<ul><li>The article on MCP Apps says that a font a widget embeds as a <code>data:</code> URI may be blocked by the default content security policy of MCP Apps, which was seen in a browser and not checked in a real host (<a href="https://github.com/ThinkR-open/mordew/issues/180" class="external-link">#180</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9139" id="mordew-0009139">mordew 0.0.0.9139<a class="anchor" aria-label="anchor" href="#mordew-0009139"></a></h2>
+<ul><li>The roclet refuses <code>@mcpDomain</code> with more than one domain, an <code>@mcpCsp</code> origin that carries a path, and <code>@mcpApp</code> with more than one page, each with a message that quotes what was written (<a href="https://github.com/ThinkR-open/mordew/issues/185" class="external-link">#185</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9138" id="mordew-0009138">mordew 0.0.0.9138<a class="anchor" aria-label="anchor" href="#mordew-0009138"></a></h2>
+<ul><li>A widget whose dependency has <code>head</code>, <code>meta</code>, an <code>attachment</code> or a script of a <code>type</code> such as <code>module</code> gets an error that names the dependency and the field: these were dropped, and an ES module ran as a classic script (<a href="https://github.com/ThinkR-open/mordew/issues/182" class="external-link">#182</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9137" id="mordew-0009137">mordew 0.0.0.9137<a class="anchor" aria-label="anchor" href="#mordew-0009137"></a></h2>
+<ul><li>The styles of a widget embed every form of <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">url()</a></code> and <code>@import</code>: with spaces, percent-encoded, with a fragment, an <code>.otf</code> font, and a style imported by another one, written in its place. A file that a style names and that is not found gets a <code>warning</code> log (<a href="https://github.com/ThinkR-open/mordew/issues/181" class="external-link">#181</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9136" id="mordew-0009136">mordew 0.0.0.9136<a class="anchor" aria-label="anchor" href="#mordew-0009136"></a></h2>
+<ul><li>A widget whose dependency names a file that is missing, or not UTF-8, gets an error that names the dependency and the file, and a widget function that returns <code>NULL</code> gets an error instead of a blank page (<a href="https://github.com/ThinkR-open/mordew/issues/183" class="external-link">#183</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9135" id="mordew-0009135">mordew 0.0.0.9135<a class="anchor" aria-label="anchor" href="#mordew-0009135"></a></h2>
+<ul><li>Eight unexpected parameters and files of the skills get an error of the protocol or a message that names the skill (<a href="https://github.com/ThinkR-open/mordew/issues/184" class="external-link">#184</a>):
+<ul><li>
+<code>resources/directory/read</code> on a server without skills, and a <code>uri</code> that is an array, answer -32602.</li>
+<li>A file removed after the start is not found, and no longer breaks the listing of its folder.</li>
+<li>A file is read at a URI that encodes it another way, such as <code>%c3%a9</code>.</li>
+<li>A resource of the package cannot take the URI of a file of a skill.</li>
+<li>A frontmatter that is not valid YAML, or not fields, names its skill.</li>
+<li>
+<code>.svg</code>, <code>.js</code>, <code>.css</code> and <code>.yaml</code> files get their type, whatever the case of the extension.</li>
+<li>The article says that a change needs a restart, and that hidden files and a lowercase <code>skill.md</code> are not served.</li>
+</ul></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9134" id="mordew-0009134">mordew 0.0.0.9134<a class="anchor" aria-label="anchor" href="#mordew-0009134"></a></h2>
 <ul><li>Seven small gaps in the roclet and the definitions (<a href="https://github.com/ThinkR-open/mordew/issues/163" class="external-link">#163</a>):

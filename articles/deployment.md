@@ -41,10 +41,13 @@ package’s `launch_server(settings, host, port)`, which serves until the
 process stops.
 [`add_connect()`](https://thinkr-open.github.io/mordew/reference/add_connect.md)
 writes `_server.yml` with `engine: mordew` at the package root and keeps
-it out of the build; `mordew:::launch_server()` installs the deployed
-package into a library of the session’s temporary directory, which it
-adds to the library paths while it serves, then serves it over HTTP on
-the host and port Connect gives, with its worker pool:
+it out of the build; like
+[`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md),
+it keeps a file that is already there unless `overwrite = TRUE`.
+`mordew:::launch_server()` installs the deployed package into a library
+of the session’s temporary directory, which it adds to the library paths
+while it serves, then serves it over HTTP on the host and port Connect
+gives, with its worker pool:
 
 ``` r
 
@@ -227,8 +230,15 @@ docker build -t runlog .
 docker run -e MORDEW_TOKEN=... -p 8080:8080 runlog
 ```
 
-Two things to know:
+Three things to know:
 
+- **[mordew](https://github.com/ThinkR-open/mordew) is installed from
+  GitHub**, since it is not on CRAN yet: where dockerfiler writes
+  `remotes::install_version("mordew", ...)`, for a
+  [mordew](https://github.com/ThinkR-open/mordew) installed from a
+  folder,
+  [`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
+  writes `remotes::install_github("ThinkR-open/mordew")` in its place.
 - **[`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
   needs dockerfiler 1.0.1 or later**. It computes the system
   requirements with pak, [mordew](https://github.com/ThinkR-open/mordew)

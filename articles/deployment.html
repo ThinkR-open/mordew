@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9134</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9147</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -172,11 +172,13 @@ first line names the engine package, and Connect calls that package’s
 <code>launch_server(settings, host, port)</code>, which serves until the
 process stops. <code><a href="../reference/add_connect.html">add_connect()</a></code> writes
 <code>_server.yml</code> with <code>engine: mordew</code> at the package
-root and keeps it out of the build;
-<code>mordew:::launch_server()</code> installs the deployed package into
-a library of the session’s temporary directory, which it adds to the
-library paths while it serves, then serves it over HTTP on the host and
-port Connect gives, with its worker pool:</p>
+root and keeps it out of the build; like <code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code>,
+it keeps a file that is already there unless
+<code>overwrite = TRUE</code>. <code>mordew:::launch_server()</code>
+installs the deployed package into a library of the session’s temporary
+directory, which it adds to the library paths while it serves, then
+serves it over HTTP on the host and port Connect gives, with its worker
+pool:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_connect.html">add_connect</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">rsconnect</span><span class="fu">::</span><span class="fu">deployAPI</span><span class="op">(</span></span>
@@ -340,8 +342,16 @@ dockerfiler:</p>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="kw">CMD</span> [<span class="st">"Rscript"</span>, <span class="st">"-e"</span>, <span class="st">"mordew::run_mcp_server('runlog', transport = 'http', host = '0.0.0.0', port = 8080)"</span>]</span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> runlog .</span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-e</span> MORDEW_TOKEN=... <span class="at">-p</span> 8080:8080 runlog</span></code></pre></div>
-<p>Two things to know:</p>
+<p>Three things to know:</p>
 <ul>
+<li>
+<strong><a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> is installed from GitHub</strong>,
+since it is not on CRAN yet: where dockerfiler writes
+<code>remotes::install_version("mordew", ...)</code>, for a
+<a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> installed from a folder,
+<code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> writes
+<code>remotes::install_github("ThinkR-open/mordew")</code> in its
+place.</li>
 <li>
 <strong><code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> needs dockerfiler 1.0.1 or
 later</strong>. It computes the system requirements with pak,
