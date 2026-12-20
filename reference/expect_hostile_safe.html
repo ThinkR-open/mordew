@@ -4,16 +4,18 @@ argument at a time by each extreme value its schema accepts: an empty or
 a huge string, the bounds or the largest numbers. A boolean, an
 enumeration, an array or an object has no extreme value yet: a tool
 that takes only those is called once, with args. Expects an answer, success or
-isError, to every call: not a server that hangs, nor a tool that stops
-the worker running it. A success can still leak data, which this does not
-check."><meta property="og:description" content="Calls the tool through its MCP server with args, then replacing one
+isError, to every call: not a server that hangs, nor a tool that runs
+past the timeout of the server or stops the worker running it. The
+server has no rate limit, so that every call runs the tool. A success can
+still leak data, which this does not check."><meta property="og:description" content="Calls the tool through its MCP server with args, then replacing one
 argument at a time by each extreme value its schema accepts: an empty or
 a huge string, the bounds or the largest numbers. A boolean, an
 enumeration, an array or an object has no extreme value yet: a tool
 that takes only those is called once, with args. Expects an answer, success or
-isError, to every call: not a server that hangs, nor a tool that stops
-the worker running it. A success can still leak data, which this does not
-check."></head><body>
+isError, to every call: not a server that hangs, nor a tool that runs
+past the timeout of the server or stops the worker running it. The
+server has no rate limit, so that every call runs the tool. A success can
+still leak data, which this does not check."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -21,7 +23,7 @@ check."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9090</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9094</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,9 +80,10 @@ argument at a time by each extreme value its schema accepts: an empty or
 a huge string, the bounds or the largest numbers. A boolean, an
 enumeration, an array or an object has no extreme value yet: a tool
 that takes only those is called once, with <code>args</code>. Expects an answer, success or
-<code>isError</code>, to every call: not a server that hangs, nor a tool that stops
-the worker running it. A success can still leak data, which this does not
-check.</p>
+<code>isError</code>, to every call: not a server that hangs, nor a tool that runs
+past the timeout of the server or stops the worker running it. The
+server has no rate limit, so that every call runs the tool. A success can
+still leak data, which this does not check.</p>
     </div>
 
     <div class="section level2">

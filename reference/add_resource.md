@@ -1,7 +1,8 @@
 # Add a resource
 
 Creates the resource file and its test file from templates. Its URI is
-`<package>://<name>`.
+`<package>://<name>`. It stops, and writes nothing, when one of these
+files already exists.
 
 ## Usage
 
@@ -13,7 +14,8 @@ add_resource(name, mordew_wd = get_mordew_wd())
 
 - name:
 
-  Name of the resource.
+  Name of the resource: a syntactic name that R does not already use,
+  unlike `print` or `lm`.
 
 - mordew_wd:
 
@@ -36,7 +38,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/Rtmp8STYyJ/file18c866217c86/runlog
+#> Creating the directory /tmp/RtmpCHeI4u/file197f99b1e5/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R

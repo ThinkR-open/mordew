@@ -5,6 +5,7 @@ an htmlwidget, such as a plotly chart, the page that shows it, with the
 URI `ui://<package>/<name>_page`, and their test files. For a page of
 your own, use
 [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md).
+It stops, and writes nothing, when one of these files already exists.
 
 ## Usage
 
@@ -16,7 +17,8 @@ add_widget(name, mordew_wd = get_mordew_wd())
 
 - name:
 
-  Name of the widget.
+  Name of the widget: a syntactic name that R does not already use,
+  unlike `print` or `lm`.
 
 - mordew_wd:
 
@@ -40,7 +42,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/Rtmp8STYyJ/file18c853d1a0ea/runlog
+#> Creating the directory /tmp/RtmpCHeI4u/file197f19d18c9/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R

@@ -4,12 +4,14 @@ inst/app/&amp;lt;name&amp;gt;.html, the resource that serves it, with the URI
 ui://&amp;lt;package&amp;gt;/&amp;lt;name&amp;gt;, and its test file. The page already talks to
 the client, and shows the result of the tool as text: its draw()
 function is the one to write. To draw an htmlwidget without writing
-JavaScript, use add_widget()."><meta property="og:description" content="Creates, from templates, the page of an MCP App in
+JavaScript, use add_widget(). It stops, and writes nothing, when one
+of these files already exists."><meta property="og:description" content="Creates, from templates, the page of an MCP App in
 inst/app/&amp;lt;name&amp;gt;.html, the resource that serves it, with the URI
 ui://&amp;lt;package&amp;gt;/&amp;lt;name&amp;gt;, and its test file. The page already talks to
 the client, and shows the result of the tool as text: its draw()
 function is the one to write. To draw an htmlwidget without writing
-JavaScript, use add_widget()."></head><body>
+JavaScript, use add_widget(). It stops, and writes nothing, when one
+of these files already exists."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +19,7 @@ JavaScript, use add_widget()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9090</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9094</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,7 +76,8 @@ JavaScript, use add_widget()."></head><body>
 <code>ui://&lt;package&gt;/&lt;name&gt;</code>, and its test file. The page already talks to
 the client, and shows the result of the tool as text: its <code>draw()</code>
 function is the one to write. To draw an htmlwidget without writing
-JavaScript, use <code><a href="add_widget.html">add_widget()</a></code>.</p>
+JavaScript, use <code><a href="add_widget.html">add_widget()</a></code>. It stops, and writes nothing, when one
+of these files already exists.</p>
     </div>
 
     <div class="section level2">
@@ -87,7 +90,8 @@ JavaScript, use <code><a href="add_widget.html">add_widget()</a></code>.</p>
 
 
 <dl><dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
-<dd><p>Name of the app.</p></dd>
+<dd><p>Name of the app: a syntactic name that R does not already
+use, unlike <code>print</code> or <code>lm</code>.</p></dd>
 
 
 <dt id="arg-mordew-wd">mordew_wd<a class="anchor" aria-label="anchor" href="#arg-mordew-wd"></a></dt>
@@ -110,7 +114,7 @@ to paste on the tool that shows the page.</p>
 <span class="r-in"><span>  <span class="va">path</span>,</span></span>
 <span class="r-in"><span>  open <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Creating the directory /tmp/Rtmp8STYyJ/file18c815bc7806/runlog</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Creating the directory /tmp/RtmpCHeI4u/file197f39704a0b/runlog</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Copying the skeleton</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Naming the package runlog</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Done. Next step: dev/01_start.R</span>

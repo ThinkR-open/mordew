@@ -197,12 +197,13 @@ which
 writes in the tests of each tool, calls it with valid arguments, then
 replaces one at a time by each extreme value its schema accepts: an
 empty or a 100,000-character string, the bounds of a number, or the
-largest numbers a message carries when it has none. Every call must get
-an answer, success or `isError`: a server that hangs, or a tool that
-stops the worker running it, fails the test. A success can still leak
-data, which no generic test can judge: paths outside the allowed scope
-are kept out by a `pattern` on the argument and by OS-level isolation in
-production.
+largest numbers a message carries when it has none. Its server has no
+rate limit, so that every call runs the tool. Every call must get an
+answer, success or `isError`: a server that hangs, a tool that runs past
+the timeout of the server, or one that stops the worker running it,
+fails the test. A success can still leak data, which no generic test can
+judge: paths outside the allowed scope are kept out by a `pattern` on
+the argument and by OS-level isolation in production.
 [`check_tools()`](https://thinkr-open.github.io/mordew/reference/check_tools.md),
 which the package template runs in a test, reads the code of every
 function of the package and flags the calls through which an argument
@@ -241,8 +242,9 @@ The helpers:
 serves the package over HTTP and runs scenarios of the official
 conformance suite against it, through `npx`: by default the twelve that
 need no tool of the suite, such as `server-initialize`, `tools-list` or
-`dns-rebinding-protection`. It stops when the suite ran no check, as
-when `npx` fails without network. The server and
+`dns-rebinding-protection`. It stops, naming them, on the scenarios that
+ran no check, as when `npx` fails without network or a scenario is not
+one the suite knows. The server and
 [mordew](https://github.com/ThinkR-open/mordew)’s client share one
 reading of the protocol, so a mistake in it would pass unnoticed between
 them: the suite, written by others, catches it.

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9090</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9094</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,26 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9094" id="mordew-0009094">mordew 0.0.0.9094<a class="anchor" aria-label="anchor" href="#mordew-0009094"></a></h2>
+<ul><li>
+<code><a href="../reference/expect_conformance.html">expect_conformance()</a></code> stops on every scenario that ran no check, and names it: a scenario that crashes, or a typo in its name, no longer passes as long as another scenario ran (<a href="https://github.com/ThinkR-open/mordew/issues/202" class="external-link">#202</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9093" id="mordew-0009093">mordew 0.0.0.9093<a class="anchor" aria-label="anchor" href="#mordew-0009093"></a></h2>
+<ul><li>
+<code><a href="../reference/expect_hostile_safe.html">expect_hostile_safe()</a></code> starts its server without a rate limit on the tool calls, so that every call runs the tool: beyond 10 calls a second, the server answered in its place and the expectation passed. A tool that runs past the timeout of the server now fails it too (<a href="https://github.com/ThinkR-open/mordew/issues/201" class="external-link">#201</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9092" id="mordew-0009092">mordew 0.0.0.9092<a class="anchor" aria-label="anchor" href="#mordew-0009092"></a></h2>
+<ul><li>
+<code><a href="../reference/add_tool.html">add_tool()</a></code>, <code><a href="../reference/add_prompt.html">add_prompt()</a></code>, <code><a href="../reference/add_resource.html">add_resource()</a></code>, <code><a href="../reference/add_app.html">add_app()</a></code> and <code><a href="../reference/add_widget.html">add_widget()</a></code> refuse a name R already uses, in base R or a package R attaches by default, such as <code>print</code> or <code>lm</code>, and <code>...</code> or <code>..1</code>: the function of the package would hide it (<a href="https://github.com/ThinkR-open/mordew/issues/188" class="external-link">#188</a>).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9091" id="mordew-0009091">mordew 0.0.0.9091<a class="anchor" aria-label="anchor" href="#mordew-0009091"></a></h2>
+<ul><li>
+<code><a href="../reference/add_tool.html">add_tool()</a></code>, <code><a href="../reference/add_prompt.html">add_prompt()</a></code>, <code><a href="../reference/add_resource.html">add_resource()</a></code>, <code><a href="../reference/add_app.html">add_app()</a></code> and <code><a href="../reference/add_widget.html">add_widget()</a></code> check every file they would write before they write any: an existing test file, or the text of a prompt, is no longer replaced by its template (<a href="https://github.com/ThinkR-open/mordew/issues/189" class="external-link">#189</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9090" id="mordew-0009090">mordew 0.0.0.9090<a class="anchor" aria-label="anchor" href="#mordew-0009090"></a></h2>
 <ul><li>

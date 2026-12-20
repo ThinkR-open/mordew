@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9090</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9094</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -289,22 +289,24 @@ it, so <code><a href="../reference/expect_hostile_safe.html">expect_hostile_safe
 writes in the tests of each tool, calls it with valid arguments, then
 replaces one at a time by each extreme value its schema accepts: an
 empty or a 100,000-character string, the bounds of a number, or the
-largest numbers a message carries when it has none. Every call must get
-an answer, success or <code>isError</code>: a server that hangs, or a
-tool that stops the worker running it, fails the test. A success can
-still leak data, which no generic test can judge: paths outside the
-allowed scope are kept out by a <code>pattern</code> on the argument and
-by OS-level isolation in production. <code><a href="../reference/check_tools.html">check_tools()</a></code>, which
-the package template runs in a test, reads the code of every function of
-the package and flags the calls through which an argument could become
-code (<code><a href="https://rdrr.io/r/base/eval.html" class="external-link">eval()</a></code>, <code><a href="https://rdrr.io/r/base/parse.html" class="external-link">parse()</a></code>, <code><a href="https://rdrr.io/r/base/source.html" class="external-link">source()</a></code>,
-<code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code> and similar). It only sees direct calls to these
-functions in the body of a function: a function passed as a value
-(<code>lapply(x, eval)</code>), a call by name
-(<code>do.call("system", ...)</code>), a call in a default argument, or
-another way to run code (<code><a href="https://rdrr.io/r/base/connections.html" class="external-link">pipe()</a></code>, <code><a href="https://glue.tidyverse.org/reference/glue.html" class="external-link">glue::glue()</a></code>,
-<code><a href="https://rlang.r-lib.org/reference/eval_tidy.html" class="external-link">rlang::eval_tidy()</a></code>, <code><a href="http://processx.r-lib.org/reference/run.html" class="external-link">processx::run()</a></code>) goes
-unnoticed, so a clean result is not a proof.</p>
+largest numbers a message carries when it has none. Its server has no
+rate limit, so that every call runs the tool. Every call must get an
+answer, success or <code>isError</code>: a server that hangs, a tool
+that runs past the timeout of the server, or one that stops the worker
+running it, fails the test. A success can still leak data, which no
+generic test can judge: paths outside the allowed scope are kept out by
+a <code>pattern</code> on the argument and by OS-level isolation in
+production. <code><a href="../reference/check_tools.html">check_tools()</a></code>, which the package template runs
+in a test, reads the code of every function of the package and flags the
+calls through which an argument could become code (<code><a href="https://rdrr.io/r/base/eval.html" class="external-link">eval()</a></code>,
+<code><a href="https://rdrr.io/r/base/parse.html" class="external-link">parse()</a></code>, <code><a href="https://rdrr.io/r/base/source.html" class="external-link">source()</a></code>, <code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code> and
+similar). It only sees direct calls to these functions in the body of a
+function: a function passed as a value (<code>lapply(x, eval)</code>), a
+call by name (<code>do.call("system", ...)</code>), a call in a default
+argument, or another way to run code (<code><a href="https://rdrr.io/r/base/connections.html" class="external-link">pipe()</a></code>,
+<code><a href="https://glue.tidyverse.org/reference/glue.html" class="external-link">glue::glue()</a></code>, <code><a href="https://rlang.r-lib.org/reference/eval_tidy.html" class="external-link">rlang::eval_tidy()</a></code>,
+<code><a href="http://processx.r-lib.org/reference/run.html" class="external-link">processx::run()</a></code>) goes unnoticed, so a clean result is not a
+proof.</p>
 <p>The helpers: <code><a href="../reference/call_tool.html">call_tool()</a></code>,
 <code><a href="../reference/expect_tool_error.html">expect_tool_error()</a></code>, <code><a href="../reference/read_resource.html">read_resource()</a></code>,
 <code><a href="../reference/expect_resource.html">expect_resource()</a></code>, <code><a href="../reference/get_prompt.html">get_prompt()</a></code>,
@@ -318,8 +320,9 @@ unnoticed, so a clean result is not a proof.</p>
 runs scenarios of the official conformance suite against it, through
 <code>npx</code>: by default the twelve that need no tool of the suite,
 such as <code>server-initialize</code>, <code>tools-list</code> or
-<code>dns-rebinding-protection</code>. It stops when the suite ran no
-check, as when <code>npx</code> fails without network. The server and
+<code>dns-rebinding-protection</code>. It stops, naming them, on the
+scenarios that ran no check, as when <code>npx</code> fails without
+network or a scenario is not one the suite knows. The server and
 <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a>’s client share one reading of the protocol, so a
 mistake in it would pass unnoticed between them: the suite, written by
 others, catches it. <code><a href="../reference/mcp_client.html">mcp_client()</a></code>,

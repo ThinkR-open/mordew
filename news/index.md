@@ -1,5 +1,47 @@
 # Changelog
 
+## mordew 0.0.0.9094
+
+- [`expect_conformance()`](https://thinkr-open.github.io/mordew/reference/expect_conformance.md)
+  stops on every scenario that ran no check, and names it: a scenario
+  that crashes, or a typo in its name, no longer passes as long as
+  another scenario ran
+  ([\#202](https://github.com/ThinkR-open/mordew/issues/202)).
+
+## mordew 0.0.0.9093
+
+- [`expect_hostile_safe()`](https://thinkr-open.github.io/mordew/reference/expect_hostile_safe.md)
+  starts its server without a rate limit on the tool calls, so that
+  every call runs the tool: beyond 10 calls a second, the server
+  answered in its place and the expectation passed. A tool that runs
+  past the timeout of the server now fails it too
+  ([\#201](https://github.com/ThinkR-open/mordew/issues/201)).
+
+## mordew 0.0.0.9092
+
+- [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md),
+  [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md),
+  [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md),
+  [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
+  and
+  [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md)
+  refuse a name R already uses, in base R or a package R attaches by
+  default, such as `print` or `lm`, and `...` or `..1`: the function of
+  the package would hide it
+  ([\#188](https://github.com/ThinkR-open/mordew/issues/188)).
+
+## mordew 0.0.0.9091
+
+- [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md),
+  [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md),
+  [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md),
+  [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
+  and
+  [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md)
+  check every file they would write before they write any: an existing
+  test file, or the text of a prompt, is no longer replaced by its
+  template ([\#189](https://github.com/ThinkR-open/mordew/issues/189)).
+
 ## mordew 0.0.0.9090
 
 - `completion/complete` sends the values of a completion function as an

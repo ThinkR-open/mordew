@@ -1,6 +1,7 @@
 # Add a tool
 
-Creates the tool file and its test file from templates.
+Creates the tool file and its test file from templates. It stops, and
+writes nothing, when one of these files already exists.
 
 ## Usage
 
@@ -12,7 +13,8 @@ add_tool(name, mordew_wd = get_mordew_wd())
 
 - name:
 
-  Name of the tool.
+  Name of the tool: a syntactic name that R does not already use, unlike
+  `print` or `lm`.
 
 - mordew_wd:
 
@@ -35,7 +37,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/Rtmp8STYyJ/file18c8351f39ff/runlog
+#> Creating the directory /tmp/RtmpCHeI4u/file197f5d7cbefe/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R

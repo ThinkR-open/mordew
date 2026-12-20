@@ -2,7 +2,8 @@
 
 Creates the prompt file, the text of the prompt in
 `inst/mordew/prompts/<name>.md`, which the prompt reads, and its test
-file, from templates.
+file, from templates. It stops, and writes nothing, when one of these
+files already exists.
 
 ## Usage
 
@@ -14,7 +15,8 @@ add_prompt(name, mordew_wd = get_mordew_wd())
 
 - name:
 
-  Name of the prompt.
+  Name of the prompt: a syntactic name that R does not already use,
+  unlike `print` or `lm`.
 
 - mordew_wd:
 
@@ -37,7 +39,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/Rtmp8STYyJ/file18c851af4d41/runlog
+#> Creating the directory /tmp/RtmpCHeI4u/file197f30ee7f1a/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R

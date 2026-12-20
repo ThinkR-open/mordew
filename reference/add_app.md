@@ -7,6 +7,7 @@ the client, and shows the result of the tool as text: its `draw()`
 function is the one to write. To draw an htmlwidget without writing
 JavaScript, use
 [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md).
+It stops, and writes nothing, when one of these files already exists.
 
 ## Usage
 
@@ -18,7 +19,8 @@ add_app(name, mordew_wd = get_mordew_wd())
 
 - name:
 
-  Name of the app.
+  Name of the app: a syntactic name that R does not already use, unlike
+  `print` or `lm`.
 
 - mordew_wd:
 
@@ -42,7 +44,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/Rtmp8STYyJ/file18c815bc7806/runlog
+#> Creating the directory /tmp/RtmpCHeI4u/file197f39704a0b/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
