@@ -226,6 +226,51 @@ test_that("tool_result() sends a data frame as a markdown table", {
   )
 })
 
+test_that("tool_result() writes the cells of a table in full: numbers, matrices, times and line breaks", {
+  table <- data.frame(
+    km = c(
+      100000,
+      1e15
+    ),
+    note = c(
+      "fast\r\nflat",
+      "slow"
+    )
+  )
+  table$split <- matrix(
+    c(
+      1,
+      2,
+      3,
+      4
+    ),
+    2
+  )
+  table$start <- as.POSIXct(
+    c(
+      "2024-01-02 00:00:00",
+      "2024-01-02 10:00:00"
+    ),
+    tz = "UTC"
+  )
+
+  expect_equal(
+    tool_result(
+      table,
+      "table"
+    )$content[[1]]$text,
+    paste(
+      "Rows: 2. Columns: 4.",
+      "",
+      "| km | note | split | start |",
+      "| --- | --- | --- | --- |",
+      "| 100000 | fast flat | 1, 3 | 2024-01-02 00:00:00 UTC |",
+      "| 1000000000000000 | slow | 2, 4 | 2024-01-02 10:00:00 UTC |",
+      sep = "\n"
+    )
+  )
+})
+
 test_that("tool_result() truncates a table to its row limit", {
   expect_equal(
     tool_result(

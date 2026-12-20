@@ -179,7 +179,10 @@ object that is not a function.
 | condition (error)         | an `isError` result with a message the model can act on                      |
 
 A value that does not match the tool's `@mcpReturns` comes back as an
-`isError` result naming the declared kind and the received one.
+`isError` result naming the declared kind and the received one. A
+table writes its numbers in full, `100000` rather than `1e+05`, its
+times with their hour and time zone, a matrix column as the values of
+each row joined by commas, and a line break in a cell as a space.
 
 With `@mcpReturns content`, a tool returns a list of blocks made by
 `content_text()`, `content_image()` (a plot or an image file),

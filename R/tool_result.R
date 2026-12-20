@@ -260,17 +260,56 @@ markdown_cell <- function(
   column
 ) {
   gsub(
-    "\n",
+    "\r?\n|\r",
     " ",
     gsub(
       "|",
       "\\|",
-      as.character(
+      cell_text(
         column
       ),
       fixed = TRUE
-    ),
-    fixed = TRUE
+    )
+  )
+}
+
+cell_text <- function(
+  column
+) {
+  if (is.matrix(column)) {
+    return(
+      apply(
+        column,
+        1,
+        function(row) {
+          paste(
+            cell_text(
+              row
+            ),
+            collapse = ", "
+          )
+        }
+      )
+    )
+  }
+  if (inherits(column, "POSIXct")) {
+    return(
+      format(
+        column,
+        "%Y-%m-%d %H:%M:%S",
+        usetz = TRUE
+      )
+    )
+  }
+  if (is.numeric(column)) {
+    return(
+      number_text(
+        column
+      )
+    )
+  }
+  as.character(
+    column
   )
 }
 

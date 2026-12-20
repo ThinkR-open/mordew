@@ -219,6 +219,18 @@ argument_problem <- function(
   }
 }
 
+number_text <- function(
+  x
+) {
+  trimws(
+    formatC(
+      x,
+      format = "fg",
+      digits = 15
+    )
+  )
+}
+
 argument_rules <- function() {
   list(
     minimum = list(
@@ -226,7 +238,9 @@ argument_rules <- function() {
       says = function(limit) {
         paste(
           "be at least",
-          limit
+          number_text(
+            limit
+          )
         )
       }
     ),
@@ -235,7 +249,9 @@ argument_rules <- function() {
       says = function(limit) {
         paste(
           "be at most",
-          limit
+          number_text(
+            limit
+          )
         )
       }
     ),

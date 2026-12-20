@@ -51,6 +51,22 @@ test_that("validate_arguments() rejects a name given twice, at any depth", {
   )
 })
 
+test_that("validate_arguments() writes the bounds of a number in full", {
+  expect_identical(
+    validate_arguments(
+      list(
+        km = 200000
+      ),
+      type_object(
+        km = type_number(
+          max = 100000
+        )
+      )$schema
+    ),
+    "Argument `km` must be at most 100000."
+  )
+})
+
 test_that("validate_arguments() rejects a missing required argument", {
   expect_identical(
     validate_arguments(

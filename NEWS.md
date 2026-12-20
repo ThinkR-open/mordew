@@ -1,3 +1,10 @@
+# mordew 0.0.0.9119
+
+* Tables and the bounds in validation messages write numbers in full:
+  `100000`, not `1e+05`. A table also writes its times with their hour and
+  time zone, a matrix column on one line per row, and a `\r\n` in a cell
+  as a space (#170).
+
 # mordew 0.0.0.9118
 
 * The article on tools says that a `type_integer()` field of a structured
