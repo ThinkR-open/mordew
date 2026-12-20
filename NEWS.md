@@ -1,3 +1,10 @@
+# mordew 0.0.0.9112
+
+* `ask()` stops on a key that a call already gave to another request,
+  with an error that names the key: the second request no longer gets the
+  answer to the first, or an error about a form the user never saw
+  (#147).
+
 # mordew 0.0.0.9111
 
 * In 2026-07-28, the user confirms a tool tagged `@mcpConfirm` once, even

@@ -171,6 +171,71 @@ test_that("ask() returns the answers of the client, by name", {
   )
 })
 
+test_that("ask() stops on a key that names another request earlier in the call", {
+  local_inputs(
+    list(
+      q = list(
+        action = "accept",
+        content = list(
+          name = "Ada"
+        )
+      )
+    )
+  )
+
+  ask(
+    q = name_form()
+  )
+  expect_identical(
+    ask(
+      q = name_form()
+    )$q$content$name,
+    "Ada"
+  )
+  expect_error(
+    ask(
+      q = input_form(
+        "How old are you?",
+        age = type_integer()
+      )
+    ),
+    "`ask()` got the key `q` for two requests: give each request its own key.",
+    fixed = TRUE
+  )
+})
+
+test_that("ask() outside a call keeps no request, and asks for each one", {
+  for (field in list(
+    list(
+      name = type_string()
+    ),
+    list(
+      age = type_integer()
+    )
+  )) {
+    expect_s3_class(
+      tryCatch(
+        ask(
+          q = do.call(
+            input_form,
+            c(
+              list(
+                "About you?"
+              ),
+              field
+            )
+          )
+        ),
+        mordew_input_required = identity
+      ),
+      "mordew_input_required"
+    )
+  }
+  expect_null(
+    the$inputs
+  )
+})
+
 test_that("ask() stops on an accepted form whose content does not fit the form", {
   local_inputs(
     list(

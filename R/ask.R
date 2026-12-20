@@ -71,6 +71,9 @@ ask <- function(
       call. = FALSE
     )
   }
+  remember_requests(
+    requests
+  )
   answers <- the$inputs$answers
   missing <- requests[!names(requests) %in% names(answers)]
   if (length(missing) > 0) {
@@ -105,6 +108,26 @@ ask <- function(
     )
   }
   answers
+}
+
+remember_requests <- function(
+  requests
+) {
+  if (is.null(the$inputs)) {
+    return()
+  }
+  for (name in names(requests)) {
+    asked <- the$inputs$asked[[name]]
+    if (!is.null(asked) && !identical(asked, requests[[name]])) {
+      stop(
+        "`ask()` got the key `",
+        name,
+        "` for two requests: give each request its own key.",
+        call. = FALSE
+      )
+    }
+  }
+  the$inputs$asked[names(requests)] <- requests
 }
 
 check_answer <- function(

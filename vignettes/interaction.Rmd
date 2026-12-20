@@ -229,7 +229,9 @@ client while a tool, a resource or a prompt runs. It takes named
 requests, made by `input_form()` (a form for the user, its fields named
 and made by the exported `type_*()` functions), `input_sample()` (a text
 from the model of the client) and `input_roots()` (the roots of the
-client), and returns the answers of the client by name:
+client), and returns the answers of the client by name. A key names one
+request in a call: `ask()` stops on the same key given to another
+request, whose answer would be the one of the first:
 
 ```r
 pick_shoes <- function(run_id) {
