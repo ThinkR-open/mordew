@@ -197,28 +197,52 @@ read_text <- function(
   text
 }
 
-css_url <- "url\\((['\"]?)([^'\")]+)\\1\\)"
+css_url <- "url\\(\\s*(['\"]?)([^'\")]*?)\\1\\s*\\)"
+
+css_import <- "@import\\s+(?:url\\(\\s*)?(['\"]?)([^'\")\\s;]+)\\1\\s*\\)?\\s*;"
 
 embed_style <- function(
   path
 ) {
-  css <- read_text(
+  css <- replace_matches(
+    read_text(
+      path
+    ),
+    css_import,
+    embed_import,
     path
   )
-  urls <- gregexpr(
+  replace_matches(
+    css,
     css_url,
+    embed_url,
+    path
+  )
+}
+
+replace_matches <- function(
+  css,
+  pattern,
+  embed,
+  path
+) {
+  found <- gregexpr(
+    pattern,
     css,
     perl = TRUE
   )
-  regmatches(css, urls) <- list(
+  regmatches(css, found) <- list(
     vapply(
       regmatches(
         css,
-        urls
+        found
       )[[1]],
-      embed_url,
+      embed,
       "",
       dirname(
+        path
+      ),
+      basename(
         path
       )
     )
@@ -226,9 +250,35 @@ embed_style <- function(
   css
 }
 
+embed_import <- function(
+  statement,
+  dir,
+  style
+) {
+  file <- local_file(
+    sub(
+      css_import,
+      "\\2",
+      statement,
+      perl = TRUE
+    ),
+    dir,
+    style
+  )
+  if (is.null(file)) {
+    return(
+      statement
+    )
+  }
+  embed_style(
+    file
+  )
+}
+
 embed_url <- function(
   url,
-  dir
+  dir,
+  style = NULL
 ) {
   target <- sub(
     css_url,
@@ -236,25 +286,12 @@ embed_url <- function(
     url,
     perl = TRUE
   )
-  if (
-    grepl(
-      "^([a-z]+:|//|#)",
-      target
-    )
-  ) {
-    return(
-      url
-    )
-  }
-  file <- file.path(
+  file <- local_file(
+    target,
     dir,
-    sub(
-      "[?#].*$",
-      "",
-      target
-    )
+    style
   )
-  if (!file.exists(file)) {
+  if (is.null(file)) {
     return(
       url
     )
@@ -265,17 +302,59 @@ embed_url <- function(
       file
     ),
     ";base64,",
-    base64(
-      readBin(
-        file,
-        "raw",
-        file.size(
-          file
-        )
-      )
+    file_base64(
+      file
+    ),
+    sub(
+      "^[^#]*",
+      "",
+      target
     ),
     "\")"
   )
+}
+
+local_file <- function(
+  target,
+  dir,
+  style
+) {
+  if (
+    grepl(
+      "^([a-z]+:|//|#)",
+      target
+    )
+  ) {
+    return(
+      NULL
+    )
+  }
+  file <- file.path(
+    dir,
+    utils::URLdecode(
+      sub(
+        "[?#].*$",
+        "",
+        target
+      )
+    )
+  )
+  if (file.exists(file)) {
+    return(
+      file
+    )
+  }
+  log_message(
+    paste0(
+      "The style `",
+      style,
+      "` of a widget names `",
+      target,
+      "`, which is not found."
+    ),
+    "warning"
+  )
+  NULL
 }
 
 file_type <- function(
@@ -286,6 +365,7 @@ file_type <- function(
     woff = "font/woff",
     woff2 = "font/woff2",
     ttf = "font/ttf",
+    otf = "font/otf",
     eot = "application/vnd.ms-fontobject"
   )[tolower(
     tools::file_ext(

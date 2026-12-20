@@ -1,3 +1,10 @@
+# mordew 0.0.0.9137
+
+* The styles of a widget embed every form of `url()` and `@import`: with
+  spaces, percent-encoded, with a fragment, an `.otf` font, and a style
+  imported by another one, written in its place. A file that a style names
+  and that is not found gets a `warning` log (#181).
+
 # mordew 0.0.0.9136
 
 * A widget whose dependency names a file that is missing, or not UTF-8,

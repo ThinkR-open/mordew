@@ -90,6 +90,104 @@ test_that("widget_parts() names the file of a dependency that is missing or not 
   )
 })
 
+test_that("embed_style() embeds every form of url() and @import, and logs a file it does not find", {
+  dir <- local_widget_files()
+  dot <- base64(
+    as.raw(
+      c(
+        0x89,
+        0x50,
+        0x4e,
+        0x47
+      )
+    )
+  )
+  file.copy(
+    file.path(
+      dir,
+      "dot.png"
+    ),
+    file.path(
+      dir,
+      c(
+        "my dot.png",
+        "icons.svg",
+        "font.otf"
+      )
+    )
+  )
+  writeLines(
+    ".other { color: red; }",
+    file.path(
+      dir,
+      "other.css"
+    )
+  )
+  writeLines(
+    c(
+      "@import url(\"other.css\");",
+      "@import \"other.css\";",
+      "@import url(\"https://fonts.example/run.css\");",
+      ".a { background: url( \"dot.png\" ); }",
+      ".b { background: url(my%20dot.png); }",
+      ".c { mask: url(icons.svg#mask); }",
+      "@font-face { src: url(font.otf); }",
+      ".d { background: url(gone.png); }"
+    ),
+    file.path(
+      dir,
+      "forms.css"
+    )
+  )
+  socket <- local_worker_call(
+    progress = FALSE
+  )
+
+  expect_identical(
+    strsplit(
+      embed_style(
+        file.path(
+          dir,
+          "forms.css"
+        )
+      ),
+      "\n"
+    )[[1]],
+    c(
+      ".other { color: red; }",
+      ".other { color: red; }",
+      "@import url(\"https://fonts.example/run.css\");",
+      paste0(
+        ".a { background: url(\"data:image/png;base64,",
+        dot,
+        "\"); }"
+      ),
+      paste0(
+        ".b { background: url(\"data:image/png;base64,",
+        dot,
+        "\"); }"
+      ),
+      paste0(
+        ".c { mask: url(\"data:image/svg+xml;base64,",
+        dot,
+        "#mask\"); }"
+      ),
+      paste0(
+        "@font-face { src: url(\"data:font/otf;base64,",
+        dot,
+        "\"); }"
+      ),
+      ".d { background: url(gone.png); }"
+    )
+  )
+  expect_identical(
+    received(
+      socket
+    ),
+    '{"key":"k1","method":"notifications/message","params":{"level":"warning","logger":"runlog","data":"The style `forms.css` of a widget names `gone.png`, which is not found."}}'
+  )
+})
+
 test_that("widget_parts() embeds the scripts and the styles of a widget, with the files they use", {
   dir <- local_widget_files()
   chart <- htmltools::attachDependencies(
