@@ -144,11 +144,14 @@ reads that configuration. The `claude` CLI inherits R’s environment: a
 key in `.Renviron` makes local runs use it, billed per token, even when
 the shell has none.
 
-The results print one line per question, with its score. The questions
-with a failed run, or with more calls than their longest answer, come
-last, with the calls of the model, grouped and counted. To see the calls
-of every run, open `dev/evals.csv`: the script writes there the results
-of the last evals, failed or not, one row per run.
+For each question, the results print how many runs did the same thing,
+their result and the tools the model called. A run is `passed`,
+`passed with extra call(s)` when the model made more calls than the
+longest answer of the case, or `failed`: the answers `expected` are then
+printed under the calls. The questions with a failed run come last, just
+above the total. To see every run, open `dev/evals.csv`: the script
+writes there the results of the last evals, failed or not, one row per
+run.
 
 Claude Code is the default client of
 [`run_evals()`](https://thinkr-open.github.io/mordew/reference/run_evals.md),

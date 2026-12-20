@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9083</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9085</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -246,10 +246,13 @@ login, so a local run on a subscription still reads that configuration.
 The <code>claude</code> CLI inherits R’s environment: a key in
 <code>.Renviron</code> makes local runs use it, billed per token, even
 when the shell has none.</p>
-<p>The results print one line per question, with its score. The
-questions with a failed run, or with more calls than their longest
-answer, come last, with the calls of the model, grouped and counted. To
-see the calls of every run, open <code>dev/evals.csv</code>: the script
+<p>For each question, the results print how many runs did the same
+thing, their result and the tools the model called. A run is
+<code>passed</code>, <code>passed with extra call(s)</code> when the
+model made more calls than the longest answer of the case, or
+<code>failed</code>: the answers <code>expected</code> are then printed
+under the calls. The questions with a failed run come last, just above
+the total. To see every run, open <code>dev/evals.csv</code>: the script
 writes there the results of the last evals, failed or not, one row per
 run.</p>
 <p>Claude Code is the default client of <code><a href="../reference/run_evals.html">run_evals()</a></code>, and
