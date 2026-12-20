@@ -472,18 +472,6 @@ worker_respond <- function(
   )
 }
 
-stdout_to_stderr <- function(
-  code
-) {
-  sink(
-    stderr()
-  )
-  on.exit(
-    sink()
-  )
-  code
-}
-
 is_worker_call <- function(
   message
 ) {

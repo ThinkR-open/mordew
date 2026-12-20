@@ -276,6 +276,46 @@ test_that("a script served must end with mcp_server()", {
   )
 })
 
+test_that("served() sends what a script prints while it loads to stderr, not stdout", {
+  script <- local_greeter(
+    c(
+      "cat(\"Loading the data...\\n\")",
+      "print(1:3)",
+      eval(
+        formals(
+          local_greeter
+        )$last
+      )
+    )
+  )
+  messages <- NULL
+
+  printed <- capture.output(
+    messages <- capture.output(
+      invisible(
+        served(
+          script
+        )
+      ),
+      type = "message"
+    )
+  )
+
+  expect_identical(
+    list(
+      printed,
+      messages
+    ),
+    list(
+      character(),
+      c(
+        "Loading the data...",
+        "[1] 1 2 3"
+      )
+    )
+  )
+})
+
 test_that("call_tool() calls a tool of a script served over stdio", {
   skip_if_not_installed(
     "processx"

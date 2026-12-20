@@ -1,3 +1,9 @@
+# mordew 0.0.0.9108
+
+* What a server script prints while it loads, with `cat()` or `print()`,
+  goes to stderr: over stdio, it no longer comes out on stdout before the
+  answer to `initialize` (#139).
+
 # mordew 0.0.0.9107
 
 * The last progress a function reports reaches the client before its

@@ -22,11 +22,13 @@ served <- function(
     envir <- new.env(
       parent = globalenv()
     )
-    definition <- source(
-      package,
-      local = envir,
-      chdir = TRUE
-    )$value
+    definition <- stdout_to_stderr(
+      source(
+        package,
+        local = envir,
+        chdir = TRUE
+      )$value
+    )
     if (
       !inherits(
         definition,
@@ -50,6 +52,21 @@ served <- function(
     )
   }
   the$scripts[[package]]
+}
+
+stdout_to_stderr <- function(
+  code
+) {
+  sunk <- sink.number()
+  sink(
+    stderr()
+  )
+  on.exit(
+    if (sink.number() > sunk) {
+      sink()
+    }
+  )
+  code
 }
 
 is_script <- function(
