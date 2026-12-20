@@ -35,7 +35,8 @@ The roclet writes it in `mordew_resources`, keyed by its URI, next to
 the tool registry; `@mcpIcon` gives it icons, as it does a tool or a
 prompt. The roxygen title becomes the resource's `title`, the
 description its `description`, and the function's name its `name`. The
-roclet stops on a resource without title or description, on
+roclet stops on a resource without title or description, or with the
+title or the description of its template, as for a prompt, on
 `@mcpResource` on an object that is not a function, and on two resources
 with the same URI.
 

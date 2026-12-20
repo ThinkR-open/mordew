@@ -37,6 +37,9 @@ test_that("add_prompt() adds a prompt that the roclet registers", {
     "review_run",
     mordew_wd = path
   )
+  write_texts(
+    path
+  )
   suppressMessages(
     roxygen2::roxygenise(
       path,

@@ -3113,3 +3113,74 @@ test_that("an @mcpType expression that fails names its function and its paramete
     fixed = TRUE
   )
 })
+
+test_that("the roclet stops on a title or a description left as the template wrote it", {
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Title of the tool
+      #'
+      #' Number of runs per year.
+      #'
+      #' @mcpTool
+      #' @mcpReturns text
+      summarise_runs <- function() NULL
+      "
+    ),
+    "`summarise_runs`: write its title, which clients show: \"Title of the tool\" is the text of the template.",
+    fixed = TRUE
+  )
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Surfaces
+      #'
+      #' What the resource holds, so that the model knows what it
+      #' brings.
+      #'
+      #' @mcpResource runlog://surfaces
+      surfaces <- function() NULL
+      "
+    ),
+    "`surfaces`: write its description, which clients show: \"What the resource holds, so that the model knows what it brings.\" is the text of the template.",
+    fixed = TRUE
+  )
+})
+
+test_that("template_texts holds the title and the description of each template", {
+  for (file in c(
+    "tool.R",
+    "resource.R",
+    "prompt.R",
+    "app.R",
+    "widget-page.R"
+  )) {
+    block <- roxygen2::parse_file(
+      system.file(
+        "templates",
+        file,
+        package = "mordew"
+      ),
+      env = NULL
+    )[[1]]
+    expect_contains(
+      template_texts,
+      gsub(
+        "\\s+",
+        " ",
+        c(
+          roxygen2::block_get_tag_value(
+            block,
+            "title"
+          ),
+          roxygen2::block_get_tag_value(
+            block,
+            "description"
+          )
+        )
+      )
+    )
+  }
+})

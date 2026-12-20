@@ -54,6 +54,9 @@ test_that("add_widget() writes a widget and its page, which a tool names with th
       "tool_totals.R"
     )
   )
+  write_texts(
+    path
+  )
   suppressMessages(
     roxygen2::roxygenise(
       path,

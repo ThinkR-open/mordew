@@ -9,6 +9,9 @@ test_that("add_app() writes a page that an MCP client reads", {
       mordew_wd = path
     )
   )
+  write_texts(
+    path
+  )
   suppressMessages(
     roxygen2::roxygenise(
       path,

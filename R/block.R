@@ -75,10 +75,35 @@ required_tag <- function(
       reason
     )
   }
-  trimws(
+  value <- trimws(
     value
   )
+  text <- gsub("\\s+", " ", value)
+  if (text %in% template_texts) {
+    stop(
+      "`",
+      fun,
+      "`: write its ",
+      tag,
+      ", which clients show: \"",
+      text,
+      "\" is the text of the template."
+    )
+  }
+  value
 }
+
+template_texts <- c(
+  "Title of the tool",
+  "What the tool does, when to use it and when not to, with units and formats.",
+  "Title of the resource",
+  "What the resource holds, so that the model knows what it brings.",
+  "Title of the prompt",
+  "What the prompt asks the model, so that users know when to pick it.",
+  "Title of the page",
+  "What the page shows, next to the result of which tool.",
+  "What the widget shows, next to the result of which tool."
+)
 
 param_description <- function(
   block,

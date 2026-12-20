@@ -176,6 +176,9 @@ test_that("add_tool() adds a tool the registry roclet registers", {
     "summarise_runs",
     mordew_wd = path
   )
+  write_texts(
+    path
+  )
   suppressMessages(
     roxygen2::roxygenise(
       path,

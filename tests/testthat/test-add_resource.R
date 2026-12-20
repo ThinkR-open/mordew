@@ -37,6 +37,9 @@ test_that("add_resource() adds a resource under the package's name that the rocl
     "surfaces",
     mordew_wd = path
   )
+  write_texts(
+    path
+  )
   suppressMessages(
     roxygen2::roxygenise(
       path,

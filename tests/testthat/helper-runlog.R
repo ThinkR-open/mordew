@@ -24,3 +24,27 @@ server_json <- function() {
     "\n    }\n  }\n}"
   )
 }
+
+# what the roclet asks for before it documents a file add_*() wrote
+write_texts <- function(
+  path
+) {
+  for (file in list.files(
+    file.path(
+      path,
+      "R"
+    ),
+    full.names = TRUE
+  )) {
+    writeLines(
+      sub(
+        "^#' (Title of|What) the ",
+        "#' \\1 this ",
+        readLines(
+          file
+        )
+      ),
+      file
+    )
+  }
+}

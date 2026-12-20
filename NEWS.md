@@ -1,3 +1,10 @@
+# mordew 0.0.0.9166
+
+* The registry roclet stops on a tool, a resource, a prompt or a page
+  whose title or description is still the text of the template that
+  `add_tool()` and the other `add_*()` functions write, such as "Title of
+  the tool", which the server served to clients (#198).
+
 # mordew 0.0.0.9165
 
 * `install_dev_deps()` installs what the `dev/` scripts call, not the
