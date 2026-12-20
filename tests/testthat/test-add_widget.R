@@ -1,6 +1,6 @@
 test_that("add_widget() writes a widget and its page, which a tool names with the tags it gives", {
   skip_if_not_installed(
-    "processx"
+    "htmlwidgets"
   )
   path <- local_runlog()
   tags <- NULL

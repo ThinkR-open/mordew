@@ -69,13 +69,17 @@ needs_install <- function(
 
 suggested_versions <- function() {
   suggests <- trimws(
-    strsplit(
-      utils::packageDescription(
-        "mordew",
-        fields = "Suggests"
-      ),
-      ","
-    )[[1]]
+    gsub(
+      "\\s+",
+      " ",
+      strsplit(
+        utils::packageDescription(
+          "mordew",
+          fields = "Suggests"
+        ),
+        ","
+      )[[1]]
+    )
   )
   versions <- sub(
     "^[^(]*(\\(>= *([^)]+)\\))?$",

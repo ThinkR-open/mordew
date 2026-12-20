@@ -1,6 +1,6 @@
 Package: mordew
 Title: Build, Test and Ship 'MCP' Servers as R Packages
-Version: 0.0.0.9171
+Version: 0.0.0.9172
 Authors@R: c(
     person("Colin", "Fay", , "contact@colinfay.me", role = c("cre", "aut"),
            comment = c(ORCID = "0000-0001-7343-1846")),
@@ -37,6 +37,7 @@ Suggests:
     ellmer (>= 0.3.0),
     ggplot2,
     htmltools,
+    htmlwidgets,
     knitr,
     pkgload,
     rmarkdown,

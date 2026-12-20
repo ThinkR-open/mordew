@@ -1,3 +1,10 @@
+# mordew 0.0.0.9172
+
+* `install_dev_deps()` reads the least versions of an installed `{mordew}`,
+  whose `Suggests` field breaks a line inside `(>= 3.0.0)`, and
+  htmlwidgets joins the `Suggests` of `{mordew}`, for the test of a package
+  with a widget.
+
 # mordew 0.0.0.9171
 
 * Eleven passages of the documentation brought in line with the code

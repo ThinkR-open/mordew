@@ -47,6 +47,15 @@ test_that("install_dev_deps() defaults to the development packages", {
 })
 
 test_that("suggested_versions() gives the least version mordew asks for each package it suggests", {
+  local_mocked_bindings(
+    packageDescription = function(
+      ...
+    ) {
+      "\n    dockerfiler (>=\n    1.0.1),\n    ggplot2,\n    testthat (>= 3.0.0)"
+    },
+    .package = "utils"
+  )
+
   expect_identical(
     suggested_versions()[c(
       "dockerfiler",
