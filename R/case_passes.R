@@ -34,30 +34,22 @@ answer_given <- function(
         0
     )
   }
-  all(
-    vapply(
-      answer,
-      call_made,
-      logical(
-        1
-      ),
-      calls = calls
+  for (expected in answer) {
+    made <- Position(
+      function(call) {
+        call_matches(
+          expected,
+          call
+        )
+      },
+      calls
     )
-  )
-}
-
-call_made <- function(
-  expected,
-  calls
-) {
-  any(
-    vapply(
-      calls,
-      call_matches,
-      logical(
-        1
-      ),
-      expected = expected
-    )
-  )
+    if (is.na(made)) {
+      return(
+        FALSE
+      )
+    }
+    calls <- calls[-made]
+  }
+  TRUE
 }

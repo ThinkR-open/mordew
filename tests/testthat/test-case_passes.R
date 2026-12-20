@@ -164,3 +164,44 @@ test_that("case_passes() takes an empty answer as no call expected, alone or amo
     )
   )
 })
+
+test_that("case_passes() needs one call for each expected call, even when two are the same", {
+  twice <- list(
+    list(
+      tool_call(
+        "get_runs",
+        year = 2025
+      ),
+      tool_call(
+        "get_runs",
+        year = 2025
+      )
+    )
+  )
+  once <- list(
+    tool_call(
+      "get_runs",
+      year = 2025
+    )
+  )
+
+  expect_identical(
+    c(
+      case_passes(
+        twice,
+        once
+      ),
+      case_passes(
+        twice,
+        c(
+          once,
+          once
+        )
+      )
+    ),
+    c(
+      FALSE,
+      TRUE
+    )
+  )
+})

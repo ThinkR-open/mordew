@@ -114,7 +114,11 @@ of a name), any of the answers of the case, all the calls of an answer, and
 no call for a case without an answer, or for the answer `list()`, which
 a case accepts next to others. A call matches a `tool_call()` when
 it has its tool and exactly its arguments: an argument the model adds,
-even an optional one, makes it another call. Neither the order of the
+even an optional one, makes it another call. The values are compared as
+JSON holds them: `"2024"` is not `2024`, an object has the same keys in
+any order, and a vector is an array. Each call of an answer takes one
+call of the model, so an answer that names the same call twice needs it
+twice. Neither the order of the
 calls nor the calls made besides those of the answer are compared. It
 flags a run that takes more calls than the longest answer. `assert_pass_rate()` stops when a case passes in
 less than 80% of its runs: a rate per case, so that a case that always

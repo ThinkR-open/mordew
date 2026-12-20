@@ -61,28 +61,35 @@ arg_matches <- function(
     )
   }
   identical(
-    as.character(
-      as_doubles(
-        expected
-      )
+    json_value(
+      expected
     ),
-    as.character(
-      as_doubles(
-        actual
-      )
+    json_value(
+      actual
     )
   )
 }
 
-as_doubles <- function(
+json_value <- function(
   x
 ) {
-  rapply(
-    list(
+  if (is.list(x) || length(x) != 1 || !is.null(names(x))) {
+    x <- lapply(
+      as.list(
+        x
+      ),
+      json_value
+    )
+    if (!is.null(names(x))) {
+      x <- x[order(
+        names(
+          x
+        )
+      )]
+    }
+    return(
       x
-    ),
-    as.double,
-    classes = "integer",
-    how = "replace"
-  )[[1]]
+    )
+  }
+  if (is.integer(x)) as.double(x) else x
 }

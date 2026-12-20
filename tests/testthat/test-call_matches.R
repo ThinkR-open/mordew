@@ -171,3 +171,78 @@ test_that("call_matches() rejects a value that is not one string for a partial()
     )
   }
 })
+
+test_that("call_matches() compares the values with their type and their keys", {
+  matches <- function(expected, actual) {
+    call_matches(
+      tool_call(
+        "get_runs",
+        x = expected
+      ),
+      tool_call(
+        "get_runs",
+        x = actual
+      )
+    )
+  }
+
+  expect_identical(
+    c(
+      matches(
+        "2024",
+        2024
+      ),
+      matches(
+        "TRUE",
+        TRUE
+      ),
+      matches(
+        100000,
+        100000L
+      ),
+      matches(
+        list(
+          a = 1,
+          b = 2
+        ),
+        list(
+          x = 1,
+          y = 2
+        )
+      ),
+      matches(
+        list(
+          a = 1,
+          b = 2
+        ),
+        list(
+          b = 2,
+          a = 1
+        )
+      ),
+      matches(
+        1e15,
+        1e15 + 1
+      ),
+      matches(
+        c(
+          "road",
+          "trail"
+        ),
+        list(
+          "road",
+          "trail"
+        )
+      )
+    ),
+    c(
+      FALSE,
+      FALSE,
+      TRUE,
+      FALSE,
+      TRUE,
+      FALSE,
+      TRUE
+    )
+  )
+})

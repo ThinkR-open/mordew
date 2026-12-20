@@ -1,3 +1,10 @@
+# mordew 0.0.0.9149
+
+* The evals compare the arguments of a call as JSON holds them: `"2024"`
+  no longer matches `2024`, an object matches with its keys, in any order,
+  and `1e15` no longer matches `1e15 + 1`. Each call of an answer takes one
+  call of the model: two identical expected calls need two (#205).
+
 # mordew 0.0.0.9148
 
 * `eval_case("q", list())` passes only when the model called no tool: the
