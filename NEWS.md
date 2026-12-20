@@ -1,3 +1,9 @@
+# mordew 0.0.0.9131
+
+* The roclet refuses a tool or a prompt whose function takes `...`, which
+  became a required property named `"..."`, or a parameter named
+  `.required` or `.description`, which left the schema (#154, #155).
+
 # mordew 0.0.0.9130
 
 * `mcp_server()`, `mcp_tool()`, `mcp_resource()` and `mcp_prompt()` check

@@ -137,7 +137,9 @@ There, `$` also matches before a line break that ends the text:
 client, which reads the pattern as JSON Schema does, reads that one the
 same way.
 `required = FALSE` matches a parameter that has a default value in the
-function's signature, and only that: the roclet fails on any mismatch. A
+function's signature, and only that: the roclet fails on any mismatch,
+and on a parameter named `...`, `.required` or `.description`, which a
+schema cannot hold. A
 parameter's description comes from its `@param`, which the roclet
 requires; `description` only describes nested types (array items, object
 fields). The tool's `inputSchema` is a `type_object()` of the parameters,

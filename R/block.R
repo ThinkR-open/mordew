@@ -16,6 +16,29 @@ block_fun <- function(
       "."
     )
   }
+  reserved <- intersect(
+    names(
+      formals(
+        block$object$value
+      )
+    ),
+    c(
+      "...",
+      ".required",
+      ".description"
+    )
+  )
+  if (length(reserved) > 0) {
+    stop(
+      "`",
+      fun,
+      "`: a ",
+      kind,
+      " cannot take a parameter named `",
+      reserved[[1]],
+      "`."
+    )
+  }
   fun
 }
 

@@ -148,6 +148,52 @@ test_that("the roclet stops on a known tag it cannot read, on a single tag given
   )
 })
 
+test_that("a tool or a prompt cannot take a parameter named ..., .required or .description", {
+  entry <- function(kind, signature) {
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      paste0(
+        "
+        #' Summarise runs
+        #'
+        #' Number of runs per year.
+        #' ",
+        kind,
+        "
+        summarise_runs <- function(",
+        signature,
+        ") NULL
+        "
+      )
+    )
+  }
+
+  expect_error(
+    entry(
+      "@mcpTool\n#' @mcpReturns text",
+      "..."
+    ),
+    "`summarise_runs`: a tool cannot take a parameter named `...`.",
+    fixed = TRUE
+  )
+  expect_error(
+    entry(
+      "@mcpPrompt",
+      "..."
+    ),
+    "`summarise_runs`: a prompt cannot take a parameter named `...`.",
+    fixed = TRUE
+  )
+  expect_error(
+    entry(
+      "@mcpTool\n#' @mcpReturns text",
+      ".required"
+    ),
+    "`summarise_runs`: a tool cannot take a parameter named `.required`.",
+    fixed = TRUE
+  )
+})
+
 test_that("one block that is both a tool and a prompt is an error", {
   expect_error(
     roxygen2::roc_proc_text(
