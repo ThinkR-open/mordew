@@ -1,3 +1,11 @@
+# mordew 0.0.0.9164
+
+* The command line that `mcp_client_config()` and `run_dev(client =
+  "claude")` print escapes `"`, `$`, `` ` `` and `\` in its arguments, so
+  that a path holding them works in a shell. The article on clients says
+  that `mcp_client_config()` writes for Claude Code and Claude Desktop
+  only (#194).
+
 # mordew 0.0.0.9163
 
 * The test that `add_app()` writes fails while the `TODO` of `draw()` is

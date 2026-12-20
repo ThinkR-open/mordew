@@ -106,3 +106,27 @@ test_that("mcp_client_config() allows the tools of a package with a dot in its n
     fixed = TRUE
   )
 })
+
+test_that("command_line() gives a command that a shell runs with each argument as it is", {
+  skip_on_os(
+    "windows"
+  )
+  argument <- "my \"runs\" $HOME `date` \\ 'x'"
+
+  expect_identical(
+    processx::run(
+      "sh",
+      c(
+        "-c",
+        command_line(
+          c(
+            "printf",
+            "%s",
+            argument
+          )
+        )
+      )
+    )$stdout,
+    argument
+  )
+})

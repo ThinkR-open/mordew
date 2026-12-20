@@ -158,7 +158,11 @@ command_line <- function(
       args,
       paste0(
         '"',
-        args,
+        gsub(
+          '(["$`\\\\])',
+          "\\\\\\1",
+          args
+        ),
         '"'
       )
     ),
