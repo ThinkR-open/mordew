@@ -653,6 +653,76 @@ test_that("a task is stopped when its time to live ends, with no request about t
   )
 })
 
+test_that("forget_sessions() stops the tasks of the sessions it ends, and forgets them", {
+  store <- new_task_store(
+    start = function(message, call) {
+      mirai::mirai(
+        Sys.sleep(
+          10
+        )
+      )
+    },
+    wait = wait_promise
+  )
+  ended <- create_task(
+    store,
+    scope = "s1"
+  )$result$task$taskId
+  kept <- create_task(
+    store,
+    scope = "s2"
+  )$result$task$taskId
+  handles <- lapply(
+    store$tasks,
+    `[[`,
+    "handle"
+  )
+  withr::defer(
+    lapply(
+      handles,
+      mirai::stop_mirai
+    )
+  )
+  front <- list2env(
+    list(
+      sessions = list(
+        s1 = new.env()
+      ),
+      calls = list(),
+      tasks = store
+    )
+  )
+
+  forget_sessions(
+    front,
+    "s1"
+  )
+
+  expect_identical(
+    names(
+      store$tasks
+    ),
+    kept
+  )
+  expect_identical(
+    vapply(
+      handles,
+      mirai::unresolved,
+      logical(1)
+    ),
+    stats::setNames(
+      c(
+        FALSE,
+        TRUE
+      ),
+      c(
+        ended,
+        kept
+      )
+    )
+  )
+})
+
 test_that("a task waiting with a promise goes on when its call fails", {
   expect_identical(
     wait_for(

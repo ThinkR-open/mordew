@@ -1,3 +1,9 @@
+# mordew 0.0.0.9104
+
+* The tasks of an HTTP session stop with it, when the client ends it or it
+  expires: they used to run on, keeping their workers, though nobody could
+  read or cancel them any more (#137).
+
 # mordew 0.0.0.9103
 
 * A task is stopped as soon as its time to live ends: it used to run on

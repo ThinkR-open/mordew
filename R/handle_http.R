@@ -239,6 +239,16 @@ forget_sessions <- function(
       }
     }
   }
+  drop_tasks(
+    front$tasks,
+    vapply(
+      front$tasks$tasks,
+      function(task) {
+        isTRUE(task$scope %in% ids)
+      },
+      logical(1)
+    )
+  )
   front$sessions[ids] <- NULL
 }
 

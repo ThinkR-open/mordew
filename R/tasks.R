@@ -866,7 +866,17 @@ purge_tasks <- function(
     },
     logical(1)
   )
-  for (task in store$tasks[expired]) {
+  drop_tasks(
+    store,
+    expired
+  )
+}
+
+drop_tasks <- function(
+  store,
+  dropped
+) {
+  for (task in store$tasks[dropped]) {
     refresh_task(
       task
     )
@@ -876,7 +886,7 @@ purge_tasks <- function(
       )
     }
   }
-  store$tasks <- store$tasks[!expired]
+  store$tasks <- store$tasks[!dropped]
 }
 
 wait_promise <- function(
