@@ -1,3 +1,8 @@
+# mordew 0.0.0.9110
+
+* A cancellation whose `requestId` is the same JSON number as the id of a
+  request, written `7.0` for `7`, cancels that request (#142).
+
 # mordew 0.0.0.9109
 
 * A response carries the id of its request digit for digit: an id of 16

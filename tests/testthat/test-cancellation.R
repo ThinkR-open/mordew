@@ -114,6 +114,45 @@ test_that("a cancellation takes a waiting call out of the queue, without an answ
   )
 })
 
+test_that("a cancellation names its request by the JSON value of its id", {
+  front <- busy_front()
+  peer <- new_peer(
+    "s1"
+  )
+  front_respond(
+    nap_body(
+      7,
+      1
+    ),
+    front,
+    peer
+  )
+
+  expect_null(
+    front_respond(
+      '{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":"7"}}',
+      front,
+      peer
+    )
+  )
+  expect_length(
+    front$pool$waiting,
+    1
+  )
+  expect_message(
+    front_respond(
+      '{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":7.0}}',
+      front,
+      peer
+    ),
+    "Request 7 cancelled."
+  )
+  expect_length(
+    front$pool$waiting,
+    0
+  )
+})
+
 test_that("a cancellation only reaches a call of the same client", {
   front <- busy_front()
   front_respond(

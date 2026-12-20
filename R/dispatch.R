@@ -354,7 +354,10 @@ cancel_call <- function(
         !is.null(peer$scope) &&
         is.null(call$task) &&
         identical(call$scope, peer$scope) &&
-        identical(call$id, id)
+        same_id(
+          call$id,
+          id
+        )
     },
     front$calls
   )
@@ -365,6 +368,14 @@ cancel_call <- function(
     )
   }
   NULL
+}
+
+same_id <- function(
+  a,
+  b
+) {
+  identical(a, b) ||
+    (is.numeric(a) && is.numeric(b) && isTRUE(a == b))
 }
 
 progress_token <- function(
