@@ -336,6 +336,14 @@ new_task <- function(
     )
   )
   store$tasks[[task$id]] <- task
+  later::later(
+    function() {
+      purge_tasks(
+        store
+      )
+    },
+    task$ttl / 1000
+  )
   created <- list(
     result = if (modern) {
       c(

@@ -619,6 +619,40 @@ test_that("an expired task that still runs is stopped", {
   )
 })
 
+test_that("a task is stopped when its time to live ends, with no request about tasks", {
+  handle <- mirai::mirai(
+    Sys.sleep(
+      10
+    )
+  )
+  store <- new_task_store(
+    start = function(message, call) {
+      handle
+    },
+    wait = wait_promise
+  )
+  id <- create_task(
+    store,
+    ttl = 500
+  )$result$task$taskId
+
+  deadline <- Sys.time() + 5
+  while (!is.null(store$tasks[[id]]) && Sys.time() < deadline) {
+    later::run_now(
+      0.1
+    )
+  }
+
+  expect_null(
+    store$tasks[[id]]
+  )
+  expect_false(
+    mirai::unresolved(
+      handle
+    )
+  )
+})
+
 test_that("a task waiting with a promise goes on when its call fails", {
   expect_identical(
     wait_for(

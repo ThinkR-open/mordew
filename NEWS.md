@@ -1,3 +1,8 @@
+# mordew 0.0.0.9103
+
+* A task is stopped as soon as its time to live ends: it used to run on
+  until the next request about tasks, keeping its worker (#136).
+
 # mordew 0.0.0.9102
 
 * The URI of a file of a skill encodes its `%` too: a file named `%41.md`
