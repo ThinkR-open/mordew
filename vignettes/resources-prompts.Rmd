@@ -129,7 +129,8 @@ as they run the tools.
 suggests its values: clients call it through `completion/complete` while
 the user types. It gets `value`, the text typed so far, and `context`, a
 named list of the arguments already filled, empty when the client sends
-none, and returns the suggestions as a character vector. The first 100
+none, and returns the suggestions as a character vector, whose names
+and `NA` values are dropped. The first 100
 are sent, with their total; an argument without `@mcpComplete` gets
 none, and a context that is not strings by name gets -32602. The server
 answers at most `run_mcp_server(completions = )` completion requests per

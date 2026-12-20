@@ -1339,6 +1339,28 @@ test_that("handle_message() answers a completion with an invalid context as inva
   )
 })
 
+test_that("handle_message() sends the completion values as an array of strings, without names or NA", {
+  completion <- complete_message(
+    prompt_completion(),
+    function(value, context) {
+      c(
+        a = "41",
+        b = NA,
+        c = "42"
+      )
+    }
+  )$result$completion
+
+  expect_identical(
+    as.character(
+      json_line(
+        completion
+      )
+    ),
+    '{"values":["41","42"],"total":2,"hasMore":false}'
+  )
+})
+
 test_that("handle_message() sends at most 100 completion values, with their total", {
   completion <- complete_message(
     prompt_completion(),

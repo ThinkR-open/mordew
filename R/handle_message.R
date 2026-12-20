@@ -706,6 +706,9 @@ completion_result <- function(
           "."
         )
       }
+      values <- unname(
+        values[!is.na(values)]
+      )
       list(
         result = list(
           completion = list(

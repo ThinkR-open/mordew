@@ -1,3 +1,9 @@
+# mordew 0.0.0.9090
+
+* `completion/complete` sends the values of a completion function as an
+  array of strings: a named vector no longer becomes a JSON object, and its
+  `NA` values are dropped (#164).
+
 # mordew 0.0.0.9089
 
 * A form without fields, from `@mcpConfirm` on a tool without parameters or
