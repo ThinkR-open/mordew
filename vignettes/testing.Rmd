@@ -190,8 +190,9 @@ test can judge: paths outside the allowed scope are kept out by a
 `pattern` on the argument and by OS-level isolation in production.
 `check_tools()`, which the package template runs in a test, reads the
 code of every function of the package and flags the calls through which
-an argument could become code (`eval()`, `parse()`, `source()`,
-`system()` and similar). It only sees direct calls to these functions in
+an argument could become code (`eval()`, `eval.parent()`, `parse()`,
+`source()`, `system()`, `shell.exec()` and similar, `base::"system"`
+included, code under `quote()` left aside). It only sees direct calls to these functions in
 the body of a function: a function passed as a value
 (`lapply(x, eval)`), a call by name (`do.call("system", ...)`), a call in
 a default argument, or another way to run code (`pipe()`,

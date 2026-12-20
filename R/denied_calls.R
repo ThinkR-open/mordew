@@ -1,6 +1,7 @@
 denied_functions <- c(
   "eval",
   "evalq",
+  "eval.parent",
   "parse",
   "str2lang",
   "str2expression",
@@ -8,7 +9,8 @@ denied_functions <- c(
   "sys.source",
   "system",
   "system2",
-  "shell"
+  "shell",
+  "shell.exec"
 )
 
 denied_calls <- function(
@@ -27,7 +29,7 @@ denied_calls <- function(
 called_functions <- function(
   expr
 ) {
-  if (!is.call(expr)) {
+  if (!is.call(expr) || identical(expr[[1]], as.name("quote"))) {
     return(
       character()
     )
@@ -70,7 +72,10 @@ function_name <- function(
   if (
     is.symbol(
       fn
-    )
+    ) ||
+      is_string(
+        fn
+      )
   ) {
     as.character(
       fn

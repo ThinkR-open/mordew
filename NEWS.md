@@ -1,3 +1,14 @@
+# mordew 0.0.0.9156
+
+* Four small gaps in the test helpers (#212):
+  - `stream_tool_calls()` skips a message whose content is a string, and
+    keeps the tools of the package only, its prefix removed at the start.
+  - `check_tools()` sees `eval.parent()`, `shell.exec()` and
+    `base::"system"`, and leaves out the code under `quote()`.
+  - `expect_conformance()` asks for `npx` before it starts the server.
+  - `expect_resource()` looks at every text of the resource, and says
+    when its contents are blobs only.
+
 # mordew 0.0.0.9155
 
 * The stdio client reads a large response in time: a response of 4 MB

@@ -117,6 +117,23 @@ test_that("expect_conformance() stops on the scenarios that ran no check, and na
   )
 })
 
+test_that("expect_conformance() needs npx before it starts the server", {
+  skip_on_os(
+    "windows"
+  )
+  withr::local_envvar(
+    PATH = withr::local_tempdir()
+  )
+
+  expect_error(
+    expect_conformance(
+      package = "runlog"
+    ),
+    "expect_conformance() needs `npx`, from Node.js.",
+    fixed = TRUE
+  )
+})
+
 test_that("expect_conformance() stops when the server does not start, and on Windows", {
   skip_without_suite()
   local_mordew_lib()

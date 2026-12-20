@@ -29,15 +29,36 @@ expect_resource <- function(
     uri,
     ...
   )
-  expect_text(
-    result$contents[[1]]$text,
-    regexp,
-    paste0(
-      "resource `",
-      uri,
-      "`"
+  texts <- unlist(
+    lapply(
+      result$contents,
+      `[[`,
+      "text"
     )
   )
+  if (!is.null(regexp) && length(texts) == 0) {
+    testthat::expect(
+      FALSE,
+      paste0(
+        "Resource `",
+        uri,
+        "` has no text to match: its contents are blobs."
+      )
+    )
+  } else {
+    expect_text(
+      paste(
+        texts,
+        collapse = "\n"
+      ),
+      regexp,
+      paste0(
+        "resource `",
+        uri,
+        "`"
+      )
+    )
+  }
   invisible(
     result
   )

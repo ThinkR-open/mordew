@@ -16,8 +16,8 @@ One line per function and denied call, such as
 \description{
 Reads, without running it, the code of every function of the package,
 tools and the helpers they call, and reports the calls through which an
-argument of the model could become code: \code{eval()}, \code{parse()}, \code{source()},
-\code{system()} and similar.
+argument of the model could become code: \code{eval()}, \code{eval.parent()},
+\code{parse()}, \code{source()}, \code{system()}, \code{shell.exec()} and similar.
 }
 \details{
 It only sees direct calls to these functions in the body of a function. A

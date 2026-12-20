@@ -86,3 +86,31 @@ test_that("denied_calls() finds nothing in safe code", {
     character()
   )
 })
+
+test_that("denied_calls() finds eval.parent(), shell.exec() and a name written as a string, not code under quote()", {
+  expect_setequal(
+    denied_calls(
+      function(x) {
+        eval.parent(
+          x
+        )
+        shell.exec(
+          x
+        )
+        base::"system"(
+          "ls"
+        )
+        quote(
+          eval(
+            x
+          )
+        )
+      }
+    ),
+    c(
+      "eval.parent",
+      "shell.exec",
+      "system"
+    )
+  )
+})

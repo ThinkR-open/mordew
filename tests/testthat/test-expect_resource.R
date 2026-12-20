@@ -65,6 +65,36 @@ test_that("expect_resource() fails on a resource without text", {
       regexp = "trail",
       package = "runlog"
     ),
-    "The text of resource `runlog://chart` does not match `trail`"
+    "Resource `runlog://chart` has no text to match: its contents are blobs.",
+    fixed = TRUE
+  )
+})
+
+test_that("expect_resource() looks at every text of the resource", {
+  local_mocked_bindings(
+    read_resource = function(
+      ...
+    ) {
+      list(
+        contents = list(
+          list(
+            uri = "runlog://a",
+            text = "road"
+          ),
+          list(
+            uri = "runlog://b",
+            text = "trail"
+          )
+        )
+      )
+    }
+  )
+
+  expect_success(
+    expect_resource(
+      "runlog://runs",
+      regexp = "trail",
+      package = "runlog"
+    )
   )
 })

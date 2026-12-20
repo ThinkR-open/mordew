@@ -2,8 +2,8 @@
 #'
 #' Reads, without running it, the code of every function of the package,
 #' tools and the helpers they call, and reports the calls through which an
-#' argument of the model could become code: `eval()`, `parse()`, `source()`,
-#' `system()` and similar.
+#' argument of the model could become code: `eval()`, `eval.parent()`,
+#' `parse()`, `source()`, `system()`, `shell.exec()` and similar.
 #'
 #' It only sees direct calls to these functions in the body of a function. A
 #' function passed as a value (`lapply(x, eval)`), a call by name

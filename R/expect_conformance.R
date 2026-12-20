@@ -45,6 +45,12 @@ expect_conformance <- function(
       call. = FALSE
     )
   }
+  if (!nzchar(Sys.which("npx"))) {
+    stop(
+      "expect_conformance() needs `npx`, from Node.js.",
+      call. = FALSE
+    )
+  }
   port <- free_port()
   server <- processx::process$new(
     rscript(),

@@ -2,13 +2,17 @@ stream_tool_calls <- function(
   lines,
   package
 ) {
+  prefix <- tool_prefix(
+    package
+  )
   blocks <- unlist(
     lapply(
       parse_stream(
         lines
       ),
       function(message) {
-        message[["message"]][["content"]]
+        content <- message[["message"]][["content"]]
+        if (is.list(content)) content
       }
     ),
     recursive = FALSE
@@ -19,19 +23,22 @@ stream_tool_calls <- function(
         identical(
           block$type,
           "tool_use"
-        )
+        ) &&
+          startsWith(
+            block$name,
+            prefix
+          )
       },
       blocks
     ),
     function(block) {
       list(
-        tool = sub(
-          tool_prefix(
-            package
-          ),
-          "",
+        tool = substring(
           block$name,
-          fixed = TRUE
+          nchar(
+            prefix
+          ) +
+            1
         ),
         args = block$input
       )
