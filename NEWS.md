@@ -1,3 +1,11 @@
+# mordew 0.0.0.9133
+
+* `@mcpIcon` takes the path of an image file of the package, from its
+  root, and embeds it as a `data:` URI. It refuses `https:` alone, an
+  empty `sizes=`, a `mimeType` that is not an image type, and says that a
+  data URI holds no space; `mcp_server(icons = "")` gets an error that
+  names the icon (#162).
+
 # mordew 0.0.0.9132
 
 * `@param x,y` describes both parameters of a tool or a prompt, as

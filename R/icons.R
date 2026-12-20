@@ -12,7 +12,12 @@ icons <- function(
       function(tag) {
         icon(
           tag$val,
-          fun
+          fun,
+          dirname(
+            dirname(
+              block$file
+            )
+          )
         )
       }
     )
@@ -21,20 +26,48 @@ icons <- function(
 
 icon <- function(
   words,
-  fun
+  fun,
+  root = "."
 ) {
-  if (!grepl("^(https?|data):", words[[1]])) {
+  src <- c(
+    words,
+    ""
+  )[[1]]
+  file <- file.path(
+    root,
+    src
+  )
+  type <- image_types[file_extension(
+    src
+  )]
+  if (nzchar(src) && is_file(file) && !is.na(type)) {
+    result <- list(
+      src = paste0(
+        "data:",
+        type,
+        ";base64,",
+        file_base64(
+          file
+        )
+      ),
+      mimeType = unname(
+        type
+      )
+    )
+  } else if (grepl("^(https?://|data:)[^[:space:]]+$", src)) {
+    result <- list(
+      src = src
+    )
+  } else {
     stop(
       "`",
       fun,
-      "`: an icon needs an http, https or data URI, not `",
-      words[[1]],
+      "`: an icon needs an http, https or data URI, or the path of a file ",
+      "of the package, not `",
+      src,
       "`."
     )
   }
-  result <- list(
-    src = words[[1]]
-  )
   for (option in words[-1]) {
     key <- sub(
       "=.*",
@@ -55,7 +88,11 @@ icon <- function(
         fun,
         "`: `@mcpIcon` takes mimeType=, sizes= and theme=, not `",
         option,
-        "`."
+        "`",
+        if (startsWith(src, "data:")) {
+          ": a data URI holds no space, encode it"
+        },
+        "."
       )
     }
     value <- sub(
@@ -65,7 +102,10 @@ icon <- function(
     )
     result[[key]] <- switch(
       key,
-      mimeType = value,
+      mimeType = icon_type(
+        value,
+        fun
+      ),
       sizes = icon_sizes(
         value,
         fun
@@ -88,7 +128,10 @@ icon_sizes <- function(
     ",",
     fixed = TRUE
   )[[1]]
-  wrong <- sizes[!grepl("^([0-9]+x[0-9]+|any)$", sizes)]
+  wrong <- c(
+    sizes[!grepl("^([0-9]+x[0-9]+|any)$", sizes)],
+    if (length(sizes) == 0) ""
+  )
   if (length(wrong) > 0) {
     stop(
       "`",
@@ -101,6 +144,22 @@ icon_sizes <- function(
   as.list(
     sizes
   )
+}
+
+icon_type <- function(
+  value,
+  fun
+) {
+  if (!grepl("^image/[A-Za-z0-9.+-]+$", value)) {
+    stop(
+      "`",
+      fun,
+      "`: an icon MIME type is an image type, such as image/png, not `",
+      value,
+      "`."
+    )
+  }
+  value
 }
 
 icon_theme <- function(

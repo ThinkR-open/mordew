@@ -307,14 +307,8 @@ file_block <- function(
   types
 ) {
   if (is.null(mime_type)) {
-    mime_type <- types[tolower(
-      sub(
-        "^.*[.]([^.]*)$|^[^.]*$",
-        "\\1",
-        basename(
-          path
-        )
-      )
+    mime_type <- types[file_extension(
+      path
     )]
   }
   if (is.na(mime_type)) {
@@ -334,6 +328,20 @@ file_block <- function(
     ),
     mimeType = unname(
       mime_type
+    )
+  )
+}
+
+file_extension <- function(
+  path
+) {
+  tolower(
+    sub(
+      "^.*[.]([^.]*)$|^[^.]*$",
+      "\\1",
+      basename(
+        path
+      )
     )
   )
 }

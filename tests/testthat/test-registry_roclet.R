@@ -2183,7 +2183,23 @@ test_that("an @mcpIcon that the specification does not allow is an error", {
 
   icon_error(
     "ftp://example.org/run.png",
-    "`summarise_runs`: an icon needs an http, https or data URI, not `ftp://example.org/run.png`."
+    "`summarise_runs`: an icon needs an http, https or data URI, or the path of a file of the package, not `ftp://example.org/run.png`."
+  )
+  icon_error(
+    "https:",
+    "`summarise_runs`: an icon needs an http, https or data URI, or the path of a file of the package, not `https:`."
+  )
+  icon_error(
+    "https://example.org/run.png sizes=",
+    "`summarise_runs`: icon sizes are WxH or any, not ``."
+  )
+  icon_error(
+    "https://example.org/run.png mimeType=png",
+    "`summarise_runs`: an icon MIME type is an image type, such as image/png, not `png`."
+  )
+  icon_error(
+    "data:image/svg+xml;utf8,<svg/> <g/>",
+    "`summarise_runs`: `@mcpIcon` takes mimeType=, sizes= and theme=, not `<g/>`: a data URI holds no space, encode it."
   )
   icon_error(
     "https://example.org/run.png color=red",
@@ -2196,6 +2212,62 @@ test_that("an @mcpIcon that the specification does not allow is an error", {
   icon_error(
     "https://example.org/run.png theme=blue",
     "`summarise_runs`: an icon theme is light or dark, not `blue`."
+  )
+})
+
+test_that("@mcpIcon takes the path of an image file of the package, and embeds it", {
+  dir <- withr::local_tempdir()
+  writeLines(
+    "<svg xmlns='http://www.w3.org/2000/svg'/>",
+    file.path(
+      dir,
+      "run.svg"
+    )
+  )
+  withr::local_dir(
+    dir
+  )
+
+  expect_identical(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Year summary
+      #'
+      #' Totals of one year.
+      #' @mcpTool
+      #' @mcpReturns text
+      #' @mcpIcon run.svg sizes=any
+      summarise_runs <- function() NULL
+      "
+    )$tools$summarise_runs$tool$icons,
+    list(
+      list(
+        src = paste0(
+          "data:image/svg+xml;base64,",
+          file_base64(
+            "run.svg"
+          )
+        ),
+        mimeType = "image/svg+xml",
+        sizes = list(
+          "any"
+        )
+      )
+    )
+  )
+})
+
+test_that("mcp_server() refuses an empty icon", {
+  expect_error(
+    mcp_server(
+      "runlog",
+      "1.0.0",
+      "Answers about runs.",
+      icons = ""
+    ),
+    "`runlog`: an icon needs an http, https or data URI, or the path of a file of the package, not ``.",
+    fixed = TRUE
   )
 })
 
