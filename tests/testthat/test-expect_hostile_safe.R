@@ -235,3 +235,14 @@ test_that("expect_hostile_safe() fails on arguments the schema rejects", {
     fixed = TRUE
   )
 })
+
+test_that("unsafe_answer() takes a result without content as safe", {
+  expect_null(
+    unsafe_answer(
+      list(
+        content = list(),
+        isError = TRUE
+      )
+    )
+  )
+})

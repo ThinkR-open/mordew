@@ -2,7 +2,10 @@
 #'
 #' Calls the tool through its MCP server with `args`, then replacing one
 #' argument at a time by each extreme value its schema accepts: an empty or
-#' a huge string, the bounds or the largest numbers. A boolean, an
+#' a huge string, one that is not ASCII, holds a line break, quotes or
+#' `../`, the extremes of its format; the bounds, the largest numbers, 0 and
+#' -1. The tool really runs with each of these values, side effects
+#' included: run it against test data, never against production. A boolean, an
 #' enumeration, an array or an object has no extreme value yet: a tool
 #' that takes only those is called once, with `args`. Expects an answer, success or
 #' `isError`, to every call: not a server that hangs, nor a tool that runs

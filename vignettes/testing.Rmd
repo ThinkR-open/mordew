@@ -179,8 +179,10 @@ for every tool. What the schema accepts does reach it, so
 `expect_hostile_safe()`, which `add_tool()` writes in the tests of each
 tool, calls it with valid arguments, then replaces one at a time by each
 extreme value its schema accepts: an empty or a 100,000-character string,
-the bounds of a number, or the largest numbers a message carries when it
-has none. Its server has no rate limit, so that every call runs the
+one that is not ASCII, holds a line break, quotes or `../`, the extremes
+of a date or another format; the bounds of a number, the largest numbers
+a message carries when it has none, 0 and -1. The tool really runs with
+each of them, side effects included: test against test data. Its server has no rate limit, so that every call runs the
 tool. Every call must get an answer, success or `isError`: a server that
 hangs, a tool that runs past the timeout of the server, or one that
 stops the worker running it, fails the test. A success can still leak data, which no generic

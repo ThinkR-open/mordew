@@ -1,3 +1,11 @@
+# mordew 0.0.0.9154
+
+* `expect_hostile_safe()` tries more values: strings that are not ASCII,
+  hold a line break, quotes or `../`, the extremes of a format such as a
+  date, and 0 and -1 for a number. A result without content no longer
+  fails it with "subscript out of bounds", and its help and the article
+  say that the tool really runs, side effects included (#208).
+
 # mordew 0.0.0.9153
 
 * `run_evals()` keeps going when the client fails on a run: that run is

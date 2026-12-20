@@ -1,4 +1,4 @@
-test_that("extreme_values() gives an empty and a huge string for a free string", {
+test_that("extreme_values() gives empty, huge and hostile strings for a free string", {
   expect_identical(
     extreme_values(
       type_string()$schema
@@ -8,7 +8,11 @@ test_that("extreme_values() gives an empty and a huge string for a free string",
       strrep(
         "a",
         1e5
-      )
+      ),
+      "caf\u00e9 \u2615",
+      "a\nb",
+      "'\"",
+      "../../etc/passwd"
     )
   )
 })
@@ -56,7 +60,9 @@ test_that("extreme_values() gives the largest integers an unbounded schema accep
     ),
     list(
       .Machine$integer.max,
-      -.Machine$integer.max
+      -.Machine$integer.max,
+      0L,
+      -1L
     )
   )
 })
@@ -100,7 +106,45 @@ test_that("extreme_values() gives the strings at the bounds of their length", {
     ),
     list(
       "aa",
-      "aaaaa"
+      "aaaaa",
+      "a\nb",
+      "'\""
+    )
+  )
+})
+
+test_that("extreme_values() gives the extremes of a format", {
+  expect_identical(
+    lapply(
+      c(
+        "date",
+        "date-time",
+        "email",
+        "uri"
+      ),
+      function(format) {
+        extreme_values(
+          type_string(
+            format = format
+          )$schema
+        )
+      }
+    ),
+    list(
+      list(
+        "0001-01-01",
+        "9999-12-31"
+      ),
+      list(
+        "0001-01-01T00:00:00Z",
+        "9999-12-31T23:59:59Z"
+      ),
+      list(
+        "a@b"
+      ),
+      list(
+        "a:b"
+      )
     )
   )
 })
