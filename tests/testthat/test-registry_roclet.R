@@ -194,6 +194,55 @@ test_that("a tool or a prompt cannot take a parameter named ..., .required or .d
   )
 })
 
+test_that("@param x,y describes both parameters, and @inheritParams gives a tool no @param", {
+  tool <- function(tags) {
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      paste0(
+        "
+        #' Summarise runs
+        #'
+        #' Number of runs between two years.
+        ",
+        paste0(
+          "#' ",
+          tags,
+          "\n",
+          collapse = ""
+        ),
+        "#' @mcpTool
+        #' @mcpType from type_integer()
+        #' @mcpType to type_integer()
+        #' @mcpReturns text
+        summarise_runs <- function(from, to) NULL
+        "
+      )
+    )$tools$summarise_runs
+  }
+
+  expect_identical(
+    vapply(
+      tool(
+        "@param from,to A year."
+      )$tool$inputSchema$properties,
+      `[[`,
+      "",
+      "description"
+    ),
+    c(
+      from = "A year.",
+      to = "A year."
+    )
+  )
+  expect_error(
+    tool(
+      "@inheritParams base::seq"
+    ),
+    "`summarise_runs`: parameter `from` has no `@param`: `@inheritParams` does not give one to the model, write it in the block.",
+    fixed = TRUE
+  )
+})
+
 test_that("one block that is both a tool and a prompt is an error", {
   expect_error(
     roxygen2::roc_proc_text(

@@ -1,3 +1,9 @@
+# mordew 0.0.0.9132
+
+* `@param x,y` describes both parameters of a tool or a prompt, as
+  roxygen2 reads it, and a parameter left to `@inheritParams` gets an
+  error that says a tool needs its own `@param` (#160).
+
 # mordew 0.0.0.9131
 
 * The roclet refuses a tool or a prompt whose function takes `...`, which

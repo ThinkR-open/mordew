@@ -141,8 +141,9 @@ function's signature, and only that: the roclet fails on any mismatch,
 and on a parameter named `...`, `.required` or `.description`, which a
 schema cannot hold. A
 parameter's description comes from its `@param`, which the roclet
-requires; `description` only describes nested types (array items, object
-fields). The tool's `inputSchema` is a `type_object()` of the parameters,
+requires in the block itself, alone or as `@param x,y`: `@inheritParams`
+gives none to the model. `description` only describes nested types
+(array items, object fields). The tool's `inputSchema` is a `type_object()` of the parameters,
 in the order of the signature: one property per parameter, the required
 ones listed in `required`. Every `type_object()` sets
 `additionalProperties: false`, so fields it does not describe are

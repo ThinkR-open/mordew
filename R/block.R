@@ -74,7 +74,7 @@ param_description <- function(
     block,
     "param"
   )) {
-    if (tag$val$name == param) {
+    if (param %in% strsplit(tag$val$name, ",", fixed = TRUE)[[1]]) {
       return(
         trimws(
           sub(
@@ -91,7 +91,16 @@ param_description <- function(
     fun,
     "`: parameter `",
     param,
-    "` has no `@param`."
+    "` has no `@param`",
+    if (
+      roxygen2::block_has_tags(
+        block,
+        "inheritParams"
+      )
+    ) {
+      ": `@inheritParams` does not give one to the model, write it in the block"
+    },
+    "."
   )
 }
 
