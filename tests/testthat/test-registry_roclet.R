@@ -95,6 +95,59 @@ test_that("a function without @mcpTool is not a tool", {
   )
 })
 
+test_that("the roclet stops on a known tag it cannot read, on a single tag given twice, and on a tag of another kind", {
+  roclet_error <- function(tags, kind = "@mcpTool\n#' @mcpReturns text") {
+    tryCatch(
+      suppressWarnings(
+        roxygen2::roc_proc_text(
+          registry_roclet(),
+          paste0(
+            "#' Summarise runs\n#'\n#' Number of runs per year.\n#' ",
+            kind,
+            "\n",
+            paste0(
+              "#' ",
+              tags,
+              "\n",
+              collapse = ""
+            ),
+            "summarise_runs <- function() NULL\n"
+          )
+        )
+      ),
+      error = conditionMessage
+    )
+  }
+
+  expect_identical(
+    c(
+      roclet_error(
+        "@mcpTask"
+      ),
+      roclet_error(
+        "@mcpReadOnly yes"
+      ),
+      roclet_error(
+        "@mcpReturns json"
+      ),
+      roclet_error(
+        "@mcpCsp connect https://api.example.com"
+      ),
+      roclet_error(
+        "@mcpType year type_integer()",
+        "@mcpPrompt"
+      )
+    ),
+    c(
+      "`summarise_runs`: `@mcpTask` cannot be read: see the warning of roxygen2 above.",
+      "`summarise_runs`: `@mcpReadOnly` cannot be read: see the warning of roxygen2 above.",
+      "`summarise_runs`: `@mcpReturns` is given twice.",
+      "`summarise_runs`: `@mcpCsp` does not apply to a tool.",
+      "`summarise_runs`: `@mcpType` does not apply to a prompt."
+    )
+  )
+})
+
 test_that("one block that is both a tool and a prompt is an error", {
   expect_error(
     roxygen2::roc_proc_text(

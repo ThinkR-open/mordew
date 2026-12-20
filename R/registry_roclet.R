@@ -35,6 +35,9 @@ roclet_process.roclet_registry <- function(
   server_icons <- NULL
   functions <- character()
   for (block in blocks) {
+    check_tags(
+      block
+    )
     if (identical(block$call, "_PACKAGE")) {
       server_icons <- icons(
         block,
@@ -117,6 +120,147 @@ roclet_process.roclet_registry <- function(
     prompts = prompts,
     icons = server_icons
   )
+}
+
+kind_tags <- list(
+  tool = c(
+    "mcpTool",
+    "mcpReturns",
+    "mcpType",
+    "mcpSchema",
+    "mcpHeader",
+    "mcpOutput",
+    "mcpTask",
+    "mcpLimit",
+    "mcpApp",
+    "mcpVisibility",
+    "mcpWidget",
+    "mcpConfirm",
+    "mcpElicit",
+    "mcpSample",
+    "mcpIcon",
+    "mcpReadOnly",
+    "mcpNonDestructive",
+    "mcpIdempotent",
+    "mcpClosedWorld"
+  ),
+  resource = c(
+    "mcpResource",
+    "mcpReturns",
+    "mcpIcon",
+    "mcpComplete",
+    "mcpCsp",
+    "mcpDomain",
+    "mcpPermission",
+    "mcpBorder"
+  ),
+  prompt = c(
+    "mcpPrompt",
+    "mcpIcon",
+    "mcpComplete"
+  )
+)
+
+single_tags <- c(
+  "mcpTool",
+  "mcpResource",
+  "mcpPrompt",
+  "mcpReturns",
+  "mcpSample",
+  "mcpTask",
+  "mcpOutput",
+  "mcpLimit",
+  "mcpConfirm",
+  "mcpApp",
+  "mcpVisibility",
+  "mcpWidget",
+  "mcpDomain",
+  "mcpBorder",
+  "mcpReadOnly",
+  "mcpNonDestructive",
+  "mcpIdempotent",
+  "mcpClosedWorld"
+)
+
+check_tags <- function(
+  block
+) {
+  tags <- Filter(
+    function(tag) {
+      startsWith(
+        tag$tag,
+        "mcp"
+      )
+    },
+    block$tags
+  )
+  names <- vapply(
+    tags,
+    `[[`,
+    "",
+    "tag"
+  )
+  kinds <- names(kind_tags)[
+    paste0(
+      "mcp",
+      c(
+        "Tool",
+        "Resource",
+        "Prompt"
+      )
+    ) %in%
+      names
+  ]
+  if (length(kinds) == 0) {
+    return()
+  }
+  problem <- function(text) {
+    stop(
+      "`",
+      block$object$alias,
+      "`: ",
+      text
+    )
+  }
+  for (tag in tags) {
+    if (inherits(tag$val, "mordew_unread")) {
+      problem(
+        paste0(
+          "`@",
+          tag$tag,
+          "` cannot be read: see the warning of roxygen2 above."
+        )
+      )
+    }
+    if (!tag$tag %in% unlist(kind_tags[kinds])) {
+      problem(
+        paste0(
+          "`@",
+          tag$tag,
+          "` does not apply to ",
+          paste0(
+            "a ",
+            kinds,
+            collapse = " or "
+          ),
+          "."
+        )
+      )
+    }
+  }
+  repeated <- intersect(
+    names[duplicated(names)],
+    single_tags
+  )
+  if (length(repeated) > 0) {
+    problem(
+      paste0(
+        "`@",
+        repeated[[1]],
+        "` is given twice."
+      )
+    )
+  }
 }
 
 check_app_pages <- function(

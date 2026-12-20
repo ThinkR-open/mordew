@@ -13,6 +13,10 @@ a tool: `add_tool()` also writes `@export`, so that the function is part
 of the R interface of the package, and the server serves it either way.
 A tag that roxygen does not know, such as a misspelled `@mcpTol`, only
 gets the warning of roxygen: read it, the function is then not served.
+The roclet stops, naming the function and the tag, on a known tag it
+cannot read, such as `@mcpTask` without a value, on a tag that comes once
+given twice, such as `@mcpReturns`, and on a tag of another kind, such
+as `@mcpCsp` on a tool.
 
 ```r
 #' Year summary

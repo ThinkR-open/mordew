@@ -12,7 +12,10 @@ roxy_tag_parse.roxy_tag_mcpTool <- function(
 roxy_tag_parse.roxy_tag_mcpResource <- function(
   x
 ) {
-  roxygen2::tag_value(
+  readable(
+    roxygen2::tag_value(
+      x
+    ),
     x
   )
 }
@@ -42,7 +45,10 @@ roxy_tag_parse.roxy_tag_mcpWidget <- roxy_tag_parse.roxy_tag_mcpResource
 roxy_tag_parse.roxy_tag_mcpReturns <- function(
   x
 ) {
-  roxygen2::tag_name(
+  readable(
+    roxygen2::tag_name(
+      x
+    ),
     x
   )
 }
@@ -50,7 +56,10 @@ roxy_tag_parse.roxy_tag_mcpReturns <- function(
 parse_toggle <- function(
   x
 ) {
-  roxygen2::tag_toggle(
+  readable(
+    roxygen2::tag_toggle(
+      x
+    ),
     x
   )
 }
@@ -74,7 +83,10 @@ roxy_tag_parse.roxy_tag_mcpClosedWorld <- parse_toggle
 roxy_tag_parse.roxy_tag_mcpLimit <- function(
   x
 ) {
-  roxygen2::tag_words(
+  readable(
+    roxygen2::tag_words(
+      x
+    ),
     x
   )
 }
@@ -83,7 +95,10 @@ roxy_tag_parse.roxy_tag_mcpLimit <- function(
 roxy_tag_parse.roxy_tag_mcpTask <- function(
   x
 ) {
-  roxygen2::tag_value(
+  readable(
+    roxygen2::tag_value(
+      x
+    ),
     x
   )
 }
@@ -92,7 +107,10 @@ roxy_tag_parse.roxy_tag_mcpTask <- function(
 roxy_tag_parse.roxy_tag_mcpIcon <- function(
   x
 ) {
-  roxygen2::tag_words(
+  readable(
+    roxygen2::tag_words(
+      x
+    ),
     x
   )
 }
@@ -101,7 +119,10 @@ roxy_tag_parse.roxy_tag_mcpIcon <- function(
 roxy_tag_parse.roxy_tag_mcpOutput <- function(
   x
 ) {
-  roxygen2::tag_value(
+  readable(
+    roxygen2::tag_value(
+      x
+    ),
     x
   )
 }
@@ -110,7 +131,10 @@ roxy_tag_parse.roxy_tag_mcpOutput <- function(
 roxy_tag_parse.roxy_tag_mcpComplete <- function(
   x
 ) {
-  roxygen2::tag_words(
+  readable(
+    roxygen2::tag_words(
+      x
+    ),
     x
   )
 }
@@ -119,7 +143,10 @@ roxy_tag_parse.roxy_tag_mcpComplete <- function(
 roxy_tag_parse.roxy_tag_mcpElicit <- function(
   x
 ) {
-  roxygen2::tag_name(
+  readable(
+    roxygen2::tag_name(
+      x
+    ),
     x
   )
 }
@@ -128,7 +155,10 @@ roxy_tag_parse.roxy_tag_mcpElicit <- function(
 roxy_tag_parse.roxy_tag_mcpConfirm <- function(
   x
 ) {
-  roxygen2::tag_value(
+  readable(
+    roxygen2::tag_value(
+      x
+    ),
     x
   )
 }
@@ -137,11 +167,14 @@ roxy_tag_parse.roxy_tag_mcpConfirm <- function(
 roxy_tag_parse.roxy_tag_mcpSample <- function(
   x
 ) {
-  roxygen2::tag_two_part(
-    x,
-    "a parameter",
-    "a message",
-    markdown = FALSE
+  readable(
+    roxygen2::tag_two_part(
+      x,
+      "a parameter",
+      "a message",
+      markdown = FALSE
+    ),
+    x
   )
 }
 
@@ -149,11 +182,14 @@ roxy_tag_parse.roxy_tag_mcpSample <- function(
 roxy_tag_parse.roxy_tag_mcpHeader <- function(
   x
 ) {
-  roxygen2::tag_two_part(
-    x,
-    "a parameter",
-    "a header name",
-    markdown = FALSE
+  readable(
+    roxygen2::tag_two_part(
+      x,
+      "a parameter",
+      "a header name",
+      markdown = FALSE
+    ),
+    x
   )
 }
 
@@ -161,7 +197,10 @@ roxy_tag_parse.roxy_tag_mcpHeader <- function(
 roxy_tag_parse.roxy_tag_mcpSchema <- function(
   x
 ) {
-  roxygen2::tag_value(
+  readable(
+    roxygen2::tag_value(
+      x
+    ),
     x
   )
 }
@@ -170,10 +209,29 @@ roxy_tag_parse.roxy_tag_mcpSchema <- function(
 roxy_tag_parse.roxy_tag_mcpType <- function(
   x
 ) {
-  roxygen2::tag_two_part(
-    x,
-    "a parameter",
-    "a type",
-    markdown = FALSE
+  readable(
+    roxygen2::tag_two_part(
+      x,
+      "a parameter",
+      "a type",
+      markdown = FALSE
+    ),
+    x
   )
+}
+
+readable <- function(
+  parsed,
+  x
+) {
+  if (is.null(parsed)) {
+    x$val <- structure(
+      list(),
+      class = "mordew_unread"
+    )
+    return(
+      x
+    )
+  }
+  parsed
 }

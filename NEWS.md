@@ -1,3 +1,10 @@
+# mordew 0.0.0.9125
+
+* The roclet stops, naming the function and the tag, on a known `@mcp*`
+  tag it cannot read, such as `@mcpTask` without a value, on a tag that
+  comes once given twice, and on a tag of another kind, such as `@mcpCsp`
+  on a tool: the function used to be served with a property less (#151).
+
 # mordew 0.0.0.9124
 
 * The roclet refuses one block that is both a tool and a prompt, or any
