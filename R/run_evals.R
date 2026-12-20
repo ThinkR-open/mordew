@@ -18,11 +18,13 @@
 #'   returns the calls of the model: a list of lists with elements `tool`, the
 #'   name of the tool, and `args`, the named list of its arguments.
 #'
-#' @return A data frame with one row per run of a case: `question`, `run`,
-#'   `passed`, the answers `expected`, the tool `calls` of the model, their
-#'   number `n_calls`, and `too_many_calls`, `TRUE` when the model made more
-#'   calls than the longest answer of the case. Printing it groups the
-#'   identical runs of each question: how many they are, their result and the
+#' @return A data frame with one row per run of a case: the number of the
+#'   `case`, its `question`, `run`, `passed`, the answers `expected`, the tool
+#'   `calls` of the model, their number `n_calls`, and `too_many_calls`,
+#'   `TRUE` when the model made more calls than the longest answer of the
+#'   case. A run whose client fails is a failed run, its `calls` the error,
+#'   and the other runs go on. Printing it groups the
+#'   identical runs of each case: how many they are, their result and the
 #'   tools the model called, with the answers expected when a run failed. The
 #'   questions with a failed run come last. `as.data.frame()` gives the full
 #'   table.
@@ -68,6 +70,12 @@ run_evals <- function(
         cases,
         each = runs
       ),
+      rep(
+        seq_along(
+          cases
+        ),
+        each = runs
+      ),
       seq_len(
         runs
       ),
@@ -81,21 +89,35 @@ run_evals <- function(
 
 eval_run <- function(
   case,
+  number,
   run,
   mordew_wd,
   client
 ) {
-  calls <- client(
-    case$question,
-    mordew_wd
+  calls <- tryCatch(
+    client(
+      case$question,
+      mordew_wd
+    ),
+    error = identity
   )
+  error <- if (inherits(calls, "error")) {
+    conditionMessage(
+      calls
+    )
+  }
+  if (!is.null(error)) {
+    calls <- list()
+  }
   result <- data.frame(
+    case = number,
     question = case$question,
     run = run,
-    passed = case_passes(
-      case$answers,
-      calls
-    ),
+    passed = is.null(error) &&
+      case_passes(
+        case$answers,
+        calls
+      ),
     expected = paste(
       vapply(
         case$answers,
@@ -106,9 +128,16 @@ eval_run <- function(
       ),
       collapse = " or "
     ),
-    calls = describe_calls(
-      calls
-    ),
+    calls = if (is.null(error)) {
+      describe_calls(
+        calls
+      )
+    } else {
+      paste(
+        "error:",
+        error
+      )
+    },
     n_calls = length(
       calls
     ),
@@ -204,13 +233,17 @@ print.mordew_evals <- function(
     "passed with extra call(s)",
     "failed"
   )
+  key <- case_key(
+    x
+  )
   runs <- data.frame(
-    question = factor(
-      x$question,
+    group = factor(
+      key,
       unique(
-        x$question
+        key
       )
     ),
+    question = x$question,
     result = factor(
       ifelse(
         x$passed,
@@ -245,7 +278,7 @@ print.mordew_evals <- function(
       as.integer(
         runs$result
       ),
-      runs$question,
+      runs$group,
       max
     )
   )
@@ -265,7 +298,7 @@ print.mordew_evals <- function(
         lapply(
           split(
             runs,
-            runs$question
+            runs$group
           )[failures_last],
           question_lines,
           width = width
@@ -308,9 +341,7 @@ question_lines <- function(
     drop = TRUE
   )
   c(
-    as.character(
-      runs$question[1]
-    ),
+    runs$question[1],
     vapply(
       identical_runs,
       function(same) {

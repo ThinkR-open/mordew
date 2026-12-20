@@ -26,11 +26,13 @@ returns the calls of the model: a list of lists with elements \code{tool}, the
 name of the tool, and \code{args}, the named list of its arguments.}
 }
 \value{
-A data frame with one row per run of a case: \code{question}, \code{run},
-\code{passed}, the answers \code{expected}, the tool \code{calls} of the model, their
-number \code{n_calls}, and \code{too_many_calls}, \code{TRUE} when the model made more
-calls than the longest answer of the case. Printing it groups the
-identical runs of each question: how many they are, their result and the
+A data frame with one row per run of a case: the number of the
+\code{case}, its \code{question}, \code{run}, \code{passed}, the answers \code{expected}, the tool
+\code{calls} of the model, their number \code{n_calls}, and \code{too_many_calls},
+\code{TRUE} when the model made more calls than the longest answer of the
+case. A run whose client fails is a failed run, its \code{calls} the error,
+and the other runs go on. Printing it groups the
+identical runs of each case: how many they are, their result and the
 tools the model called, with the answers expected when a run failed. The
 questions with a failed run come last. \code{as.data.frame()} gives the full
 table.

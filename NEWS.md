@@ -1,3 +1,13 @@
+# mordew 0.0.0.9153
+
+* `run_evals()` keeps going when the client fails on a run: that run is
+  failed, with the error in place of the calls, and the results so far are
+  no longer lost. The results carry the number of each `case`, which
+  `print()` and `assert_pass_rate()` group by, so that two cases with the
+  same question keep their own rate. `assert_pass_rate()` gives the runs
+  that passed out of the runs of a case, rather than a rounded percentage,
+  and lists the cases with runs that made extra calls (#211).
+
 # mordew 0.0.0.9152
 
 * `expect_tool_error()` fails on a worker that stopped or a timeout, which

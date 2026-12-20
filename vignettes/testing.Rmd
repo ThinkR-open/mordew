@@ -120,9 +120,13 @@ any order, and a vector is an array. Each call of an answer takes one
 call of the model, so an answer that names the same call twice needs it
 twice. Neither the order of the
 calls nor the calls made besides those of the answer are compared. It
-flags a run that takes more calls than the longest answer. `assert_pass_rate()` stops when a case passes in
-less than 80% of its runs: a rate per case, so that a case that always
-fails cannot hide among the others. When `ANTHROPIC_API_KEY` is set, as
+flags a run that takes more calls than the longest answer. A run whose
+client fails, as when the API is overloaded, counts as failed, with the
+error in place of the calls, and the other runs go on. `assert_pass_rate()` stops when a case passes in
+less than 80% of its runs: a rate per case, two cases with the same
+question included, so that a case that always fails cannot hide among
+the others. It gives the runs that passed out of the runs of each case,
+and lists the cases with runs that made extra calls. When `ANTHROPIC_API_KEY` is set, as
 in the CI workflow, the session runs with `--bare`, which leaves out the
 developer's `CLAUDE.md`, memory, hooks and plugins: that run is the
 reference. Without it, `--bare` would ignore a subscription login, so a

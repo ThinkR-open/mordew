@@ -56,7 +56,7 @@ test_that("assert_pass_rate() stops on a case below the pass rate", {
     assert_pass_rate(
       results
     ),
-    "Cases below a pass rate of 80%:\nQuelles sont mes 5 sorties les plus rapides ? (60%)",
+    "Cases below a pass rate of 80%:\nQuelles sont mes 5 sorties les plus rapides ? (3/5 runs)",
     fixed = TRUE
   )
 })
@@ -92,4 +92,63 @@ test_that("assert_pass_rate() stops when there is no result to check", {
       fixed = TRUE
     )
   }
+})
+
+test_that("assert_pass_rate() gives a rate to each case, even under the same question", {
+  results <- data.frame(
+    case = rep(
+      1:2,
+      each = 2
+    ),
+    question = "Runs?",
+    passed = c(
+      TRUE,
+      TRUE,
+      FALSE,
+      TRUE
+    )
+  )
+
+  expect_error(
+    assert_pass_rate(
+      results
+    ),
+    "Cases below a pass rate of 80%:\nRuns? (1/2 runs)",
+    fixed = TRUE
+  )
+})
+
+test_that("assert_pass_rate() does not round a rate to the limit, and says which runs made extra calls", {
+  results <- data.frame(
+    case = 1L,
+    question = "Runs?",
+    passed = rep(
+      c(
+        TRUE,
+        FALSE
+      ),
+      c(
+        159,
+        41
+      )
+    ),
+    too_many_calls = FALSE
+  )
+
+  expect_error(
+    assert_pass_rate(
+      results
+    ),
+    "Runs? (159/200 runs)",
+    fixed = TRUE
+  )
+  results$passed <- TRUE
+  results$too_many_calls[1:3] <- TRUE
+  expect_message(
+    assert_pass_rate(
+      results
+    ),
+    "Runs with more calls than the longest answer:\nRuns? (3/200 runs)",
+    fixed = TRUE
+  )
 })

@@ -38,32 +38,77 @@ assert_pass_rate <- function(
       call. = FALSE
     )
   }
-  rates <- tapply(
-    results$passed,
-    results$question,
-    mean
+  key <- case_key(
+    results
   )
-  below <- rates[rates < min]
-  if (length(below) > 0) {
+  questions <- tapply(
+    results$question,
+    key,
+    `[`,
+    1
+  )
+  passed <- tapply(
+    results$passed,
+    key,
+    sum
+  )
+  total <- tapply(
+    results$passed,
+    key,
+    length
+  )
+  below <- passed / total < min
+  if (any(below)) {
     stop(
       "Cases below a pass rate of ",
       100 * min,
       "%:\n",
-      paste0(
-        names(
-          below
-        ),
-        " (",
-        round(
-          100 * below
-        ),
-        "%)",
-        collapse = "\n"
+      runs_text(
+        questions[below],
+        passed[below],
+        total[below]
       ),
       call. = FALSE
+    )
+  }
+  if (any(results$too_many_calls)) {
+    extra <- tapply(
+      results$too_many_calls,
+      key,
+      sum
+    )
+    message(
+      "Runs with more calls than the longest answer:\n",
+      runs_text(
+        questions[extra > 0],
+        extra[extra > 0],
+        total[extra > 0]
+      )
     )
   }
   invisible(
     results
   )
+}
+
+runs_text <- function(
+  questions,
+  counted,
+  total
+) {
+  paste0(
+    questions,
+    " (",
+    counted,
+    "/",
+    total,
+    " runs)",
+    collapse = "\n"
+  )
+}
+
+case_key <- function(
+  results
+) {
+  if (is.null(results$case)) results$question else results$case
 }

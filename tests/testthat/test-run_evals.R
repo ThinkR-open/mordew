@@ -23,6 +23,7 @@ test_that("run_evals() reports each case with the calls of the model", {
       )
     ),
     data.frame(
+      case = 1L,
       question = "Mes 3 séances de fractionné les plus rapides.",
       run = 1L,
       passed = TRUE,
@@ -178,6 +179,109 @@ test_that("run_evals() takes a list of cases only", {
     ),
     "`cases` is a list of `eval_case()`.",
     fixed = TRUE
+  )
+})
+
+test_that("run_evals() keeps the runs so far when the client fails, and records the error as a failed run", {
+  answers <- list(
+    list(),
+    "API Error: 529",
+    list()
+  )
+  results <- run_evals(
+    list(
+      eval_case(
+        "Hello!"
+      )
+    ),
+    runs = 3,
+    mordew_wd = "runlog",
+    client = function(question, mordew_wd) {
+      answer <- answers[[1]]
+      answers <<- answers[-1]
+      if (is.character(answer)) {
+        stop(
+          answer
+        )
+      }
+      answer
+    }
+  )
+
+  expect_identical(
+    as.data.frame(
+      results
+    )[c(
+      "run",
+      "passed",
+      "calls"
+    )],
+    data.frame(
+      run = 1:3,
+      passed = c(
+        TRUE,
+        FALSE,
+        TRUE
+      ),
+      calls = c(
+        "",
+        "error: API Error: 529",
+        ""
+      )
+    )
+  )
+})
+
+test_that("run_evals() keeps two cases with the same question apart", {
+  calls <- list(
+    list(),
+    list(
+      tool_call(
+        "get_runs"
+      )
+    )
+  )
+  results <- run_evals(
+    list(
+      eval_case(
+        "Runs?"
+      ),
+      eval_case(
+        "Runs?",
+        tool_call(
+          "get_runs"
+        )
+      )
+    ),
+    mordew_wd = "runlog",
+    client = function(question, mordew_wd) {
+      run <- calls[[1]]
+      calls <<- calls[-1]
+      run
+    }
+  )
+
+  expect_identical(
+    results$case,
+    1:2
+  )
+  expect_identical(
+    capture.output(
+      print(
+        results
+      )
+    ),
+    c(
+      "   runs  result    tools the model called",
+      "",
+      "Runs?",
+      "    1/1  passed    no tool called",
+      "",
+      "Runs?",
+      "    1/1  passed    get_runs {}",
+      "",
+      "2/2 runs passed"
+    )
   )
 })
 
