@@ -9,6 +9,7 @@
 <script>
 (function() {
   var loaded = {};
+  var context = {};
 
   function send(message) {
     message.jsonrpc = "2.0";
@@ -34,9 +35,32 @@
     });
   }
 
+  function show(text) {
+    document.getElementById("mordew-widget").textContent = text;
+  }
+
+  function text(result) {
+    return (result.content || []).map(function(block) {
+      return block.text || "";
+    }).join("\n");
+  }
+
+  function adapt(changed) {
+    Object.assign(context, changed);
+    var root = document.documentElement;
+    if (context.theme) {
+      root.style.colorScheme = context.theme;
+    }
+    var variables = (context.styles && context.styles.variables) || {};
+    Object.keys(variables).forEach(function(name) {
+      root.style.setProperty(name, variables[name]);
+    });
+  }
+
   function draw(result) {
     var widget = result._meta && result._meta["mordew/widget"];
-    if (!widget) {
+    if (result.isError || !widget) {
+      show(text(result));
       return;
     }
     widget.dependencies.forEach(load);
@@ -70,12 +94,20 @@
     if (event.source !== window.parent || !message || message.jsonrpc !== "2.0") {
       return;
     }
+    var params = message.params || {};
     if (message.id === "mordew-initialize" && "result" in message) {
+      adapt(message.result.hostContext || {});
       start();
     } else if (message.id === "mordew-initialize") {
       console.error("The client refused ui/initialize", message.error);
+    } else if (message.method === "ui/notifications/tool-input") {
+      show("The tool is running.");
     } else if (message.method === "ui/notifications/tool-result") {
-      draw(message.params);
+      draw(params);
+    } else if (message.method === "ui/notifications/tool-cancelled") {
+      show("The tool was cancelled: " + params.reason);
+    } else if (message.method === "ui/notifications/host-context-changed") {
+      adapt(params);
     } else if (message.method && "id" in message) {
       answer(message);
     }

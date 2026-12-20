@@ -10,18 +10,59 @@
 (function() {
   // TODO: draw the result of the tool. `result.content` holds its blocks,
   // and `result.structuredContent` its data when the tool has an @mcpOutput.
+  // `callTool(name, args)` calls a tool of the server that the page may
+  // call (`@mcpVisibility app`) and gives a promise of its result, such as
+  // `callTool("get_runs", {year: 2025}).then(draw)`.
   function draw(result) {
-    document.getElementById("result").textContent = JSON.stringify(
+    show(JSON.stringify(
       result.structuredContent || result.content,
       null,
       2
-    );
+    ));
   }
 
   // The protocol of MCP Apps: nothing to change below.
+  var context = {};
+  var pending = {};
+  var last = 0;
+
+  function show(text) {
+    document.getElementById("result").textContent = text;
+  }
+
+  function text(result) {
+    return (result.content || []).map(function(block) {
+      return block.text || "";
+    }).join("\n");
+  }
+
   function send(message) {
     message.jsonrpc = "2.0";
     window.parent.postMessage(message, "*");
+  }
+
+  function request(method, params) {
+    last += 1;
+    send({id: last, method: method, params: params});
+    return new Promise(function(resolve, reject) {
+      pending[last] = {resolve: resolve, reject: reject};
+    });
+  }
+
+  function callTool(name, args) {
+    return request("tools/call", {name: name, arguments: args || {}});
+  }
+
+  function adapt(changed) {
+    Object.assign(context, changed);
+    var root = document.documentElement;
+    if (context.theme) {
+      root.style.colorScheme = context.theme;
+    }
+    var variables = (context.styles && context.styles.variables) || {};
+    Object.keys(variables).forEach(function(name) {
+      root.style.setProperty(name, variables[name]);
+    });
   }
 
   function answer(request) {
@@ -48,25 +89,41 @@
     if (event.source !== window.parent || !message || message.jsonrpc !== "2.0") {
       return;
     }
-    if (message.id === "initialize" && "result" in message) {
-      start();
-    } else if (message.id === "initialize") {
-      console.error("The client refused ui/initialize", message.error);
+    var params = message.params || {};
+    if (!message.method && pending[message.id]) {
+      var call = pending[message.id];
+      delete pending[message.id];
+      if ("result" in message) {
+        call.resolve(message.result);
+      } else {
+        call.reject(message.error);
+      }
+    } else if (message.method === "ui/notifications/tool-input") {
+      show("The tool is running.");
     } else if (message.method === "ui/notifications/tool-result") {
-      draw(message.params);
+      if (params.isError) {
+        show(text(params));
+      } else {
+        draw(params);
+      }
+    } else if (message.method === "ui/notifications/tool-cancelled") {
+      show("The tool was cancelled: " + params.reason);
+    } else if (message.method === "ui/notifications/host-context-changed") {
+      adapt(params);
     } else if (message.method && "id" in message) {
       answer(message);
     }
   });
 
-  send({
-    id: "initialize",
-    method: "ui/initialize",
-    params: {
-      protocolVersion: "2026-01-26",
-      appInfo: {name: "mordewapp", version: "1.0.0"},
-      appCapabilities: {availableDisplayModes: ["inline"]}
-    }
+  request("ui/initialize", {
+    protocolVersion: "2026-01-26",
+    appInfo: {name: "mordewapp", version: "1.0.0"},
+    appCapabilities: {availableDisplayModes: ["inline"]}
+  }).then(function(result) {
+    adapt(result.hostContext || {});
+    start();
+  }, function(error) {
+    console.error("The client refused ui/initialize", error);
   });
 })();
 </script>

@@ -1,3 +1,13 @@
+# mordew 0.0.0.9162
+
+* The widget page and the page of `add_app()` handle
+  `ui/notifications/tool-input`, `tool-cancelled` and
+  `host-context-changed`: they show a line while the tool runs and the
+  reason of a cancel, and follow the theme and style variables of the
+  client. A result in error, or a widget result without widget, shows its
+  text instead of nothing, and the page of `add_app()` calls a tool of the
+  server with `callTool()` (#186).
+
 # mordew 0.0.0.9161
 
 * The articles say what results cannot carry: a resource has no MIME type

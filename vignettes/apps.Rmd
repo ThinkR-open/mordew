@@ -52,7 +52,14 @@ The page that `add_app()` writes already talks to the client, with the
 protocol of the extension, in JavaScript: it opens the exchange with
 `ui/initialize`, sends its size and answers the requests of the client.
 It shows the result of the tool as text; its `draw()` function, which
-receives that result, is the one to write. The `runlog` example that
+receives that result, is the one to write. It also shows a line while
+the tool runs (`ui/notifications/tool-input`), the text of a result in
+error, and the reason of a cancel (`ui/notifications/tool-cancelled`);
+it follows the theme and the style variables the client gives at
+`ui/initialize` and in `ui/notifications/host-context-changed`. Its
+`callTool(name, args)` calls a tool of the server with `tools/call`, one
+the page may call (see `@mcpVisibility` below), and gives a promise of
+its result: `callTool("get_runs", {year: 2025}).then(draw)`. The `runlog` example that
 `{mordew}` ships has no page.
 
 The function returns a character vector, sent as one
@@ -202,7 +209,10 @@ The page sends `ui/initialize` to the client, then
 `ui/notifications/initialized` once the client answers. When
 `ui/notifications/tool-result` brings the result of the tool, it adds
 the styles and scripts of each dependency, once per name, puts the HTML
-of the widget in the page and draws it with htmlwidgets. It sends its
+of the widget in the page and draws it with htmlwidgets; a result in
+error, or one without widget, shows its text. As the page of
+`add_app()`, it shows a line while the tool runs and the reason of a
+cancel, and follows the theme of the client. It sends its
 size with `ui/notifications/size-changed` whenever it changes, answers
 `ping` and `ui/resource-teardown`, and answers any other request with
 the error -32601. Its scripts are inline, which the default sandbox of
