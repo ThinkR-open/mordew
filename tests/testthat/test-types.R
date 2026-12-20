@@ -162,6 +162,69 @@ test_that("type_string() refuses a format that MCP forms do not know", {
   )
 })
 
+test_that("the type constructors refuse the arguments that give a wrong schema, and name them", {
+  wrong <- list(
+    list(
+      quote(type_enum(1:3)),
+      "`values` must be distinct strings, without NA."
+    ),
+    list(
+      quote(type_enum(c("road", NA))),
+      "`values` must be distinct strings, without NA."
+    ),
+    list(
+      quote(type_enum(c("road", "road"))),
+      "`values` must be distinct strings, without NA."
+    ),
+    list(
+      quote(type_integer(min = NA_real_)),
+      "`min` must be a whole number."
+    ),
+    list(
+      quote(type_number(max = -Inf)),
+      "`max` must be a number."
+    ),
+    list(
+      quote(type_integer(min = 0.5)),
+      "`min` must be a whole number."
+    ),
+    list(
+      quote(type_object(type_string())),
+      "Every field of `type_object()` needs a name."
+    ),
+    list(
+      quote(type_object(a = 1)),
+      "`a` must be a type made by the `type_*()` functions."
+    ),
+    list(
+      quote(type_array(1)),
+      "`items` must be a type made by the `type_*()` functions."
+    ),
+    list(
+      quote(type_string(description = 1)),
+      "`description` must be a string or NULL."
+    ),
+    list(
+      quote(type_boolean(required = "yes")),
+      "`required` must be TRUE or FALSE."
+    ),
+    list(
+      quote(type_string(format = c("email", "uri"))),
+      "`format` must be one of: email, uri, date, date-time."
+    )
+  )
+
+  for (case in wrong) {
+    expect_error(
+      eval(
+        case[[1]]
+      ),
+      case[[2]],
+      fixed = TRUE
+    )
+  }
+})
+
 test_that("type_string() refuses a pattern that does not compile", {
   for (pattern in list(
     "(",

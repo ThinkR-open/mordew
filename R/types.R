@@ -1,6 +1,7 @@
 check_bounds <- function(
   bounds,
-  count = FALSE
+  count = FALSE,
+  whole = count
 ) {
   for (name in names(bounds)) {
     bound <- bounds[[name]]
@@ -9,14 +10,22 @@ check_bounds <- function(
         !isTRUE(
           is.numeric(bound) &&
             length(bound) == 1 &&
-            (!count || (bound >= 0 && bound %% 1 == 0))
+            is.finite(bound) &&
+            (!whole || bound %% 1 == 0) &&
+            (!count || bound >= 0)
         )
     ) {
       stop(
         "`",
         name,
         "` must be ",
-        if (count) "a whole number, 0 or more" else "a number",
+        if (count) {
+          "a whole number, 0 or more"
+        } else if (whole) {
+          "a whole number"
+        } else {
+          "a number"
+        },
         ".",
         call. = FALSE
       )
@@ -38,6 +47,21 @@ new_type <- function(
   .required,
   ...
 ) {
+  if (!isTRUE(.required) && !isFALSE(.required)) {
+    stop(
+      "`required` must be TRUE or FALSE.",
+      call. = FALSE
+    )
+  }
+  description <- list(
+    ...
+  )$description
+  if (!is.null(description) && !is_string(description)) {
+    stop(
+      "`description` must be a string or NULL.",
+      call. = FALSE
+    )
+  }
   list(
     schema = Filter(
       length,
@@ -60,11 +84,13 @@ new_type <- function(
 #'   compile as a Perl-compatible expression.
 #' @param format `"email"`, `"uri"`, `"date"` or `"date-time"`.
 #' @param min_length,max_length Bounds on the number of characters.
-#' @param min,max Bounds on the value.
+#' @param min,max Bounds on the value: finite numbers, whole ones for an
+#'   integer.
 #' @param required Whether the value must be given.
 #' @param description The description of the value, for the model or the
 #'   user.
-#' @param values The values to choose from.
+#' @param values The values to choose from: distinct strings, without
+#'   `NA`.
 #' @param titles The titles shown for the values, one per value.
 #' @param enum_names Whether to write the titles in the deprecated
 #'   `enumNames` rather than `oneOf`, for the clients that read only it.
@@ -111,7 +137,7 @@ type_string <- function(
     "date",
     "date-time"
   )
-  if (!is.null(format) && !format %in% formats) {
+  if (!is.null(format) && !isTRUE(format %in% formats)) {
     stop(
       "`format` must be one of: ",
       paste(
@@ -180,7 +206,8 @@ type_integer <- function(
     list(
       min = min,
       max = max
-    )
+    ),
+    whole = TRUE
   )
   new_type(
     required,
@@ -242,6 +269,12 @@ type_enum <- function(
       call. = FALSE
     )
   }
+  if (!is.character(values) || anyNA(values) || anyDuplicated(values) > 0) {
+    stop(
+      "`values` must be distinct strings, without NA.",
+      call. = FALSE
+    )
+  }
   if (!is.null(titles) && length(titles) != length(values)) {
     stop(
       "`titles` must have one title per value.",
@@ -298,6 +331,11 @@ type_array <- function(
     ),
     count = TRUE
   )
+  check_types(
+    list(
+      items = items
+    )
+  )
   schema <- items$schema
   if (!is.null(schema$oneOf)) {
     schema <- Filter(
@@ -328,6 +366,15 @@ type_object <- function(
   fields <- list(
     ...
   )
+  if (sum(nzchar(names(fields))) < length(fields)) {
+    stop(
+      "Every field of `type_object()` needs a name.",
+      call. = FALSE
+    )
+  }
+  check_types(
+    fields
+  )
   new_type(
     .required,
     type = "object",
@@ -347,6 +394,22 @@ type_object <- function(
     additionalProperties = FALSE,
     description = .description
   )
+}
+
+check_types <- function(
+  types
+) {
+  for (name in names(types)) {
+    type <- types[[name]]
+    if (!(is.list(type) && is.list(type$schema) && is.logical(type$required))) {
+      stop(
+        "`",
+        name,
+        "` must be a type made by the `type_*()` functions.",
+        call. = FALSE
+      )
+    }
+  }
 }
 
 is_form_type <- function(

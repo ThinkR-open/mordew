@@ -1,3 +1,12 @@
+# mordew 0.0.0.9129
+
+* The `type_*()` functions refuse the arguments that gave a wrong schema,
+  with an error that names the argument: values of `type_enum()` that are
+  not distinct strings, a bound that is `NA`, infinite, or not whole for an
+  integer, a field of `type_object()` without a name or that is not a
+  type, items of `type_array()` that are not a type, and a `required`,
+  `description` or `format` of the wrong kind (#156).
+
 # mordew 0.0.0.9128
 
 * A negative default, such as `days = -5`, is checked against its

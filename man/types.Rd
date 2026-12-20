@@ -57,9 +57,11 @@ compile as a Perl-compatible expression.}
 \item{description}{The description of the value, for the model or the
 user.}
 
-\item{min, max}{Bounds on the value.}
+\item{min, max}{Bounds on the value: finite numbers, whole ones for an
+integer.}
 
-\item{values}{The values to choose from.}
+\item{values}{The values to choose from: distinct strings, without
+\code{NA}.}
 
 \item{titles}{The titles shown for the values, one per value.}
 
