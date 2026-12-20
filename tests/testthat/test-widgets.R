@@ -126,8 +126,11 @@ test_that("file_type() gives the MIME type of a file a style uses, by its extens
   )
 })
 
-test_that("a tool with @mcpWidget sends the widget of its result in _meta, to a client that declared MCP Apps", {
+test_that("a tool with @mcpWidget sends the widget of its result in _meta, to a client that declared MCP Apps, and its result alone when the widget fails", {
   dir <- local_widget_files()
+  socket <- local_worker_call(
+    progress = FALSE
+  )
   the$inputs <- list(
     client = list(
       extensions = list(
@@ -210,10 +213,24 @@ test_that("a tool with @mcpWidget sends the widget of its result in _meta, to a 
       )
     )
   )
-  expect_true(
+  expect_identical(
     call(
       "stop"
-    )$isError
+    ),
+    list(
+      content = list(
+        list(
+          type = "text",
+          text = "Totals of 2025"
+        )
+      )
+    )
+  )
+  expect_identical(
+    received(
+      socket
+    ),
+    '{"key":"k1","method":"notifications/message","params":{"level":"error","logger":"runlog","data":"The widget `stop` failed: Totals of 2025"}}'
   )
   the$inputs <- NULL
   expect_null(

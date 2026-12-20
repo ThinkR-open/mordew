@@ -224,16 +224,10 @@ tools_call <- function(
           !isTRUE(result$isError) &&
           ui_declared(the$inputs$client)
       ) {
-        result[["_meta"]] <- list(
-          "mordew/widget" = widget_parts(
-            do.call(
-              entry$widget,
-              list(
-                value
-              ),
-              envir = envir
-            )
-          )
+        result[["_meta"]] <- widget_meta(
+          entry$widget,
+          value,
+          envir
         )
       }
       list(

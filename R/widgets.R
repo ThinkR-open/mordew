@@ -23,6 +23,40 @@ widget_page <- function() {
   )
 }
 
+widget_meta <- function(
+  widget,
+  value,
+  envir
+) {
+  tryCatch(
+    list(
+      "mordew/widget" = widget_parts(
+        do.call(
+          widget,
+          list(
+            value
+          ),
+          envir = envir
+        )
+      )
+    ),
+    error = function(error) {
+      log_message(
+        paste0(
+          "The widget `",
+          widget,
+          "` failed: ",
+          conditionMessage(
+            error
+          )
+        ),
+        "error"
+      )
+      NULL
+    }
+  )
+}
+
 widget_parts <- function(
   widget
 ) {

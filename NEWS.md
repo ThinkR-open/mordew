@@ -1,3 +1,9 @@
+# mordew 0.0.0.9096
+
+* A widget function that fails no longer turns the result of its tool into
+  an error: the client gets the result without its widget, and an `error`
+  log that names the widget (#179).
+
 # mordew 0.0.0.9095
 
 * Over stdio, when the input closes, the server ends the calls that wait
