@@ -30,7 +30,7 @@ folder.}
 \item{host}{Address to listen on over HTTP: \code{"127.0.0.1"} serves this
 machine only, as the MCP specification recommends for a local server.}
 
-\item{port}{Port to listen on over HTTP.}
+\item{port}{Port to listen on over HTTP, from 1 to 65535.}
 
 \item{workers}{Number of R processes that run the calls, each with the
 package loaded once: 1 over stdio and 4 over HTTP by default.}

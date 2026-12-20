@@ -1,3 +1,9 @@
+# mordew 0.0.0.9143
+
+* `run_mcp_server()` checks `host`, `port` and the settings that are whole
+  numbers (`workers`, `queue`, `tasks`) before it starts the workers, with
+  an error that names the argument (#191).
+
 # mordew 0.0.0.9142
 
 * `add_tool()` and the other `add_*()` find a function the package already

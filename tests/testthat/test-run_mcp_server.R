@@ -989,7 +989,7 @@ test_that("run_mcp_server() refuses a setting that is not a number, or is too sm
       "runlog",
       workers = 0
     ),
-    "`workers` must be a number, 1 or more.",
+    "`workers` must be a whole number, 1 or more.",
     fixed = TRUE
   )
   expect_error(
@@ -997,8 +997,78 @@ test_that("run_mcp_server() refuses a setting that is not a number, or is too sm
       "runlog",
       queue = "a"
     ),
-    "`queue` must be a number, 0 or more.",
+    "`queue` must be a whole number, 0 or more.",
     fixed = TRUE
+  )
+})
+
+test_that("run_mcp_server() names the setting it cannot take, before it starts the workers", {
+  started <- FALSE
+  local_mocked_bindings(
+    start_workers = function(
+      workers,
+      package
+    ) {
+      started <<- TRUE
+    }
+  )
+  wrong <- list(
+    list(
+      list(
+        port = "abc"
+      ),
+      "`port` must be a whole number from 1 to 65535."
+    ),
+    list(
+      list(
+        port = NULL
+      ),
+      "`port` must be a whole number from 1 to 65535."
+    ),
+    list(
+      list(
+        host = NULL
+      ),
+      "`host` must be a string."
+    ),
+    list(
+      list(
+        workers = Inf
+      ),
+      "`workers` must be a whole number, 1 or more."
+    ),
+    list(
+      list(
+        workers = 1.5
+      ),
+      "`workers` must be a whole number, 1 or more."
+    ),
+    list(
+      list(
+        tool_calls = -1
+      ),
+      "`tool_calls` must be a number, 0 or more."
+    )
+  )
+
+  for (case in wrong) {
+    expect_error(
+      do.call(
+        run_mcp_server,
+        c(
+          list(
+            "runlog",
+            transport = "http"
+          ),
+          case[[1]]
+        )
+      ),
+      case[[2]],
+      fixed = TRUE
+    )
+  }
+  expect_false(
+    started
   )
 })
 

@@ -17,7 +17,7 @@
 #' @param transport `"stdio"` or `"http"`.
 #' @param host Address to listen on over HTTP: `"127.0.0.1"` serves this
 #'   machine only, as the MCP specification recommends for a local server.
-#' @param port Port to listen on over HTTP.
+#' @param port Port to listen on over HTTP, from 1 to 65535.
 #' @param workers Number of R processes that run the calls, each with the
 #'   package loaded once: 1 over stdio and 4 over HTTP by default.
 #' @param timeout Seconds a call may run before it is stopped and answered
@@ -216,17 +216,27 @@ check_settings <- function(
     tasks = 0,
     task_requests = 0
   )
+  whole <- c(
+    "workers",
+    "queue",
+    "tasks"
+  )
   for (name in names(least)) {
     setting <- settings[[name]]
     if (
       !isTRUE(
-        is.numeric(setting) && length(setting) == 1 && setting >= least[[name]]
+        is.numeric(setting) &&
+          length(setting) == 1 &&
+          setting >= least[[name]] &&
+          (!name %in% whole || is_whole_double(as.numeric(setting)))
       )
     ) {
       stop(
         "`",
         name,
-        "` must be a number, ",
+        "` must be a ",
+        if (name %in% whole) "whole ",
+        "number, ",
         least[[name]],
         " or more.",
         call. = FALSE
@@ -236,6 +246,26 @@ check_settings <- function(
   check_timeout(
     settings$timeout
   )
+  if (!is_string(settings$host)) {
+    stop(
+      "`host` must be a string.",
+      call. = FALSE
+    )
+  }
+  port <- settings$port
+  if (
+    !isTRUE(
+      is.numeric(port) &&
+        is_whole_double(as.numeric(port)) &&
+        port >= 1 &&
+        port <= 65535
+    )
+  ) {
+    stop(
+      "`port` must be a whole number from 1 to 65535.",
+      call. = FALSE
+    )
+  }
 }
 
 longest_timeout <- .Machine$integer.max %/% 1000
