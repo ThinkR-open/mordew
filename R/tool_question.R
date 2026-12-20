@@ -28,6 +28,15 @@ tool_elicitation <- function(
       NULL
     )
   }
+  if (anyDuplicated(asked) > 0) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpElicit ",
+      asked[duplicated(asked)][[1]],
+      "` is given twice."
+    )
+  }
   for (name in asked) {
     check_form_field(
       schema$properties[[name]],

@@ -136,6 +136,15 @@ check_variables <- function(
       "}` is not supported, only `{name}` variables are."
     )
   }
+  if (anyDuplicated(variables) > 0) {
+    stop(
+      "`",
+      uri,
+      "`: `{",
+      variables[duplicated(variables)][[1]],
+      "}` comes twice."
+    )
+  }
   if (
     !setequal(
       variables,

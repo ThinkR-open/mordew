@@ -2275,6 +2275,50 @@ test_that("the registry file keeps the properties an object when the user fills 
   )
 })
 
+test_that("a tag value given twice is an error", {
+  expect_error(
+    elicit_tool(
+      c(
+        "@mcpConfirm Add a note?",
+        "@mcpElicit note",
+        "@mcpElicit note"
+      )
+    ),
+    "`note_run`: `@mcpElicit note` is given twice.",
+    fixed = TRUE
+  )
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Year chart
+      #'
+      #' A chart of the totals of a year.
+      #' @mcpResource ui://runlog/year-chart
+      #' @mcpReturns html
+      #' @mcpPermission camera camera
+      year_chart <- function() NULL
+      "
+    ),
+    "`year_chart`: `@mcpPermission` names `camera` twice.",
+    fixed = TRUE
+  )
+  expect_error(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Laps of a run
+      #'
+      #' The laps of one run.
+      #' @mcpResource runlog://laps/{id}/{id}
+      laps <- function(id) NULL
+      "
+    ),
+    "`runlog://laps/{id}/{id}`: `{id}` comes twice.",
+    fixed = TRUE
+  )
+})
+
 test_that("a tool without @mcpConfirm asks nothing", {
   expect_null(
     elicit_tool(

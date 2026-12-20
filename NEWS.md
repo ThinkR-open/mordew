@@ -1,3 +1,9 @@
+# mordew 0.0.0.9126
+
+* The roclet refuses a tag value given twice: the same parameter in two
+  `@mcpElicit`, the same permission twice in `@mcpPermission`, and a
+  variable that comes twice in a URI template (#159).
+
 # mordew 0.0.0.9125
 
 * The roclet stops, naming the function and the tag, on a known `@mcp*`

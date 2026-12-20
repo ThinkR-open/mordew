@@ -162,6 +162,15 @@ page_permissions <- function(
       "`: `@mcpPermission` takes camera, microphone, geolocation or clipboardWrite."
     )
   }
+  if (anyDuplicated(asked) > 0) {
+    stop(
+      "`",
+      fun,
+      "`: `@mcpPermission` names `",
+      asked[duplicated(asked)][[1]],
+      "` twice."
+    )
+  }
   stats::setNames(
     rep(
       list(
