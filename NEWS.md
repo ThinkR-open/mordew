@@ -1,3 +1,9 @@
+# mordew 0.0.0.9097
+
+* The registry roclet writes a name that is not ASCII, such as a parameter
+  `année` or a URI `runlog://café/x`, as a quoted key: `R/mordew_registry.R`
+  parses again, and `document()` no longer fails on it (#150).
+
 # mordew 0.0.0.9096
 
 * A widget function that fails no longer turns the result of its tool into

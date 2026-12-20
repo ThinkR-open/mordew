@@ -849,6 +849,34 @@ test_that("the registry is written in ASCII and sources back to the same strings
   )
 })
 
+test_that("the registry writes the names that are not ASCII as keys that parse", {
+  registry <- list(
+    runs_of = list(
+      properties = list(
+        "année" = list(
+          type = "integer"
+        )
+      )
+    ),
+    "runlog://café/x" = list(
+      fun = "café"
+    )
+  )
+  file <- write_registry(
+    registry
+  )
+  env <- new.env()
+  sys.source(
+    file,
+    envir = env
+  )
+
+  expect_identical(
+    env$mordew_registry,
+    registry
+  )
+})
+
 test_that("a function tagged @mcpResource becomes a resource keyed by its URI", {
   expect_equal(
     roxygen2::roc_proc_text(

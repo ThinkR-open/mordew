@@ -60,13 +60,9 @@ as_code <- function(
   keys <- if (!is.null(names(x))) {
     paste0(
       vapply(
-        lapply(
-          names(x),
-          as.name
-        ),
-        deparse,
-        "",
-        backtick = TRUE
+        names(x),
+        key_code,
+        ""
       ),
       " = "
     )
@@ -88,4 +84,21 @@ as_code <- function(
     indent,
     ")"
   )
+}
+
+key_code <- function(
+  name
+) {
+  if (all(utf8ToInt(name) < 128)) {
+    deparse(
+      as.name(
+        name
+      ),
+      backtick = TRUE
+    )
+  } else {
+    deparse(
+      name
+    )
+  }
 }
