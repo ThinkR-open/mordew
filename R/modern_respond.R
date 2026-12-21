@@ -229,10 +229,17 @@ url_request <- function(
     )
   }
   elicitation <- response$error$data$elicitations[[1]]
-  answer <- message[["params"]][["inputResponses"]][[
-    elicitation$elicitationId
-  ]]
-  if (!is.null(answer) && !identical(answer$action, "accept")) {
+  answers <- as.list(
+    message[["params"]][["inputResponses"]]
+  )
+  accepted <- vapply(
+    answers[grepl("^page-", names(answers))],
+    function(answer) {
+      identical(answer$action, "accept")
+    },
+    logical(1)
+  )
+  if (!all(accepted)) {
     return(
       failure_response(
         message,

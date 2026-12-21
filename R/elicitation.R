@@ -8,23 +8,23 @@
 #' again. The page belongs to the package: it must check that the user who
 #' opens it is the one who made the call, and keep what it receives on the
 #' server, out of the client. A client that cannot open a page gets an
-#' error saying so. Over HTTP, once the user is done, the server of the
-#' page can send `{"elicitationId": id}` in a POST to
-#' `/elicitation/complete` on the MCP server, with its token if it has one:
-#' the client that got `id` is then told with
+#' error saying so. Each call gets an ID of its own, `page-` followed by 16
+#' random hexadecimal characters, which the package adds to the query of
+#' the URL as `elicitationId`: the page reads it there. Over HTTP, once the
+#' user is done, the server of the page can send `{"elicitationId": id}` in
+#' a POST to `/elicitation/complete` on the MCP server, with its token if
+#' it has one: the client that got `id`, and no other, is then told with
 #' `notifications/elicitation/complete`, and can call again by itself.
 #' A 2026-07-28 client gets instead a result that asks for the page, under
 #' `id`, and calls again once the user is done or declined: the function
-#' runs again, and calls `elicit_url()` again as long as the page has not
-#' received what it needs.
+#' runs again, and calls `elicit_url()` again, under a new ID, as long as
+#' the page has not received what it needs.
 #'
 #' @param url The `http` or `https` URL of the page, without credentials or
 #'   personal data in it. Use `https` outside development. The server only
 #'   checks its scheme, the credentials and control characters: it cannot
 #'   tell a token in the query, which must not be there either.
 #' @param message A sentence telling the user why the page must be opened.
-#' @param id The ID of this elicitation, unique, which the page uses to
-#'   find the call it completes.
 #'
 #' @return Does not return: it signals an error.
 #' @examples
@@ -32,15 +32,13 @@
 #' connect_account <- function() {
 #'   elicit_url(
 #'     "https://runlog.example/connect",
-#'     "Connect your running account.",
-#'     "connect-1"
+#'     "Connect your running account."
 #'   )
 #' }
 #' @export
 elicit_url <- function(
   url,
-  message,
-  id
+  message
 ) {
   if (
     !is_string(url) ||
@@ -63,12 +61,7 @@ elicit_url <- function(
       call. = FALSE
     )
   }
-  if (!is_string(id) || !nzchar(id)) {
-    stop(
-      "`id` must be a non-empty string.",
-      call. = FALSE
-    )
-  }
+  id <- page_id()
   stop(
     structure(
       class = c(
@@ -82,13 +75,41 @@ elicit_url <- function(
         elicitation = list(
           mode = "url",
           elicitationId = id,
-          url = url,
+          url = page_url(
+            url,
+            id
+          ),
           message = sanitize_text(
             message
           )
         )
       )
     )
+  )
+}
+
+page_id <- function() {
+  paste0(
+    "page-",
+    nanonext::random(
+      8
+    )
+  )
+}
+
+page_url <- function(
+  url,
+  id
+) {
+  sub(
+    "^([^#]*)",
+    paste0(
+      "\\1",
+      if (grepl("^[^#]*[?]", url)) "&" else "?",
+      "elicitationId=",
+      id
+    ),
+    url
   )
 }
 

@@ -107,8 +107,7 @@ url_front <- function(
   envir$key_page <- function(...) {
     elicit_url(
       "https://runlog.example/key",
-      "Give runlog your API key.",
-      "runlog-key"
+      "Give runlog your API key."
     )
   }
   in_process_front(

@@ -1,3 +1,12 @@
+# mordew 0.0.0.9174
+
+* `elicit_url()` no longer takes an `id`: each call gets an ID of its own,
+  `page-` followed by 16 random hexadecimal characters, which the package
+  adds to the query of the URL as `elicitationId`. Two sessions sent to the
+  same page no longer share an ID, so a POST to `/elicitation/complete`
+  tells only the client that got it. A 2026-07-28 retry that declines a
+  page, under a key that starts with `page-`, still gets an error (#146).
+
 # mordew 0.0.0.9173
 
 * A command line keeps the backslashes of a Windows path: only a

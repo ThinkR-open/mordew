@@ -574,7 +574,7 @@ test_that("a generated package serves its tools to a client over HTTP", {
         "#' @mcpTool",
         "#' @mcpReturns text",
         "connect_watch <- function() {",
-        "  mordew::elicit_url(\"https://example.com/connect\", \"Connect your watch.\", \"e1\")",
+        "  mordew::elicit_url(\"https://example.com/connect\", \"Connect your watch.\")",
         "}"
       )
     )
@@ -908,8 +908,13 @@ test_that("a generated package serves its tools to a client over HTTP", {
     ),
     simplifyVector = FALSE
   )
+  page <- required$error$data$elicitations[[1]]$elicitationId
   handle <- curl::new_handle(
-    postfields = '{"elicitationId":"e1"}'
+    postfields = paste0(
+      '{"elicitationId":"',
+      page,
+      '"}'
+    )
   )
   curl::handle_setheaders(
     handle,
@@ -954,7 +959,11 @@ test_that("a generated package serves its tools to a client over HTTP", {
     c(
       "data: ",
       'data: {"jsonrpc":"2.0","method":"notifications/resources/updated","params":{"uri":"runlog://surfaces"}}',
-      'data: {"jsonrpc":"2.0","method":"notifications/elicitation/complete","params":{"elicitationId":"e1"}}',
+      paste0(
+        'data: {"jsonrpc":"2.0","method":"notifications/elicitation/complete","params":{"elicitationId":"',
+        page,
+        '"}}'
+      ),
       paste0(
         'data: {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"p3","progress":1,"total":2,"_meta":{"io.modelcontextprotocol/related-task":{"taskId":"',
         task,

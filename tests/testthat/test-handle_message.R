@@ -2338,8 +2338,7 @@ url_package_entries <- function() {
   connect <- function() {
     elicit_url(
       "https://example.com/connect?state=abc",
-      "Connect your watch to import the runs.",
-      "abc"
+      "Connect your watch to import the runs."
     )
   }
   list(
@@ -2376,6 +2375,9 @@ url_package_entries <- function() {
 }
 
 test_that("a call that needs a web page first answers -32042 with its URL elicitation", {
+  local_mocked_bindings(
+    page_id = function() "page-abc"
+  )
   entries <- url_package_entries()
   required <- list(
     code = -32042,
@@ -2384,8 +2386,8 @@ test_that("a call that needs a web page first answers -32042 with its URL elicit
       elicitations = list(
         list(
           mode = "url",
-          elicitationId = "abc",
-          url = "https://example.com/connect?state=abc",
+          elicitationId = "page-abc",
+          url = "https://example.com/connect?state=abc&elicitationId=page-abc",
           message = "Connect your watch to import the runs."
         )
       )
@@ -2509,8 +2511,7 @@ test_that("elicit_url() refuses a URL that carries credentials", {
   expect_error(
     elicit_url(
       "https://ada:s3cret@runlog.example/connect",
-      "Connect your account.",
-      "abc"
+      "Connect your account."
     ),
     "`url` must not carry credentials.",
     fixed = TRUE
@@ -2518,12 +2519,14 @@ test_that("elicit_url() refuses a URL that carries credentials", {
 })
 
 test_that("elicit_url() takes a scheme in capitals, refuses control characters, and cleans its message", {
+  local_mocked_bindings(
+    page_id = function() "page-abc"
+  )
   expect_identical(
     tryCatch(
       elicit_url(
         "HTTPS://RUNLOG.EXAMPLE/connect",
-        "Connect\033[31m now.",
-        "abc"
+        "Connect\033[31m now."
       ),
       mordew_url_elicitation = function(condition) {
         condition$elicitation
@@ -2531,46 +2534,70 @@ test_that("elicit_url() takes a scheme in capitals, refuses control characters, 
     ),
     list(
       mode = "url",
-      elicitationId = "abc",
-      url = "HTTPS://RUNLOG.EXAMPLE/connect",
+      elicitationId = "page-abc",
+      url = "HTTPS://RUNLOG.EXAMPLE/connect?elicitationId=page-abc",
       message = "Connect now."
     )
   )
   expect_error(
     elicit_url(
       "https://example.com/\a",
-      "Connect.",
-      "abc"
+      "Connect."
     ),
     "`url` must be an http or https URL.",
     fixed = TRUE
   )
 })
 
-test_that("elicit_url() takes an http or https URL, a message and an ID", {
+test_that("elicit_url() takes an http or https URL and a message", {
   expect_error(
     elicit_url(
       "ftp://example.com",
-      "Connect.",
-      "abc"
+      "Connect."
     ),
     "`url` must be an http or https URL."
   )
   expect_error(
     elicit_url(
       "https://example.com",
-      2,
-      "abc"
+      2
     ),
     "`message` must be a string."
   )
-  expect_error(
-    elicit_url(
-      "https://example.com",
-      "Connect.",
-      ""
-    ),
-    "`id` must be a non-empty string."
+})
+
+test_that("elicit_url() gives each call an ID of its own, in the query of the URL, before its fragment", {
+  page <- function() {
+    tryCatch(
+      elicit_url(
+        "https://runlog.example/connect#key",
+        "Connect your account."
+      ),
+      mordew_url_elicitation = function(condition) {
+        condition$elicitation
+      }
+    )
+  }
+  first <- page()
+  second <- page()
+
+  expect_match(
+    first$elicitationId,
+    "^page-[0-9a-f]{16}$"
+  )
+  expect_false(
+    identical(
+      first$elicitationId,
+      second$elicitationId
+    )
+  )
+  expect_identical(
+    first$url,
+    paste0(
+      "https://runlog.example/connect?elicitationId=",
+      first$elicitationId,
+      "#key"
+    )
   )
 })
 

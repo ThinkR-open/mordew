@@ -4,7 +4,7 @@
 \alias{elicit_url}
 \title{Ask the user to open a web page before the call can go on}
 \usage{
-elicit_url(url, message, id)
+elicit_url(url, message)
 }
 \arguments{
 \item{url}{The \code{http} or \code{https} URL of the page, without credentials or
@@ -13,9 +13,6 @@ checks its scheme, the credentials and control characters: it cannot
 tell a token in the query, which must not be there either.}
 
 \item{message}{A sentence telling the user why the page must be opened.}
-
-\item{id}{The ID of this elicitation, unique, which the page uses to
-find the call it completes.}
 }
 \value{
 Does not return: it signals an error.
@@ -29,23 +26,24 @@ payment, or authorizes a third-party service. The client then calls
 again. The page belongs to the package: it must check that the user who
 opens it is the one who made the call, and keep what it receives on the
 server, out of the client. A client that cannot open a page gets an
-error saying so. Over HTTP, once the user is done, the server of the
-page can send \code{{"elicitationId": id}} in a POST to
-\verb{/elicitation/complete} on the MCP server, with its token if it has one:
-the client that got \code{id} is then told with
+error saying so. Each call gets an ID of its own, \verb{page-} followed by 16
+random hexadecimal characters, which the package adds to the query of
+the URL as \code{elicitationId}: the page reads it there. Over HTTP, once the
+user is done, the server of the page can send \code{{"elicitationId": id}} in
+a POST to \verb{/elicitation/complete} on the MCP server, with its token if
+it has one: the client that got \code{id}, and no other, is then told with
 \code{notifications/elicitation/complete}, and can call again by itself.
 A 2026-07-28 client gets instead a result that asks for the page, under
 \code{id}, and calls again once the user is done or declined: the function
-runs again, and calls \code{elicit_url()} again as long as the page has not
-received what it needs.
+runs again, and calls \code{elicit_url()} again, under a new ID, as long as
+the page has not received what it needs.
 }
 \examples{
 # In a tool: the call stops, and the client offers the page to the user.
 connect_account <- function() {
   elicit_url(
     "https://runlog.example/connect",
-    "Connect your running account.",
-    "connect-1"
+    "Connect your running account."
   )
 }
 }

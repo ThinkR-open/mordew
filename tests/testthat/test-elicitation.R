@@ -740,6 +740,61 @@ test_that("handle_http() tells the session that got an elicitation ID that the u
   )
 })
 
+test_that("handle_http() tells only the session that called when two sessions ask for the same web page", {
+  front <- url_front()
+  notified <- character()
+  sessions <- lapply(
+    c(
+      "s1",
+      "s2"
+    ),
+    function(name) {
+      id <- start_session(
+        front
+      )
+      session <- front$sessions[[id]]
+      session$notify <- function(message) {
+        notified <<- c(
+          notified,
+          name
+        )
+      }
+      settle(
+        front_respond(
+          '{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":"runlog://key"}}',
+          front,
+          new_peer(
+            name,
+            list(
+              elicitation = list(
+                url = empty_object()
+              )
+            ),
+            session = session
+          )
+        )
+      )
+      session
+    }
+  )
+
+  handle_http(
+    complete_request(
+      paste0(
+        '{"elicitationId":"',
+        sessions[[1]]$elicitations,
+        '"}'
+      )
+    ),
+    front
+  )
+
+  expect_identical(
+    notified,
+    "s1"
+  )
+})
+
 test_that("handle_http() answers a completion without an elicitation ID with 400, another method with 405, and no token with 401", {
   expect_identical(
     vapply(

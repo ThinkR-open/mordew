@@ -297,6 +297,9 @@ test_that("a 2026-07-28 call gets the logs at the level it asks for, and none wi
 })
 
 test_that("front_respond() asks a 2026-07-28 client for the web page a read needs, without cache hints", {
+  local_mocked_bindings(
+    page_id = function() "page-runlog-key"
+  )
   expect_identical(
     front_text(
       modern_request(
@@ -308,8 +311,8 @@ test_that("front_respond() asks a 2026-07-28 client for the web page a read need
     ),
     paste0(
       '{"jsonrpc":"2.0","id":1,"result":{"resultType":"input_required",',
-      '"inputRequests":{"runlog-key":{"method":"elicitation/create","params":',
-      '{"mode":"url","message":"Give runlog your API key.","url":"https://runlog.example/key"}}},',
+      '"inputRequests":{"page-runlog-key":{"method":"elicitation/create","params":',
+      '{"mode":"url","message":"Give runlog your API key.","url":"https://runlog.example/key?elicitationId=page-runlog-key"}}},',
       identity_meta,
       "}}"
     )
@@ -342,7 +345,7 @@ test_that("front_respond() answers -32021 to a 2026-07-28 client that cannot ope
         modern_request(
           "resources/read",
           paste0(
-            '"uri":"runlog://key","inputResponses":{"runlog-key":{"action":"',
+            '"uri":"runlog://key","inputResponses":{"page-0123456789abcdef":{"action":"',
             action,
             '"}},'
           ),
@@ -353,6 +356,17 @@ test_that("front_respond() answers -32021 to a 2026-07-28 client that cannot ope
       '{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"The user did not open the web page this request needs."}}'
     )
   }
+  expect_identical(
+    answered(
+      modern_request(
+        "resources/read",
+        '"uri":"runlog://key","inputResponses":{"year":{"action":"decline"}},',
+        url_meta
+      ),
+      front
+    )$result$resultType,
+    "input_required"
+  )
 })
 
 test_that("front_respond() does not ask for a web page in a 2026-07-28 completion", {

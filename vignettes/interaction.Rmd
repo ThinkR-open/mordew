@@ -139,12 +139,14 @@ a task asks before the task starts.
 
 A form must never ask for a password, an API key, a token or a payment:
 the specification forbids it. For those, the tool calls
-`elicit_url(url, message, id)`, which ends the call with the error
+`elicit_url(url, message)`, which ends the call with the error
 -32042: the client offers the user to open the page, where the package
 takes what it needs, out of the client, and the client calls again. The
 page must check that the user who opens it is the one who made the call.
-A client that cannot open a page gets an error saying so instead. Over
-HTTP, the session keeps the ID of the elicitation, and once the user is
+A client that cannot open a page gets an error saying so instead. Each
+call gets an ID of its own, `page-` followed by 16 random hexadecimal
+characters, added to the query of the URL as `elicitationId`. Over
+HTTP, the session keeps that ID, and once the user is
 done, the server of the page can send `{"elicitationId": "<id>"}` in a
 POST to `/elicitation/complete`, with the token if the MCP server has
 one: the client that got that ID, and no other, gets
