@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9173</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9174</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -284,14 +284,14 @@ principal: the server has none, its token being shared.
 <code>input_required</code> result with the page, under its ID, instead
 of -32042: at the retry the function runs again and decides from its own
 state whether the user is done, and a retry where the user declined or
-dismissed the page gets an error. A completion that calls
-<code><a href="../reference/elicit_url.html">elicit_url()</a></code> gets -32603, since only those three methods
-may ask. A tool with both a form and a page asks the form again after
-the page, since a retry needs to carry only the answers of the last
-round. A client that did not declare the form mode, or the URL mode,
-gets -32021 with the capability it lacks, and
-<code>inputResponses</code> that are not an object of results get
--32602.</p>
+dismissed the page, an answer whose key starts with <code>page-</code>,
+gets an error. A completion that calls <code><a href="../reference/elicit_url.html">elicit_url()</a></code> gets
+-32603, since only those three methods may ask. A tool with both a form
+and a page asks the form again after the page, since a retry needs to
+carry only the answers of the last round. A client that did not declare
+the form mode, or the URL mode, gets -32021 with the capability it
+lacks, and <code>inputResponses</code> that are not an object of results
+get -32602.</p>
 <p>Tasks for 2026-07-28 clients follow the
 <code>io.modelcontextprotocol/tasks</code> extension, which
 <code>server/discover</code> declares. The client declares it in the

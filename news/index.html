@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9173</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9174</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,11 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9174" id="mordew-0009174">mordew 0.0.0.9174<a class="anchor" aria-label="anchor" href="#mordew-0009174"></a></h2>
+<ul><li>
+<code><a href="../reference/elicit_url.html">elicit_url()</a></code> no longer takes an <code>id</code>: each call gets an ID of its own, <code>page-</code> followed by 16 random hexadecimal characters, which the package adds to the query of the URL as <code>elicitationId</code>. Two sessions sent to the same page no longer share an ID, so a POST to <code>/elicitation/complete</code> tells only the client that got it. A 2026-07-28 retry that declines a page, under a key that starts with <code>page-</code>, still gets an error (<a href="https://github.com/ThinkR-open/mordew/issues/146" class="external-link">#146</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9173" id="mordew-0009173">mordew 0.0.0.9173<a class="anchor" aria-label="anchor" href="#mordew-0009173"></a></h2>
 <ul><li>A command line keeps the backslashes of a Windows path: only a backslash that the shell reads as an escape, before <code>"</code>, <code>$</code>, <code>`</code>, another backslash or the end, is doubled.</li>

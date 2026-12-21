@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9173</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9174</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -229,12 +229,14 @@ comes in a POST of its own, accepted with 202. A tool that runs as a
 task asks before the task starts.</p>
 <p>A form must never ask for a password, an API key, a token or a
 payment: the specification forbids it. For those, the tool calls
-<code>elicit_url(url, message, id)</code>, which ends the call with the
+<code>elicit_url(url, message)</code>, which ends the call with the
 error -32042: the client offers the user to open the page, where the
 package takes what it needs, out of the client, and the client calls
 again. The page must check that the user who opens it is the one who
 made the call. A client that cannot open a page gets an error saying so
-instead. Over HTTP, the session keeps the ID of the elicitation, and
+instead. Each call gets an ID of its own, <code>page-</code> followed by
+16 random hexadecimal characters, added to the query of the URL as
+<code>elicitationId</code>. Over HTTP, the session keeps that ID, and
 once the user is done, the server of the page can send
 <code>{"elicitationId": "&lt;id&gt;"}</code> in a POST to
 <code>/elicitation/complete</code>, with the token if the MCP server has

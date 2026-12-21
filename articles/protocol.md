@@ -75,7 +75,8 @@ gives a 2026-07-28 `tools/call`, `prompts/get` or `resources/read` an
 `input_required` result with the page, under its ID, instead of -32042:
 at the retry the function runs again and decides from its own state
 whether the user is done, and a retry where the user declined or
-dismissed the page gets an error. A completion that calls
+dismissed the page, an answer whose key starts with `page-`, gets an
+error. A completion that calls
 [`elicit_url()`](https://thinkr-open.github.io/mordew/reference/elicit_url.md)
 gets -32603, since only those three methods may ask. A tool with both a
 form and a page asks the form again after the page, since a retry needs
