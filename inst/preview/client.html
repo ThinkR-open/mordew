@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>mordew: development client for MCP Apps</title>
+<style>
+:root {
+  color-scheme: light;
+  font: 14px/1.5 system-ui, sans-serif;
+}
+body {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 22rem minmax(0, 1fr);
+  min-height: 100vh;
+  background: Canvas;
+  color: CanvasText;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-right: 1px solid GrayText;
+}
+h1, h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+select, textarea, button {
+  font: inherit;
+  padding: 0.4rem;
+}
+textarea, pre {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+pre {
+  margin: 0.25rem 0;
+  overflow: auto;
+  max-height: 20rem;
+}
+p {
+  margin: 0;
+}
+#note {
+  color: #b3261e;
+}
+main {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+iframe.bordered {
+  border: 1px solid GrayText;
+  border-radius: 8px;
+}
+ol {
+  margin: 0;
+  padding-left: 2rem;
+}
+summary {
+  cursor: pointer;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+<form id="call">
+  <h1>Development client for MCP Apps</h1>
+  <label>Tool <select id="tool"></select></label>
+  <p id="description"></p>
+  <details>
+    <summary>Input schema</summary>
+    <pre id="schema"></pre>
+  </details>
+  <label>Arguments, as JSON <textarea id="arguments" rows="8" spellcheck="false"></textarea></label>
+  <button>Call the tool</button>
+  <label>Theme <select id="theme"><option>light</option><option>dark</option></select></label>
+  <p id="note"></p>
+</form>
+<main>
+  <div id="view"></div>
+  <h2>Messages</h2>
+  <ol id="log"></ol>
+</main>
+<script>
+(function() {
+  // The sandbox of the pages is served on the next port: another origin.
+  var sandbox = location.protocol + "//" + location.hostname + ":" + (Number(location.port) + 1);
+  var features = {
+    camera: "camera",
+    microphone: "microphone",
+    geolocation: "geolocation",
+    clipboardWrite: "clipboard-write"
+  };
+  var blanks = {string: "", number: 0, integer: 0, boolean: false, array: [], object: {}};
+  var tools = [];
+  var view = null;
+
+  function element(id) {
+    return document.getElementById(id);
+  }
+
+  function note(text) {
+    element("note").textContent = text;
+  }
+
+  function log(way, label, message) {
+    var entry = document.createElement("li");
+    var details = document.createElement("details");
+    var summary = document.createElement("summary");
+    var body = document.createElement("pre");
+    summary.textContent = way + ": " + label;
+    details.addEventListener("toggle", function() {
+      body.textContent = JSON.stringify(message, null, 2);
+    });
+    details.appendChild(summary);
+    details.appendChild(body);
+    entry.appendChild(details);
+    element("log").appendChild(entry);
+  }
+
+  function outcome(method, response) {
+    return method + (response.error ? ", error" : ", result");
+  }
+
+  // Asks the development server, through the relay of preview_apps().
+  function rpc(method, params) {
+    var request = {method: method, params: params};
+    log("client \u2192 server", method, request);
+    return fetch("/rpc", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(request)
+    }).then(function(reply) {
+      return reply.json();
+    }).catch(function(error) {
+      return {error: {
+        code: -32603,
+        message: "The development server did not answer: " + error.message
+      }};
+    }).then(function(response) {
+      log("server \u2192 client", outcome(method, response), response);
+      return response;
+    });
+  }
+
+  // Posts to a page that is still the one shown.
+  function post(shown, message, label) {
+    if (shown !== view) {
+      return;
+    }
+    message.jsonrpc = "2.0";
+    log("client \u2192 page", label || message.method, message);
+    shown.frame.contentWindow.postMessage(message, sandbox);
+  }
+
+  function ui(tool) {
+    return (tool && tool._meta && tool._meta.ui) || {};
+  }
+
+  function named(name) {
+    return tools.filter(function(tool) {
+      return tool.name === name;
+    })[0];
+  }
+
+  function pick() {
+    var tool = named(element("tool").value);
+    var schema = tool.inputSchema || {};
+    var args = {};
+    (schema.required || []).forEach(function(name) {
+      var type = ((schema.properties || {})[name] || {}).type;
+      args[name] = type in blanks ? blanks[type] : null;
+    });
+    element("description").textContent = tool.description || "";
+    element("schema").textContent = JSON.stringify(schema, null, 2);
+    element("arguments").value = JSON.stringify(args, null, 2);
+  }
+
+  function load() {
+    rpc("tools/list").then(function(response) {
+      tools = (response.result && response.result.tools) || [];
+      var apps = tools.filter(function(tool) {
+        return ui(tool).resourceUri;
+      });
+      apps.forEach(function(tool) {
+        var option = document.createElement("option");
+        option.textContent = tool.name;
+        element("tool").appendChild(option);
+      });
+      if (apps.length > 0) {
+        pick();
+      } else {
+        note(response.error ? response.error.message : "No tool of this server has an @mcpApp.");
+      }
+    });
+  }
+
+  function allow(permissions) {
+    return Object.keys(permissions || {}).map(function(name) {
+      return features[name];
+    }).filter(Boolean).join("; ");
+  }
+
+  function html(content) {
+    if ("text" in content) {
+      return content.text;
+    }
+    return new TextDecoder().decode(Uint8Array.from(atob(content.blob), function(byte) {
+      return byte.charCodeAt(0);
+    }));
+  }
+
+  // Asks an initialized page to tear down, and waits a second for its answer.
+  function close() {
+    var shown = view;
+    if (!shown) {
+      return Promise.resolve();
+    }
+    return new Promise(function(resolve) {
+      if (!shown.ready) {
+        return resolve();
+      }
+      shown.torn = resolve;
+      setTimeout(resolve, 1000);
+      post(shown, {
+        id: "mordew-teardown",
+        method: "ui/resource-teardown",
+        params: {reason: "The developer called a tool."}
+      });
+    }).then(function() {
+      shown.frame.remove();
+      view = null;
+    });
+  }
+
+  function show(event) {
+    event.preventDefault();
+    var tool = named(element("tool").value);
+    var args;
+    try {
+      args = JSON.parse(element("arguments").value);
+    } catch (error) {
+      return note("The arguments are not JSON: " + error.message);
+    }
+    note("");
+    close().then(function() {
+      return rpc("resources/read", {uri: ui(tool).resourceUri});
+    }).then(function(response) {
+      if (response.error) {
+        return note(response.error.message);
+      }
+      var content = response.result.contents[0];
+      var frame = document.createElement("iframe");
+      view = {
+        frame: frame,
+        tool: tool,
+        args: args,
+        html: html(content),
+        ui: ui(content),
+        ready: false
+      };
+      frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+      frame.setAttribute("allow", allow(view.ui.permissions));
+      frame.className = view.ui.prefersBorder === false ? "" : "bordered";
+      frame.src = sandbox + "/?uri=" + encodeURIComponent(ui(tool).resourceUri);
+      element("view").appendChild(frame);
+    });
+  }
+
+  function initialized(shown) {
+    return {
+      protocolVersion: "2026-01-26",
+      hostInfo: {name: "mordew-preview", version: "1.0.0"},
+      hostCapabilities: {
+        openLinks: {},
+        serverTools: {},
+        serverResources: {},
+        logging: {},
+        sandbox: {permissions: shown.ui.permissions, csp: shown.ui.csp}
+      },
+      hostContext: {
+        toolInfo: {tool: shown.tool},
+        theme: element("theme").value,
+        displayMode: "inline",
+        availableDisplayModes: ["inline"],
+        containerDimensions: {width: shown.frame.clientWidth},
+        locale: navigator.language,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        userAgent: "mordew-preview",
+        platform: "web"
+      }
+    };
+  }
+
+  // The tool of the page: its arguments, its call, then its result.
+  function run(shown) {
+    var call = {name: shown.tool.name, arguments: shown.args};
+    post(shown, {method: "ui/notifications/tool-input", params: {arguments: shown.args}});
+    rpc("tools/call", call).then(function(response) {
+      post(shown, response.error ? {
+        method: "ui/notifications/tool-cancelled",
+        params: {reason: response.error.message}
+      } : {
+        method: "ui/notifications/tool-result",
+        params: response.result
+      });
+    });
+  }
+
+  function answer(shown, request) {
+    var params = request.params || {};
+    var visibility = ui(named(params.name)).visibility;
+
+    function reply(response) {
+      var message = {id: request.id};
+      if (response.error) {
+        message.error = response.error;
+      } else {
+        message.result = response.result;
+      }
+      post(shown, message, outcome(request.method, response));
+    }
+
+    if (request.method === "ui/initialize") {
+      reply({result: initialized(shown)});
+    } else if (request.method === "tools/call" && visibility && visibility.indexOf("app") < 0) {
+      reply({error: {
+        code: -32602,
+        message: "The page may not call `" + params.name + "`: its @mcpVisibility has no app."
+      }});
+    } else if (request.method === "tools/call" || request.method === "resources/read") {
+      rpc(request.method, params).then(reply);
+    } else if (request.method === "ui/open-link" && /^https?:\/\//.test(params.url)) {
+      window.open(params.url, "_blank", "noopener");
+      reply({result: {}});
+    } else if (request.method === "ui/open-link") {
+      reply({error: {code: -32000, message: "Invalid URL"}});
+    } else if (request.method === "ui/request-display-mode") {
+      reply({result: {mode: "inline"}});
+    } else if (["ping", "ui/message", "ui/update-model-context"].indexOf(request.method) >= 0) {
+      reply({result: {}});
+    } else {
+      reply({error: {code: -32601, message: "Method not found"}});
+    }
+  }
+
+  window.addEventListener("message", function(event) {
+    var message = event.data;
+    var shown = view;
+    if (!shown || event.source !== shown.frame.contentWindow || !message || message.jsonrpc !== "2.0") {
+      return;
+    }
+    log("page \u2192 client", message.method || "response to " + message.id, message);
+    if (message.method === "ui/notifications/sandbox-proxy-ready") {
+      post(shown, {
+        method: "ui/notifications/sandbox-resource-ready",
+        params: {html: shown.html, csp: shown.ui.csp, permissions: shown.ui.permissions}
+      });
+    } else if (message.method === "ui/notifications/initialized" && !shown.ready) {
+      shown.ready = true;
+      run(shown);
+    } else if (message.method === "ui/notifications/size-changed") {
+      shown.frame.style.height = (message.params || {}).height + "px";
+    } else if (message.method && "id" in message) {
+      answer(shown, message);
+    } else if (message.id === "mordew-teardown") {
+      shown.torn();
+    }
+  });
+
+  element("tool").addEventListener("change", pick);
+  element("call").addEventListener("submit", show);
+  element("theme").addEventListener("change", function() {
+    var theme = element("theme").value;
+    document.documentElement.style.colorScheme = theme;
+    if (view && view.ready) {
+      post(view, {method: "ui/notifications/host-context-changed", params: {theme: theme}});
+    }
+  });
+  load();
+})();
+</script>
+</body>
+</html>

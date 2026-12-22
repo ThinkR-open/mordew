@@ -7,7 +7,8 @@ start_server <- function(
   answer = NULL,
   sample = NULL,
   roots = NULL,
-  options = ""
+  options = "",
+  apps = FALSE
 ) {
   stdio_client(
     rscript(),
@@ -19,7 +20,8 @@ start_server <- function(
     timeout,
     answer,
     sample,
-    roots
+    roots,
+    apps
   )
 }
 

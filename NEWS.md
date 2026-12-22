@@ -1,3 +1,12 @@
+# mordew 0.0.0.9175
+
+* `preview_apps()` serves a development client for MCP Apps in the browser:
+  it lists the tools that have an `@mcpApp`, shows the page of the one
+  picked in a sandbox, under the content security policy of its `@mcpCsp`,
+  calls the tool and gives the page its result, relays the calls of the
+  page to the tools of `@mcpVisibility app`, and logs each message
+  (#219).
+
 # mordew 0.0.0.9174
 
 * `elicit_url()` no longer takes an `id`: each call gets an ID of its own,

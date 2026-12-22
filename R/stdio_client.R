@@ -4,7 +4,8 @@ stdio_client <- function(
   timeout = 90,
   answer = NULL,
   sample = NULL,
-  roots = NULL
+  roots = NULL,
+  apps = FALSE
 ) {
   if (
     !(is.null(answer) ||
@@ -25,6 +26,7 @@ stdio_client <- function(
   client$answer <- answer
   client$sample <- sample
   client$roots <- roots
+  client$apps <- apps
   client$last_id <- 0L
   client$pending <- character()
   client$errors <- tempfile()
@@ -387,6 +389,17 @@ client_capabilities_of <- function(
     if (!is.null(client$roots)) {
       list(
         roots = empty_object()
+      )
+    },
+    if (client$apps) {
+      list(
+        extensions = list(
+          "io.modelcontextprotocol/ui" = list(
+            mimeTypes = list(
+              app_mime_type
+            )
+          )
+        )
       )
     }
   )

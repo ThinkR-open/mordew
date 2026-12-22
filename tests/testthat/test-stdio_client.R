@@ -9,6 +9,7 @@ fake_server <- function(
   answer = NULL,
   sample = NULL,
   roots = NULL,
+  apps = FALSE,
   env = parent.frame()
 ) {
   skip_if_not_installed(
@@ -43,7 +44,8 @@ fake_server <- function(
     timeout = timeout,
     answer = answer,
     sample = sample,
-    roots = roots
+    roots = roots,
+    apps = apps
   )
   withr::defer(
     client_stop(
@@ -850,5 +852,43 @@ test_that("named_call() sends a named vector as an object, and stdio_client() re
     ),
     "`answer` must be a named list of the fields of the form, `list()`, \"decline\" or \"cancel\".",
     fixed = TRUE
+  )
+})
+
+test_that("stdio_client() declares MCP Apps when it is asked to", {
+  received <- withr::local_tempfile()
+  fake_server(
+    sprintf(
+      "writeLines(readLines(input, n = 1), %s)",
+      deparse(
+        received
+      )
+    ),
+    sprintf(
+      "reply(%s)",
+      deparse(
+        initialized
+      )
+    ),
+    "readLines(input)",
+    apps = TRUE
+  )
+
+  expect_identical(
+    jsonlite::fromJSON(
+      readLines(
+        received
+      ),
+      simplifyVector = FALSE
+    )$params$capabilities,
+    list(
+      extensions = list(
+        "io.modelcontextprotocol/ui" = list(
+          mimeTypes = list(
+            "text/html;profile=mcp-app"
+          )
+        )
+      )
+    )
   )
 })

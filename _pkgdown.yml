@@ -74,6 +74,7 @@ reference:
       - get_prompt
       - mcp_client
       - run_dev
+      - preview_apps
       - expect_tool_schema
       - expect_tool_error
       - expect_resource

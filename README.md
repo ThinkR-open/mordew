@@ -67,6 +67,7 @@ runlog::run_mcp_server()
 - a roclet, an extension of roxygen that runs with `devtools::document()`, which turns documentation into a registry of tools, resources and prompts
 - the MCP specification, revisions 2025-11-25 and 2026-07-28, over stdio and HTTP, with a worker pool and limits
 - a testing toolkit covering three levels: unit, contract, behaviour, plus security
+- development clients: `run_dev()` to try the tools with a model, `preview_apps()` to see the pages of MCP Apps in a browser
 - an SDK API: servers written in a script, and a stdio client
 - deployment helpers: Docker and Posit Connect
 
@@ -76,7 +77,7 @@ runlog::run_mcp_server()
 - [Writing tools](https://thinkr-open.github.io/mordew/articles/tools.html): tags, types and return conventions
 - [Writing tool descriptions](https://thinkr-open.github.io/mordew/articles/descriptions.html): the text the model reads to pick a tool, and how to measure it
 - [Resources, prompts and skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.html)
-- [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.html): pages that the client shows with the result of a tool
+- [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.html): pages that the client shows with the result of a tool, and how to try them in a browser
 - [Tasks, progress, logs and questions](https://thinkr-open.github.io/mordew/articles/interaction.html)
 - [Servers in a script, and the client](https://thinkr-open.github.io/mordew/articles/script-servers.html)
 - [Connecting clients](https://thinkr-open.github.io/mordew/articles/clients.html) and [the HTTP transport](https://thinkr-open.github.io/mordew/articles/http.html)

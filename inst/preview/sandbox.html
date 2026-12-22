@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>mordew: sandbox of an MCP App</title>
+<style>
+html, body, iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+}
+</style>
+</head>
+<body>
+<script>
+(function() {
+  // The development client is served on the previous port: another origin.
+  var client = location.protocol + "//" + location.hostname + ":" + (Number(location.port) - 1);
+  var features = {
+    camera: "camera",
+    microphone: "microphone",
+    geolocation: "geolocation",
+    clipboardWrite: "clipboard-write"
+  };
+  var page = document.createElement("iframe");
+
+  // The page takes the content security policy this document was served with.
+  function load(params) {
+    page.setAttribute("sandbox", params.sandbox || "allow-scripts allow-same-origin allow-forms");
+    page.setAttribute("allow", Object.keys(params.permissions || {}).map(function(name) {
+      return features[name];
+    }).filter(Boolean).join("; "));
+    page.srcdoc = params.html;
+    document.body.appendChild(page);
+  }
+
+  function reserved(message) {
+    return /^ui\/notifications\/sandbox-/.test(message && message.method);
+  }
+
+  window.addEventListener("message", function(event) {
+    var message = event.data;
+    if (event.source === window.parent && event.origin === client) {
+      if (message.method === "ui/notifications/sandbox-resource-ready") {
+        load(message.params);
+      } else if (!reserved(message)) {
+        page.contentWindow.postMessage(message, "*");
+      }
+    } else if (event.source === page.contentWindow && !reserved(message)) {
+      window.parent.postMessage(message, client);
+    }
+  });
+
+  window.parent.postMessage({
+    jsonrpc: "2.0",
+    method: "ui/notifications/sandbox-proxy-ready",
+    params: {}
+  }, client);
+})();
+</script>
+</body>
+</html>
