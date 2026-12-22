@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9174</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9175</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -350,6 +350,65 @@ tiles of a leaflet map, needs its domains in
 styles breaks, since that address becomes a <code>data:</code> URI:
 leaflet does this for the icon of its default markers, which show as a
 broken image.</p>
+</div>
+<div class="section level2">
+<h2 id="trying-a-page">Trying a page<a class="anchor" aria-label="anchor" href="#trying-a-page"></a>
+</h2>
+<p><code><a href="../reference/preview_apps.html">preview_apps()</a></code> shows the pages of the package in a
+browser, with no model and no client to install:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/preview_apps.html">preview_apps</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>It starts the development version of the server, as
+<code><a href="../reference/run_dev.html">run_dev()</a></code> does, and serves a development client at
+<code>http://127.0.0.1:8100</code>: a web page that does what a client
+does with the page of an MCP App. It lists the tools that have an
+<code>@mcpApp</code>. Pick one, write its arguments as JSON and call it:
+the development client reads the page with <code>resources/read</code>,
+shows it and answers its <code>ui/initialize</code>. Once the page sends
+<code>ui/notifications/initialized</code>, it sends the arguments in
+<code>ui/notifications/tool-input</code>, calls the tool, then sends its
+result in <code>ui/notifications/tool-result</code>, with the widget of
+an <code>@mcpWidget</code>. A call that the server refuses, such as
+arguments that do not match the schema, reaches the page as
+<code>ui/notifications/tool-cancelled</code>.</p>
+<p>While the page is shown, the development client:</p>
+<ul>
+<li>relays its <code>tools/call</code> and its
+<code>resources/read</code> to the server, and refuses the call of a
+tool whose <code>@mcpVisibility</code> has no <code>app</code>;</li>
+<li>follows its height, from <code>ui/notifications/size-changed</code>,
+and gives it the width of its column;</li>
+<li>sends <code>ui/notifications/host-context-changed</code> when the
+theme changes, light or dark;</li>
+<li>answers <code>ping</code>, <code>ui/message</code> and
+<code>ui/update-model-context</code> with an empty result, since it has
+no conversation, and <code>ui/request-display-mode</code> with
+<code>inline</code>, its only mode;</li>
+<li>opens the <code>http</code> or <code>https</code> link of a
+<code>ui/open-link</code> in a new tab;</li>
+<li>sends <code>ui/resource-teardown</code> before it shows another
+page.</li>
+</ul>
+<p>A log lists each message, between the page and the development client
+and between the development client and the server: a line opens on the
+message.</p>
+<p>As the specification asks of a client that is a web page, the page
+runs in a sandbox served from another origin,
+<code>http://127.0.0.1:8101</code>, the next port. The sandbox is served
+under the content security policy of the page: inline scripts and
+styles, images and media from <code>data:</code> URIs and nothing from
+outside, plus the domains of its <code>@mcpCsp</code>. What the policy
+blocks, such as a call to a server that <code>@mcpCsp connect</code>
+does not name, shows as an error in the console of the browser. The
+frame of the page gets its <code>@mcpPermission</code>, and no border
+with <code>@mcpBorder false</code>; <code>@mcpDomain</code>, whose
+format each client sets, is not applied.</p>
+<p>The HTML of a page that <code><a href="../reference/add_app.html">add_app()</a></code> made is read at each
+call: after a change, call the tool again. A change to R code, such as a
+tool or the function of a widget, needs <code><a href="../reference/preview_apps.html">preview_apps()</a></code>
+restarted, after <code>devtools::document()</code> when roxygen tags
+changed. The development client declares MCP Apps and nothing else: no
+form, sampling or roots for the tools it calls.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

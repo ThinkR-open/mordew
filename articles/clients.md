@@ -115,6 +115,7 @@ Two consequences for [mordew](https://github.com/ThinkR-open/mordew):
 | [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md) | none | development, after `devtools::load_all()`; or installed | one call and its exact result, in the console or in a test |
 | [MCP Inspector](https://github.com/modelcontextprotocol/inspector) | none | the command it is given | list the tools, fill their arguments in a form, read the raw protocol messages |
 | [`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md) | an ellmer chat, or Claude Code with `client = "claude"` | development | see by hand which tool the model picks, and with which arguments |
+| [`preview_apps()`](https://thinkr-open.github.io/mordew/reference/preview_apps.md), see [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.html#trying-a-page) | none | development | see the page of an MCP App or a widget drawn in a browser, and the messages it exchanges |
 | [`add_mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/add_mcp_client_config.md) and its [restricted Claude Code session](https://thinkr-open.github.io/mordew/articles/clients.html#a-claude-code-session-restricted-to-the-server) | Claude Code | installed | the package as its users will get it |
 | `dev/evals.R`, from [`create_mordew()`](https://thinkr-open.github.io/mordew/reference/create_mordew.md) | Claude Code | development | the check of [`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md), automated over a set of questions, several runs each |
 

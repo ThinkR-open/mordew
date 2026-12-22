@@ -229,3 +229,65 @@ tiles of a leaflet map, needs its domains in `@mcpCsp resource`.
 A widget that finds its files from the address of a file in its styles
 breaks, since that address becomes a `data:` URI: leaflet does this for
 the icon of its default markers, which show as a broken image.
+
+## Trying a page
+
+[`preview_apps()`](https://thinkr-open.github.io/mordew/reference/preview_apps.md)
+shows the pages of the package in a browser, with no model and no client
+to install:
+
+``` r
+
+mordew::preview_apps()
+```
+
+It starts the development version of the server, as
+[`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md)
+does, and serves a development client at `http://127.0.0.1:8100`: a web
+page that does what a client does with the page of an MCP App. It lists
+the tools that have an `@mcpApp`. Pick one, write its arguments as JSON
+and call it: the development client reads the page with
+`resources/read`, shows it and answers its `ui/initialize`. Once the
+page sends `ui/notifications/initialized`, it sends the arguments in
+`ui/notifications/tool-input`, calls the tool, then sends its result in
+`ui/notifications/tool-result`, with the widget of an `@mcpWidget`. A
+call that the server refuses, such as arguments that do not match the
+schema, reaches the page as `ui/notifications/tool-cancelled`.
+
+While the page is shown, the development client:
+
+- relays its `tools/call` and its `resources/read` to the server, and
+  refuses the call of a tool whose `@mcpVisibility` has no `app`;
+- follows its height, from `ui/notifications/size-changed`, and gives it
+  the width of its column;
+- sends `ui/notifications/host-context-changed` when the theme changes,
+  light or dark;
+- answers `ping`, `ui/message` and `ui/update-model-context` with an
+  empty result, since it has no conversation, and
+  `ui/request-display-mode` with `inline`, its only mode;
+- opens the `http` or `https` link of a `ui/open-link` in a new tab;
+- sends `ui/resource-teardown` before it shows another page.
+
+A log lists each message, between the page and the development client
+and between the development client and the server: a line opens on the
+message.
+
+As the specification asks of a client that is a web page, the page runs
+in a sandbox served from another origin, `http://127.0.0.1:8101`, the
+next port. The sandbox is served under the content security policy of
+the page: inline scripts and styles, images and media from `data:` URIs
+and nothing from outside, plus the domains of its `@mcpCsp`. What the
+policy blocks, such as a call to a server that `@mcpCsp connect` does
+not name, shows as an error in the console of the browser. The frame of
+the page gets its `@mcpPermission`, and no border with
+`@mcpBorder false`; `@mcpDomain`, whose format each client sets, is not
+applied.
+
+The HTML of a page that
+[`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
+made is read at each call: after a change, call the tool again. A change
+to R code, such as a tool or the function of a widget, needs
+[`preview_apps()`](https://thinkr-open.github.io/mordew/reference/preview_apps.md)
+restarted, after `devtools::document()` when roxygen tags changed. The
+development client declares MCP Apps and nothing else: no form, sampling
+or roots for the tools it calls.

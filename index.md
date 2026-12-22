@@ -81,6 +81,11 @@ runlog::run_mcp_server()
   and HTTP, with a worker pool and limits
 - a testing toolkit covering three levels: unit, contract, behaviour,
   plus security
+- development clients:
+  [`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md)
+  to try the tools with a model,
+  [`preview_apps()`](https://thinkr-open.github.io/mordew/reference/preview_apps.md)
+  to see the pages of MCP Apps in a browser
 - an SDK API: servers written in a script, and a stdio client
 - deployment helpers: Docker and Posit Connect
 
@@ -98,7 +103,8 @@ runlog::run_mcp_server()
 - [Resources, prompts and
   skills](https://thinkr-open.github.io/mordew/articles/resources-prompts.html)
 - [MCP Apps](https://thinkr-open.github.io/mordew/articles/apps.html):
-  pages that the client shows with the result of a tool
+  pages that the client shows with the result of a tool, and how to try
+  them in a browser
 - [Tasks, progress, logs and
   questions](https://thinkr-open.github.io/mordew/articles/interaction.html)
 - [Servers in a script, and the

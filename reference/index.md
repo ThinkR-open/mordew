@@ -96,6 +96,8 @@
   : Talk to an MCP server over stdio
 - [`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md)
   : Try the tools with a model
+- [`preview_apps()`](https://thinkr-open.github.io/mordew/reference/preview_apps.md)
+  : Try the MCP Apps in a browser
 - [`expect_tool_schema()`](https://thinkr-open.github.io/mordew/reference/expect_tool_schema.md)
   : Expect a tool definition to match its snapshot
 - [`expect_tool_error()`](https://thinkr-open.github.io/mordew/reference/expect_tool_error.md)
