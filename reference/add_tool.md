@@ -38,7 +38,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpIRsLDq/file18c36d85c891/runlog
+#> Creating the directory /tmp/RtmpPMBSAv/file19af26c15c9a/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -47,8 +47,8 @@ add_tool(
   mordew_wd = path
 )
 #> Created:
-#>   /tmp/RtmpIRsLDq/file18c36d85c891/runlog/R/tool_longest_runs.R
-#>   /tmp/RtmpIRsLDq/file18c36d85c891/runlog/tests/testthat/test-tool_longest_runs.R
+#>   /tmp/RtmpPMBSAv/file19af26c15c9a/runlog/R/tool_longest_runs.R
+#>   /tmp/RtmpPMBSAv/file19af26c15c9a/runlog/tests/testthat/test-tool_longest_runs.R
 #> Next: write the title, the description, the arguments, the body and the tests, then run devtools::document() and devtools::test().
 list.files(
   file.path(
