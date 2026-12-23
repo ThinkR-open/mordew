@@ -8,7 +8,8 @@
 #'   single hyphens.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
-#' @return Nothing: called to write the `SKILL.md`.
+#' @return Nothing: called to write the `SKILL.md`. A message gives the
+#'   files created and the next step.
 #' @examples
 #' path <- file.path(
 #'   tempfile(),
@@ -68,5 +69,9 @@ add_skill <- function(
     "mordewskill",
     name,
     package
+  )
+  say_created(
+    path,
+    "write the description and the steps, then run devtools::test()."
   )
 }

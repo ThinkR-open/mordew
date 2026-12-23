@@ -13,7 +13,8 @@ single hyphens.}
 \item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }
 \value{
-Nothing: called to write the \code{SKILL.md}.
+Nothing: called to write the \code{SKILL.md}. A message gives the
+files created and the next step.
 }
 \description{
 Creates \verb{inst/mordew/skills/<name>/SKILL.md} from a template: the

@@ -13,8 +13,9 @@ use, unlike \code{print} or \code{lm}.}
 \item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }
 \value{
-Nothing: called to write the three files. A message gives the tag
-to paste on the tool that shows the page.
+Nothing: called to write the three files. Messages give the
+files created, the next step, and the tag to paste on the tool that
+shows the page.
 }
 \description{
 Creates, from templates, the page of an MCP App in

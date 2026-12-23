@@ -9,7 +9,8 @@
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #' @param overwrite Whether to replace an existing file.
 #'
-#' @return Nothing: called to write `_server.yml`.
+#' @return Nothing: called to write `_server.yml`. A message gives the file
+#'   created and the next step.
 #' @examples
 #' path <- file.path(
 #'   tempfile(),
@@ -54,6 +55,14 @@ add_connect <- function(
       ".Rbuildignore"
     ),
     "^_server\\.yml$"
+  )
+  say_created(
+    settings,
+    paste0(
+      "deploy with rsconnect::deployAPI(\"",
+      mordew_wd,
+      "\", contentCategory = \"mcp\")."
+    )
   )
 }
 

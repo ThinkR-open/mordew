@@ -33,21 +33,24 @@ test_that("summarise_runs is exposed with a stable schema", {
   )
 })
 
-test_that("summarise_runs answers through a real MCP client", {
+test_that("summarise_runs answers through an MCP client", {
   skip_on_cran()
-  res <- call_tool(
+  result <- call_tool(
     tool = "summarise_runs",
     args = list(
       year = 2025
     )
   )
-  expect_false(
-    res$isError
+  expect_match(
+    result$content[[1]]$text,
+    "| easy | 117 |",
+    fixed = TRUE
   )
 })
 ```
 
-`add_tool()` writes the schema snapshot test with the tool. `call_tool()`
+`add_tool()` writes both tests with the tool: the second one fails until
+it has the arguments of the call and the text expected. `call_tool()`
 starts the package's server in a separate R process and talks to it
 through `{mordew}`'s stdio client, one server per call so that no state
 leaks between tests: under `devtools::test()` the server loads the

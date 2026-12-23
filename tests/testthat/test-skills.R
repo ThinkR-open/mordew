@@ -1092,7 +1092,7 @@ test_that("add_skill() writes a SKILL.md that the server reads", {
     )[["skill://weekly-review/SKILL.md"]]$frontmatter,
     list(
       name = "weekly-review",
-      description = "What the skill does, and when the model should use it."
+      description = "TODO: what the skill does, and when the model should use it."
     )
   )
 })

@@ -8,7 +8,8 @@
 #'   use, unlike `print` or `lm`.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
-#' @return Nothing: called to write the two files.
+#' @return Nothing: called to write the two files. A message gives the
+#'   files created and the next step.
 #' @examples
 #' path <- file.path(
 #'   tempfile(),
@@ -58,6 +59,19 @@ add_resource <- function(
     "mordewresource",
     name,
     package
+  )
+  say_created(
+    c(
+      resource,
+      test_file(
+        name,
+        mordew_wd,
+        "resource"
+      )
+    ),
+    write_then_check(
+      "the title, the description, the content and the test"
+    )
   )
 }
 

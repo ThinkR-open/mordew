@@ -104,6 +104,33 @@ test_that("add_tool() tests the tool against extreme arguments", {
   )
 })
 
+test_that("add_tool() tests what the tool sends to a client", {
+  path <- tempfile()
+  create_mordew_quietly(
+    path
+  )
+
+  add_tool(
+    "summarise_runs",
+    mordew_wd = path
+  )
+
+  expect_match(
+    paste(
+      readLines(
+        file.path(
+          path,
+          "tests",
+          "testthat",
+          "test-tool_summarise_runs.R"
+        )
+      ),
+      collapse = "\n"
+    ),
+    'mordew::call_tool\\(\\s*"summarise_runs"'
+  )
+})
+
 test_that("add_tool() refuses an existing tool", {
   path <- tempfile()
   create_mordew_quietly(

@@ -12,7 +12,8 @@ add_mcp_client_config(mordew_wd = get_mordew_wd(), overwrite = FALSE)
 \item{overwrite}{Whether to replace an existing file.}
 }
 \value{
-Nothing: called to write the configuration file.
+Nothing: called to write the configuration file. A message
+gives the file created and the next step.
 }
 \description{
 Writes the configuration file of \code{\link[=mcp_client_config]{mcp_client_config()}} for Claude Code at

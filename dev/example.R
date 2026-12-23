@@ -1,3 +1,10 @@
+# Rebuilds inst/runlog, the example package: what create_mordew() and the
+# add_*() write, then the files of dev/runlog/ on top. Run it after every
+# change to R/ or inst/, from the root of {mordew}:
+#   Rscript --no-init-file dev/example.R
+# Deletes inst/runlog first: edit dev/runlog/, never inst/runlog/. CI fails
+# when the committed inst/runlog differs from what this script writes.
+
 pkgload::load_all()
 
 create_mordew(

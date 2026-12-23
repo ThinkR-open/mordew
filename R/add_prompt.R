@@ -9,7 +9,8 @@
 #'   use, unlike `print` or `lm`.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
-#' @return Nothing: called to write the two files.
+#' @return Nothing: called to write the three files. A message gives the
+#'   files created and the next step.
 #' @examples
 #' path <- file.path(
 #'   tempfile(),
@@ -79,5 +80,19 @@ add_prompt <- function(
     "mordewprompt",
     name,
     package
+  )
+  say_created(
+    c(
+      prompt,
+      text,
+      test_file(
+        name,
+        mordew_wd,
+        "prompt"
+      )
+    ),
+    write_then_check(
+      "the title, the description, the text and the test"
+    )
   )
 }

@@ -13,7 +13,8 @@ use, unlike \code{print} or \code{lm}.}
 \item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }
 \value{
-Nothing: called to write the two files.
+Nothing: called to write the two files. A message gives the
+files created and the next step.
 }
 \description{
 Creates the tool file and its test file from templates. It stops, and

@@ -5,5 +5,5 @@
 #' @return An htmlwidget that draws `value`.
 #' @export
 mordewwidget <- function(value) {
-  # TODO
+  # TODO: return an htmlwidget that draws `value`, such as a plotly chart.
 }

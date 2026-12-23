@@ -8,7 +8,8 @@
 #' @inheritParams mcp_client_config
 #' @param overwrite Whether to replace an existing file.
 #'
-#' @return Nothing: called to write the configuration file.
+#' @return Nothing: called to write the configuration file. A message
+#'   gives the file created and the next step.
 #' @examples
 #' path <- file.path(
 #'   tempfile(),
@@ -75,6 +76,13 @@ add_mcp_client_config <- function(
       basename(
         file
       )
+    )
+  )
+  say_created(
+    file,
+    paste(
+      "install the package, then start Claude Code with the command that",
+      "mordew::mcp_client_config() gives."
     )
   )
 }

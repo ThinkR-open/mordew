@@ -12,8 +12,9 @@
 #'   use, unlike `print` or `lm`.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
-#' @return Nothing: called to write the three files. A message gives the tag
-#'   to paste on the tool that shows the page.
+#' @return Nothing: called to write the three files. Messages give the
+#'   files created, the next step, and the tag to paste on the tool that
+#'   shows the page.
 #' @examples
 #' path <- file.path(
 #'   tempfile(),
@@ -67,9 +68,24 @@ add_app <- function(
   )
   fill_app(
     "app.R",
+    "test-app.R",
     app,
     name,
     mordew_wd
+  )
+  say_created(
+    c(
+      app,
+      page,
+      test_file(
+        name,
+        mordew_wd,
+        "app"
+      )
+    ),
+    write_then_check(
+      "the title, the description and draw()"
+    )
   )
   show_tags(
     app_tag(
@@ -81,6 +97,7 @@ add_app <- function(
 
 fill_app <- function(
   template,
+  test_template,
   to,
   name,
   mordew_wd
@@ -96,7 +113,7 @@ fill_app <- function(
     package
   )
   fill_names(
-    "test-app.R",
+    test_template,
     test_file(
       name,
       mordew_wd,

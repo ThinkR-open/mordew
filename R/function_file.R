@@ -190,3 +190,30 @@ refuse_existing <- function(
     )
   }
 }
+
+say_created <- function(
+  files,
+  next_step
+) {
+  message(
+    "Created:\n",
+    paste0(
+      "  ",
+      files,
+      "\n",
+      collapse = ""
+    ),
+    "Next: ",
+    next_step
+  )
+}
+
+write_then_check <- function(
+  to_write
+) {
+  paste0(
+    "write ",
+    to_write,
+    ", then run devtools::document() and devtools::test()."
+  )
+}

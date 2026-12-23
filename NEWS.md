@@ -1,3 +1,25 @@
+# mordew 0.0.0.9176
+
+* `create_mordew()` writes an `AGENTS.md`, which tells coding agents where
+  things are, what to run after a change and what to ask before, and a
+  `CLAUDE.md` that imports it (#220).
+* The `dev/02_dev.R` of a new package says what each call creates and what
+  is left to write, and also calls `devtools::document()`,
+  `devtools::test()`, `run_dev()` and `preview_apps()` (#220).
+* `add_tool()`, `add_resource()`, `add_prompt()`, `add_app()`,
+  `add_widget()`, `add_skill()`, `add_mcp_client_config()`,
+  `add_dockerfile()` and `add_connect()` give the files they created and
+  the next step, and the functions they write say what to return and how
+  to take an argument (#220).
+* A new package has a test that fails while its instructions, a prompt or
+  a skill, its description included, still hold the text of the template,
+  which the model would read (#220).
+* The test of the page of `add_widget()` no longer asks to write a file
+  that does not exist (#220).
+* The test file `add_tool()` writes also calls the tool through an MCP
+  client and checks the text it sends. This test fails until it has the
+  arguments of the call and the text expected.
+
 # mordew 0.0.0.9175
 
 * `preview_apps()` serves a development client for MCP Apps in the browser:

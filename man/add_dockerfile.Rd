@@ -21,7 +21,8 @@ add_dockerfile(
 \item{...}{Passed to \code{dockerfiler::dock_from_desc()}.}
 }
 \value{
-Nothing: called to write the \code{Dockerfile}.
+Nothing: called to write the \code{Dockerfile}. A message gives the
+file created and the next step.
 }
 \description{
 Writes a Dockerfile that installs the package with

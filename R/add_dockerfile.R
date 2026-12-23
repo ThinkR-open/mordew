@@ -13,7 +13,8 @@
 #' @param overwrite Whether to replace an existing file.
 #' @param ... Passed to `dockerfiler::dock_from_desc()`.
 #'
-#' @return Nothing: called to write the `Dockerfile`.
+#' @return Nothing: called to write the `Dockerfile`. A message gives the
+#'   file created and the next step.
 #' @examples
 #' \dontrun{
 #' # In the folder of a package made by create_mordew(), with dockerfiler:
@@ -112,6 +113,21 @@ add_dockerfile <- function(
       secrets
     )
   }
+  say_created(
+    file.path(
+      mordew_wd,
+      "Dockerfile"
+    ),
+    paste0(
+      "build the image with `docker build -t ",
+      package_name(
+        mordew_wd
+      ),
+      " ",
+      mordew_wd,
+      "`, and give its container a MORDEW_TOKEN."
+    )
+  )
 }
 
 install_from_github <- function(

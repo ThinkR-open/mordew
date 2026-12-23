@@ -37,6 +37,10 @@ Code, that the model calls the right tool with the right arguments, and
 hand. Replace the example cases of the script with questions your users
 ask, and add an \code{ANTHROPIC_API_KEY} secret to the repository for the
 workflow.
+
+\code{AGENTS.md} tells coding agents where things are, what to run after a
+change and what to ask before; \code{CLAUDE.md} imports it for Claude Code.
+Both are yours to edit.
 }
 \examples{
 path <- file.path(

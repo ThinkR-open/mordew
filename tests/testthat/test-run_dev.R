@@ -281,7 +281,7 @@ test_that("run_dev() chats with the development version of the package", {
     chat$system_prompt,
     c(
       "You answer questions about running.",
-      "Describe what this server does, and when the model should use its tools."
+      "TODO: describe what this server does, and when the model should use its tools."
     )
   )
 })

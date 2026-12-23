@@ -1,3 +1,12 @@
+# Does {mordew} follow the MCP specification? Builds a package from
+# dev/conformance/, serves it on port 18770 and runs the official
+# conformance suite against it. From the root of {mordew}:
+#   Rscript --no-init-file dev/conformance.R                             # 2025-11-25
+#   Rscript --no-init-file dev/conformance.R --requirements 2026-07-28
+# The arguments go to the suite: --scenario tools-list runs one scenario.
+# Needs Node and the network, for npx. Writes in the temporary folder only,
+# and exits with the status of the suite.
+
 pkgload::load_all()
 
 package <- file.path(

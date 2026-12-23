@@ -5,5 +5,6 @@
 #' @mcpResource mordewexample://mordewresource
 #' @export
 mordewresource <- function() {
-  # TODO
+  # TODO: return the content: text, or with a @mcpReturns tag a table, an
+  # image or json.
 }

@@ -11,8 +11,9 @@
 #'   use, unlike `print` or `lm`.
 #' @param mordew_wd Path to the package, [get_mordew_wd()] by default.
 #'
-#' @return Nothing: called to write the four files. A message gives the tags
-#'   to paste on the tool that shows the widget.
+#' @return Nothing: called to write the four files. Messages give the
+#'   files created, the next step, and the tags to paste on the tool that
+#'   shows the widget.
 #' @examples
 #' path <- file.path(
 #'   tempfile(),
@@ -74,6 +75,7 @@ add_widget <- function(
   )
   fill_app(
     "widget-page.R",
+    "test-widget-page.R",
     page,
     page_name,
     mordew_wd
@@ -83,6 +85,25 @@ add_widget <- function(
     c(
       "htmlwidgets",
       "htmltools"
+    )
+  )
+  say_created(
+    c(
+      widget,
+      page,
+      test_file(
+        name,
+        mordew_wd,
+        "widget"
+      ),
+      test_file(
+        page_name,
+        mordew_wd,
+        "app"
+      )
+    ),
+    write_then_check(
+      "the function, its test, and the title and description of the page"
     )
   )
   show_tags(

@@ -5,6 +5,8 @@
 #' @mcpPrompt
 #' @export
 mordewprompt <- function() {
+  # For an argument: add it to the function with a @param, and no @mcpType
+  # since it comes as a string, then put it in the text.
   readLines(
     system.file(
       "mordew",

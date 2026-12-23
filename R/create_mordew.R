@@ -9,6 +9,10 @@
 #' ask, and add an `ANTHROPIC_API_KEY` secret to the repository for the
 #' workflow.
 #'
+#' `AGENTS.md` tells coding agents where things are, what to run after a
+#' change and what to ask before; `CLAUDE.md` imports it for Claude Code.
+#' Both are yours to edit.
+#'
 #' @param path Directory to create.
 #' @param package_name Name of the package, when the name of the folder is
 #'   not a valid one, or is the name of a package R already has.

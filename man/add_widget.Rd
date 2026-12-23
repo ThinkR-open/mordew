@@ -13,8 +13,9 @@ use, unlike \code{print} or \code{lm}.}
 \item{mordew_wd}{Path to the package, \code{\link[=get_mordew_wd]{get_mordew_wd()}} by default.}
 }
 \value{
-Nothing: called to write the four files. A message gives the tags
-to paste on the tool that shows the widget.
+Nothing: called to write the four files. Messages give the
+files created, the next step, and the tags to paste on the tool that
+shows the widget.
 }
 \description{
 Creates, from templates, the function that draws the value of a tool as

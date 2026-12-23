@@ -12,7 +12,8 @@ add_connect(mordew_wd = get_mordew_wd(), overwrite = FALSE)
 \item{overwrite}{Whether to replace an existing file.}
 }
 \value{
-Nothing: called to write \verb{_server.yml}.
+Nothing: called to write \verb{_server.yml}. A message gives the file
+created and the next step.
 }
 \description{
 Writes \verb{_server.yml} at the root of the package, with \code{engine: mordew},
