@@ -1,5 +1,46 @@
 # Changelog
 
+## mordew 0.0.0.9176
+
+- [`create_mordew()`](https://thinkr-open.github.io/mordew/reference/create_mordew.md)
+  writes an `AGENTS.md`, which tells coding agents where things are,
+  what to run after a change and what to ask before, and a `CLAUDE.md`
+  that imports it
+  ([\#220](https://github.com/ThinkR-open/mordew/issues/220)).
+- The `dev/02_dev.R` of a new package says what each call creates and
+  what is left to write, and also calls `devtools::document()`,
+  `devtools::test()`,
+  [`run_dev()`](https://thinkr-open.github.io/mordew/reference/run_dev.md)
+  and
+  [`preview_apps()`](https://thinkr-open.github.io/mordew/reference/preview_apps.md)
+  ([\#220](https://github.com/ThinkR-open/mordew/issues/220)).
+- [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md),
+  [`add_resource()`](https://thinkr-open.github.io/mordew/reference/add_resource.md),
+  [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md),
+  [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md),
+  [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md),
+  [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
+  [`add_mcp_client_config()`](https://thinkr-open.github.io/mordew/reference/add_mcp_client_config.md),
+  [`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
+  and
+  [`add_connect()`](https://thinkr-open.github.io/mordew/reference/add_connect.md)
+  give the files they created and the next step, and the functions they
+  write say what to return and how to take an argument
+  ([\#220](https://github.com/ThinkR-open/mordew/issues/220)).
+- A new package has a test that fails while its instructions, a prompt
+  or a skill, its description included, still hold the text of the
+  template, which the model would read
+  ([\#220](https://github.com/ThinkR-open/mordew/issues/220)).
+- The test of the page of
+  [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md)
+  no longer asks to write a file that does not exist
+  ([\#220](https://github.com/ThinkR-open/mordew/issues/220)).
+- The test file
+  [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
+  writes also calls the tool through an MCP client and checks the text
+  it sends. This test fails until it has the arguments of the call and
+  the text expected.
+
 ## mordew 0.0.0.9175
 
 - [`preview_apps()`](https://thinkr-open.github.io/mordew/reference/preview_apps.md)

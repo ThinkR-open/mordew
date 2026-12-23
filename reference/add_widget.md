@@ -30,8 +30,9 @@ add_widget(name, mordew_wd = get_mordew_wd())
 
 ## Value
 
-Nothing: called to write the four files. A message gives the tags to
-paste on the tool that shows the widget.
+Nothing: called to write the four files. Messages give the files
+created, the next step, and the tags to paste on the tool that shows the
+widget.
 
 ## Examples
 
@@ -44,7 +45,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpqaNOSC/file18c8241076cc/runlog
+#> Creating the directory /tmp/RtmpIRsLDq/file18c359b5aa79/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -53,6 +54,12 @@ add_widget(
   mordew_wd = path
 )
 #> Added to the Imports of DESCRIPTION: htmlwidgets, htmltools.
+#> Created:
+#>   /tmp/RtmpIRsLDq/file18c359b5aa79/runlog/R/widget_plot_totals.R
+#>   /tmp/RtmpIRsLDq/file18c359b5aa79/runlog/R/app_plot_totals_page.R
+#>   /tmp/RtmpIRsLDq/file18c359b5aa79/runlog/tests/testthat/test-widget_plot_totals.R
+#>   /tmp/RtmpIRsLDq/file18c359b5aa79/runlog/tests/testthat/test-app_plot_totals_page.R
+#> Next: write the function, its test, and the title and description of the page, then run devtools::document() and devtools::test().
 #> Paste on the tool that shows the page:
 #> #' @mcpApp ui://runlog/plot_totals_page
 #> #' @mcpWidget plot_totals

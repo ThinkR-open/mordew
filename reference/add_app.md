@@ -30,8 +30,9 @@ add_app(name, mordew_wd = get_mordew_wd())
 
 ## Value
 
-Nothing: called to write the three files. A message gives the tag to
-paste on the tool that shows the page.
+Nothing: called to write the three files. Messages give the files
+created, the next step, and the tag to paste on the tool that shows the
+page.
 
 ## Examples
 
@@ -44,7 +45,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpqaNOSC/file18c8650e5edc/runlog
+#> Creating the directory /tmp/RtmpIRsLDq/file18c319e5656d/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -52,6 +53,11 @@ add_app(
   "year_chart",
   mordew_wd = path
 )
+#> Created:
+#>   /tmp/RtmpIRsLDq/file18c319e5656d/runlog/R/app_year_chart.R
+#>   /tmp/RtmpIRsLDq/file18c319e5656d/runlog/inst/app/year_chart.html
+#>   /tmp/RtmpIRsLDq/file18c319e5656d/runlog/tests/testthat/test-app_year_chart.R
+#> Next: write the title, the description and draw(), then run devtools::document() and devtools::test().
 #> Paste on the tool that shows the page:
 #> #' @mcpApp ui://runlog/year_chart
 list.files(

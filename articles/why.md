@@ -41,7 +41,7 @@ conventions and the path to production.
   [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md),
   [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md),
   [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
-  `dev/` scripts, evals
+  `dev/` scripts, evals, an `AGENTS.md` for coding agents
 - the MCP specification, revisions 2025-11-25 and 2026-07-28 (see [MCP
   specification
   coverage](https://thinkr-open.github.io/mordew/articles/protocol.md))

@@ -25,7 +25,8 @@ add_resource(name, mordew_wd = get_mordew_wd())
 
 ## Value
 
-Nothing: called to write the two files.
+Nothing: called to write the two files. A message gives the files
+created and the next step.
 
 ## Examples
 
@@ -38,7 +39,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpqaNOSC/file18c875c047ed/runlog
+#> Creating the directory /tmp/RtmpIRsLDq/file18c34a6fd996/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -46,6 +47,10 @@ add_resource(
   "surfaces",
   mordew_wd = path
 )
+#> Created:
+#>   /tmp/RtmpIRsLDq/file18c34a6fd996/runlog/R/resource_surfaces.R
+#>   /tmp/RtmpIRsLDq/file18c34a6fd996/runlog/tests/testthat/test-resource_surfaces.R
+#> Next: write the title, the description, the content and the test, then run devtools::document() and devtools::test().
 list.files(
   file.path(
     path,

@@ -73,7 +73,7 @@ runlog::run_mcp_server()
   [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md),
   [`add_widget()`](https://thinkr-open.github.io/mordew/reference/add_widget.md),
   [`add_skill()`](https://thinkr-open.github.io/mordew/reference/add_skill.md),
-  `dev/` scripts, evals
+  `dev/` scripts, evals, an `AGENTS.md` for coding agents
 - a roclet, an extension of roxygen that runs with
   `devtools::document()`, which turns documentation into a registry of
   tools, resources and prompts

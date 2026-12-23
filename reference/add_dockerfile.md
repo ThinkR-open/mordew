@@ -42,7 +42,8 @@ add_dockerfile(
 
 ## Value
 
-Nothing: called to write the `Dockerfile`.
+Nothing: called to write the `Dockerfile`. A message gives the file
+created and the next step.
 
 ## Examples
 

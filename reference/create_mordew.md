@@ -47,6 +47,10 @@ when started by hand. Replace the example cases of the script with
 questions your users ask, and add an `ANTHROPIC_API_KEY` secret to the
 repository for the workflow.
 
+`AGENTS.md` tells coding agents where things are, what to run after a
+change and what to ask before; `CLAUDE.md` imports it for Claude Code.
+Both are yours to edit.
+
 ## Examples
 
 ``` r
@@ -58,13 +62,13 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpqaNOSC/file18c85e9c5db/runlog
+#> Creating the directory /tmp/RtmpIRsLDq/file18c36fb717c6/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
 list.files(
   path
 )
-#> [1] "DESCRIPTION" "NAMESPACE"   "NEWS.md"     "R"           "dev"        
-#> [6] "inst"        "tests"      
+#> [1] "AGENTS.md"   "CLAUDE.md"   "DESCRIPTION" "NAMESPACE"   "NEWS.md"    
+#> [6] "R"           "dev"         "inst"        "tests"      
 ```

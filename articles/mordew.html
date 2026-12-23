@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9175</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9176</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -181,47 +181,99 @@ which the first <code>devtools::check()</code> needs: the title, the
 description, the author and the license.</p>
 <p><code>dev/02_dev.R</code>, during development:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Run during development.</span></span>
+<code class="sourceCode R"><span><span class="co"># The calls of the development loop: pick the one you need and change the</span></span>
+<span><span class="co"># name, do not source the file. Each add_*() stops rather than replace a</span></span>
+<span><span class="co"># file, and prints the files it created.</span></span>
 <span></span>
+<span><span class="co">## Add something to the server</span></span>
+<span></span>
+<span><span class="co"># A tool: a function that the model calls.</span></span>
+<span><span class="co"># Creates R/tool_&lt;name&gt;.R and tests/testthat/test-tool_&lt;name&gt;.R.</span></span>
+<span><span class="co"># To write: the title, the description, the arguments, the body, the tests.</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_tool.html">add_tool</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="st">"name_of_tool"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># A resource: content that the client reads at a URI, such as a table.</span></span>
+<span><span class="co"># Creates R/resource_&lt;name&gt;.R and tests/testthat/test-resource_&lt;name&gt;.R.</span></span>
+<span><span class="co"># To write: the title, the description, the content, the test.</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_resource.html">add_resource</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="st">"name_of_resource"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># A prompt: a message that the user picks in the client.</span></span>
+<span><span class="co"># Creates R/prompt_&lt;name&gt;.R, inst/mordew/prompts/&lt;name&gt;.md and</span></span>
+<span><span class="co"># tests/testthat/test-prompt_&lt;name&gt;.R.</span></span>
+<span><span class="co"># To write: the title, the description, the text in the .md, the test.</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_prompt.html">add_prompt</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="st">"name_of_prompt"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># An app: an HTML page that the client shows with the result of a tool.</span></span>
+<span><span class="co"># Creates R/app_&lt;name&gt;.R, inst/app/&lt;name&gt;.html and</span></span>
+<span><span class="co"># tests/testthat/test-app_&lt;name&gt;.R.</span></span>
+<span><span class="co"># To write: the title, the description, draw() in the .html, and on the</span></span>
+<span><span class="co"># tool the tag that the call prints.</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_app.html">add_app</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="st">"name_of_app"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># A widget: the same with an htmlwidget, such as a plotly chart, without</span></span>
+<span><span class="co"># JavaScript.</span></span>
+<span><span class="co"># Creates R/widget_&lt;name&gt;.R, R/app_&lt;name&gt;_page.R and their tests, and adds</span></span>
+<span><span class="co"># htmlwidgets and htmltools to the Imports.</span></span>
+<span><span class="co"># To write: the function that draws, the title and the description of the</span></span>
+<span><span class="co"># page, the test, and on the tool the tags that the call prints.</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_widget.html">add_widget</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="st">"name_of_widget"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># A skill: instructions that tell the model how to use several tools.</span></span>
+<span><span class="co"># Creates inst/mordew/skills/&lt;name&gt;/SKILL.md.</span></span>
+<span><span class="co"># To write: the description and the steps.</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_skill.html">add_skill</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="st">"name-of-skill"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co">## After each change</span></span>
+<span></span>
+<span><span class="co"># Write the registry of the server, R/mordew_registry.R, from the roxygen</span></span>
+<span><span class="co"># blocks: without it the server keeps the old definitions</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">document</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Run the tests</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co">## Try it</span></span>
+<span></span>
+<span><span class="co"># Talk to a model that has the tools: gives the command of a Claude Code</span></span>
+<span><span class="co"># session. With an ellmer chat: run_dev(chat = ellmer::chat_anthropic())</span></span>
+<span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/run_dev.html">run_dev</a></span><span class="op">(</span></span>
+<span>  client <span class="op">=</span> <span class="st">"claude"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># See the apps and the widgets in a browser, without a model</span></span>
+<span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/preview_apps.html">preview_apps</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Write runlog.json, the configuration that connects Claude Code to</span></span>
+<span><span class="co"># the installed package. It holds paths of this machine: git ignores it.</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_mcp_client_config.html">add_mcp_client_config</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Fill the evals with questions your users ask, and the calls they should get</span></span>
 <span><span class="fu">usethis</span><span class="fu">::</span><span class="fu"><a href="https://usethis.r-lib.org/reference/edit_file.html" class="external-link">edit_file</a></span><span class="op">(</span><span class="st">"dev/evals.R"</span><span class="op">)</span></span></code></pre></div>
 <p><code>dev/03_deploy.R</code>, before deploying:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Run before deploying.</span></span>
+<code class="sourceCode R"><span><span class="co"># Run before deploying, line by line: Docker and Posit Connect are two</span></span>
+<span><span class="co"># alternatives, pick one.</span></span>
 <span></span>
 <span><span class="co"># Check the package</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">check</span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Docker: a Dockerfile that serves the package over HTTP</span></span>
+<span><span class="co"># Docker: writes a Dockerfile that serves the package over HTTP</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_dockerfile.html">add_dockerfile</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Posit Connect: _server.yml makes {mordew} the engine that serves the package</span></span>
+<span><span class="co"># Posit Connect: writes _server.yml, which makes {mordew} the engine that</span></span>
+<span><span class="co"># serves the package, then puts the server online</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/add_connect.html">add_connect</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">rsconnect</span><span class="fu">::</span><span class="fu">deployAPI</span><span class="op">(</span></span>
 <span>  <span class="st">"."</span>,</span>
@@ -234,6 +286,31 @@ ones of <code>runlog</code>:</p>
 and 2025: each run has a date, a type (easy, long, interval or race), a
 distance in kilometres and a duration in minutes. Use its tools for any
 question about these runs, and for nothing else.</code></pre>
+<p>A test of the package fails while this file, a prompt or a skill
+still holds the <code>TODO:</code> of its template, which the model
+would read.</p>
+</div>
+<div class="section level2">
+<h2 id="work-with-a-coding-agent">Work with a coding agent<a class="anchor" aria-label="anchor" href="#work-with-a-coding-agent"></a>
+</h2>
+<p><code>AGENTS.md</code>, at the root of the package, is the file that
+coding agents read first. It says where things are, which files
+<code>devtools::document()</code> generates, what to run after a change,
+and what to ask you before running: the evals, which send paid requests,
+and the deployment. It names the errors an agent meets first, such as
+the tests that answer <code>has no tool named</code> while
+<code>devtools::document()</code> has not registered the tool. It points
+to the <code>dev/</code> scripts and to the documentation of
+<a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a>. <code>CLAUDE.md</code> imports it, for the
+versions of Claude Code that do not read <code>AGENTS.md</code>. Both
+are yours: add what is specific to your server.</p>
+<p>Each <code>add_*()</code>, <code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> and
+<code><a href="../reference/add_connect.html">add_connect()</a></code> included, prints the files it created and the
+next step:</p>
+<pre><code>Created:
+  ./R/tool_summarise_runs.R
+  ./tests/testthat/test-tool_summarise_runs.R
+Next: write the title, the description, the arguments, the body and the tests, then run devtools::document() and devtools::test().</code></pre>
 </div>
 <div class="section level2">
 <h2 id="anatomy-of-a-package">Anatomy of a package<a class="anchor" aria-label="anchor" href="#anatomy-of-a-package"></a>
@@ -245,6 +322,8 @@ question about these runs, and for nothing else.</code></pre>
 <code><a href="../reference/add_connect.html">add_connect()</a></code> and <code><a href="../reference/add_mcp_client_config.html">add_mcp_client_config()</a></code>
 generate:</p>
 <pre><code>runlog/
+├── AGENTS.md                    # what a coding agent needs to work here
+├── CLAUDE.md                    # imports AGENTS.md, for Claude Code
 ├── DESCRIPTION
 ├── NAMESPACE
 ├── NEWS.md
@@ -270,12 +349,13 @@ generate:</p>
 ├── tests/
 │   ├── testthat.R
 │   └── testthat/
-│       ├── test-tool_summarise_runs.R  # unit, schema snapshot, extreme arguments
+│       ├── test-tool_summarise_runs.R  # unit, schema snapshot, called through a client, extreme arguments
 │       ├── test-resource_surfaces.R    # unit, read through a client
 │       ├── test-prompt_review_run.R    # unit, got through a client
 │       ├── test-app_year_chart.R       # read through a client
 │       ├── test-widget_plot_totals.R   # unit
 │       ├── test-app_plot_totals_page.R # read through a client
+│       ├── test-texts.R                # no TODO left in inst/mordew/
 │       └── test-check_tools.R          # no call that can run code
 ├── dev/
 │   ├── 01_start.R
@@ -293,7 +373,7 @@ generate:</p>
 </h2>
 <p><code>add_tool("summarise_runs")</code> writes
 <code>R/tool_summarise_runs.R</code>, a function to fill:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' Title of the tool</span></span>
 <span><span class="co">#'</span></span>
 <span><span class="co">#' What the tool does, when to use it and when not to, with units and</span></span>
@@ -303,12 +383,15 @@ generate:</p>
 <span><span class="co">#' @mcpReturns text</span></span>
 <span><span class="co">#' @export</span></span>
 <span><span class="va">summarise_runs</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="co"># TODO</span></span>
+<span>  <span class="co"># TODO: give each argument a @param and a @mcpType, such as</span></span>
+<span>  <span class="co"># `@mcpType year type_integer(min = 2024)` (see ?mordew::types), with</span></span>
+<span>  <span class="co"># `required = FALSE` and a default value when it is optional, and return</span></span>
+<span>  <span class="co"># what @mcpReturns says: text, table, image, json or content.</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>Once written, its roxygen block describes the tool to the model, and
 its tags tell <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> the types of its parameters and what
 it returns (see <a href="tools.html">Writing tools</a>):</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' Year summary</span></span>
 <span><span class="co">#'</span></span>
 <span><span class="co">#' Returns the totals of one year for each type of run: number of runs,</span></span>
@@ -340,9 +423,9 @@ it returns (see <a href="tools.html">Writing tools</a>):</p>
 gives the runs of a year, and <code>totals()</code> one of its helpers,
 which adds them up: both are in the copy of the repository.</p>
 <p><code><a href="../reference/add_tool.html">add_tool()</a></code> also writes its test file: a test of the
-function to write, a snapshot of the schema of the tool, and extreme
-arguments (see <a href="testing.html">Testing</a>):</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+function to write, a snapshot of the schema of the tool, a test of the
+text the client receives, to write too, and extreme arguments (see <a href="testing.html">Testing</a>):</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">test_that</span><span class="op">(</span><span class="st">"summarise_runs works"</span>, <span class="op">{</span></span>
 <span>  <span class="fu">fail</span><span class="op">(</span></span>
 <span>    <span class="st">"Write a test for summarise_runs()."</span></span>
@@ -355,8 +438,22 @@ arguments (see <a href="testing.html">Testing</a>):</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">test_that</span><span class="op">(</span><span class="st">"summarise_runs answers through an MCP client"</span>, <span class="op">{</span></span>
+<span>  <span class="fu">skip_on_cran</span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/call_tool.html">call_tool</a></span><span class="op">(</span></span>
+<span>    <span class="st">"summarise_runs"</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="fu">expect_match</span><span class="op">(</span></span>
+<span>    <span class="va">result</span><span class="op">$</span><span class="va">content</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">text</span>,</span>
+<span>    <span class="st">"Write the text expected from summarise_runs()."</span>,</span>
+<span>    fixed <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">test_that</span><span class="op">(</span><span class="st">"summarise_runs answers extreme arguments"</span>, <span class="op">{</span></span>
 <span>  <span class="fu">skip_on_cran</span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="co"># with the arguments of a valid call, such as list(year = 2025)</span></span>
 <span>  <span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/expect_hostile_safe.html">expect_hostile_safe</a></span><span class="op">(</span></span>
 <span>    <span class="st">"summarise_runs"</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -365,7 +462,7 @@ arguments (see <a href="testing.html">Testing</a>):</p>
 <p><code>devtools::document()</code> then writes the tool in the
 registry. The package also holds a test that no function can turn an
 argument into code:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">test_that</span><span class="op">(</span><span class="st">"no function can turn an argument into code"</span>, <span class="op">{</span></span>
 <span>  <span class="fu">expect_identical</span><span class="op">(</span></span>
 <span>    <span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/check_tools.html">check_tools</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -379,7 +476,7 @@ argument into code:</p>
 <p><code><a href="../reference/call_tool.html">call_tool()</a></code> starts the server of the package in a
 separate R process, calls the tool through MCP and returns its
 result:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">load_all</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/call_tool.html">call_tool</a></span><span class="op">(</span></span>
 <span>  <span class="st">"summarise_runs"</span>,</span>
@@ -390,7 +487,7 @@ result:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="../reference/run_dev.html">run_dev()</a></code> connects a model to the tools of the package
 under development, through ellmer or Claude Code (see <a href="clients.html#development-loop-run_dev">Development loop</a>):</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">mordew</span><span class="fu">::</span><span class="fu"><a href="../reference/run_dev.html">run_dev</a></span><span class="op">(</span></span>
 <span>  chat <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/chat_anthropic.html" class="external-link">chat_anthropic</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -403,7 +500,7 @@ writes in <code>R/run.R</code>, serves the package: over stdio by
 default, to the client that started the R process, or over HTTP with
 <code>transport = "http"</code>. Once the package is installed, Claude
 Code starts it with:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="ex">claude</span> mcp add runlog <span class="at">--</span> Rscript <span class="at">--no-init-file</span> <span class="at">-e</span> <span class="st">"runlog::run_mcp_server()"</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="ex">claude</span> mcp add runlog <span class="at">--</span> Rscript <span class="at">--no-init-file</span> <span class="at">-e</span> <span class="st">"runlog::run_mcp_server()"</span></span></code></pre></div>
 <p><a href="clients.html">Connecting clients</a> gives the configuration
 of Claude Desktop and of the other clients, and <a href="http.html">the
 HTTP transport</a> how several users share one server.</p>

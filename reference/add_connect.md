@@ -27,7 +27,8 @@ add_connect(mordew_wd = get_mordew_wd(), overwrite = FALSE)
 
 ## Value
 
-Nothing: called to write `_server.yml`.
+Nothing: called to write `_server.yml`. A message gives the file created
+and the next step.
 
 ## Examples
 
@@ -40,13 +41,16 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpqaNOSC/file18c8377356e2/runlog
+#> Creating the directory /tmp/RtmpIRsLDq/file18c3d1ac5f2/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
 add_connect(
   path
 )
+#> Created:
+#>   /tmp/RtmpIRsLDq/file18c3d1ac5f2/runlog/_server.yml
+#> Next: deploy with rsconnect::deployAPI("/tmp/RtmpIRsLDq/file18c3d1ac5f2/runlog", contentCategory = "mcp").
 readLines(
   file.path(
     path,

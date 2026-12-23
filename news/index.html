@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9175</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9176</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,17 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9176" id="mordew-0009176">mordew 0.0.0.9176<a class="anchor" aria-label="anchor" href="#mordew-0009176"></a></h2>
+<ul><li>
+<code><a href="../reference/create_mordew.html">create_mordew()</a></code> writes an <code>AGENTS.md</code>, which tells coding agents where things are, what to run after a change and what to ask before, and a <code>CLAUDE.md</code> that imports it (<a href="https://github.com/ThinkR-open/mordew/issues/220" class="external-link">#220</a>).</li>
+<li>The <code>dev/02_dev.R</code> of a new package says what each call creates and what is left to write, and also calls <code>devtools::document()</code>, <code>devtools::test()</code>, <code><a href="../reference/run_dev.html">run_dev()</a></code> and <code><a href="../reference/preview_apps.html">preview_apps()</a></code> (<a href="https://github.com/ThinkR-open/mordew/issues/220" class="external-link">#220</a>).</li>
+<li>
+<code><a href="../reference/add_tool.html">add_tool()</a></code>, <code><a href="../reference/add_resource.html">add_resource()</a></code>, <code><a href="../reference/add_prompt.html">add_prompt()</a></code>, <code><a href="../reference/add_app.html">add_app()</a></code>, <code><a href="../reference/add_widget.html">add_widget()</a></code>, <code><a href="../reference/add_skill.html">add_skill()</a></code>, <code><a href="../reference/add_mcp_client_config.html">add_mcp_client_config()</a></code>, <code><a href="../reference/add_dockerfile.html">add_dockerfile()</a></code> and <code><a href="../reference/add_connect.html">add_connect()</a></code> give the files they created and the next step, and the functions they write say what to return and how to take an argument (<a href="https://github.com/ThinkR-open/mordew/issues/220" class="external-link">#220</a>).</li>
+<li>A new package has a test that fails while its instructions, a prompt or a skill, its description included, still hold the text of the template, which the model would read (<a href="https://github.com/ThinkR-open/mordew/issues/220" class="external-link">#220</a>).</li>
+<li>The test of the page of <code><a href="../reference/add_widget.html">add_widget()</a></code> no longer asks to write a file that does not exist (<a href="https://github.com/ThinkR-open/mordew/issues/220" class="external-link">#220</a>).</li>
+<li>The test file <code><a href="../reference/add_tool.html">add_tool()</a></code> writes also calls the tool through an MCP client and checks the text it sends. This test fails until it has the arguments of the call and the text expected.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9175" id="mordew-0009175">mordew 0.0.0.9175<a class="anchor" aria-label="anchor" href="#mordew-0009175"></a></h2>
 <ul><li>

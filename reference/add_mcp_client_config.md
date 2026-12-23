@@ -26,7 +26,8 @@ add_mcp_client_config(mordew_wd = get_mordew_wd(), overwrite = FALSE)
 
 ## Value
 
-Nothing: called to write the configuration file.
+Nothing: called to write the configuration file. A message gives the
+file created and the next step.
 
 ## Examples
 
@@ -39,7 +40,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpqaNOSC/file18c82e787d66/runlog
+#> Creating the directory /tmp/RtmpIRsLDq/file18c3590f7f1a/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -47,4 +48,7 @@ add_mcp_client_config(
   path,
   overwrite = TRUE
 )
+#> Created:
+#>   /tmp/RtmpIRsLDq/file18c3590f7f1a/runlog/runlog.json
+#> Next: install the package, then start Claude Code with the command that mordew::mcp_client_config() gives.
 ```

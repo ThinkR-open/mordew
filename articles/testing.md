@@ -30,22 +30,25 @@ test_that("summarise_runs is exposed with a stable schema", {
   )
 })
 
-test_that("summarise_runs answers through a real MCP client", {
+test_that("summarise_runs answers through an MCP client", {
   skip_on_cran()
-  res <- call_tool(
+  result <- call_tool(
     tool = "summarise_runs",
     args = list(
       year = 2025
     )
   )
-  expect_false(
-    res$isError
+  expect_match(
+    result$content[[1]]$text,
+    "| easy | 117 |",
+    fixed = TRUE
   )
 })
 ```
 
 [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
-writes the schema snapshot test with the tool.
+writes both tests with the tool: the second one fails until it has the
+arguments of the call and the text expected.
 [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md)
 starts the package’s server in a separate R process and talks to it
 through [mordew](https://github.com/ThinkR-open/mordew)’s stdio client,

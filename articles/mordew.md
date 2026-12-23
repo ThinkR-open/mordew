@@ -113,32 +113,82 @@ description, the author and the license.
 
 ``` r
 
-# Run during development.
+# The calls of the development loop: pick the one you need and change the
+# name, do not source the file. Each add_*() stops rather than replace a
+# file, and prints the files it created.
 
+## Add something to the server
+
+# A tool: a function that the model calls.
+# Creates R/tool_<name>.R and tests/testthat/test-tool_<name>.R.
+# To write: the title, the description, the arguments, the body, the tests.
 mordew::add_tool(
   name = "name_of_tool"
 )
 
+# A resource: content that the client reads at a URI, such as a table.
+# Creates R/resource_<name>.R and tests/testthat/test-resource_<name>.R.
+# To write: the title, the description, the content, the test.
 mordew::add_resource(
   name = "name_of_resource"
 )
 
+# A prompt: a message that the user picks in the client.
+# Creates R/prompt_<name>.R, inst/mordew/prompts/<name>.md and
+# tests/testthat/test-prompt_<name>.R.
+# To write: the title, the description, the text in the .md, the test.
 mordew::add_prompt(
   name = "name_of_prompt"
 )
 
+# An app: an HTML page that the client shows with the result of a tool.
+# Creates R/app_<name>.R, inst/app/<name>.html and
+# tests/testthat/test-app_<name>.R.
+# To write: the title, the description, draw() in the .html, and on the
+# tool the tag that the call prints.
 mordew::add_app(
   name = "name_of_app"
 )
 
+# A widget: the same with an htmlwidget, such as a plotly chart, without
+# JavaScript.
+# Creates R/widget_<name>.R, R/app_<name>_page.R and their tests, and adds
+# htmlwidgets and htmltools to the Imports.
+# To write: the function that draws, the title and the description of the
+# page, the test, and on the tool the tags that the call prints.
 mordew::add_widget(
   name = "name_of_widget"
 )
 
+# A skill: instructions that tell the model how to use several tools.
+# Creates inst/mordew/skills/<name>/SKILL.md.
+# To write: the description and the steps.
 mordew::add_skill(
   name = "name-of-skill"
 )
 
+## After each change
+
+# Write the registry of the server, R/mordew_registry.R, from the roxygen
+# blocks: without it the server keeps the old definitions
+devtools::document()
+
+# Run the tests
+devtools::test()
+
+## Try it
+
+# Talk to a model that has the tools: gives the command of a Claude Code
+# session. With an ellmer chat: run_dev(chat = ellmer::chat_anthropic())
+mordew::run_dev(
+  client = "claude"
+)
+
+# See the apps and the widgets in a browser, without a model
+mordew::preview_apps()
+
+# Write runlog.json, the configuration that connects Claude Code to
+# the installed package. It holds paths of this machine: git ignores it.
 mordew::add_mcp_client_config()
 
 # Fill the evals with questions your users ask, and the calls they should get
@@ -149,15 +199,17 @@ usethis::edit_file("dev/evals.R")
 
 ``` r
 
-# Run before deploying.
+# Run before deploying, line by line: Docker and Posit Connect are two
+# alternatives, pick one.
 
 # Check the package
 devtools::check()
 
-# Docker: a Dockerfile that serves the package over HTTP
+# Docker: writes a Dockerfile that serves the package over HTTP
 mordew::add_dockerfile()
 
-# Posit Connect: _server.yml makes {mordew} the engine that serves the package
+# Posit Connect: writes _server.yml, which makes {mordew} the engine that
+# serves the package, then puts the server online
 mordew::add_connect()
 rsconnect::deployAPI(
   ".",
@@ -173,6 +225,33 @@ sends to clients, which add them to what the model reads. The ones of
     and 2025: each run has a date, a type (easy, long, interval or race), a
     distance in kilometres and a duration in minutes. Use its tools for any
     question about these runs, and for nothing else.
+
+A test of the package fails while this file, a prompt or a skill still
+holds the `TODO:` of its template, which the model would read.
+
+## Work with a coding agent
+
+`AGENTS.md`, at the root of the package, is the file that coding agents
+read first. It says where things are, which files `devtools::document()`
+generates, what to run after a change, and what to ask you before
+running: the evals, which send paid requests, and the deployment. It
+names the errors an agent meets first, such as the tests that answer
+`has no tool named` while `devtools::document()` has not registered the
+tool. It points to the `dev/` scripts and to the documentation of
+[mordew](https://github.com/ThinkR-open/mordew). `CLAUDE.md` imports it,
+for the versions of Claude Code that do not read `AGENTS.md`. Both are
+yours: add what is specific to your server.
+
+Each `add_*()`,
+[`add_dockerfile()`](https://thinkr-open.github.io/mordew/reference/add_dockerfile.md)
+and
+[`add_connect()`](https://thinkr-open.github.io/mordew/reference/add_connect.md)
+included, prints the files it created and the next step:
+
+    Created:
+      ./R/tool_summarise_runs.R
+      ./tests/testthat/test-tool_summarise_runs.R
+    Next: write the title, the description, the arguments, the body and the tests, then run devtools::document() and devtools::test().
 
 ## Anatomy of a package
 
@@ -191,6 +270,8 @@ and
 generate:
 
     runlog/
+    ├── AGENTS.md                    # what a coding agent needs to work here
+    ├── CLAUDE.md                    # imports AGENTS.md, for Claude Code
     ├── DESCRIPTION
     ├── NAMESPACE
     ├── NEWS.md
@@ -216,12 +297,13 @@ generate:
     ├── tests/
     │   ├── testthat.R
     │   └── testthat/
-    │       ├── test-tool_summarise_runs.R  # unit, schema snapshot, extreme arguments
+    │       ├── test-tool_summarise_runs.R  # unit, schema snapshot, called through a client, extreme arguments
     │       ├── test-resource_surfaces.R    # unit, read through a client
     │       ├── test-prompt_review_run.R    # unit, got through a client
     │       ├── test-app_year_chart.R       # read through a client
     │       ├── test-widget_plot_totals.R   # unit
     │       ├── test-app_plot_totals_page.R # read through a client
+    │       ├── test-texts.R                # no TODO left in inst/mordew/
     │       └── test-check_tools.R          # no call that can run code
     ├── dev/
     │   ├── 01_start.R
@@ -250,7 +332,10 @@ function to fill:
 #' @mcpReturns text
 #' @export
 summarise_runs <- function() {
-  # TODO
+  # TODO: give each argument a @param and a @mcpType, such as
+  # `@mcpType year type_integer(min = 2024)` (see ?mordew::types), with
+  # `required = FALSE` and a default value when it is optional, and return
+  # what @mcpReturns says: text, table, image, json or content.
 }
 ```
 
@@ -296,7 +381,8 @@ the copy of the repository.
 
 [`add_tool()`](https://thinkr-open.github.io/mordew/reference/add_tool.md)
 also writes its test file: a test of the function to write, a snapshot
-of the schema of the tool, and extreme arguments (see
+of the schema of the tool, a test of the text the client receives, to
+write too, and extreme arguments (see
 [Testing](https://thinkr-open.github.io/mordew/articles/testing.md)):
 
 ``` r
@@ -313,8 +399,22 @@ test_that("summarise_runs is exposed with a stable schema", {
   )
 })
 
+test_that("summarise_runs answers through an MCP client", {
+  skip_on_cran()
+  result <- mordew::call_tool(
+    "summarise_runs",
+    list()
+  )
+  expect_match(
+    result$content[[1]]$text,
+    "Write the text expected from summarise_runs().",
+    fixed = TRUE
+  )
+})
+
 test_that("summarise_runs answers extreme arguments", {
   skip_on_cran()
+  # with the arguments of a valid call, such as list(year = 2025)
   mordew::expect_hostile_safe(
     "summarise_runs",
     list()

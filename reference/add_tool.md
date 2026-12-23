@@ -24,7 +24,8 @@ add_tool(name, mordew_wd = get_mordew_wd())
 
 ## Value
 
-Nothing: called to write the two files.
+Nothing: called to write the two files. A message gives the files
+created and the next step.
 
 ## Examples
 
@@ -37,7 +38,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpqaNOSC/file18c87313dacf/runlog
+#> Creating the directory /tmp/RtmpIRsLDq/file18c36d85c891/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -45,6 +46,10 @@ add_tool(
   "longest_runs",
   mordew_wd = path
 )
+#> Created:
+#>   /tmp/RtmpIRsLDq/file18c36d85c891/runlog/R/tool_longest_runs.R
+#>   /tmp/RtmpIRsLDq/file18c36d85c891/runlog/tests/testthat/test-tool_longest_runs.R
+#> Next: write the title, the description, the arguments, the body and the tests, then run devtools::document() and devtools::test().
 list.files(
   file.path(
     path,

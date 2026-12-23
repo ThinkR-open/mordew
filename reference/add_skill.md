@@ -25,7 +25,8 @@ add_skill(name, mordew_wd = get_mordew_wd())
 
 ## Value
 
-Nothing: called to write the `SKILL.md`.
+Nothing: called to write the `SKILL.md`. A message gives the files
+created and the next step.
 
 ## Examples
 
@@ -38,7 +39,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpqaNOSC/file18c8204ebbc2/runlog
+#> Creating the directory /tmp/RtmpIRsLDq/file18c32f237e53/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -46,6 +47,9 @@ add_skill(
   "year-review",
   mordew_wd = path
 )
+#> Created:
+#>   /tmp/RtmpIRsLDq/file18c32f237e53/runlog/inst/mordew/skills/year-review/SKILL.md
+#> Next: write the description and the steps, then run devtools::test().
 list.files(
   file.path(
     path,
