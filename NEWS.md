@@ -1,3 +1,8 @@
+# mordew 0.0.0.9177
+
+* The continuous integration no longer checks the package on macOS: the
+  job is commented out while GitHub has no macOS runner to give it.
+
 # mordew 0.0.0.9176
 
 * `create_mordew()` writes an `AGENTS.md`, which tells coding agents where
