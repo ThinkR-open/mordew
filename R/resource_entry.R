@@ -107,6 +107,11 @@ resource_entry <- function(
     resource = resource,
     returns = returns
   )
+  entry$limit <- tool_limit(
+    block,
+    fun,
+    returns
+  )
   entry$complete <- completions(
     block,
     fun,

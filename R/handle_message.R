@@ -409,7 +409,8 @@ resource_result <- function(
       }
       content <- kind_content(
         value,
-        entry$returns
+        entry$returns,
+        entry$limit$rows
       )[[1]]
       list(
         result = list(

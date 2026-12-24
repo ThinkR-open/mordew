@@ -802,6 +802,49 @@ test_that("handle_message() sends a table resource as markdown", {
   )
 })
 
+test_that("handle_message() sends the rows of a table resource up to its limit", {
+  surfaces <- function() {
+    data.frame(
+      surface = rep(
+        "road",
+        60
+      )
+    )
+  }
+
+  expect_match(
+    handle_message(
+      list(
+        jsonrpc = "2.0",
+        id = 1,
+        method = "resources/read",
+        params = list(
+          uri = "runlog://surfaces"
+        )
+      ),
+      entries = list(
+        envir = environment(),
+        resources = list(
+          "runlog://surfaces" = list(
+            fun = "surfaces",
+            resource = list(
+              uri = "runlog://surfaces",
+              name = "surfaces",
+              mimeType = "text/markdown"
+            ),
+            returns = "table",
+            limit = list(
+              rows = 60L
+            )
+          )
+        )
+      )
+    )$result$contents[[1]]$text,
+    "Rows: 60. Columns: 1.",
+    fixed = TRUE
+  )
+})
+
 test_that("handle_message() sends a JSON resource as text", {
   surfaces <- function() {
     list(

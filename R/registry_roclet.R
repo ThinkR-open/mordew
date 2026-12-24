@@ -147,6 +147,7 @@ kind_tags <- list(
   resource = c(
     "mcpResource",
     "mcpReturns",
+    "mcpLimit",
     "mcpIcon",
     "mcpComplete",
     "mcpCsp",

@@ -1,3 +1,8 @@
+# mordew 0.0.0.9178
+
+* A resource that returns `table` accepts `@mcpLimit rows <n>`, as a tool
+  does; without it, it still shows its first 50 rows (#221).
+
 # mordew 0.0.0.9177
 
 * The continuous integration no longer checks the package on macOS: the

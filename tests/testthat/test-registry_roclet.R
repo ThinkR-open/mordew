@@ -593,6 +593,26 @@ test_that("@mcpLimit rows caps the rows of a table tool", {
   )
 })
 
+test_that("@mcpLimit rows caps the rows of a table resource", {
+  expect_equal(
+    roxygen2::roc_proc_text(
+      registry_roclet(),
+      "
+      #' Runs
+      #'
+      #' Every run.
+      #' @mcpResource runlog://runs
+      #' @mcpReturns table
+      #' @mcpLimit rows 60
+      runs <- function() NULL
+      "
+    )$resources[["runlog://runs"]]$limit,
+    list(
+      rows = 60L
+    )
+  )
+})
+
 test_that("a tool without @mcpLimit has no limit", {
   expect_false(
     "limit" %in%
