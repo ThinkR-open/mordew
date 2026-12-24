@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9177</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9178</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -143,7 +143,7 @@ MIME type:</p>
 <tr class="even">
 <td><code>table</code></td>
 <td>
-<code>text/markdown</code> text, the first 50 rows</td>
+<code>text/markdown</code> text, the first 50 rows by default</td>
 </tr>
 <tr class="odd">
 <td><code>json</code></td>
@@ -163,6 +163,8 @@ line</td>
 </tr>
 </tbody>
 </table>
+<p><code>@mcpLimit rows &lt;n&gt;</code> changes how many rows a
+<code>table</code> resource sends, as it does for a tool.</p>
 <p><code>html</code> is the page of an MCP App, with a
 <code>ui://</code> URI, which <code><a href="../reference/add_app.html">add_app()</a></code> creates (see <a href="apps.html">MCP Apps</a>). A resource has no other MIME type: a CSV
 goes out as <code>text</code>, under <code>text/plain</code>, and a PDF

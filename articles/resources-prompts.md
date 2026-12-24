@@ -43,10 +43,13 @@ under a MIME type:
 | `@mcpReturns`    | Sent as                                                |
 |------------------|--------------------------------------------------------|
 | `text` (default) | `text/plain` text, one element per line                |
-| `table`          | `text/markdown` text, the first 50 rows                |
+| `table`          | `text/markdown` text, the first 50 rows by default     |
 | `json`           | `application/json` text                                |
 | `image`          | `image/png` blob, base64                               |
 | `html`           | `text/html;profile=mcp-app` text, one element per line |
+
+`@mcpLimit rows <n>` changes how many rows a `table` resource sends, as
+it does for a tool.
 
 `html` is the page of an MCP App, with a `ui://` URI, which
 [`add_app()`](https://thinkr-open.github.io/mordew/reference/add_app.md)
