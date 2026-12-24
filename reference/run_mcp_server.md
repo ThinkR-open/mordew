@@ -25,7 +25,8 @@ run_mcp_server(
   completions = 10,
   tool_calls = 10,
   tasks = max(1, workers - 1),
-  task_requests = 20
+  task_requests = 20,
+  replica = Sys.getenv("MORDEW_REPLICA")
 )
 ```
 
@@ -104,6 +105,14 @@ run_mcp_server(
   `tasks/update`, together) answered per second to each session, counted
   as the completions are; the others get an error asking to retry later.
   `Inf` answers them all.
+
+- replica:
+
+  Name of this server among the replicas behind a load balancer, made of
+  letters, digits, `-` and `_`. The identifiers of its sessions and
+  tasks then start with it, as in `replica1.<random>`, so that a proxy
+  routes a request by reading a header. Taken from the `MORDEW_REPLICA`
+  environment variable by default; `NULL` or `""` gives no name.
 
 ## Value
 

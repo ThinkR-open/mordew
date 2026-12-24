@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9179</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -311,6 +311,41 @@ OIDC).</li>
 header</strong>: a replica keeps the sessions it opened, and answers 404
 to the others, which makes the client open a new one. Tools must still
 keep no state in memory.</li>
+<li>
+<strong>Routing by the name of the replica</strong>: give each
+replica a name, in <code>MORDEW_REPLICA</code> or
+<code>run_mcp_server(replica = )</code>. Its identifiers then start with
+it, as in <code>replica1.&lt;random&gt;</code>, and the proxy sends a
+request to the replica named before the dot:
+<ul>
+<li>for a session, in the <code>MCP-Session-Id</code> header;</li>
+<li>for a task, in the <code>Mcp-Name</code> header of
+<code>tasks/get</code>, <code>tasks/update</code> and
+<code>tasks/cancel</code>, which a client of revision 2026-07-28 sends
+without a session;</li>
+<li>for the POST to <a href="interaction.html#asking-the-user"><code>/elicitation/complete</code></a>,
+in the <code>Mcp-Name</code> header, where the page copies the
+<code>elicitationId</code>. The header is a convention of
+<a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a>, not of the specification.</li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="what-replicas-do-not-share">What replicas do not share<a class="anchor" aria-label="anchor" href="#what-replicas-do-not-share"></a>
+</h2>
+<p>Each replica keeps these in its own memory:</p>
+<ul>
+<li>
+<strong>Sessions and tasks</strong>: the routing above reaches the
+right replica.</li>
+<li>
+<strong>Resource notifications</strong>: they only reach the clients
+connected to the replica that ran the tool.</li>
+<li>
+<strong><code>subscriptions/listen</code></strong>: no header says
+which replica holds the tasks it asks for. The replica that receives it
+leaves out of its acknowledgement the tasks it does not hold.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -383,7 +418,7 @@ variables or a secret store, never baked into the image:
 <code>.env</code> in the <code>.dockerignore</code>.</li>
 <li>
 <strong>Configuration</strong> through environment variables:
-<code>MORDEW_TOKEN</code>.</li>
+<code>MORDEW_TOKEN</code> and <code>MORDEW_REPLICA</code>.</li>
 <li>
 <strong>stdout is reserved for the protocol in stdio mode.</strong>
 What a tool writes to stdout, or a process it starts, goes nowhere: the

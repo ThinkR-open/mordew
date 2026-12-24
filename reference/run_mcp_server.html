@@ -23,7 +23,7 @@ that it keeps reading requests while tools run."><meta property="og:image" conte
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9179</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,7 +99,8 @@ that it keeps reading requests while tools run.</p>
 <span>  completions <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  tool_calls <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  tasks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">workers</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  task_requests <span class="op">=</span> <span class="fl">20</span></span>
+<span>  task_requests <span class="op">=</span> <span class="fl">20</span>,</span>
+<span>  replica <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"MORDEW_REPLICA"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -180,6 +181,15 @@ an error asking to retry later.</p></dd>
 each session,
 counted as the completions are; the others get an error asking to
 retry later. <code>Inf</code> answers them all.</p></dd>
+
+
+<dt id="arg-replica">replica<a class="anchor" aria-label="anchor" href="#arg-replica"></a></dt>
+<dd><p>Name of this server among the replicas behind a load
+balancer, made of letters, digits, <code>-</code> and <code>_</code>. The identifiers of its
+sessions and tasks then start with it, as in <code>replica1.&lt;random&gt;</code>, so
+that a proxy routes a request by reading a header. Taken from the
+<code>MORDEW_REPLICA</code> environment variable by default; <code>NULL</code> or <code>""</code> gives
+no name.</p></dd>
 
 </dl></div>
     <div class="section level2">

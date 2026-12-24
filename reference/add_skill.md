@@ -39,7 +39,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpYPOlXV/file18af25070bbd/runlog
+#> Creating the directory /tmp/RtmpHzXv7K/file18b122f6e6d7/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -48,7 +48,7 @@ add_skill(
   mordew_wd = path
 )
 #> Created:
-#>   /tmp/RtmpYPOlXV/file18af25070bbd/runlog/inst/mordew/skills/year-review/SKILL.md
+#>   /tmp/RtmpHzXv7K/file18b122f6e6d7/runlog/inst/mordew/skills/year-review/SKILL.md
 #> Next: write the description and the steps, then run devtools::test().
 list.files(
   file.path(

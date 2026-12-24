@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9179</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -243,10 +243,14 @@ one: the client that got that ID, and no other, gets
 <code>notifications/elicitation/complete</code> on the stream of its
 GET, so it can call again by itself. The POST gets 200, 404 for an ID
 that no session holds or that was already completed, and 400 without an
-ID. Over stdio, the server has no port for that POST, and sends no such
-notification. <code>call_tool(answer = )</code> answers the questions of
-a tool in tests: a named list of fields, <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> to confirm,
-<code>"decline"</code> or <code>"cancel"</code>.</p>
+ID. When the server is a <a href="deployment.html#load-balancer-checklist">named replica</a>, the ID
+starts with that name, and the page copies the ID in the
+<code>Mcp-Name</code> header of the POST, so that the proxy sends it to
+the right replica. Over stdio, the server has no port for that POST, and
+sends no such notification. <code>call_tool(answer = )</code> answers
+the questions of a tool in tests: a named list of fields,
+<code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> to confirm, <code>"decline"</code> or
+<code>"cancel"</code>.</p>
 <p>A tool that asks before it deletes, and takes its reason from the
 user:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">

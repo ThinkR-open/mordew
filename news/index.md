@@ -1,5 +1,16 @@
 # Changelog
 
+## mordew 0.0.0.9180
+
+- A server behind a load balancer can have a name, given by
+  `run_mcp_server(replica = )` or `MORDEW_REPLICA`: its session and task
+  identifiers start with it, so that a proxy routes a request by reading
+  a header. The ID of a URL elicitation starts with the name too: the
+  page that copies it in the `Mcp-Name` header of its POST to
+  `/elicitation/complete` is routed the same way. The Deployment article
+  says how, and what replicas do not share
+  ([\#222](https://github.com/ThinkR-open/mordew/issues/222)).
+
 ## mordew 0.0.0.9179
 
 - The package has a hex logo, `man/figures/logo.png`, shown at the top

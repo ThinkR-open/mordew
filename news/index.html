@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9179</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9180</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,6 +56,10 @@
       <small>Source: <a href="https://github.com/ThinkR-open/mordew/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9180" id="mordew-0009180">mordew 0.0.0.9180<a class="anchor" aria-label="anchor" href="#mordew-0009180"></a></h2>
+<ul><li>A server behind a load balancer can have a name, given by <code>run_mcp_server(replica = )</code> or <code>MORDEW_REPLICA</code>: its session and task identifiers start with it, so that a proxy routes a request by reading a header. The ID of a URL elicitation starts with the name too: the page that copies it in the <code>Mcp-Name</code> header of its POST to <code>/elicitation/complete</code> is routed the same way. The Deployment article says how, and what replicas do not share (<a href="https://github.com/ThinkR-open/mordew/issues/222" class="external-link">#222</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9179" id="mordew-0009179">mordew 0.0.0.9179<a class="anchor" aria-label="anchor" href="#mordew-0009179"></a></h2>
 <ul><li>The package has a hex logo, <code>man/figures/logo.png</code>, shown at the top of the README.</li>

@@ -39,7 +39,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpYPOlXV/file18af335d5b95/runlog
+#> Creating the directory /tmp/RtmpHzXv7K/file18b15f4c000/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -48,8 +48,8 @@ add_resource(
   mordew_wd = path
 )
 #> Created:
-#>   /tmp/RtmpYPOlXV/file18af335d5b95/runlog/R/resource_surfaces.R
-#>   /tmp/RtmpYPOlXV/file18af335d5b95/runlog/tests/testthat/test-resource_surfaces.R
+#>   /tmp/RtmpHzXv7K/file18b15f4c000/runlog/R/resource_surfaces.R
+#>   /tmp/RtmpHzXv7K/file18b15f4c000/runlog/tests/testthat/test-resource_surfaces.R
 #> Next: write the title, the description, the content and the test, then run devtools::document() and devtools::test().
 list.files(
   file.path(
