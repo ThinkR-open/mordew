@@ -1,5 +1,10 @@
 # Changelog
 
+## mordew 0.0.0.9179
+
+- The package has a hex logo, `man/figures/logo.png`, shown at the top
+  of the README.
+
 ## mordew 0.0.0.9178
 
 - A resource that returns `table` accepts `@mcpLimit rows <n>`, as a
