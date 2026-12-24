@@ -6,7 +6,8 @@ new_front <- function(
   pool = NULL,
   limits = NULL,
   tasks = NULL,
-  key = state_key()
+  key = state_key(),
+  replica = NULL
 ) {
   list2env(
     list(
@@ -22,7 +23,8 @@ new_front <- function(
       calls = list(),
       elicitations = list(),
       channel = NULL,
-      state_key = key
+      state_key = key,
+      replica = replica
     )
   )
 }

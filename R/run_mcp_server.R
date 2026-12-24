@@ -49,6 +49,12 @@
 #'   `MORDEW_TOKEN` environment variable by default; `NULL` or `""` serves
 #'   without a token. Serving on another host
 #'   than `127.0.0.1`, `localhost` or `::1` without one prints a message.
+#' @param replica Name of this server among the replicas behind a load
+#'   balancer, made of letters, digits, `-` and `_`. The identifiers of its
+#'   sessions and tasks then start with it, as in `replica1.<random>`, so
+#'   that a proxy routes a request by reading a header. Taken from the
+#'   `MORDEW_REPLICA` environment variable by default; `NULL` or `""` gives
+#'   no name.
 #'
 #' @return Nothing: it serves until its input closes over stdio, and
 #'   until the process stops over HTTP.
@@ -85,11 +91,17 @@ run_mcp_server <- function(
     1,
     workers - 1
   ),
-  task_requests = 20
+  task_requests = 20,
+  replica = Sys.getenv(
+    "MORDEW_REPLICA"
+  )
 ) {
   transport <- match.arg(
     transport
   )
+  if (identical(replica, "")) {
+    replica <- NULL
+  }
   check_settings(
     environment()
   )
@@ -132,7 +144,8 @@ run_mcp_server <- function(
   kept <- Sys.getenv(
     c(
       "MORDEW_TOKEN",
-      "MORDEW_STATE_KEY"
+      "MORDEW_STATE_KEY",
+      "MORDEW_REPLICA"
     ),
     NA,
     names = TRUE
@@ -142,7 +155,10 @@ run_mcp_server <- function(
       kept
     )
   )
-  on.exit(
+  on.exit({
+    Sys.unsetenv(
+      "MORDEW_REPLICA"
+    )
     for (name in names(kept)[!is.na(kept)]) {
       do.call(
         Sys.setenv,
@@ -151,7 +167,12 @@ run_mcp_server <- function(
         )
       )
     }
-  )
+  })
+  if (!is.null(replica)) {
+    Sys.setenv(
+      MORDEW_REPLICA = replica
+    )
+  }
   libs <- Sys.getenv(
     "R_LIBS",
     NA
@@ -187,7 +208,8 @@ run_mcp_server <- function(
     tool_calls,
     tasks,
     task_requests,
-    key = key
+    key = key,
+    replica = replica
   )
   if (transport == "http") {
     return(
@@ -247,6 +269,16 @@ check_settings <- function(
   check_timeout(
     settings$timeout
   )
+  replica <- settings$replica
+  if (
+    !is.null(replica) &&
+      !(is_string(replica) && grepl("^[A-Za-z0-9_-]+$", replica))
+  ) {
+    stop(
+      "`replica` must be a name of letters, digits, `-` and `_`.",
+      call. = FALSE
+    )
+  }
   if (!is_string(settings$host)) {
     stop(
       "`host` must be a string.",

@@ -319,6 +319,21 @@ test_that("front_respond() asks a 2026-07-28 client for the web page a read need
   )
 })
 
+test_that("front_respond() sees the decline of a page named after its replica", {
+  expect_match(
+    front_text(
+      modern_request(
+        "resources/read",
+        '"uri":"runlog://key","inputResponses":{"replica1.page-0123456789abcdef":{"action":"decline"}},',
+        url_meta
+      ),
+      url_front()
+    ),
+    "The user did not open the web page this request needs.",
+    fixed = TRUE
+  )
+})
+
 test_that("front_respond() answers -32021 to a 2026-07-28 client that cannot open the page, and an error once the user declined it", {
   front <- url_front()
 

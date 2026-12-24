@@ -354,6 +354,32 @@ test_that("front_respond() hands the calls that run package code to the workers"
   )
 })
 
+test_that("package_front() names its sessions and tasks after the replica", {
+  local_dev_package()
+  front <- package_front(
+    "runlog",
+    4,
+    60,
+    8,
+    10,
+    10,
+    8,
+    20,
+    replica = "replica1"
+  )
+
+  expect_identical(
+    c(
+      front$replica,
+      front$tasks$replica
+    ),
+    c(
+      "replica1",
+      "replica1"
+    )
+  )
+})
+
 test_that("package_front() serves the tools, resources and prompts of the package", {
   local_dev_package()
   front <- package_front(

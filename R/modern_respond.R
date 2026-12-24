@@ -233,7 +233,7 @@ url_request <- function(
     message[["params"]][["inputResponses"]]
   )
   accepted <- vapply(
-    answers[grepl("^page-", names(answers))],
+    answers[grepl("^([A-Za-z0-9_-]+[.])?page-", names(answers))],
     function(answer) {
       identical(answer$action, "accept")
     },

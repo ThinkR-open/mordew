@@ -7,7 +7,8 @@ package_front <- function(
   tool_calls,
   tasks,
   task_requests,
-  key = state_key()
+  key = state_key(),
+  replica = NULL
 ) {
   entries <- served(
     package
@@ -56,9 +57,11 @@ package_front <- function(
         )
       },
       wait_promise,
-      tasks
+      tasks,
+      replica
     ),
-    key
+    key,
+    replica
   )
   front$channel <- new_channel()
   channel_receive(

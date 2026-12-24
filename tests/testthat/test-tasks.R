@@ -112,6 +112,27 @@ task_request <- function(
   )
 }
 
+test_that("a task id carries the name of the replica", {
+  store <- new_task_store(
+    start = function(message, call) {
+      list(
+        data = done()
+      )
+    },
+    wait = function(handle, then) {
+      then()
+    },
+    replica = "replica1"
+  )
+
+  expect_match(
+    create_task(
+      store
+    )$result$task$taskId,
+    "^replica1[.][0-9a-f]{32}$"
+  )
+})
+
 test_that("a tool call with a task creates a working task and starts the call", {
   started <- NULL
   store <- new_task_store(

@@ -2592,6 +2592,25 @@ test_that("elicit_url() takes a scheme in capitals, refuses control characters, 
   )
 })
 
+test_that("elicit_url() puts the name of the replica in the ID", {
+  withr::local_envvar(
+    MORDEW_REPLICA = "replica1"
+  )
+
+  expect_match(
+    tryCatch(
+      elicit_url(
+        "https://runlog.example/connect",
+        "Connect your account."
+      ),
+      mordew_url_elicitation = function(condition) {
+        condition$elicitation$elicitationId
+      }
+    ),
+    "^replica1[.]page-[0-9a-f]{16}$"
+  )
+})
+
 test_that("elicit_url() takes an http or https URL and a message", {
   expect_error(
     elicit_url(

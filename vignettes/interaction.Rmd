@@ -153,6 +153,9 @@ one: the client that got that ID, and no other, gets
 `notifications/elicitation/complete` on the stream of its GET, so it
 can call again by itself. The POST gets 200, 404 for an ID that no
 session holds or that was already completed, and 400 without an ID.
+When the server is a [named replica](deployment.html#load-balancer-checklist),
+the ID starts with that name, and the page copies the ID in the `Mcp-Name`
+header of the POST, so that the proxy sends it to the right replica.
 Over stdio, the server has no port for that POST, and sends no such
 notification.
 `call_tool(answer = )` answers the questions of a tool in tests: a named

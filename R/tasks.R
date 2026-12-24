@@ -1,13 +1,15 @@
 new_task_store <- function(
   start,
   wait,
-  running = 8
+  running = 8,
+  replica = NULL
 ) {
   list2env(
     list(
       start = start,
       wait = wait,
       running = running,
+      replica = replica,
       tasks = list()
     )
   )
@@ -310,8 +312,8 @@ new_task <- function(
     )
   }
   now <- Sys.time()
-  id <- nanonext::random(
-    16
+  id <- new_id(
+    store$replica
   )
   call$task <- id
   task <- list2env(

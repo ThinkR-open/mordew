@@ -148,8 +148,8 @@ open_session <- function(
       )
     )
   }
-  id <- nanonext::random(
-    16
+  id <- new_id(
+    front$replica
   )
   front$sessions[[id]] <- list2env(
     list(
@@ -159,6 +159,20 @@ open_session <- function(
     )
   )
   id
+}
+
+new_id <- function(
+  replica
+) {
+  paste(
+    c(
+      replica,
+      nanonext::random(
+        16
+      )
+    ),
+    collapse = "."
+  )
 }
 
 oldest_session <- function(

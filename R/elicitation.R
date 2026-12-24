@@ -89,11 +89,20 @@ elicit_url <- function(
 }
 
 page_id <- function() {
-  paste0(
-    "page-",
-    nanonext::random(
-      8
-    )
+  replica <- Sys.getenv(
+    "MORDEW_REPLICA"
+  )
+  paste(
+    c(
+      if (nzchar(replica)) replica,
+      paste0(
+        "page-",
+        nanonext::random(
+          8
+        )
+      )
+    ),
+    collapse = "."
   )
 }
 

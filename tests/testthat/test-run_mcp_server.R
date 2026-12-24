@@ -153,9 +153,10 @@ local_http_mocks <- function(
       tool_calls,
       tasks,
       task_requests,
-      key
+      key,
+      replica
     ) {
-      list(
+      front <- list(
         package = package,
         workers = workers,
         timeout = timeout,
@@ -165,6 +166,8 @@ local_http_mocks <- function(
         tasks = tasks,
         task_requests = task_requests
       )
+      front$replica <- replica
+      front
     },
     serve_http = serve_http,
     .env = env
@@ -212,6 +215,98 @@ test_that("run_mcp_server() serves the tools over HTTP on a local port by defaul
       token = NULL
     )
   )
+})
+
+test_that("run_mcp_server() takes the name of the replica from MORDEW_REPLICA", {
+  local_http_mocks(
+    function(
+      host,
+      port,
+      front,
+      token
+    ) {
+      front$replica
+    }
+  )
+  serve <- function(name) {
+    withr::local_envvar(
+      MORDEW_REPLICA = name
+    )
+    run_mcp_server(
+      "mordew",
+      transport = "http"
+    )
+  }
+
+  expect_identical(
+    serve(
+      "replica-1_a"
+    ),
+    "replica-1_a"
+  )
+  expect_null(
+    serve(
+      ""
+    )
+  )
+})
+
+test_that("run_mcp_server() gives its workers the name of the replica, and puts the environment back", {
+  seen <- NULL
+  local_http_mocks(
+    function(
+      host,
+      port,
+      front,
+      token
+    ) {
+      NULL
+    }
+  )
+  local_mocked_bindings(
+    start_workers = function(
+      workers,
+      package
+    ) {
+      seen <<- Sys.getenv(
+        "MORDEW_REPLICA"
+      )
+    }
+  )
+  withr::local_envvar(
+    MORDEW_REPLICA = NA
+  )
+
+  run_mcp_server(
+    "mordew",
+    transport = "http",
+    replica = "replica1"
+  )
+
+  expect_identical(
+    seen,
+    "replica1"
+  )
+  expect_identical(
+    Sys.getenv(
+      "MORDEW_REPLICA",
+      NA
+    ),
+    NA_character_
+  )
+})
+
+test_that("run_mcp_server() stops on a replica name an identifier cannot carry", {
+  for (name in list("a.b", "a b", "\u00e9", c("a", "b"), 1)) {
+    expect_error(
+      run_mcp_server(
+        "mordew",
+        replica = name
+      ),
+      "`replica` must be a name of letters, digits, `-` and `_`.",
+      fixed = TRUE
+    )
+  }
 })
 
 test_that("run_mcp_server() takes the token from MORDEW_TOKEN", {

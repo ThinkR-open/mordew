@@ -182,6 +182,29 @@ per-tool limits.
 - **Sticky sessions on the `MCP-Session-Id` header**: a replica keeps
   the sessions it opened, and answers 404 to the others, which makes the
   client open a new one. Tools must still keep no state in memory.
+- **Routing by the name of the replica**: give each replica a name, in
+  `MORDEW_REPLICA` or `run_mcp_server(replica = )`. Its identifiers then
+  start with it, as in `replica1.<random>`, and the proxy sends a request
+  to the replica named before the dot:
+    - for a session, in the `MCP-Session-Id` header;
+    - for a task, in the `Mcp-Name` header of `tasks/get`, `tasks/update`
+      and `tasks/cancel`, which a client of revision 2026-07-28 sends
+      without a session;
+    - for the POST to
+      [`/elicitation/complete`](interaction.html#asking-the-user), in the
+      `Mcp-Name` header, where the page copies the `elicitationId`. The
+      header is a convention of `{mordew}`, not of the specification.
+
+## What replicas do not share
+
+Each replica keeps these in its own memory:
+
+- **Sessions and tasks**: the routing above reaches the right replica.
+- **Resource notifications**: they only reach the clients connected to
+  the replica that ran the tool.
+- **`subscriptions/listen`**: no header says which replica holds the
+  tasks it asks for. The replica that receives it leaves out of its
+  acknowledgement the tasks it does not hold.
 
 ## Containers
 
@@ -238,7 +261,8 @@ Three things to know:
 - **Secrets and model API keys** come from environment variables or a
   secret store, never baked into the image: `add_dockerfile()` puts
   `.Renviron` and `.env` in the `.dockerignore`.
-- **Configuration** through environment variables: `MORDEW_TOKEN`.
+- **Configuration** through environment variables: `MORDEW_TOKEN` and
+  `MORDEW_REPLICA`.
 - **stdout is reserved for the protocol in stdio mode.** What a tool
   writes to stdout, or a process it starts, goes nowhere: the workers
   run with their stdout discarded. Anything written to stdout before the

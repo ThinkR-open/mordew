@@ -1042,6 +1042,23 @@ test_that("handle_http() opens a session on initialize, with its id in a header"
   )
 })
 
+test_that("handle_http() puts the name of the replica in the session id", {
+  front <- new_front(
+    server = list(
+      name = "runlog",
+      version = "1"
+    ),
+    replica = "replica1"
+  )
+
+  expect_match(
+    start_session(
+      front
+    ),
+    "^replica1[.][0-9a-f]{32}$"
+  )
+})
+
 test_that("handle_http() answers 404 to a session it does not know", {
   expect_identical(
     handle_http(
