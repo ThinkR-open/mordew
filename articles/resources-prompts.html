@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9180</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9181</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -292,6 +292,9 @@ completion, here from three IDs written in the function:</p>
 <span>    <span class="va">value</span></span>
 <span>  <span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">}</span></span></code></pre></div>
+<p>In the tests of the package,
+<code>complete_argument("review_run", "run_id", "2025-03")</code> asks
+the server for these values, as a client does (see <a href="testing.html">Testing</a>).</p>
 <p>Claude Code lists each prompt as a slash command and passes its
 arguments separated by spaces, so an argument cannot hold a space there.
 Its documentation mentions neither completion nor resource templates

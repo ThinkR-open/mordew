@@ -313,6 +313,8 @@ Ask the MCP SDK Working Group to list
   : Read a resource through an MCP client
 - [`get_prompt()`](https://thinkr-open.github.io/mordew/reference/get_prompt.md)
   : Get a prompt through an MCP client
+- [`complete_argument()`](https://thinkr-open.github.io/mordew/reference/complete_argument.md)
+  : Complete an argument through an MCP client
 - [`mcp_client()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
   [`mcp_request()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)
   [`mcp_close()`](https://thinkr-open.github.io/mordew/reference/mcp_client.md)

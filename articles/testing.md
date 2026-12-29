@@ -77,6 +77,11 @@ and
 do the same for a prompt, through `prompts/get`, and
 [`add_prompt()`](https://thinkr-open.github.io/mordew/reference/add_prompt.md)
 writes that test with the prompt.
+[`complete_argument()`](https://thinkr-open.github.io/mordew/reference/complete_argument.md)
+asks for the values of an argument through `completion/complete`: of a
+prompt by its name, of a resource template by its URI template, with the
+arguments already filled in `context`; it returns them as a character
+vector.
 [`expect_structured_output()`](https://thinkr-open.github.io/mordew/reference/expect_structured_output.md)
 calls a tool and checks its `structuredContent` against its
 `@mcpOutput`, as the specification asks clients to.
@@ -249,6 +254,7 @@ The helpers:
 [`expect_resource()`](https://thinkr-open.github.io/mordew/reference/expect_resource.md),
 [`get_prompt()`](https://thinkr-open.github.io/mordew/reference/get_prompt.md),
 [`expect_prompt()`](https://thinkr-open.github.io/mordew/reference/expect_prompt.md),
+[`complete_argument()`](https://thinkr-open.github.io/mordew/reference/complete_argument.md),
 [`expect_structured_output()`](https://thinkr-open.github.io/mordew/reference/expect_structured_output.md),
 [`expect_tool_schema()`](https://thinkr-open.github.io/mordew/reference/expect_tool_schema.md),
 [`eval_case()`](https://thinkr-open.github.io/mordew/reference/eval_case.md),

@@ -1,5 +1,19 @@
 # Changelog
 
+## mordew 0.0.0.9181
+
+- [`complete_argument()`](https://thinkr-open.github.io/mordew/reference/complete_argument.md)
+  asks the server of the package for the values of an argument through
+  `completion/complete`, as
+  [`call_tool()`](https://thinkr-open.github.io/mordew/reference/call_tool.md),
+  [`read_resource()`](https://thinkr-open.github.io/mordew/reference/read_resource.md)
+  and
+  [`get_prompt()`](https://thinkr-open.github.io/mordew/reference/get_prompt.md)
+  do for a tool, a resource and a prompt: of a prompt by its name, of a
+  resource template by its URI template, with the arguments already
+  filled in `context`
+  ([\#223](https://github.com/ThinkR-open/mordew/issues/223)).
+
 ## mordew 0.0.0.9180
 
 - A server behind a load balancer can have a name, given by

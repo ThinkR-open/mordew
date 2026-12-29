@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9180</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9181</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -186,9 +186,13 @@ resource, as <code><a href="../reference/add_app.html">add_app()</a></code> and 
 with the page of an MCP App. <code><a href="../reference/get_prompt.html">get_prompt()</a></code> and
 <code><a href="../reference/expect_prompt.html">expect_prompt()</a></code> do the same for a prompt, through
 <code>prompts/get</code>, and <code><a href="../reference/add_prompt.html">add_prompt()</a></code> writes that test
-with the prompt. <code><a href="../reference/expect_structured_output.html">expect_structured_output()</a></code> calls a tool
-and checks its <code>structuredContent</code> against its
-<code>@mcpOutput</code>, as the specification asks clients to.</p>
+with the prompt. <code><a href="../reference/complete_argument.html">complete_argument()</a></code> asks for the values of
+an argument through <code>completion/complete</code>: of a prompt by its
+name, of a resource template by its URI template, with the arguments
+already filled in <code>context</code>; it returns them as a character
+vector. <code><a href="../reference/expect_structured_output.html">expect_structured_output()</a></code> calls a tool and checks
+its <code>structuredContent</code> against its <code>@mcpOutput</code>,
+as the specification asks clients to.</p>
 <p><strong>Level 3, behaviour</strong>, uses evals: each case is a user
 prompt with the tool calls to accept, scored over several runs. Evals
 need the <code>claude</code> CLI logged in or an API key, cost one
@@ -329,7 +333,8 @@ proof.</p>
 <p>The helpers: <code><a href="../reference/call_tool.html">call_tool()</a></code>,
 <code><a href="../reference/expect_tool_error.html">expect_tool_error()</a></code>, <code><a href="../reference/read_resource.html">read_resource()</a></code>,
 <code><a href="../reference/expect_resource.html">expect_resource()</a></code>, <code><a href="../reference/get_prompt.html">get_prompt()</a></code>,
-<code><a href="../reference/expect_prompt.html">expect_prompt()</a></code>, <code><a href="../reference/expect_structured_output.html">expect_structured_output()</a></code>,
+<code><a href="../reference/expect_prompt.html">expect_prompt()</a></code>, <code><a href="../reference/complete_argument.html">complete_argument()</a></code>,
+<code><a href="../reference/expect_structured_output.html">expect_structured_output()</a></code>,
 <code><a href="../reference/expect_tool_schema.html">expect_tool_schema()</a></code>, <code><a href="../reference/eval_case.html">eval_case()</a></code>,
 <code><a href="../reference/tool_call.html">tool_call()</a></code>, <code><a href="../reference/partial.html">partial()</a></code>,
 <code><a href="../reference/run_evals.html">run_evals()</a></code>, <code><a href="../reference/assert_pass_rate.html">assert_pass_rate()</a></code>,
