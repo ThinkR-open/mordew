@@ -45,7 +45,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmpUdrUZR/file1b7d4caaa333/runlog
+#> Creating the directory /tmp/RtmpjjxrRK/file19c767d7a32b/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -54,9 +54,9 @@ add_app(
   mordew_wd = path
 )
 #> Created:
-#>   /tmp/RtmpUdrUZR/file1b7d4caaa333/runlog/R/app_year_chart.R
-#>   /tmp/RtmpUdrUZR/file1b7d4caaa333/runlog/inst/app/year_chart.html
-#>   /tmp/RtmpUdrUZR/file1b7d4caaa333/runlog/tests/testthat/test-app_year_chart.R
+#>   /tmp/RtmpjjxrRK/file19c767d7a32b/runlog/R/app_year_chart.R
+#>   /tmp/RtmpjjxrRK/file19c767d7a32b/runlog/inst/app/year_chart.html
+#>   /tmp/RtmpjjxrRK/file19c767d7a32b/runlog/tests/testthat/test-app_year_chart.R
 #> Next: write the title, the description and draw(), then run devtools::document() and devtools::test().
 #> Paste on the tool that shows the page:
 #> #' @mcpApp ui://runlog/year_chart

@@ -159,18 +159,11 @@ the interrupt at its timeout (compiled code), and resource limits
 Rows per session on top of rows per call: `@mcpLimit rows` caps one
 call, and a model can split its request to get around it
 
-Tasks: a task store shared by replicas, handle checks, and
-`expect_task()`
-
-Deployment guide for replicas behind a load balancer ([architecture
-A](https://thinkr-open.github.io/mordew/articles/deployment.html)), with
-nginx and Kubernetes examples
+Tasks: handle checks, and `expect_task()`
 
 Load tests: concurrent users, slow tools, timeouts, queue saturation
 
 Check that tools keep no in-memory state (a contract test)
-
-Generated `docker-compose.yml`: MCP server and reverse proxy
 
 Audit log, with queue time and run time
 
@@ -178,8 +171,6 @@ Session-scoped object store, if the prototype shows it is needed
 
 OpenTelemetry spans of the server itself, beyond
 [`trace_context()`](https://thinkr-open.github.io/mordew/reference/trace_context.md)
-
-Kubernetes manifests example
 
 Redaction hook and output policies
 

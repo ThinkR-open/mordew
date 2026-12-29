@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9181</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9182</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -194,15 +194,12 @@
 <li><label><input type="checkbox">Worker pool configuration: memory, data loaded at start-up</label></li>
 <li><label><input type="checkbox">A timeout per tool (<code>@mcpLimit seconds</code>), stopping a worker that ignores the interrupt at its timeout (compiled code), and resource limits</label></li>
 <li><label><input type="checkbox">Rows per session on top of rows per call: <code>@mcpLimit rows</code> caps one call, and a model can split its request to get around it</label></li>
-<li><label><input type="checkbox">Tasks: a task store shared by replicas, handle checks, and <code>expect_task()</code></label></li>
-<li><label><input type="checkbox">Deployment guide for replicas behind a load balancer (<a href="https://thinkr-open.github.io/mordew/articles/deployment.html">architecture A</a>), with nginx and Kubernetes examples</label></li>
+<li><label><input type="checkbox">Tasks: handle checks, and <code>expect_task()</code></label></li>
 <li><label><input type="checkbox">Load tests: concurrent users, slow tools, timeouts, queue saturation</label></li>
 <li><label><input type="checkbox">Check that tools keep no in-memory state (a contract test)</label></li>
-<li><label><input type="checkbox">Generated <code>docker-compose.yml</code>: MCP server and reverse proxy</label></li>
 <li><label><input type="checkbox">Audit log, with queue time and run time</label></li>
 <li><label><input type="checkbox">Session-scoped object store, if the prototype shows it is needed</label></li>
 <li><label><input type="checkbox">OpenTelemetry spans of the server itself, beyond <code><a href="reference/trace_context.html">trace_context()</a></code></label></li>
-<li><label><input type="checkbox">Kubernetes manifests example</label></li>
 <li><label><input type="checkbox">Redaction hook and output policies</label></li>
 <li><label><input type="checkbox">Automate the restriction check: a separate CI job starts the session that <code>mcp_client_config("claude_code")</code> writes and checks that the model only gets the server’s tools. It needs the <code>claude</code> CLI and an API key in the repository secrets, and costs a request per run. To verify first: that the session’s <code>stream-json</code> init message lists its tools</label></li>
 <li><label><input type="checkbox">Launch the session of <code>run_dev(client = "claude")</code> when the R console is itself a terminal, as in VS Code with vscode-R. To test first: <code>system("claude")</code> from the console, and <code>isatty(stdin())</code> to tell it from Positron, whose console is not a terminal</label></li>
