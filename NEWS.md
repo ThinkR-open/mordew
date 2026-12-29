@@ -1,3 +1,9 @@
+# mordew 0.0.0.9182
+
+* The roadmap of the README leaves the deployment of replicas (load
+  balancer, a task store they share, docker-compose, Kubernetes) to a
+  gateway in front of the server.
+
 # mordew 0.0.0.9181
 
 * `complete_argument()` asks the server of the package for the values of
