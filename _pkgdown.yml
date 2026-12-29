@@ -72,6 +72,7 @@ reference:
       - call_tool
       - read_resource
       - get_prompt
+      - complete_argument
       - mcp_client
       - run_dev
       - preview_apps

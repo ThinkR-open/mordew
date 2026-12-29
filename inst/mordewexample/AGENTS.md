@@ -53,9 +53,10 @@ To see what a client gets from a tool:
 Rscript -e 'devtools::load_all(); str(mordew::call_tool("name_of_tool", list(argument = "value"), package = "mordewexample"))'
 ```
 
-`mordew::read_resource("mordewexample://name_of_resource", package = "mordewexample")`
-and `mordew::get_prompt("name_of_prompt", list(argument = "value"), package = "mordewexample")`
-do the same for a resource and a prompt.
+`mordew::read_resource("mordewexample://name_of_resource", package = "mordewexample")`,
+`mordew::get_prompt("name_of_prompt", list(argument = "value"), package = "mordewexample")`
+and `mordew::complete_argument("name_of_prompt", "argument", "va", package = "mordewexample")`
+do the same for a resource, a prompt and the completion of an argument.
 
 ## Rules
 

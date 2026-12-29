@@ -192,13 +192,22 @@ named_call <- function(
 ) {
   list(
     name = name,
-    arguments = if (length(args) == 0) {
+    arguments = call_arguments(
+      args
+    )
+  )
+}
+
+call_arguments <- function(
+  args
+) {
+  if (length(args) == 0) {
+    return(
       empty_object()
-    } else {
-      as.list(
-        args
-      )
-    }
+    )
+  }
+  as.list(
+    args
   )
 }
 

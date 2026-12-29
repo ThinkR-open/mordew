@@ -53,9 +53,10 @@ To see what a client gets from a tool:
 Rscript -e 'devtools::load_all(); str(mordew::call_tool("name_of_tool", list(argument = "value"), package = "runlog"))'
 ```
 
-`mordew::read_resource("runlog://name_of_resource", package = "runlog")`
-and `mordew::get_prompt("name_of_prompt", list(argument = "value"), package = "runlog")`
-do the same for a resource and a prompt.
+`mordew::read_resource("runlog://name_of_resource", package = "runlog")`,
+`mordew::get_prompt("name_of_prompt", list(argument = "value"), package = "runlog")`
+and `mordew::complete_argument("name_of_prompt", "argument", "va", package = "runlog")`
+do the same for a resource, a prompt and the completion of an argument.
 
 ## Rules
 

@@ -1,3 +1,11 @@
+# mordew 0.0.0.9181
+
+* `complete_argument()` asks the server of the package for the values of
+  an argument through `completion/complete`, as `call_tool()`,
+  `read_resource()` and `get_prompt()` do for a tool, a resource and a
+  prompt: of a prompt by its name, of a resource template by its URI
+  template, with the arguments already filled in `context` (#223).
+
 # mordew 0.0.0.9180
 
 * A server behind a load balancer can have a name, given by

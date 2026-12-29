@@ -186,6 +186,10 @@ complete_run_ids <- function(value, context) {
 }
 ```
 
+In the tests of the package, `complete_argument("review_run", "run_id",
+"2025-03")` asks the server for these values, as a client does (see
+[Testing](testing.html)).
+
 Claude Code lists each prompt as a slash command and passes its
 arguments separated by spaces, so an argument cannot hold a space there.
 Its documentation mentions neither completion nor resource templates
