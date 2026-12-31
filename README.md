@@ -109,12 +109,10 @@ tried by others.
 - [ ] `inst/mordew/config.yml` in the package template: transport, port, workers, limits, audit log
 - [ ] Worker pool configuration: memory, data loaded at start-up
 - [ ] A timeout per tool (`@mcpLimit seconds`), stopping a worker that ignores the interrupt at its timeout (compiled code), and resource limits
-- [ ] Rows per session on top of rows per call: `@mcpLimit rows` caps one call, and a model can split its request to get around it
 - [ ] Tasks: handle checks, and `expect_task()`
 - [ ] Load tests: concurrent users, slow tools, timeouts, queue saturation
 - [ ] Check that tools keep no in-memory state (a contract test)
 - [ ] Audit log, with queue time and run time
-- [ ] Session-scoped object store, if the prototype shows it is needed
 - [ ] OpenTelemetry spans of the server itself, beyond `trace_context()`
 - [ ] Redaction hook and output policies
 - [ ] Automate the restriction check: a separate CI job starts the session that `mcp_client_config("claude_code")` writes and checks that the model only gets the server's tools. It needs the `claude` CLI and an API key in the repository secrets, and costs a request per run. To verify first: that the session's `stream-json` init message lists its tools
@@ -126,7 +124,6 @@ tried by others.
 ### Phase 6: documentation and launch
 
 - [ ] `runlog`, a demo package built with `{mordew}` on a fake running log (distance, elevation gain, pace, surface), in its own repository
-- [ ] Hex sticker
 - [ ] Blog post and conference talk
 - [ ] A stable release on CRAN
 - [ ] Ask the MCP SDK Working Group to list `{mordew}` as an official SDK

@@ -1,3 +1,11 @@
+# mordew 0.0.0.9183
+
+* The article on the HTTP transport explains the rate limits: one count
+  for each session, and one that all the requests without a session share,
+  among them those of every 2026-07-28 client.
+* The roadmap of the README no longer lists the rows per session, the
+  object store per session and the hex sticker.
+
 # mordew 0.0.0.9182
 
 * The roadmap of the README leaves the deployment of replicas (load
