@@ -195,7 +195,7 @@ arguments, once a real tool needs one
 ### Phase 6: documentation and launch
 
 Complete `runlog`, the example package in `inst/runlog/`: run its evals
-with all its tools, and show `@mcpDomain`, whose value each client sets
+with all its tools
 
 `mcprenoms`, an example package built with
 [mordew](https://github.com/ThinkR-open/mordew), which also shows how to

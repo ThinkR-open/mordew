@@ -45,7 +45,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmppwPMHA/file1b687e17415a/runlog
+#> Creating the directory /tmp/RtmpG8cDjn/file199234abc4c9/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -55,10 +55,10 @@ add_widget(
 )
 #> Added to the Imports of DESCRIPTION: htmlwidgets, htmltools.
 #> Created:
-#>   /tmp/RtmppwPMHA/file1b687e17415a/runlog/R/widget_plot_totals.R
-#>   /tmp/RtmppwPMHA/file1b687e17415a/runlog/R/app_plot_totals_page.R
-#>   /tmp/RtmppwPMHA/file1b687e17415a/runlog/tests/testthat/test-widget_plot_totals.R
-#>   /tmp/RtmppwPMHA/file1b687e17415a/runlog/tests/testthat/test-app_plot_totals_page.R
+#>   /tmp/RtmpG8cDjn/file199234abc4c9/runlog/R/widget_plot_totals.R
+#>   /tmp/RtmpG8cDjn/file199234abc4c9/runlog/R/app_plot_totals_page.R
+#>   /tmp/RtmpG8cDjn/file199234abc4c9/runlog/tests/testthat/test-widget_plot_totals.R
+#>   /tmp/RtmpG8cDjn/file199234abc4c9/runlog/tests/testthat/test-app_plot_totals_page.R
 #> Next: write the function, its test, and the title and description of the page, then run devtools::document() and devtools::test().
 #> Paste on the tool that shows the page:
 #> #' @mcpApp ui://runlog/plot_totals_page

@@ -40,7 +40,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/RtmppwPMHA/file1b68794c2227/runlog
+#> Creating the directory /tmp/RtmpG8cDjn/file19922f3d4851/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -49,6 +49,6 @@ add_mcp_client_config(
   overwrite = TRUE
 )
 #> Created:
-#>   /tmp/RtmppwPMHA/file1b68794c2227/runlog/runlog.json
+#>   /tmp/RtmpG8cDjn/file19922f3d4851/runlog/runlog.json
 #> Next: install the package, then start Claude Code with the command that mordew::mcp_client_config() gives.
 ```

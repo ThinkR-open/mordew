@@ -1,5 +1,11 @@
 # Changelog
 
+## mordew 0.0.0.9186
+
+- The roadmap of the README no longer plans an example of `@mcpDomain`
+  in `runlog`: each client sets the format of its value
+  ([\#224](https://github.com/ThinkR-open/mordew/issues/224)).
+
 ## mordew 0.0.0.9185
 
 - `runlog`, the example package in `inst/runlog/`, has an example of

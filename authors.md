@@ -13,13 +13,13 @@ Source:
 [`DESCRIPTION`](https://github.com/ThinkR-open/mordew/blob/main/DESCRIPTION)
 
 Fay C (2027). *mordew: Build, Test and Ship 'MCP' Servers as R
-Packages*. R package version 0.0.0.9185,
+Packages*. R package version 0.0.0.9186,
 <https://github.com/ThinkR-open/mordew>.
 
     @Manual{,
       title = {mordew: Build, Test and Ship 'MCP' Servers as R Packages},
       author = {Colin Fay},
       year = {2027},
-      note = {R package version 0.0.0.9185},
+      note = {R package version 0.0.0.9186},
       url = {https://github.com/ThinkR-open/mordew},
     }
