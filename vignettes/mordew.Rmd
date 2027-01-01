@@ -470,3 +470,39 @@ how several users share one server.
   [Deployment](deployment.html)
 - [MCP specification coverage](protocol.html)
 - [Why `{mordew}`](why.html): the design, its prior art and its decisions
+
+## Find an example
+
+`runlog` has an example of what a server can do, one file each, with its
+test in `tests/testthat/`:
+
+| Feature                                                                 | File                                                                                                             |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| A tool that returns a table                                             | [`tool_get_runs.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_get_runs.R)               |
+| Structured output and an icon (`@mcpOutput`, `@mcpIcon`)                | [`tool_compare_years.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_compare_years.R)     |
+| An image, a boolean argument, `@mcpHeader`                              | [`tool_plot_year.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_plot_year.R)             |
+| Text, image, resource and link in one result (`content_*()`)            | [`tool_show_run.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_show_run.R)               |
+| A sound, and a tool name that is not the name of the function           | [`tool_cadence_beat.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_cadence_beat.R)       |
+| Dates, `@mcpSchema`, `@mcpLimit rows`                                   | [`tool_runs_between.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_runs_between.R)       |
+| An array of objects, and a tool that writes                             | [`tool_add_runs.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_add_runs.R)               |
+| `@mcpIdempotent`, and `notify_resource_updated()`                       | [`tool_set_goal.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_set_goal.R)               |
+| A confirmation, with a field for the user (`@mcpConfirm`, `@mcpElicit`) | [`tool_delete_run.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_delete_run.R)           |
+| A text written by the model of the client (`@mcpSample`)                | [`tool_add_note.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_add_note.R)               |
+| `ask()`: a form, then a text of the model                               | [`tool_plan_run.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_plan_run.R)               |
+| `ask()`: the folders of the client                                      | [`tool_export_runs.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_export_runs.R)         |
+| A web page to sign in (`elicit_url()`)                                  | [`tool_connect_watch.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_connect_watch.R)     |
+| A task, its progress, its logs and the trace of the client              | [`tool_predict_race.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_predict_race.R)       |
+| A resource as text                                                      | [`resource_run_types.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/resource_run_types.R)     |
+| A resource as JSON                                                      | [`resource_goals.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/resource_goals.R)             |
+| A resource as an image                                                  | [`resource_months_plot.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/resource_months_plot.R) |
+| A resource template, with completion                                    | [`resource_year_runs.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/resource_year_runs.R)     |
+| A prompt whose completion depends on another argument                   | [`prompt_review_run.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/prompt_review_run.R)       |
+| A prompt with an image                                                  | [`prompt_review_year.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/prompt_review_year.R)     |
+| The page of an MCP App                                                  | [`app_year_chart.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/app_year_chart.R)             |
+| A tool that only the page calls (`@mcpVisibility`)                      | [`tool_year_data.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_year_data.R)             |
+| A widget, and a page that loads from outside (`@mcpWidget`, `@mcpCsp`)  | [`widget_start_map.R`](https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/widget_start_map.R)         |
+
+The tools that write keep their files in a folder of the user,
+`tools::R_user_dir("runlog")`, or in `RUNLOG_DIR`: each worker of the
+server is an R process of its own, so a tool keeps nothing in memory.
+`connect_watch` sends to a page that does not exist.

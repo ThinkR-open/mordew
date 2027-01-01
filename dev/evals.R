@@ -26,6 +26,13 @@ pkgload::load_all(
   quiet = TRUE
 )
 
+# Some tools write: in a temporary folder, not in the log of the user.
+Sys.setenv(
+  RUNLOG_DIR = tempfile(
+    "runlog"
+  )
+)
+
 runs <- max(
   1L,
   as.integer(
@@ -116,6 +123,64 @@ cases <- list(
       "get_runs",
       year = 2024,
       type = "long"
+    )
+  ),
+  eval_case(
+    "Montre-moi mes sorties entre le 1er et le 15 mars 2025.",
+    tool_call(
+      "runs_between",
+      from = "2025-03-01",
+      to = "2025-03-15"
+    )
+  ),
+  eval_case(
+    "De combien de kilomètres ai-je progressé entre 2024 et 2025 ?",
+    tool_call(
+      "compare_years",
+      from = 2024,
+      to = 2025
+    )
+  ),
+  eval_case(
+    "Dessine-moi une image de mes distances par mois en 2025.",
+    tool_call(
+      "plot_year",
+      year = 2025
+    )
+  ),
+  eval_case(
+    "Montre-moi la fiche de ma sortie du 9 mars 2024.",
+    tool_call(
+      "show_run",
+      date = "2024-03-09"
+    )
+  ),
+  eval_case(
+    "Fais-moi entendre une cadence de 180 pas par minute.",
+    tool_call(
+      "cadence_beat",
+      steps = 180
+    )
+  ),
+  eval_case(
+    "Je veux courir 2000 km en 2026 : enregistre cet objectif.",
+    tool_call(
+      "set_goal",
+      year = 2026,
+      distance_km = 2000
+    )
+  ),
+  eval_case(
+    "En combien de temps courrais-je un 10 km en compétition ?",
+    tool_call(
+      "predict_race",
+      distance_km = 10
+    )
+  ),
+  eval_case(
+    "D'où partent mes parcours habituels ?",
+    tool_call(
+      "route_starts"
     )
   ),
   eval_case(

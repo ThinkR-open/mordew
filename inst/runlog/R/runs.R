@@ -1,17 +1,36 @@
 runs <- function(
   type = NULL
 ) {
-  runs <- utils::read.csv(
-    system.file(
-      "extdata",
-      "runs.csv",
-      package = "runlog"
+  runs <- read_log(
+    "runs.csv",
+    utils::read.csv(
+      system.file(
+        "extdata",
+        "runs.csv",
+        package = "runlog"
+      )
     )
   )
   if (!is.null(type)) {
     runs <- runs[runs$type == type, ]
   }
   runs
+}
+
+run_of <- function(
+  date
+) {
+  run <- runs()
+  run <- run[run$date == date, ]
+  if (nrow(run) == 0) {
+    stop(
+      "No run on ",
+      date,
+      ".",
+      call. = FALSE
+    )
+  }
+  run
 }
 
 totals <- function(
@@ -32,4 +51,30 @@ totals <- function(
     1
   )
   totals
+}
+
+month_distances <- function(
+  year
+) {
+  runs <- get_runs(
+    year
+  )
+  month <- factor(
+    as.integer(
+      substr(
+        runs$date,
+        6,
+        7
+      )
+    ),
+    1:12
+  )
+  as.vector(
+    tapply(
+      runs$distance_km,
+      month,
+      sum,
+      default = 0
+    )
+  )
 }

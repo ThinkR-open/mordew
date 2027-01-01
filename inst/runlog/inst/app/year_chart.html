@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>year_chart</title>
+</head>
+<body>
+<p>
+<label>Year <select id="year"><option>2024</option><option>2025</option></select></label>
+<button id="copy">Copy</button>
+</p>
+<div id="chart"></div>
+<pre id="result"></pre>
+<script>
+(function() {
+  var year = document.getElementById("year");
+  var chart = document.getElementById("chart");
+  var months = [];
+
+  function draw(result) {
+    var data = result.structuredContent;
+    var longest = Math.max.apply(null, data.months);
+    months = data.months;
+    year.value = data.year;
+    show("");
+    chart.replaceChildren();
+    months.forEach(function(distance, i) {
+      var bar = document.createElement("div");
+      bar.textContent = (i + 1) + ": " + distance + " km";
+      bar.style.width = (longest ? 100 * distance / longest : 0) + "%";
+      bar.style.margin = "2px 0";
+      bar.style.whiteSpace = "nowrap";
+      bar.style.background = "#7fc8a9";
+      bar.style.color = "#000";
+      chart.appendChild(bar);
+    });
+  }
+
+  year.addEventListener("change", function() {
+    callTool("year_data", {year: Number(year.value)}).then(function(result) {
+      if (result.isError) {
+        show(text(result));
+      } else {
+        draw(result);
+      }
+    }, function(error) {
+      show(error.message);
+    });
+  });
+
+  document.getElementById("copy").addEventListener("click", function() {
+    navigator.clipboard.writeText(months.join("\n")).catch(function() {
+      show("The client does not let the page copy.");
+    });
+  });
+
+  // The protocol of MCP Apps: nothing to change below.
+  var context = {};
+  var pending = {};
+  var last = 0;
+
+  function show(text) {
+    document.getElementById("result").textContent = text;
+  }
+
+  function text(result) {
+    return (result.content || []).map(function(block) {
+      return block.text || "";
+    }).join("\n");
+  }
+
+  function send(message) {
+    message.jsonrpc = "2.0";
+    window.parent.postMessage(message, "*");
+  }
+
+  function request(method, params) {
+    last += 1;
+    send({id: last, method: method, params: params});
+    return new Promise(function(resolve, reject) {
+      pending[last] = {resolve: resolve, reject: reject};
+    });
+  }
+
+  function callTool(name, args) {
+    return request("tools/call", {name: name, arguments: args || {}});
+  }
+
+  function adapt(changed) {
+    Object.assign(context, changed);
+    var root = document.documentElement;
+    if (context.theme) {
+      root.style.colorScheme = context.theme;
+    }
+    var variables = (context.styles && context.styles.variables) || {};
+    Object.keys(variables).forEach(function(name) {
+      root.style.setProperty(name, variables[name]);
+    });
+  }
+
+  function answer(request) {
+    if (request.method === "ping" || request.method === "ui/resource-teardown") {
+      send({id: request.id, result: {}});
+    } else {
+      send({id: request.id, error: {code: -32601, message: "Method not found"}});
+    }
+  }
+
+  function start() {
+    send({method: "ui/notifications/initialized"});
+    new ResizeObserver(function() {
+      var size = document.documentElement.getBoundingClientRect();
+      send({
+        method: "ui/notifications/size-changed",
+        params: {width: Math.ceil(size.width), height: Math.ceil(size.height)}
+      });
+    }).observe(document.documentElement);
+  }
+
+  window.addEventListener("message", function(event) {
+    var message = event.data;
+    if (event.source !== window.parent || !message || message.jsonrpc !== "2.0") {
+      return;
+    }
+    var params = message.params || {};
+    if (!message.method && pending[message.id]) {
+      var call = pending[message.id];
+      delete pending[message.id];
+      if ("result" in message) {
+        call.resolve(message.result);
+      } else {
+        call.reject(message.error);
+      }
+    } else if (message.method === "ui/notifications/tool-input") {
+      show("The tool is running.");
+    } else if (message.method === "ui/notifications/tool-result") {
+      if (params.isError) {
+        show(text(params));
+      } else {
+        draw(params);
+      }
+    } else if (message.method === "ui/notifications/tool-cancelled") {
+      show("The tool was cancelled: " + params.reason);
+    } else if (message.method === "ui/notifications/host-context-changed") {
+      adapt(params);
+    } else if (message.method && "id" in message) {
+      answer(message);
+    }
+  });
+
+  request("ui/initialize", {
+    protocolVersion: "2026-01-26",
+    appInfo: {name: "year_chart", version: "1.0.0"},
+    appCapabilities: {availableDisplayModes: ["inline"]}
+  }).then(function(result) {
+    adapt(result.hostContext || {});
+    start();
+  }, function(error) {
+    console.error("The client refused ui/initialize", error);
+  });
+})();
+</script>
+</body>
+</html>

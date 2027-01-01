@@ -1,4 +1,4 @@
-# What R-CMD-check.yaml does not run: the example package, the tests of
+# What R-CMD-check.yaml does not run: the example package and its tests, the tests of
 # the walkthrough, the whole conformance suite, the tests as CRAN runs
 # them and the coverage.
 on:
@@ -29,7 +29,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck, any::covr
+          extra-packages: any::rcmdcheck, any::covr, any::leaflet
           needs: check
 
       - name: Example package
@@ -38,6 +38,9 @@ jobs:
           git status --porcelain inst/runlog
           test -z "$(git ls-files --others --exclude-standard inst/runlog)"
           git diff --exit-code -I '^(RoxygenNote|Config/roxygen2/version):' -- inst/runlog
+
+      - name: Tests of the example package
+        run: Rscript --no-init-file dev/example_tests.R
 
       - name: Tests of the walkthrough
         run: testthat::test_file("dev/tests/test-walkthrough.R", stop_on_failure = TRUE)

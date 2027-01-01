@@ -10,3 +10,5 @@ description: Review one year of the training log, compared with the year before.
    type = "race".
 4. Answer in a few sentences: the change in distance and number of
    runs, the biggest month, then the longest runs and the fastest races.
+
+examples/2025.md, next to this file, shows an answer of the right length.

@@ -17,13 +17,66 @@ for (tool in c(
   "summarise_runs",
   "summarise_runs_by_month",
   "longest_runs",
-  "fastest_runs"
+  "fastest_runs",
+  "runs_between",
+  "compare_years",
+  "plot_year",
+  "show_run",
+  "cadence_beat",
+  "add_runs",
+  "set_goal",
+  "delete_run",
+  "add_note",
+  "plan_run",
+  "export_runs",
+  "connect_watch",
+  "predict_race",
+  "show_year",
+  "year_data",
+  "route_starts"
 )) {
   add_tool(
     tool,
     mordew_wd = "inst/runlog"
   )
 }
+for (resource in c(
+  "run_types",
+  "goals",
+  "months_plot",
+  "year_runs"
+)) {
+  add_resource(
+    resource,
+    mordew_wd = "inst/runlog"
+  )
+}
+for (prompt in c(
+  "review_run",
+  "review_year"
+)) {
+  add_prompt(
+    prompt,
+    mordew_wd = "inst/runlog"
+  )
+}
+# The text of this prompt is in its function.
+unlink(
+  "inst/runlog/inst/mordew/prompts/review_year.md"
+)
+add_app(
+  "year_chart",
+  mordew_wd = "inst/runlog"
+)
+add_widget(
+  "start_map",
+  mordew_wd = "inst/runlog"
+)
+# What a developer does by hand once the widget uses leaflet.
+add_imports(
+  "inst/runlog",
+  "leaflet"
+)
 add_skill(
   "year-review",
   mordew_wd = "inst/runlog"

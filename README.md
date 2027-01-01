@@ -123,7 +123,7 @@ tried by others.
 
 ### Phase 6: documentation and launch
 
-- [ ] Complete `runlog`, the example package in `inst/runlog/`, so that it shows everything `{mordew}` serves: resources, prompts, completion, questions to the user and to the client, tasks, progress, logs, the other types of result and MCP Apps. Run its evals again after each new tool
+- [ ] Complete `runlog`, the example package in `inst/runlog/`: run its evals with all its tools, and show `@mcpDomain`, whose value each client sets
 - [ ] `mcprenoms`, an example package built with `{mordew}`, which also shows how to go from a Shiny app to an MCP server
 - [ ] Blog post and conference talk
 - [ ] A stable release on CRAN
