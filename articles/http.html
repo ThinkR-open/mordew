@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9182</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9183</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -173,6 +173,27 @@ without a session is still served, but can be neither cancelled nor
 asked a question.</p>
 </div>
 <div class="section level2">
+<h2 id="rate-limits">Rate limits<a class="anchor" aria-label="anchor" href="#rate-limits"></a>
+</h2>
+<p><code><a href="../reference/run_mcp_server.html">run_mcp_server()</a></code> limits how many requests per second it
+answers: <code>tool_calls</code> for the tools, <code>completions</code>
+for the completions (10 each by default) and <code>task_requests</code>
+for the tasks (20). Each session has its own count, so a client that
+sends too much does not use up the calls of the others.</p>
+<p>The requests that come without a session share one count. A client of
+revision 2026-07-28 never has a session: all those clients together get
+<code>tool_calls</code> calls per second, and a busy one can use up the
+share of the others. For a server that many such clients call, raise the
+limit:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">runlog</span><span class="fu">::</span><span class="fu">run_mcp_server</span><span class="op">(</span></span>
+<span>  transport <span class="op">=</span> <span class="st">"http"</span>,</span>
+<span>  tool_calls <span class="op">=</span> <span class="fl">50</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>To limit each user, put a gateway that knows who calls in front of
+the server.</p>
+</div>
+<div class="section level2">
 <h2 id="resuming-a-stream">Resuming a stream<a class="anchor" aria-label="anchor" href="#resuming-a-stream"></a>
 </h2>
 <p>In a session, the SSE stream of a POST opens with an event that
@@ -223,8 +244,8 @@ at start-up, so that an open server does not go unnoticed.</p>
 <p>The 403, 404, 401, 405 and 400 above are settled on the headers,
 before the request reaches the front; the HTTP server has read the body
 by then, at most 1 MiB.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="va">MORDEW_TOKEN</span><span class="op">=</span>... <span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">"runlog::run_mcp_server(transport = 'http', host = '0.0.0.0')"</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--transport</span> http runlog http://server:8000/mcp <span class="at">--header</span> <span class="st">"Authorization: Bearer ..."</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="va">MORDEW_TOKEN</span><span class="op">=</span>... <span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">"runlog::run_mcp_server(transport = 'http', host = '0.0.0.0')"</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--transport</span> http runlog http://server:8000/mcp <span class="at">--header</span> <span class="st">"Authorization: Bearer ..."</span></span></code></pre></div>
 <p>A shared token suits an internal deployment. It is not the OAuth 2.1
 authorization of the MCP specification: one secret for every user, no
 identity, no expiry, and no discovery for clients that only speak OAuth.

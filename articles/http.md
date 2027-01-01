@@ -83,6 +83,30 @@ stopped and forgotten, since nobody can read them any more. A request
 without a session is still served, but can be neither cancelled nor
 asked a question.
 
+## Rate limits
+
+[`run_mcp_server()`](https://thinkr-open.github.io/mordew/reference/run_mcp_server.md)
+limits how many requests per second it answers: `tool_calls` for the
+tools, `completions` for the completions (10 each by default) and
+`task_requests` for the tasks (20). Each session has its own count, so a
+client that sends too much does not use up the calls of the others.
+
+The requests that come without a session share one count. A client of
+revision 2026-07-28 never has a session: all those clients together get
+`tool_calls` calls per second, and a busy one can use up the share of
+the others. For a server that many such clients call, raise the limit:
+
+``` r
+
+runlog::run_mcp_server(
+  transport = "http",
+  tool_calls = 50
+)
+```
+
+To limit each user, put a gateway that knows who calls in front of the
+server.
+
 ## Resuming a stream
 
 In a session, the SSE stream of a POST opens with an event that carries

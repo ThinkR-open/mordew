@@ -156,9 +156,6 @@ Worker pool configuration: memory, data loaded at start-up
 A timeout per tool (`@mcpLimit seconds`), stopping a worker that ignores
 the interrupt at its timeout (compiled code), and resource limits
 
-Rows per session on top of rows per call: `@mcpLimit rows` caps one
-call, and a model can split its request to get around it
-
 Tasks: handle checks, and `expect_task()`
 
 Load tests: concurrent users, slow tools, timeouts, queue saturation
@@ -166,8 +163,6 @@ Load tests: concurrent users, slow tools, timeouts, queue saturation
 Check that tools keep no in-memory state (a contract test)
 
 Audit log, with queue time and run time
-
-Session-scoped object store, if the prototype shows it is needed
 
 OpenTelemetry spans of the server itself, beyond
 [`trace_context()`](https://thinkr-open.github.io/mordew/reference/trace_context.md)
@@ -202,8 +197,6 @@ arguments, once a real tool needs one
 `runlog`, a demo package built with
 [mordew](https://github.com/ThinkR-open/mordew) on a fake running log
 (distance, elevation gain, pace, surface), in its own repository
-
-Hex sticker
 
 Blog post and conference talk
 
