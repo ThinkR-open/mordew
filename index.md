@@ -194,9 +194,15 @@ arguments, once a real tool needs one
 
 ### Phase 6: documentation and launch
 
-`runlog`, a demo package built with
-[mordew](https://github.com/ThinkR-open/mordew) on a fake running log
-(distance, elevation gain, pace, surface), in its own repository
+Complete `runlog`, the example package in `inst/runlog/`, so that it
+shows everything [mordew](https://github.com/ThinkR-open/mordew) serves:
+resources, prompts, completion, questions to the user and to the client,
+tasks, progress, logs, the other types of result and MCP Apps. Run its
+evals again after each new tool
+
+`mcprenoms`, an example package built with
+[mordew](https://github.com/ThinkR-open/mordew), which also shows how to
+go from a Shiny app to an MCP server
 
 Blog post and conference talk
 

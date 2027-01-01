@@ -40,7 +40,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/Rtmp8YVXJ7/file19926079e31e/runlog
+#> Creating the directory /tmp/RtmpkXEeQo/file1a1f4993ae13/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -49,9 +49,9 @@ add_prompt(
   mordew_wd = path
 )
 #> Created:
-#>   /tmp/Rtmp8YVXJ7/file19926079e31e/runlog/R/prompt_review_run.R
-#>   /tmp/Rtmp8YVXJ7/file19926079e31e/runlog/inst/mordew/prompts/review_run.md
-#>   /tmp/Rtmp8YVXJ7/file19926079e31e/runlog/tests/testthat/test-prompt_review_run.R
+#>   /tmp/RtmpkXEeQo/file1a1f4993ae13/runlog/R/prompt_review_run.R
+#>   /tmp/RtmpkXEeQo/file1a1f4993ae13/runlog/inst/mordew/prompts/review_run.md
+#>   /tmp/RtmpkXEeQo/file1a1f4993ae13/runlog/tests/testthat/test-prompt_review_run.R
 #> Next: write the title, the description, the text and the test, then run devtools::document() and devtools::test().
 list.files(
   file.path(

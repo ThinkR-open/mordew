@@ -41,7 +41,7 @@ create_mordew(
   path,
   open = FALSE
 )
-#> Creating the directory /tmp/Rtmp8YVXJ7/file19924af7485f/runlog
+#> Creating the directory /tmp/RtmpkXEeQo/file1a1f2124052a/runlog
 #> Copying the skeleton
 #> Naming the package runlog
 #> Done. Next step: dev/01_start.R
@@ -49,8 +49,8 @@ add_connect(
   path
 )
 #> Created:
-#>   /tmp/Rtmp8YVXJ7/file19924af7485f/runlog/_server.yml
-#> Next: deploy with rsconnect::deployAPI("/tmp/Rtmp8YVXJ7/file19924af7485f/runlog", contentCategory = "mcp").
+#>   /tmp/RtmpkXEeQo/file1a1f2124052a/runlog/_server.yml
+#> Next: deploy with rsconnect::deployAPI("/tmp/RtmpkXEeQo/file1a1f2124052a/runlog", contentCategory = "mcp").
 readLines(
   file.path(
     path,

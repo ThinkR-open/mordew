@@ -1,5 +1,13 @@
 # Changelog
 
+## mordew 0.0.0.9184
+
+- The roadmap of the README plans to complete `runlog`, the example
+  package, with everything
+  [mordew](https://github.com/ThinkR-open/mordew) serves, and
+  `mcprenoms`, an example that goes from a Shiny app to an MCP server,
+  in place of a repository for `runlog`.
+
 ## mordew 0.0.0.9183
 
 - The article on the HTTP transport explains the rate limits: one count
