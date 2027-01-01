@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9184</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9185</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -141,9 +141,9 @@ in <code>ui/notifications/host-context-changed</code>. Its
 <code>callTool(name, args)</code> calls a tool of the server with
 <code>tools/call</code>, one the page may call (see
 <code>@mcpVisibility</code> below), and gives a promise of its result:
-<code>callTool("get_runs", {year: 2025}).then(draw)</code>. The
-<code>runlog</code> example that <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> ships has no
-page.</p>
+<code>callTool("get_runs", {year: 2025}).then(draw)</code>. In the
+<code>runlog</code> example that <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> ships, the page
+of <code>show_year</code> does so when the user picks another year.</p>
 <p>The function returns a character vector, sent as one
 <code>text/html;profile=mcp-app</code> text, one element per line. The
 roclet stops on a <code>ui://</code> URI without

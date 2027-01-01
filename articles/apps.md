@@ -58,8 +58,9 @@ theme and the style variables the client gives at `ui/initialize` and in
 `ui/notifications/host-context-changed`. Its `callTool(name, args)`
 calls a tool of the server with `tools/call`, one the page may call (see
 `@mcpVisibility` below), and gives a promise of its result:
-`callTool("get_runs", {year: 2025}).then(draw)`. The `runlog` example
-that [mordew](https://github.com/ThinkR-open/mordew) ships has no page.
+`callTool("get_runs", {year: 2025}).then(draw)`. In the `runlog` example
+that [mordew](https://github.com/ThinkR-open/mordew) ships, the page of
+`show_year` does so when the user picks another year.
 
 The function returns a character vector, sent as one
 `text/html;profile=mcp-app` text, one element per line. The roclet stops

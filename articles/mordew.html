@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9184</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9185</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -531,6 +531,133 @@ client</a></li>
 <a href="why.html">Why <code>{mordew}</code></a>: the design, its
 prior art and its decisions</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="find-an-example">Find an example<a class="anchor" aria-label="anchor" href="#find-an-example"></a>
+</h2>
+<p><code>runlog</code> has an example of what a server can do, one file
+each, with its test in <code>tests/testthat/</code>:</p>
+<table class="table">
+<colgroup>
+<col width="38%">
+<col width="61%">
+</colgroup>
+<thead><tr class="header">
+<th>Feature</th>
+<th>File</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>A tool that returns a table</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_get_runs.R" class="external-link"><code>tool_get_runs.R</code></a></td>
+</tr>
+<tr class="even">
+<td>Structured output and an icon (<code>@mcpOutput</code>,
+<code>@mcpIcon</code>)</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_compare_years.R" class="external-link"><code>tool_compare_years.R</code></a></td>
+</tr>
+<tr class="odd">
+<td>An image, a boolean argument, <code>@mcpHeader</code>
+</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_plot_year.R" class="external-link"><code>tool_plot_year.R</code></a></td>
+</tr>
+<tr class="even">
+<td>Text, image, resource and link in one result
+(<code>content_*()</code>)</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_show_run.R" class="external-link"><code>tool_show_run.R</code></a></td>
+</tr>
+<tr class="odd">
+<td>A sound, and a tool name that is not the name of the function</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_cadence_beat.R" class="external-link"><code>tool_cadence_beat.R</code></a></td>
+</tr>
+<tr class="even">
+<td>Dates, <code>@mcpSchema</code>, <code>@mcpLimit rows</code>
+</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_runs_between.R" class="external-link"><code>tool_runs_between.R</code></a></td>
+</tr>
+<tr class="odd">
+<td>An array of objects, and a tool that writes</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_add_runs.R" class="external-link"><code>tool_add_runs.R</code></a></td>
+</tr>
+<tr class="even">
+<td>
+<code>@mcpIdempotent</code>, and
+<code><a href="../reference/notify_resource_updated.html">notify_resource_updated()</a></code>
+</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_set_goal.R" class="external-link"><code>tool_set_goal.R</code></a></td>
+</tr>
+<tr class="odd">
+<td>A confirmation, with a field for the user (<code>@mcpConfirm</code>,
+<code>@mcpElicit</code>)</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_delete_run.R" class="external-link"><code>tool_delete_run.R</code></a></td>
+</tr>
+<tr class="even">
+<td>A text written by the model of the client
+(<code>@mcpSample</code>)</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_add_note.R" class="external-link"><code>tool_add_note.R</code></a></td>
+</tr>
+<tr class="odd">
+<td>
+<code><a href="../reference/ask.html">ask()</a></code>: a form, then a text of the model</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_plan_run.R" class="external-link"><code>tool_plan_run.R</code></a></td>
+</tr>
+<tr class="even">
+<td>
+<code><a href="../reference/ask.html">ask()</a></code>: the folders of the client</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_export_runs.R" class="external-link"><code>tool_export_runs.R</code></a></td>
+</tr>
+<tr class="odd">
+<td>A web page to sign in (<code><a href="../reference/elicit_url.html">elicit_url()</a></code>)</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_connect_watch.R" class="external-link"><code>tool_connect_watch.R</code></a></td>
+</tr>
+<tr class="even">
+<td>A task, its progress, its logs and the trace of the client</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_predict_race.R" class="external-link"><code>tool_predict_race.R</code></a></td>
+</tr>
+<tr class="odd">
+<td>A resource as text</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/resource_run_types.R" class="external-link"><code>resource_run_types.R</code></a></td>
+</tr>
+<tr class="even">
+<td>A resource as JSON</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/resource_goals.R" class="external-link"><code>resource_goals.R</code></a></td>
+</tr>
+<tr class="odd">
+<td>A resource as an image</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/resource_months_plot.R" class="external-link"><code>resource_months_plot.R</code></a></td>
+</tr>
+<tr class="even">
+<td>A resource template, with completion</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/resource_year_runs.R" class="external-link"><code>resource_year_runs.R</code></a></td>
+</tr>
+<tr class="odd">
+<td>A prompt whose completion depends on another argument</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/prompt_review_run.R" class="external-link"><code>prompt_review_run.R</code></a></td>
+</tr>
+<tr class="even">
+<td>A prompt with an image</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/prompt_review_year.R" class="external-link"><code>prompt_review_year.R</code></a></td>
+</tr>
+<tr class="odd">
+<td>The page of an MCP App</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/app_year_chart.R" class="external-link"><code>app_year_chart.R</code></a></td>
+</tr>
+<tr class="even">
+<td>A tool that only the page calls (<code>@mcpVisibility</code>)</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/tool_year_data.R" class="external-link"><code>tool_year_data.R</code></a></td>
+</tr>
+<tr class="odd">
+<td>A widget, and a page that loads from outside
+(<code>@mcpWidget</code>, <code>@mcpCsp</code>)</td>
+<td><a href="https://github.com/ThinkR-open/mordew/tree/main/inst/runlog/R/widget_start_map.R" class="external-link"><code>widget_start_map.R</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>The tools that write keep their files in a folder of the user,
+<code>tools::R_user_dir("runlog")</code>, or in <code>RUNLOG_DIR</code>:
+each worker of the server is an R process of its own, so a tool keeps
+nothing in memory. <code>connect_watch</code> sends to a page that does
+not exist.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

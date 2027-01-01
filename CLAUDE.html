@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">mordew</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9184</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9185</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,7 +88,9 @@
 </ul></div>
 <div class="section level2">
 <h2 id="example-package">Example package<a class="anchor" aria-label="anchor" href="#example-package"></a></h2>
-<ul><li>After every change to R/ or inst/mordewexample/, run <code>Rscript --no-init-file dev/example.R</code>: inst/runlog/ shows what <code><a href="reference/create_mordew.html">create_mordew()</a></code> and <code><a href="reference/add_tool.html">add_tool()</a></code> generate, filled with the fictional tools and data of dev/runlog/. Never edit inst/runlog/ by hand: edit dev/runlog/.</li>
+<ul><li>After every change to R/ or inst/mordewexample/, run <code>Rscript --no-init-file dev/example.R</code>: inst/runlog/ shows what <code><a href="reference/create_mordew.html">create_mordew()</a></code> and the <code>add_*()</code> functions generate, filled with the fictional tools and data of dev/runlog/. Never edit inst/runlog/ by hand: edit dev/runlog/.</li>
+<li>
+<code>Rscript --no-init-file dev/example_tests.R</code> runs its tests. A new feature of <a href="https://github.com/ThinkR-open/mordew" class="external-link">mordew</a> comes with its example in dev/runlog/.</li>
 <li>
 <code>Rscript --no-init-file dev/evals.R</code> then measures, through a restricted Claude Code session, whether the model calls the right runlog tool with the right arguments. It costs one request per case.</li>
 </ul></div>

@@ -1,5 +1,14 @@
 # Changelog
 
+## mordew 0.0.0.9185
+
+- `runlog`, the example package in `inst/runlog/`, has an example of
+  each feature, with its test: the types of result, structured output,
+  tools that write, questions to the user and to the client, tasks,
+  progress, logs, resources, completion, prompts, MCP Apps and a widget.
+  The Get started article lists them by feature
+  ([\#224](https://github.com/ThinkR-open/mordew/issues/224)).
+
 ## mordew 0.0.0.9184
 
 - The roadmap of the README plans to complete `runlog`, the example
